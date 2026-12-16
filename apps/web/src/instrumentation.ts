@@ -1,5 +1,13 @@
 import type { Instrumentation } from "next";
 
+export async function register(): Promise<void> {
+  if (process.env.NEXT_RUNTIME !== "nodejs") {
+    return;
+  }
+  const { startOpenTelemetry } = await import("./instrumentation.node");
+  startOpenTelemetry();
+}
+
 export const onRequestError: Instrumentation.onRequestError = async (error, request, context) => {
   if (process.env.NEXT_RUNTIME === "edge") {
     return;

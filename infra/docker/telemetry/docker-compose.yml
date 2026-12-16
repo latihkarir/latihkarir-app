@@ -1,0 +1,120 @@
+name: lamarin-telemetry
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+volumes:
+  prometheus_data:
+  loki_data:
+  tempo_data:
+  grafana_data:
+
+networks:
+  telemetry_net:
+    driver: bridge
+
+services:
+  prometheus:
+    image: prom/prometheus:v3.3.1
+    restart: unless-stopped
+    logging: *default-logging
+    networks:
+      - telemetry_net
+    ports:
+      # Private over Tailscale only: receives remote_write metrics from OCI Alloy + Tempo.
+      - "${TAILSCALE_IP:-127.0.0.1}:9090:9090"
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=${PROMETHEUS_RETENTION:-30d}
+      - --web.enable-remote-write-receiver
+      - --enable-feature=native-histograms
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9090/-/healthy"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  loki:
+    image: grafana/loki:3.5.0
+    restart: unless-stopped
+    logging: *default-logging
+    networks:
+      - telemetry_net
+    ports:
+      # Private over Tailscale only: receives container logs from OCI Alloy.
+      - "${TAILSCALE_IP:-127.0.0.1}:3100:3100"
+    command:
+      - -config.file=/etc/loki/loki.yaml
+    volumes:
+      - ./loki.yaml:/etc/loki/loki.yaml:ro
+      - loki_data:/loki
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3100/ready | grep -q ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  tempo:
+    image: grafana/tempo:2.7.2
+    restart: unless-stopped
+    logging: *default-logging
+    networks:
+      - telemetry_net
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    ports:
+      # Private over Tailscale only: OTLP gRPC/HTTP ingest from OCI Alloy or direct apps.
+      - "${TAILSCALE_IP:-127.0.0.1}:3200:3200"
+      - "${TAILSCALE_IP:-127.0.0.1}:4317:4317"
+      - "${TAILSCALE_IP:-127.0.0.1}:4318:4318"
+    command:
+      - -config.file=/etc/tempo/tempo.yaml
+    volumes:
+      - ./tempo.yaml:/etc/tempo/tempo.yaml:ro
+      - tempo_data:/var/tempo
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3200/ready | grep -q ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  grafana:
+    image: grafana/grafana:12.0.0
+    restart: unless-stopped
+    logging: *default-logging
+    networks:
+      - telemetry_net
+    depends_on:
+      prometheus:
+        condition: service_healthy
+      loki:
+        condition: service_healthy
+      tempo:
+        condition: service_healthy
+    ports:
+      # Bound to Tailscale/loopback IP only so Grafana stays off the public internet.
+      - "${TAILSCALE_IP:-127.0.0.1}:${GRAFANA_HTTP_PORT:-3002}:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-CHANGEME}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana_data:/var/lib/grafana
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health | grep -q ok"]
+      interval: 15s
+      timeout: 5s
+      retries: 3

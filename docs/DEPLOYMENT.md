@@ -192,3 +192,26 @@ BACKUP_ENCRYPTION_KEY="<PASSPHRASE>" \
    - **Error koneksi SSL Postgres dari Docker/Tailscale:** Pastikan `?sslmode=disable` pada connection string internal atau `PGSSLMODE=disable` (lihat `resolvePgSslOption` di `packages/db/src/client.ts`).
    - **Turnstile gagal / double-verify error:** Login & Register langsung mengirim `captchaToken` ke GoTrue; Next.js tidak memverifikasi token itu lagi. Sebaliknya `/api/auth/forgot-password` memverifikasi token sekali di Next.js dan **tidak** meneruskan token ke GoTrue.
    - **Midtrans webhook kena `403`/challenge di Staging:** Pastikan Bypass Application Cloudflare Zero Trust untuk `staging.zidworks.my.id/api/webhooks/midtrans` aktif dan **Bot Fight Mode** tetap nonaktif.
+
+---
+
+## 8. Telemetry & Observability (`schomeserver` Grafana Stack)
+
+Observability memakai **OpenTelemetry (OTLP/HTTP)** dari `apps/web` yang dikirim ke collector ringan **Grafana Alloy** di OCI ARM VM, lalu diteruskan melalui **Tailscale** ke stack self-hosted **Grafana + Tempo + Loki + Prometheus** di `schomeserver`:
+
+- **Aplikasi (`apps/web/src/instrumentation.ts` + `instrumentation.node.ts`):** Mendaftarkan `NodeSDK` secara kondisional di runtime Node.js hanya saat `OTEL_EXPORTER_OTLP_ENDPOINT` terisi (`onRequestError` Telegram alert tetap aktif terpisah).
+- **Di `schomeserver` (`infra/docker/telemetry/`):**
+  ```bash
+  cd infra/docker/telemetry
+  cp .env.example .env
+  # Isi TAILSCALE_IP=<TAILSCALE_IP_SCHOMESERVER> dan GRAFANA_ADMIN_PASSWORD
+  docker compose up -d
+  ```
+  Akses Grafana secara privat via Tailscale di `http://<TAILSCALE_IP_SCHOMESERVER>:3002` (Prometheus, Loki, dan Tempo beserta korelasi `TraceID` -> logs/metrics sudah ter-provision otomatis).
+- **Aktifkan Collector di OCI ARM VM (`infra/docker/.env`):**
+  ```dotenv
+  COMPOSE_PROFILES=telemetry
+  SCHOMESERVER_TAILSCALE_IP=<TAILSCALE_IP_SCHOMESERVER>
+  OTEL_EXPORTER_OTLP_ENDPOINT=http://host.docker.internal:4318
+  ```
+  Lalu jalankan `docker compose up -d` untuk menyalakan sidecar `alloy` (`otelcol` OTLP + Docker logs -> Loki + host/container metrics -> Prometheus).
