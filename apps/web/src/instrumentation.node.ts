@@ -97,6 +97,7 @@ export function startOpenTelemetry(
 
   const sdk = new NodeSDK({
     resource,
+    logRecordProcessors: [],
     ...(config.tracesUrl
       ? { traceExporter: new OTLPTraceExporter({ url: config.tracesUrl }) }
       : {}),
