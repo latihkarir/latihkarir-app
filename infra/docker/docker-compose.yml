@@ -32,6 +32,7 @@ services:
   prod-db:
     image: supabase/postgres:17.6.1.136
     restart: unless-stopped
+    cpu_shares: 2048
     logging: *default-logging
     networks:
       prod_net:
@@ -67,6 +68,7 @@ services:
   prod-auth:
     image: supabase/gotrue:v2.199.0
     restart: unless-stopped
+    cpu_shares: 1536
     logging: *default-logging
     networks:
       prod_net:
@@ -121,6 +123,7 @@ services:
   prod-storage:
     image: supabase/storage-api:v1.98.7
     restart: unless-stopped
+    cpu_shares: 1536
     logging: *default-logging
     networks:
       prod_net:
@@ -162,6 +165,7 @@ services:
   prod-kong:
     image: kong/kong:3.9.5
     restart: unless-stopped
+    cpu_shares: 1536
     logging: *default-logging
     networks:
       - prod_net
@@ -269,6 +273,7 @@ services:
   prod-redis:
     image: redis:7-alpine
     restart: unless-stopped
+    cpu_shares: 1536
     logging: *default-logging
     networks:
       - prod_net
@@ -307,7 +312,8 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     mem_limit: 2g
-    cpus: 1.25
+    cpus: 1.5
+    cpu_shares: 2048
     environment:
       NODE_ENV: production
       PORT: "3000"
@@ -343,6 +349,8 @@ services:
       TELEGRAM_ALERT_THREAD_ID: ${PROD_TELEGRAM_ALERT_THREAD_ID}
       OTEL_SERVICE_NAME: lamarin-web-prod
       OTEL_DEPLOYMENT_ENVIRONMENT: production
+      OTEL_TRACES_SAMPLER: ${PROD_OTEL_TRACES_SAMPLER:-parentbased_traceidratio}
+      OTEL_TRACES_SAMPLER_ARG: ${PROD_OTEL_TRACES_SAMPLER_ARG:-0.25}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
 
   # ============================================================================
@@ -352,8 +360,9 @@ services:
     image: supabase/postgres:17.6.1.136
     restart: unless-stopped
     logging: *default-logging
-    mem_limit: 512m
+    mem_limit: 768m
     cpus: 0.25
+    cpu_shares: 256
     networks:
       staging_net:
         aliases: [db]
@@ -391,6 +400,7 @@ services:
     logging: *default-logging
     mem_limit: 192m
     cpus: 0.15
+    cpu_shares: 256
     networks:
       staging_net:
         aliases: [auth]
@@ -444,6 +454,7 @@ services:
     logging: *default-logging
     mem_limit: 256m
     cpus: 0.2
+    cpu_shares: 256
     networks:
       staging_net:
         aliases: [storage]
@@ -487,6 +498,7 @@ services:
     logging: *default-logging
     mem_limit: 384m
     cpus: 0.2
+    cpu_shares: 256
     networks:
       - staging_net
       - edge_net
@@ -522,6 +534,7 @@ services:
     logging: *default-logging
     mem_limit: 128m
     cpus: 0.1
+    cpu_shares: 256
     networks:
       - staging_net
     command: ["redis-server", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
@@ -551,6 +564,7 @@ services:
       - "host.docker.internal:host-gateway"
     mem_limit: 768m
     cpus: 0.35
+    cpu_shares: 256
     environment:
       NODE_ENV: production
       NODE_OPTIONS: "--max-old-space-size=512"
@@ -629,10 +643,13 @@ services:
     logging: *default-logging
     network_mode: host
     pid: host
-    mem_limit: 256m
-    cpus: 0.25
+    mem_limit: 192m
+    cpus: 0.15
+    cpu_shares: 128
     environment:
-      SCHOMESERVER_TAILSCALE_IP: ${SCHOMESERVER_TAILSCALE_IP:-127.0.0.1}
+      TELEMETRY_TEMPO_ENDPOINT: http://${TELEMETRY_TARGET_HOST:-127.0.0.1}:${TEMPO_OTLP_HTTP_PORT:-4328}
+      TELEMETRY_PROMETHEUS_WRITE_URL: http://${TELEMETRY_TARGET_HOST:-127.0.0.1}:9090/api/v1/write
+      TELEMETRY_LOKI_PUSH_URL: http://${TELEMETRY_TARGET_HOST:-127.0.0.1}:3100/loki/api/v1/push
       TELEMETRY_HOST_LABEL: ${TELEMETRY_HOST_LABEL:-oci-arm-main}
     command:
       - run

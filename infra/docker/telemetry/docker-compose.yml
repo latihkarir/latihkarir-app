@@ -21,11 +21,14 @@ services:
     image: prom/prometheus:v3.3.1
     restart: unless-stopped
     logging: *default-logging
+    mem_limit: 512m
+    cpus: 0.2
+    cpu_shares: 128
     networks:
       - telemetry_net
     ports:
-      # Private over Tailscale only: receives remote_write metrics from OCI Alloy + Tempo.
-      - "${TAILSCALE_IP:-127.0.0.1}:9090:9090"
+      # Private over Tailscale/loopback only: receives remote_write metrics from Alloy + Tempo.
+      - "${TELEMETRY_INGEST_BIND_IP:-127.0.0.1}:9090:9090"
     command:
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.path=/prometheus
@@ -45,11 +48,14 @@ services:
     image: grafana/loki:3.5.0
     restart: unless-stopped
     logging: *default-logging
+    mem_limit: 384m
+    cpus: 0.15
+    cpu_shares: 128
     networks:
       - telemetry_net
     ports:
-      # Private over Tailscale only: receives container logs from OCI Alloy.
-      - "${TAILSCALE_IP:-127.0.0.1}:3100:3100"
+      # Private over Tailscale/loopback only: receives container logs from Alloy.
+      - "${TELEMETRY_INGEST_BIND_IP:-127.0.0.1}:3100:3100"
     command:
       - -config.file=/etc/loki/loki.yaml
     volumes:
@@ -66,16 +72,19 @@ services:
     image: grafana/tempo:2.7.2
     restart: unless-stopped
     logging: *default-logging
+    mem_limit: 384m
+    cpus: 0.2
+    cpu_shares: 128
     networks:
       - telemetry_net
     depends_on:
       prometheus:
         condition: service_healthy
     ports:
-      # Private over Tailscale only: OTLP gRPC/HTTP ingest from OCI Alloy or direct apps.
-      - "${TAILSCALE_IP:-127.0.0.1}:3200:3200"
-      - "${TAILSCALE_IP:-127.0.0.1}:4317:4317"
-      - "${TAILSCALE_IP:-127.0.0.1}:4318:4318"
+      # Uses 4327/4328 on host by default so Alloy can coexist on the same VM listening on 4317/4318.
+      - "${TELEMETRY_INGEST_BIND_IP:-127.0.0.1}:3200:3200"
+      - "${TELEMETRY_INGEST_BIND_IP:-127.0.0.1}:${TEMPO_OTLP_GRPC_PORT:-4327}:4317"
+      - "${TELEMETRY_INGEST_BIND_IP:-127.0.0.1}:${TEMPO_OTLP_HTTP_PORT:-4328}:4318"
     command:
       - -config.file=/etc/tempo/tempo.yaml
     volumes:
@@ -92,6 +101,9 @@ services:
     image: grafana/grafana:12.0.0
     restart: unless-stopped
     logging: *default-logging
+    mem_limit: 384m
+    cpus: 0.2
+    cpu_shares: 128
     networks:
       - telemetry_net
     depends_on:
@@ -102,7 +114,7 @@ services:
       tempo:
         condition: service_healthy
     ports:
-      # Bound to Tailscale/loopback IP only so Grafana stays off the public internet.
+      # Bound to Tailscale/loopback IP only so Grafana UI stays off the public internet.
       - "${TAILSCALE_IP:-127.0.0.1}:${GRAFANA_HTTP_PORT:-3002}:3000"
     environment:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}

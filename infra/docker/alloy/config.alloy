@@ -30,16 +30,16 @@ otelcol.processor.batch "default" {
 
 otelcol.exporter.otlphttp "tempo" {
 	client {
-		endpoint = "http://" + sys.env("SCHOMESERVER_TAILSCALE_IP") + ":4318"
+		endpoint = sys.env("TELEMETRY_TEMPO_ENDPOINT")
 	}
 }
 
 otelcol.exporter.prometheus "default" {
-	forward_to = [prometheus.remote_write.schomeserver.receiver]
+	forward_to = [prometheus.remote_write.backend.receiver]
 }
 
 // ============================================================================
-// 2. Host & Docker Container Metrics -> Prometheus on schomeserver
+// 2. Host & Docker Container Metrics -> Prometheus (60s interval to protect Prod CPU)
 // ============================================================================
 prometheus.exporter.unix "host" {
 	procfs_path = "/host/proc"
@@ -48,18 +48,18 @@ prometheus.exporter.unix "host" {
 }
 
 prometheus.scrape "host" {
-	scrape_interval = "30s"
+	scrape_interval = "60s"
 	targets         = prometheus.exporter.unix.host.targets
 	forward_to      = [prometheus.relabel.add_host.receiver]
 }
 
 prometheus.exporter.cadvisor "containers" {
 	docker_host      = "unix:///var/run/docker.sock"
-	storage_duration = "5m"
+	storage_duration = "2m"
 }
 
 prometheus.scrape "containers" {
-	scrape_interval = "30s"
+	scrape_interval = "60s"
 	targets         = prometheus.exporter.cadvisor.containers.targets
 	forward_to      = [prometheus.relabel.add_host.receiver]
 }
@@ -69,17 +69,18 @@ prometheus.relabel "add_host" {
 		target_label = "host"
 		replacement  = sys.env("TELEMETRY_HOST_LABEL")
 	}
-	forward_to = [prometheus.remote_write.schomeserver.receiver]
+
+	forward_to = [prometheus.remote_write.backend.receiver]
 }
 
-prometheus.remote_write "schomeserver" {
+prometheus.remote_write "backend" {
 	endpoint {
-		url = "http://" + sys.env("SCHOMESERVER_TAILSCALE_IP") + ":9090/api/v1/write"
+		url = sys.env("TELEMETRY_PROMETHEUS_WRITE_URL")
 	}
 }
 
 // ============================================================================
-// 3. Docker Container Logs -> Loki on schomeserver
+// 3. Docker Container Logs -> Loki
 // ============================================================================
 discovery.docker "containers" {
 	host = "unix:///var/run/docker.sock"
@@ -118,11 +119,11 @@ loki.source.docker "containers" {
 
 loki.process "docker_logs" {
 	stage.docker { }
-	forward_to = [loki.write.schomeserver.receiver]
+	forward_to = [loki.write.backend.receiver]
 }
 
-loki.write "schomeserver" {
+loki.write "backend" {
 	endpoint {
-		url = "http://" + sys.env("SCHOMESERVER_TAILSCALE_IP") + ":3100/loki/api/v1/push"
+		url = sys.env("TELEMETRY_LOKI_PUSH_URL")
 	}
 }

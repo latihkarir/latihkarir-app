@@ -195,23 +195,24 @@ BACKUP_ENCRYPTION_KEY="<PASSPHRASE>" \
 
 ---
 
-## 8. Telemetry & Observability (`schomeserver` Grafana Stack)
+## 8. Telemetry & Observability (Self-Hosted Grafana Stack)
 
-Observability memakai **OpenTelemetry (OTLP/HTTP)** dari `apps/web` yang dikirim ke collector ringan **Grafana Alloy** di OCI ARM VM, lalu diteruskan melalui **Tailscale** ke stack self-hosted **Grafana + Tempo + Loki + Prometheus** di `schomeserver`:
+Observability memakai **OpenTelemetry (OTLP/HTTP)** dari `apps/web` yang dikirim ke collector ringan **Grafana Alloy**, lalu diteruskan ke stack self-hosted **Grafana + Tempo + Loki + Prometheus** (dengan `mem_limit` & `cpu_shares: 128` ketat agar prioritas CPU/RAM Production tetap terjaga):
 
-- **Aplikasi (`apps/web/src/instrumentation.ts` + `instrumentation.node.ts`):** Mendaftarkan `NodeSDK` secara kondisional di runtime Node.js hanya saat `OTEL_EXPORTER_OTLP_ENDPOINT` terisi (`onRequestError` Telegram alert tetap aktif terpisah).
-- **Di `schomeserver` (`infra/docker/telemetry/`):**
+- **Aplikasi (`apps/web/src/instrumentation.ts` + `instrumentation.node.ts`):** Mendaftarkan `NodeSDK` secara kondisional di runtime Node.js hanya saat `OTEL_EXPORTER_OTLP_ENDPOINT` terisi (`onRequestError` Telegram alert tetap aktif terpisah; sampling default Production `0.25`).
+- **Jalankan Stack LGTM (`infra/docker/telemetry/`):**
   ```bash
   cd infra/docker/telemetry
   cp .env.example .env
-  # Isi TAILSCALE_IP=<TAILSCALE_IP_SCHOMESERVER> dan GRAFANA_ADMIN_PASSWORD
+  # Isi TAILSCALE_IP=<TAILSCALE_IP_VM> dan GRAFANA_ADMIN_PASSWORD
+  # (Biarkan TELEMETRY_INGEST_BIND_IP=127.0.0.1 jika berjalan di VM yang sama dengan Alloy)
   docker compose up -d
   ```
-  Akses Grafana secara privat via Tailscale di `http://<TAILSCALE_IP_SCHOMESERVER>:3002` (Prometheus, Loki, dan Tempo beserta korelasi `TraceID` -> logs/metrics sudah ter-provision otomatis).
-- **Aktifkan Collector di OCI ARM VM (`infra/docker/.env`):**
+  Akses Grafana secara privat via Tailscale di `http://<TAILSCALE_IP_VM>:3002` (Prometheus, Loki, dan Tempo beserta korelasi `TraceID` -> logs/metrics sudah ter-provision otomatis).
+- **Aktifkan Collector Alloy di OCI ARM VM (`infra/docker/.env`):**
   ```dotenv
   COMPOSE_PROFILES=telemetry
-  SCHOMESERVER_TAILSCALE_IP=<TAILSCALE_IP_SCHOMESERVER>
+  TELEMETRY_TARGET_HOST=127.0.0.1
   OTEL_EXPORTER_OTLP_ENDPOINT=http://host.docker.internal:4318
   ```
-  Lalu jalankan `docker compose up -d` untuk menyalakan sidecar `alloy` (`otelcol` OTLP + Docker logs -> Loki + host/container metrics -> Prometheus).
+  Lalu jalankan `docker compose up -d` untuk menyalakan sidecar `alloy` (`otelcol` OTLP + Docker logs -> Loki + host/container metrics interval `60s` -> Prometheus). Jika LGTM nanti dipindah ke server lain (mis. `schomeserver`), cukup ubah `TELEMETRY_TARGET_HOST` ke Tailscale IP tujuan.
