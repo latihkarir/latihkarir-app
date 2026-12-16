@@ -352,6 +352,8 @@ services:
     image: supabase/postgres:17.6.1.136
     restart: unless-stopped
     logging: *default-logging
+    mem_limit: 512m
+    cpus: 0.25
     networks:
       staging_net:
         aliases: [db]
@@ -387,6 +389,8 @@ services:
     image: supabase/gotrue:v2.199.0
     restart: unless-stopped
     logging: *default-logging
+    mem_limit: 192m
+    cpus: 0.15
     networks:
       staging_net:
         aliases: [auth]
@@ -438,6 +442,8 @@ services:
     image: supabase/storage-api:v1.98.7
     restart: unless-stopped
     logging: *default-logging
+    mem_limit: 256m
+    cpus: 0.2
     networks:
       staging_net:
         aliases: [storage]
@@ -479,6 +485,8 @@ services:
     image: kong/kong:3.9.5
     restart: unless-stopped
     logging: *default-logging
+    mem_limit: 384m
+    cpus: 0.2
     networks:
       - staging_net
       - edge_net
@@ -512,6 +520,8 @@ services:
     image: redis:7-alpine
     restart: unless-stopped
     logging: *default-logging
+    mem_limit: 128m
+    cpus: 0.1
     networks:
       - staging_net
     command: ["redis-server", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
@@ -539,10 +549,11 @@ services:
         condition: service_healthy
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    mem_limit: 2g
-    cpus: 0.5
+    mem_limit: 768m
+    cpus: 0.35
     environment:
       NODE_ENV: production
+      NODE_OPTIONS: "--max-old-space-size=512"
       PORT: "3000"
       HOSTNAME: "0.0.0.0"
       TRUST_PROXY_HEADERS: "true"
