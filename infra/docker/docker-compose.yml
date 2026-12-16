@@ -146,7 +146,13 @@ services:
       REGION: ${OCI_REGION:-ap-singapore-1}
       ENABLE_IMAGE_TRANSFORMATION: "false"
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:5000/status"]
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:5000/status').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
       timeout: 5s
       interval: 10s
       retries: 3
@@ -451,7 +457,13 @@ services:
       REGION: ${OCI_REGION:-ap-singapore-1}
       ENABLE_IMAGE_TRANSFORMATION: "false"
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:5000/status"]
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:5000/status').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
       timeout: 5s
       interval: 10s
       retries: 3
