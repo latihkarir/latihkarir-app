@@ -121,11 +121,18 @@ Lihat template lengkap di [`infra/docker/.env.example`](../infra/docker/.env.exa
    docker compose up -d
    ```
 3. **Migrasi Skema & Data Awal:**
+   Pastikan stack Compose (`prod-db`, `prod-auth`, `prod-storage`) sudah `healthy` agar schema `auth` dan tabel `storage.buckets` tersedia:
    ```bash
+   # Jika DB masih baru/kosong, restore backup Supabase Cloud tanpa --clean:
+   DIRECT_URL="postgres://postgres:<PROD_PASSWORD>@<TAILSCALE_IP>:5432/postgres?sslmode=disable" \
+   BACKUP_ENCRYPTION_KEY="<PASSPHRASE>" \
+     pnpm db:restore -- --file=./backups/lamarin-backup-YYYYMMDD-HHMMSSZ.tar.gz.enc --include-auth
+
+   # Lalu verifikasi Drizzle migrations & strict-security:
    DIRECT_URL="postgres://postgres:<PROD_PASSWORD>@<TAILSCALE_IP>:5432/postgres?sslmode=disable" \
      pnpm db:migrate -- --strict-security
    ```
-   Bila bermigrasi dari Supabase Cloud: lakukan `pg_dump` / `pg_restore` schema `public`, `auth`, dan `storage` ke Postgres 17 VM Oracle serta sinkronkan isi kedua bucket (**`cv-files`** dan **`mission-proofs`**).
+   Bila bermigrasi dari Supabase Cloud, sinkronkan juga isi kedua bucket (**`cv-files`** dan **`mission-proofs`**) ke OCI Object Storage.
 4. **Monitoring Node (VM AMD Micro #1):**
    - Jalankan [`infra/docker/monitoring/docker-compose.yml`](../infra/docker/monitoring/docker-compose.yml) untuk Uptime Kuma, akses lewat `TAILSCALE_IP:3001`, lalu pantau `https://lamarin.zidworks.my.id/api/health` + kirim notifikasi ke Telegram.
 
@@ -158,7 +165,7 @@ BACKUP_ENCRYPTION_KEY="<PASSPHRASE>" \
   pnpm db:restore -- --file=./backups/lamarin-backup-YYYYMMDD-HHMMSSZ.tar.gz.enc.part000 --local-compat --include-auth --clean
 ```
 
-> Untuk restore langsung ke host non-localhost produksi, CLI mewajibkan flag pengaman `--allow-remote --confirm-restore=LAMARIN_RESTORE`.
+> Gunakan `--clean` hanya saat menimpa database yang tabelnya sudah ada (pada DB kosong baru, hapus `--clean` karena `DROP POLICY IF EXISTS` di PostgreSQL gagal jika tabel belum ada). Untuk restore langsung ke host non-localhost produksi, CLI mewajibkan flag pengaman `--allow-remote --confirm-restore=LAMARIN_RESTORE`.
 
 ---
 

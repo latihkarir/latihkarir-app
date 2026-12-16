@@ -17,6 +17,7 @@ import {
   resolveInputParts,
   runCliCommand,
   sanitizeDbError,
+  sanitizePgRestoreSqlFile,
   sha256File,
   stripPgRestrictMetaCommands,
   validateDumpToc,
@@ -124,6 +125,23 @@ CREATE TABLE IF NOT EXISTS auth.identities (
   updated_at timestamptz
 );
 `;
+
+async function ensurePublicExtensions(targetUrl: string): Promise<void> {
+  const ssl = resolvePgSslOption(targetUrl);
+  const sql = postgres(targetUrl, {
+    max: 1,
+    prepare: false,
+    connect_timeout: 15,
+    ...(ssl !== undefined ? { ssl } : {}),
+    onnotice: () => {},
+  });
+  try {
+    await sql.unsafe("CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public;");
+    await sql.unsafe("CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA public;");
+  } finally {
+    await sql.end({ timeout: 5 });
+  }
+}
 
 async function applyLocalSupabaseCompat(targetUrl: string): Promise<void> {
   const currentDir = path.dirname(fileURLToPath(import.meta.url));
@@ -237,6 +255,8 @@ export async function runRestoreCli(options: RestoreCliOptions): Promise<{
       if (options.localCompat) {
         await applyLocalSupabaseCompat(targetUrl);
         console.log("[db:restore] initialized local Supabase compatibility schema and extensions");
+      } else {
+        await ensurePublicExtensions(targetUrl);
       }
 
       if (options.includeAuth && manifest.authDumpFilename) {
@@ -267,24 +287,39 @@ export async function runRestoreCli(options: RestoreCliOptions): Promise<{
       const tocListPath = path.join(workDir, "restore-toc.list");
       await writeFile(tocListPath, filterRestoreToc(tocRes.stdout), "utf8");
 
-      const restoreArgs = [
+      const rawPublicSqlPath = path.join(workDir, "public-restore-raw.sql");
+      const sanitizedPublicSqlPath = path.join(workDir, "public-restore-sanitized.sql");
+
+      const renderArgs = [
         "--no-owner",
         "--no-privileges",
-        "--exit-on-error",
         "--use-list",
         tocListPath,
-        "--dbname",
-        targetUrl,
+        "--file",
+        rawPublicSqlPath,
       ];
       if (options.clean) {
-        restoreArgs.push("--clean", "--if-exists");
+        renderArgs.push("--clean", "--if-exists");
       }
-      restoreArgs.push(publicDumpPath);
+      renderArgs.push(publicDumpPath);
 
-      const restoreRes = await runCliCommand("pg_restore", restoreArgs, { env: pgEnv.env });
+      const renderRes = await runCliCommand("pg_restore", renderArgs, { env: pgEnv.env });
+      if (renderRes.exitCode !== 0) {
+        throw new Error(
+          `pg_restore SQL export failed (exit ${renderRes.exitCode}): ${sanitizeDbError(renderRes.stderr.trim(), targetUrl)}`,
+        );
+      }
+
+      await sanitizePgRestoreSqlFile(rawPublicSqlPath, sanitizedPublicSqlPath);
+
+      const restoreRes = await runCliCommand(
+        "psql",
+        ["--set", "ON_ERROR_STOP=1", "--dbname", targetUrl, "--file", sanitizedPublicSqlPath],
+        { env: pgEnv.env },
+      );
       if (restoreRes.exitCode !== 0) {
         throw new Error(
-          `pg_restore failed (exit ${restoreRes.exitCode}): ${sanitizeDbError(restoreRes.stderr.trim(), targetUrl)}`,
+          `psql public restore failed (exit ${restoreRes.exitCode}): ${sanitizeDbError(restoreRes.stderr.trim(), targetUrl)}`,
         );
       }
     } finally {

@@ -19,6 +19,8 @@ import {
   redactDbUrl,
   resolveInputParts,
   sanitizeDbError,
+  sanitizePgRestoreSqlFile,
+  sanitizeRestoreDdlLine,
   sendTelegramDocument,
   sendTelegramMessage,
   sha256File,
@@ -148,6 +150,41 @@ describe("PG version & TOC validation", () => {
     expect(sanitized).not.toContain("\\restrict");
     expect(sanitized).not.toContain("\\unrestrict");
     expect(sanitized).toContain("INSERT INTO auth.users");
+  });
+
+  it("strips Supabase Cloud pg_attver column options outside COPY blocks while keeping COPY data intact", async () => {
+    expect(
+      sanitizeRestoreDdlLine(
+        "ALTER TABLE ONLY public._lamarin_migrations ALTER COLUMN filename SET (pg_attver=117464088);",
+      ),
+    ).toBeNull();
+    expect(
+      sanitizeRestoreDdlLine(
+        "ALTER TABLE public.jobs ALTER COLUMN title SET (n_distinct=-0.5, pg_attver=117464088);",
+      ),
+    ).toBe("ALTER TABLE public.jobs ALTER COLUMN title SET (n_distinct=-0.5);");
+
+    const dir = await makeTempDir();
+    const rawPath = path.join(dir, "raw.sql");
+    const outPath = path.join(dir, "out.sql");
+    await writeFile(
+      rawPath,
+      [
+        "\\restrict token123",
+        "ALTER TABLE ONLY public.jobs ALTER COLUMN id SET (pg_attver=117464088);",
+        "COPY public.jobs (id, title) FROM stdin;",
+        "1\tALTER TABLE x ALTER COLUMN y SET (pg_attver=117464088);",
+        "\\.",
+        "\\unrestrict token123",
+      ].join("\n"),
+      "utf8",
+    );
+
+    await sanitizePgRestoreSqlFile(rawPath, outPath);
+    const result = await readFile(outPath, "utf8");
+    expect(result).not.toContain("\\restrict");
+    expect(result).not.toContain("ALTER TABLE ONLY public.jobs");
+    expect(result).toContain("1\tALTER TABLE x ALTER COLUMN y SET (pg_attver=117464088);");
   });
 });
 

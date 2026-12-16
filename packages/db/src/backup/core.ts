@@ -4,6 +4,7 @@ import { createReadStream, createWriteStream, openAsBlob } from "node:fs";
 import { mkdir, mkdtemp, readdir, rm, stat, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import readline from "node:readline";
 
 /**
  * 45 MiB safety cap per Telegram document upload (Telegram Bot API hard limit is 50 MB).
@@ -307,6 +308,78 @@ export function stripPgRestrictMetaCommands(sqlText: string): string {
     .split(/\r?\n/)
     .filter((line) => !/^\\(?:un)?restrict\s+[A-Za-z0-9_-]+\s*$/.test(line))
     .join("\n");
+}
+
+/**
+ * Normalizes a single DDL line produced by `pg_restore -f` so Supabase Cloud
+ * PostgreSQL 17.9+ exports (which emit `\restrict` or column `pg_attver` options)
+ * restore cleanly onto standard PostgreSQL 17 / `supabase/postgres:17.6`.
+ * Returns `null` when the entire line should be omitted.
+ */
+export function sanitizeRestoreDdlLine(line: string): string | null {
+  if (/^\\(?:un)?restrict\s+[A-Za-z0-9_-]+\s*$/.test(line)) {
+    return null;
+  }
+  if (
+    /^ALTER TABLE\s+(?:ONLY\s+)?.+\s+ALTER COLUMN\s+.+\s+SET\s+\(pg_attver=\d+\);\s*$/i.test(line)
+  ) {
+    return null;
+  }
+  if (/\bpg_attver=\d+\b/i.test(line) && /^ALTER TABLE\s+/i.test(line)) {
+    const cleaned = line
+      .replace(/,\s*pg_attver=\d+\b/gi, "")
+      .replace(/\bpg_attver=\d+\s*,\s*/gi, "");
+    return cleaned;
+  }
+  return line;
+}
+
+/**
+ * Streams a plain SQL dump produced by `pg_restore --file`, applying
+ * {@link sanitizeRestoreDdlLine} outside `COPY ... FROM stdin;` data blocks.
+ */
+export async function sanitizePgRestoreSqlFile(
+  inputPath: string,
+  outputPath: string,
+): Promise<void> {
+  const input = createReadStream(inputPath, { encoding: "utf8" });
+  const output = createWriteStream(outputPath, { encoding: "utf8" });
+  const rl = readline.createInterface({ input, crlfDelay: Infinity });
+  let inCopyData = false;
+
+  try {
+    for await (const line of rl) {
+      if (inCopyData) {
+        if (line === "\\.") {
+          inCopyData = false;
+        }
+        if (!output.write(`${line}\n`)) {
+          await new Promise<void>((res) => output.once("drain", res));
+        }
+        continue;
+      }
+
+      if (/^COPY\s+.+\s+FROM\s+stdin;\s*$/i.test(line)) {
+        inCopyData = true;
+      }
+
+      const sanitized = sanitizeRestoreDdlLine(line);
+      if (sanitized !== null) {
+        if (!output.write(`${sanitized}\n`)) {
+          await new Promise<void>((res) => output.once("drain", res));
+        }
+      }
+    }
+    await new Promise<void>((resolve, reject) => {
+      output.end(() => resolve());
+      output.on("error", reject);
+    });
+  } catch (err) {
+    output.destroy();
+    throw err;
+  } finally {
+    rl.close();
+  }
 }
 
 export async function sha256File(filePath: string): Promise<string> {
