@@ -61,13 +61,12 @@ export function buildContentSecurityPolicy(nonce: string): string {
     "'self'",
     ...buildSupabaseConnectSources(),
     "https://accounts.google.com/gsi/",
+    "https://challenges.cloudflare.com",
     "https://app.midtrans.com",
     "https://app.sandbox.midtrans.com",
     "https://api.midtrans.com",
     "https://api.sandbox.midtrans.com",
     "https://*.midtrans.com",
-    "https://vitals.vercel-insights.com",
-    "https://va.vercel-scripts.com",
     ...(isProd
       ? []
       : ["http://localhost:*", "http://127.0.0.1:*", "ws://localhost:*", "ws://127.0.0.1:*"]),
@@ -79,10 +78,10 @@ export function buildContentSecurityPolicy(nonce: string): string {
     "font-src 'self'",
     "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
     isProd
-      ? `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https://accounts.google.com/gsi/client https://app.midtrans.com https://app.sandbox.midtrans.com`
-      : `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'unsafe-eval' https://accounts.google.com/gsi/client https://app.midtrans.com https://app.sandbox.midtrans.com https://va.vercel-scripts.com`,
+      ? `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https://accounts.google.com/gsi/client https://challenges.cloudflare.com https://app.midtrans.com https://app.sandbox.midtrans.com`
+      : `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'unsafe-eval' https://accounts.google.com/gsi/client https://challenges.cloudflare.com https://app.midtrans.com https://app.sandbox.midtrans.com`,
     `connect-src ${connectSources.join(" ")}`,
-    "frame-src 'self' https://accounts.google.com/gsi/ https://app.midtrans.com https://app.sandbox.midtrans.com https://*.midtrans.com",
+    "frame-src 'self' https://accounts.google.com/gsi/ https://challenges.cloudflare.com https://app.midtrans.com https://app.sandbox.midtrans.com https://*.midtrans.com",
     "frame-ancestors 'none'",
     "object-src 'none'",
     "base-uri 'self'",
@@ -351,6 +350,6 @@ export async function proxy(request: NextRequest) {
 
 export const config: ProxyConfig = {
   matcher: [
-    "/((?!_next/static|_next/image|_vercel|favicon\\.ico|site\\.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    "/((?!_next/static|_next/image|favicon\\.ico|site\\.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };

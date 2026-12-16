@@ -16,6 +16,7 @@ import {
   rateLimitExceededResponse,
 } from "@/lib/rate-limit";
 import { assertSameOrigin, buildOriginErrorResponse, clientIpHash } from "@/lib/security";
+import { guardTurnstileRequest } from "@/lib/security/turnstile";
 
 export const dynamic = "force-dynamic";
 
@@ -56,6 +57,7 @@ const feedbackSchema = z
       .max(1000, "Saran dan masukan maksimal 1000 karakter.")
       .nullable()
       .optional(),
+    turnstileToken: z.string().trim().min(1).max(4096).optional(),
   })
   .strict();
 
@@ -125,6 +127,15 @@ export async function POST(req: Request) {
   });
   if (!parsed.ok) {
     return parsed.response;
+  }
+
+  const turnstileError = await guardTurnstileRequest({
+    token: parsed.data.turnstileToken,
+    requestId,
+    timing,
+  });
+  if (turnstileError) {
+    return turnstileError;
   }
 
   const visitorName = parsed.data.visitorName ?? "Pengunjung Anonim";

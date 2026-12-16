@@ -3,7 +3,9 @@
 import { ArrowRight, CheckCircle2, Eye, EyeOff, Info, LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type SyntheticEvent, useEffect, useState } from "react";
+import { TurnstileWidget } from "@/components/security/TurnstileWidget";
 import { Button } from "@/components/ui/Button";
+import { getTurnstileSiteKey } from "@/lib/auth/client-config";
 import {
   isValidReferralCode,
   normalizeReferralCode,
@@ -26,6 +28,7 @@ export interface RegisterFormProps {
   isBusy: boolean;
   onSubmittingChange: (submitting: boolean) => void;
   onError: (message: string | null) => void;
+  cspNonce?: string | null;
 }
 
 export function RegisterForm({
@@ -39,6 +42,7 @@ export function RegisterForm({
   isBusy,
   onSubmittingChange,
   onError,
+  cspNonce = null,
 }: RegisterFormProps) {
   const router = useRouter();
   const [fullName, setFullName] = useState("");
@@ -50,6 +54,9 @@ export function RegisterForm({
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+  const turnstileEnabled = Boolean(getTurnstileSiteKey());
 
   const isControlledReferral = typeof referralCode === "string" && Boolean(onReferralCodeChange);
   const activeReferralCode = isControlledReferral ? referralCode : internalReferralCode;
@@ -108,6 +115,10 @@ export function RegisterForm({
       onError("Konfirmasi kata sandi belum cocok. Periksa kembali.");
       return;
     }
+    if (turnstileEnabled && !captchaToken) {
+      onError("Selesaikan verifikasi keamanan terlebih dahulu.");
+      return;
+    }
 
     onError(null);
     setIsSubmitting(true);
@@ -125,6 +136,7 @@ export function RegisterForm({
         options: {
           data: trimmedName ? { full_name: trimmedName } : undefined,
           emailRedirectTo: `${window.location.origin}/auth/confirm?next=/cv`,
+          ...(captchaToken ? { captchaToken } : {}),
         },
       });
 
@@ -132,6 +144,7 @@ export function RegisterForm({
         onError(formatSupabaseAuthError(error.message, "register"));
         setIsSubmitting(false);
         onSubmittingChange(false);
+        setTurnstileResetKey((prev) => prev + 1);
         return;
       }
 
@@ -146,6 +159,7 @@ export function RegisterForm({
       onError("Terjadi gangguan jaringan saat mendaftar. Silakan coba lagi.");
       setIsSubmitting(false);
       onSubmittingChange(false);
+      setTurnstileResetKey((prev) => prev + 1);
     }
   }
 
@@ -311,6 +325,12 @@ export function RegisterForm({
           &amp; Pencarian Pintar. Katalog &amp; pelacak lamaran tetap gratis 100%.
         </span>
       </div>
+
+      <TurnstileWidget
+        cspNonce={cspNonce}
+        resetKey={turnstileResetKey}
+        onTokenChange={setCaptchaToken}
+      />
 
       <Button
         type="submit"

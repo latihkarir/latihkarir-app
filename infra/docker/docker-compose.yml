@@ -1,0 +1,585 @@
+name: lamarin-oci-arm
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+networks:
+  prod_net:
+    driver: bridge
+  staging_net:
+    driver: bridge
+  edge_net:
+    driver: bridge
+
+volumes:
+  prod_db_data:
+  prod_db_config:
+  prod_redis_data:
+  staging_db_data:
+  staging_db_config:
+  staging_redis_data:
+  caddy_data:
+  caddy_config:
+
+services:
+  # ============================================================================
+  # PRODUCTION STACK (Isolated in prod_net)
+  # ============================================================================
+  prod-db:
+    image: supabase/postgres:17.6.1.136
+    restart: unless-stopped
+    logging: *default-logging
+    networks:
+      prod_net:
+        aliases: [db]
+    ports:
+      - "${TAILSCALE_IP:-127.0.0.1}:5432:5432"
+    environment:
+      POSTGRES_HOST: /var/run/postgresql
+      POSTGRES_PORT: 5432
+      PGPORT: 5432
+      POSTGRES_PASSWORD: ${PROD_POSTGRES_PASSWORD}
+      PGPASSWORD: ${PROD_POSTGRES_PASSWORD}
+      POSTGRES_DB: postgres
+      PGDATABASE: postgres
+      JWT_EXP: 3600
+    volumes:
+      - ./init/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro
+      - ./init/jwt.sql:/docker-entrypoint-initdb.d/init-scripts/99-jwt.sql:ro
+      - prod_db_data:/var/lib/postgresql/data
+      - prod_db_config:/etc/postgresql-custom
+    command:
+      - postgres
+      - -c
+      - config_file=/etc/postgresql/postgresql.conf
+      - -c
+      - log_min_messages=fatal
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  prod-auth:
+    image: supabase/gotrue:v2.199.0
+    restart: unless-stopped
+    logging: *default-logging
+    networks:
+      prod_net:
+        aliases: [auth]
+    depends_on:
+      prod-db:
+        condition: service_healthy
+    environment:
+      GOTRUE_API_HOST: "0.0.0.0"
+      GOTRUE_API_PORT: "9999"
+      API_EXTERNAL_URL: ${PROD_SUPABASE_URL}
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${PROD_POSTGRES_PASSWORD}@prod-db:5432/postgres
+      GOTRUE_DB_MAX_POOL_SIZE: "10"
+      GOTRUE_DB_MAX_IDLE_POOL_SIZE: "10"
+      GOTRUE_SITE_URL: ${PROD_APP_URL}
+      GOTRUE_URI_ALLOW_LIST: ${PROD_APP_URL}/**
+      GOTRUE_DISABLE_SIGNUP: "false"
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_EXP: "3600"
+      GOTRUE_JWT_SECRET: ${PROD_JWT_SECRET}
+      GOTRUE_JWT_ISSUER: ${PROD_SUPABASE_URL}/auth/v1
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_MAILER_AUTOCONFIRM: "false"
+      GOTRUE_SMTP_MAX_FREQUENCY: "60s"
+      GOTRUE_RATE_LIMIT_EMAIL_SENT: "10"
+      GOTRUE_SMTP_ADMIN_EMAIL: ${SMTP_ADMIN_EMAIL}
+      GOTRUE_SMTP_HOST: ${SMTP_HOST}
+      GOTRUE_SMTP_PORT: ${SMTP_PORT:-587}
+      GOTRUE_SMTP_USER: ${SMTP_USER}
+      GOTRUE_SMTP_PASS: ${SMTP_PASS}
+      GOTRUE_SMTP_SENDER_NAME: ${SMTP_SENDER_NAME:-LamarIn}
+      GOTRUE_MAILER_URLPATHS_INVITE: /auth/confirm
+      GOTRUE_MAILER_URLPATHS_CONFIRMATION: /auth/confirm
+      GOTRUE_MAILER_URLPATHS_RECOVERY: /auth/confirm
+      GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE: /auth/confirm
+      GOTRUE_EXTERNAL_GOOGLE_ENABLED: ${GOOGLE_OAUTH_ENABLED:-true}
+      GOTRUE_EXTERNAL_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      GOTRUE_EXTERNAL_GOOGLE_SECRET: ${GOOGLE_CLIENT_SECRET}
+      GOTRUE_EXTERNAL_GOOGLE_REDIRECT_URI: ${PROD_SUPABASE_URL}/auth/v1/callback
+      GOTRUE_SECURITY_CAPTCHA_ENABLED: ${PROD_TURNSTILE_ENABLED:-true}
+      GOTRUE_SECURITY_CAPTCHA_PROVIDER: turnstile
+      GOTRUE_SECURITY_CAPTCHA_SECRET: ${PROD_TURNSTILE_SECRET_KEY}
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:9999/health"]
+      timeout: 5s
+      interval: 10s
+      retries: 3
+
+  prod-storage:
+    image: supabase/storage-api:v1.98.7
+    restart: unless-stopped
+    logging: *default-logging
+    networks:
+      prod_net:
+        aliases: [storage]
+    depends_on:
+      prod-db:
+        condition: service_healthy
+    environment:
+      ANON_KEY: ${PROD_ANON_KEY}
+      SERVICE_KEY: ${PROD_SERVICE_ROLE_KEY}
+      AUTH_JWT_SECRET: ${PROD_JWT_SECRET}
+      DATABASE_URL: postgres://supabase_storage_admin:${PROD_POSTGRES_PASSWORD}@prod-db:5432/postgres
+      STORAGE_PUBLIC_URL: ${PROD_SUPABASE_URL}
+      REQUEST_ALLOW_X_FORWARDED_PATH: "true"
+      FILE_SIZE_LIMIT: "10485760"
+      UPLOAD_SIGNED_URL_EXPIRATION_TIME: "7200"
+      STORAGE_BACKEND: s3
+      GLOBAL_S3_BUCKET: lamarin-prod-files
+      GLOBAL_S3_ENDPOINT: ${OCI_S3_ENDPOINT}
+      GLOBAL_S3_FORCE_PATH_STYLE: "true"
+      AWS_ACCESS_KEY_ID: ${OCI_S3_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${OCI_S3_SECRET_KEY}
+      TENANT_ID: lamarin-prod
+      REGION: ${OCI_REGION:-ap-singapore-1}
+      ENABLE_IMAGE_TRANSFORMATION: "false"
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:5000/status"]
+      timeout: 5s
+      interval: 10s
+      retries: 3
+      start_period: 10s
+
+  prod-kong:
+    image: kong/kong:3.9.5
+    restart: unless-stopped
+    logging: *default-logging
+    networks:
+      - prod_net
+      - edge_net
+    depends_on:
+      prod-auth:
+        condition: service_healthy
+      prod-storage:
+        condition: service_healthy
+    volumes:
+      - ./volumes/kong-minimal.yml:/home/kong/temp.yml:ro
+      - ./volumes/kong-entrypoint.sh:/home/kong/kong-entrypoint.sh:ro
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /usr/local/kong/kong.yml
+      KONG_ROUTER_FLAVOR: expressions
+      KONG_DNS_ORDER: LAST,A,CNAME
+      KONG_PLUGINS: request-transformer,cors,key-auth,acl,post-function
+      KONG_NGINX_PROXY_PROXY_BUFFER_SIZE: 160k
+      KONG_NGINX_PROXY_PROXY_BUFFERS: 64 160k
+      KONG_PROXY_ACCESS_LOG: /dev/stdout combined
+      SUPABASE_ANON_KEY: ${PROD_ANON_KEY}
+      SUPABASE_SERVICE_KEY: ${PROD_SERVICE_ROLE_KEY}
+    entrypoint: ["/bin/sh", "/home/kong/kong-entrypoint.sh"]
+    healthcheck:
+      test: ["CMD", "kong", "health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  prod-meta:
+    image: supabase/postgres-meta:v0.100.1
+    restart: unless-stopped
+    init: true
+    logging: *default-logging
+    networks:
+      prod_net:
+        aliases: [meta]
+    depends_on:
+      prod-db:
+        condition: service_healthy
+    environment:
+      PG_META_PORT: "8080"
+      PG_META_DB_HOST: prod-db
+      PG_META_DB_PORT: "5432"
+      PG_META_DB_NAME: postgres
+      PG_META_DB_USER: supabase_admin
+      PG_META_DB_PASSWORD: ${PROD_POSTGRES_PASSWORD}
+      CRYPTO_KEY: ${PROD_PG_META_CRYPTO_KEY}
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:8080/health').then((r) => process.exit(r.status === 200 ? 0 : 1))",
+        ]
+      timeout: 5s
+      interval: 10s
+      retries: 3
+
+  prod-studio:
+    image: supabase/studio:2026.11.30-sha-2135b29
+    restart: unless-stopped
+    init: true
+    logging: *default-logging
+    networks:
+      - prod_net
+    # Bound ONLY to Tailscale/loopback — never routed through Cloudflare Tunnel.
+    ports:
+      - "${TAILSCALE_IP:-127.0.0.1}:54323:3000"
+    depends_on:
+      prod-meta:
+        condition: service_healthy
+    environment:
+      HOSTNAME: "0.0.0.0"
+      STUDIO_PG_META_URL: http://prod-meta:8080
+      POSTGRES_PORT: "5432"
+      POSTGRES_HOST: prod-db
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD: ${PROD_POSTGRES_PASSWORD}
+      POSTGRES_USER_READ_WRITE: postgres
+      PG_META_CRYPTO_KEY: ${PROD_PG_META_CRYPTO_KEY}
+      DEFAULT_ORGANIZATION_NAME: LamarIn
+      DEFAULT_PROJECT_NAME: LamarIn Production
+      SUPABASE_URL: http://prod-kong:8000
+      SUPABASE_PUBLIC_URL: ${PROD_SUPABASE_URL}
+      SUPABASE_ANON_KEY: ${PROD_ANON_KEY}
+      SUPABASE_SERVICE_KEY: ${PROD_SERVICE_ROLE_KEY}
+      AUTH_JWT_SECRET: ${PROD_JWT_SECRET}
+      ENABLED_FEATURES_LOGS_ALL: "false"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:3000/api/platform/profile').then((r) => process.exit(r.status === 200 ? 0 : 1))",
+        ]
+      timeout: 10s
+      interval: 10s
+      retries: 3
+      start_period: 20s
+
+  prod-redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    logging: *default-logging
+    networks:
+      - prod_net
+    command:
+      [
+        "redis-server",
+        "--appendonly",
+        "yes",
+        "--maxmemory",
+        "128mb",
+        "--maxmemory-policy",
+        "allkeys-lru",
+      ]
+    volumes:
+      - prod_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  prod-web:
+    image: ${LAMARIN_WEB_IMAGE}:${PROD_IMAGE_TAG}
+    restart: unless-stopped
+    logging: *default-logging
+    networks:
+      - prod_net
+      - edge_net
+    depends_on:
+      prod-db:
+        condition: service_healthy
+      prod-redis:
+        condition: service_healthy
+      prod-kong:
+        condition: service_healthy
+    mem_limit: 2g
+    cpus: 1.25
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+      TRUST_PROXY_HEADERS: "true"
+      TRUSTED_PROXY_IP_HEADER: cf-connecting-ip
+      PGSSLMODE: disable
+      DATABASE_URL: postgres://postgres:${PROD_POSTGRES_PASSWORD}@prod-db:5432/postgres?sslmode=disable
+      DIRECT_URL: postgres://postgres:${PROD_POSTGRES_PASSWORD}@prod-db:5432/postgres?sslmode=disable
+      REDIS_URL: redis://prod-redis:6379
+      NEXT_PUBLIC_APP_URL: ${PROD_APP_URL}
+      NEXT_PUBLIC_SUPABASE_URL: ${PROD_SUPABASE_URL}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${PROD_ANON_KEY}
+      NEXT_PUBLIC_GOOGLE_LOGIN_ENABLED: ${GOOGLE_OAUTH_ENABLED:-true}
+      NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${PROD_TURNSTILE_SITE_KEY}
+      TURNSTILE_SECRET_KEY: ${PROD_TURNSTILE_SECRET_KEY}
+      SUPABASE_SERVICE_ROLE_KEY: ${PROD_SERVICE_ROLE_KEY}
+      SUPABASE_JWKS_JSON: ${PROD_SUPABASE_JWKS_JSON}
+      RATE_LIMIT_SALT: ${PROD_RATE_LIMIT_SALT}
+      REVALIDATE_WEBHOOK_SECRET: ${PROD_REVALIDATE_SECRET}
+      GEMINI_API_KEY: ${PROD_GEMINI_API_KEY}
+      MIDTRANS_IS_PRODUCTION: ${PROD_MIDTRANS_IS_PRODUCTION:-true}
+      MIDTRANS_SERVER_KEY: ${PROD_MIDTRANS_SERVER_KEY}
+      MIDTRANS_SIGNATURE_SECRET_KEY: ${PROD_MIDTRANS_SIGNATURE_SECRET_KEY}
+      NEXT_PUBLIC_MIDTRANS_CLIENT_KEY: ${PROD_MIDTRANS_CLIENT_KEY}
+      NEXT_PUBLIC_YOUTUBE_INTRO_URL: ${PROD_YOUTUBE_INTRO_URL}
+      GITHUB_DISPATCH_TOKEN: ${PROD_GITHUB_DISPATCH_TOKEN}
+      GITHUB_REPO_OWNER: ${GITHUB_REPO_OWNER}
+      GITHUB_REPO_NAME: ${GITHUB_REPO_NAME:-lamarin}
+      TELEGRAM_ALERT_BOT_TOKEN: ${PROD_TELEGRAM_ALERT_BOT_TOKEN}
+      TELEGRAM_ALERT_CHAT_ID: ${PROD_TELEGRAM_ALERT_CHAT_ID}
+      TELEGRAM_ALERT_THREAD_ID: ${PROD_TELEGRAM_ALERT_THREAD_ID}
+
+  # ============================================================================
+  # STAGING STACK (Strictly isolated in staging_net + mem/cpu caps)
+  # ============================================================================
+  staging-db:
+    image: supabase/postgres:17.6.1.136
+    restart: unless-stopped
+    logging: *default-logging
+    networks:
+      staging_net:
+        aliases: [db]
+    ports:
+      - "${TAILSCALE_IP:-127.0.0.1}:54332:5432"
+    environment:
+      POSTGRES_HOST: /var/run/postgresql
+      POSTGRES_PORT: 5432
+      PGPORT: 5432
+      POSTGRES_PASSWORD: ${STAGING_POSTGRES_PASSWORD}
+      PGPASSWORD: ${STAGING_POSTGRES_PASSWORD}
+      POSTGRES_DB: postgres
+      PGDATABASE: postgres
+      JWT_EXP: 3600
+    volumes:
+      - ./init/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro
+      - ./init/jwt.sql:/docker-entrypoint-initdb.d/init-scripts/99-jwt.sql:ro
+      - staging_db_data:/var/lib/postgresql/data
+      - staging_db_config:/etc/postgresql-custom
+    command:
+      - postgres
+      - -c
+      - config_file=/etc/postgresql/postgresql.conf
+      - -c
+      - log_min_messages=fatal
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  staging-auth:
+    image: supabase/gotrue:v2.199.0
+    restart: unless-stopped
+    logging: *default-logging
+    networks:
+      staging_net:
+        aliases: [auth]
+    depends_on:
+      staging-db:
+        condition: service_healthy
+    environment:
+      GOTRUE_API_HOST: "0.0.0.0"
+      GOTRUE_API_PORT: "9999"
+      API_EXTERNAL_URL: ${STAGING_SUPABASE_URL}
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${STAGING_POSTGRES_PASSWORD}@staging-db:5432/postgres
+      GOTRUE_DB_MAX_POOL_SIZE: "5"
+      GOTRUE_DB_MAX_IDLE_POOL_SIZE: "5"
+      GOTRUE_SITE_URL: ${STAGING_APP_URL}
+      GOTRUE_URI_ALLOW_LIST: ${STAGING_APP_URL}/**
+      GOTRUE_DISABLE_SIGNUP: "false"
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_EXP: "3600"
+      GOTRUE_JWT_SECRET: ${STAGING_JWT_SECRET}
+      GOTRUE_JWT_ISSUER: ${STAGING_SUPABASE_URL}/auth/v1
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_MAILER_AUTOCONFIRM: "false"
+      GOTRUE_SMTP_ADMIN_EMAIL: ${SMTP_ADMIN_EMAIL}
+      GOTRUE_SMTP_HOST: ${SMTP_HOST}
+      GOTRUE_SMTP_PORT: ${SMTP_PORT:-587}
+      GOTRUE_SMTP_USER: ${SMTP_USER}
+      GOTRUE_SMTP_PASS: ${SMTP_PASS}
+      GOTRUE_SMTP_SENDER_NAME: "LamarIn Staging"
+      GOTRUE_MAILER_URLPATHS_INVITE: /auth/confirm
+      GOTRUE_MAILER_URLPATHS_CONFIRMATION: /auth/confirm
+      GOTRUE_MAILER_URLPATHS_RECOVERY: /auth/confirm
+      GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE: /auth/confirm
+      GOTRUE_EXTERNAL_GOOGLE_ENABLED: ${GOOGLE_OAUTH_ENABLED:-true}
+      GOTRUE_EXTERNAL_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      GOTRUE_EXTERNAL_GOOGLE_SECRET: ${GOOGLE_CLIENT_SECRET}
+      GOTRUE_EXTERNAL_GOOGLE_REDIRECT_URI: ${STAGING_SUPABASE_URL}/auth/v1/callback
+      # Staging leaves Turnstile disabled so vibecoding and Playwright E2E remain unblocked.
+      GOTRUE_SECURITY_CAPTCHA_ENABLED: "false"
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:9999/health"]
+      timeout: 5s
+      interval: 10s
+      retries: 3
+
+  staging-storage:
+    image: supabase/storage-api:v1.98.7
+    restart: unless-stopped
+    logging: *default-logging
+    networks:
+      staging_net:
+        aliases: [storage]
+    depends_on:
+      staging-db:
+        condition: service_healthy
+    environment:
+      ANON_KEY: ${STAGING_ANON_KEY}
+      SERVICE_KEY: ${STAGING_SERVICE_ROLE_KEY}
+      AUTH_JWT_SECRET: ${STAGING_JWT_SECRET}
+      DATABASE_URL: postgres://supabase_storage_admin:${STAGING_POSTGRES_PASSWORD}@staging-db:5432/postgres
+      STORAGE_PUBLIC_URL: ${STAGING_SUPABASE_URL}
+      REQUEST_ALLOW_X_FORWARDED_PATH: "true"
+      FILE_SIZE_LIMIT: "10485760"
+      UPLOAD_SIGNED_URL_EXPIRATION_TIME: "7200"
+      STORAGE_BACKEND: s3
+      GLOBAL_S3_BUCKET: lamarin-staging-files
+      GLOBAL_S3_ENDPOINT: ${OCI_S3_ENDPOINT}
+      GLOBAL_S3_FORCE_PATH_STYLE: "true"
+      AWS_ACCESS_KEY_ID: ${OCI_S3_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${OCI_S3_SECRET_KEY}
+      TENANT_ID: lamarin-staging
+      REGION: ${OCI_REGION:-ap-singapore-1}
+      ENABLE_IMAGE_TRANSFORMATION: "false"
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:5000/status"]
+      timeout: 5s
+      interval: 10s
+      retries: 3
+      start_period: 10s
+
+  staging-kong:
+    image: kong/kong:3.9.5
+    restart: unless-stopped
+    logging: *default-logging
+    networks:
+      - staging_net
+      - edge_net
+    depends_on:
+      staging-auth:
+        condition: service_healthy
+      staging-storage:
+        condition: service_healthy
+    volumes:
+      - ./volumes/kong-minimal.yml:/home/kong/temp.yml:ro
+      - ./volumes/kong-entrypoint.sh:/home/kong/kong-entrypoint.sh:ro
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /usr/local/kong/kong.yml
+      KONG_ROUTER_FLAVOR: expressions
+      KONG_DNS_ORDER: LAST,A,CNAME
+      KONG_PLUGINS: request-transformer,cors,key-auth,acl,post-function
+      KONG_NGINX_PROXY_PROXY_BUFFER_SIZE: 160k
+      KONG_NGINX_PROXY_PROXY_BUFFERS: 64 160k
+      KONG_PROXY_ACCESS_LOG: /dev/stdout combined
+      SUPABASE_ANON_KEY: ${STAGING_ANON_KEY}
+      SUPABASE_SERVICE_KEY: ${STAGING_SERVICE_ROLE_KEY}
+    entrypoint: ["/bin/sh", "/home/kong/kong-entrypoint.sh"]
+    healthcheck:
+      test: ["CMD", "kong", "health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  staging-redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    logging: *default-logging
+    networks:
+      - staging_net
+    command: ["redis-server", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
+    volumes:
+      - staging_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  staging-web:
+    image: ${LAMARIN_WEB_IMAGE}:${STAGING_IMAGE_TAG}
+    restart: unless-stopped
+    logging: *default-logging
+    networks:
+      - staging_net
+      - edge_net
+    depends_on:
+      staging-db:
+        condition: service_healthy
+      staging-redis:
+        condition: service_healthy
+      staging-kong:
+        condition: service_healthy
+    mem_limit: 2g
+    cpus: 0.5
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+      TRUST_PROXY_HEADERS: "true"
+      TRUSTED_PROXY_IP_HEADER: cf-connecting-ip
+      PGSSLMODE: disable
+      DATABASE_URL: postgres://postgres:${STAGING_POSTGRES_PASSWORD}@staging-db:5432/postgres?sslmode=disable
+      DIRECT_URL: postgres://postgres:${STAGING_POSTGRES_PASSWORD}@staging-db:5432/postgres?sslmode=disable
+      REDIS_URL: redis://staging-redis:6379
+      NEXT_PUBLIC_APP_URL: ${STAGING_APP_URL}
+      NEXT_PUBLIC_SUPABASE_URL: ${STAGING_SUPABASE_URL}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${STAGING_ANON_KEY}
+      NEXT_PUBLIC_GOOGLE_LOGIN_ENABLED: ${GOOGLE_OAUTH_ENABLED:-true}
+      NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: ""
+      TURNSTILE_SECRET_KEY: ""
+      SUPABASE_SERVICE_ROLE_KEY: ${STAGING_SERVICE_ROLE_KEY}
+      SUPABASE_JWKS_JSON: ${STAGING_SUPABASE_JWKS_JSON}
+      RATE_LIMIT_SALT: ${STAGING_RATE_LIMIT_SALT}
+      REVALIDATE_WEBHOOK_SECRET: ${STAGING_REVALIDATE_SECRET}
+      GEMINI_API_KEY: ${STAGING_GEMINI_API_KEY}
+      MIDTRANS_IS_PRODUCTION: ${STAGING_MIDTRANS_IS_PRODUCTION:-false}
+      MIDTRANS_SERVER_KEY: ${STAGING_MIDTRANS_SERVER_KEY}
+      MIDTRANS_SIGNATURE_SECRET_KEY: ${STAGING_MIDTRANS_SIGNATURE_SECRET_KEY}
+      NEXT_PUBLIC_MIDTRANS_CLIENT_KEY: ${STAGING_MIDTRANS_CLIENT_KEY}
+      NEXT_PUBLIC_YOUTUBE_INTRO_URL: ${STAGING_YOUTUBE_INTRO_URL}
+      TELEGRAM_ALERT_BOT_TOKEN: ${STAGING_TELEGRAM_ALERT_BOT_TOKEN}
+      TELEGRAM_ALERT_CHAT_ID: ${STAGING_TELEGRAM_ALERT_CHAT_ID}
+      TELEGRAM_ALERT_THREAD_ID: ${STAGING_TELEGRAM_ALERT_THREAD_ID}
+
+  # ============================================================================
+  # SHARED EDGE PROXY & ENCRYPTED CLOUDFLARE TUNNEL
+  # ============================================================================
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    logging: *default-logging
+    networks:
+      - edge_net
+    ports:
+      # Loopback only: Cloudflare Tunnel connects locally without opening public ports 80/443.
+      - "127.0.0.1:80:80"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - prod-web
+      - prod-kong
+      - staging-web
+      - staging-kong
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    logging: *default-logging
+    # Shares loopback with Caddy so Terraform tunnel ingress http://127.0.0.1:80 works verbatim.
+    network_mode: host
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      - caddy

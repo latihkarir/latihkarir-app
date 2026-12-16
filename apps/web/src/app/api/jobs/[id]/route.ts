@@ -7,8 +7,21 @@ import { clientIpHash, hasSupabaseAuthCookie } from "@/lib/security";
 export const dynamic = "force-dynamic";
 
 const USER_JOB_DETAIL_RATE_LIMIT = 120;
-const GUEST_JOB_DETAIL_RATE_LIMIT = 300;
+const GUEST_JOB_DETAIL_RATE_LIMIT = 45;
 const JOB_DETAIL_RATE_WINDOW_SECONDS = 60;
+
+function projectPublicJobDetail(detail: NonNullable<Awaited<ReturnType<typeof getJobDetailById>>>) {
+  const {
+    externalId: _externalId,
+    requirementsJson: _requirementsJson,
+    scrapedAt: _scrapedAt,
+    createdAt: _createdAt,
+    updatedAt: _updatedAt,
+    expiresAt: _expiresAt,
+    ...publicFields
+  } = detail;
+  return publicFields;
+}
 
 export async function GET(req: Request, context: { params: Promise<{ id: string }> }) {
   const requestId = generateRequestId();
@@ -90,7 +103,7 @@ export async function GET(req: Request, context: { params: Promise<{ id: string 
         ? "private, no-store"
         : "public, s-maxage=60, stale-while-revalidate=300";
 
-    return apiSuccess(detail, {
+    return apiSuccess(projectPublicJobDetail(detail), {
       requestId,
       timing,
       headers: {

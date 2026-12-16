@@ -14,6 +14,23 @@ export function getGoogleClientId(): string | null {
   return clientId && clientId.length > 0 ? clientId : null;
 }
 
+export function getTurnstileSiteKey(): string | null {
+  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim();
+  return siteKey && siteKey.length > 0 ? siteKey : null;
+}
+
+export function resolveDocumentScriptNonce(fallbackNonce?: string | null): string | null {
+  if (typeof document !== "undefined") {
+    const existingWithNonce = document.querySelector<HTMLScriptElement>("script[nonce]");
+    const domNonce = existingWithNonce?.nonce || existingWithNonce?.getAttribute("nonce");
+    if (domNonce && domNonce.trim().length > 0) {
+      return domNonce.trim();
+    }
+  }
+  const cleanFallback = fallbackNonce?.trim();
+  return cleanFallback && cleanFallback.length > 0 ? cleanFallback : null;
+}
+
 export function resolvePublicAppOrigin(): string {
   const configured = process.env.NEXT_PUBLIC_APP_URL?.trim();
   if (configured) {
@@ -29,5 +46,5 @@ export function resolvePublicAppOrigin(): string {
   if (typeof window !== "undefined" && window.location?.origin) {
     return window.location.origin;
   }
-  return "https://lamarin-drab.vercel.app";
+  return "https://lamarin.zidworks.my.id";
 }

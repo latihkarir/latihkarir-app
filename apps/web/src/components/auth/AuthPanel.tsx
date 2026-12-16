@@ -375,6 +375,7 @@ export function AuthPanel({
               isBusy={isBusy}
               onSubmittingChange={setIsSubmitting}
               onError={setErrorMessage}
+              cspNonce={cspNonce}
             />
           ) : (
             <RegisterForm
@@ -388,6 +389,7 @@ export function AuthPanel({
               isBusy={isBusy}
               onSubmittingChange={setIsSubmitting}
               onError={setErrorMessage}
+              cspNonce={cspNonce}
             />
           )}
 

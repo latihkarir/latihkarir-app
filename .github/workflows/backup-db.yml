@@ -102,6 +102,15 @@ jobs:
         if: github.event_name == 'workflow_dispatch' || steps.backup_gate.outputs.should_run == 'true'
         run: pnpm install --frozen-lockfile
 
+      - name: Connect Tailscale private network (when OCI DB is behind Tailscale)
+        if: ${{ (github.event_name == 'workflow_dispatch' || steps.backup_gate.outputs.should_run == 'true') && secrets.TAILSCALE_OAUTH_CLIENT_ID != '' && secrets.TAILSCALE_OAUTH_SECRET != '' }}
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ secrets.TAILSCALE_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TAILSCALE_OAUTH_SECRET }}
+          tags: tag:ci
+          timeout: 2m
+
       - name: Run encrypted DB backup & deliver to Telegram
         if: github.event_name == 'workflow_dispatch' || steps.backup_gate.outputs.should_run == 'true'
         env:

@@ -1,0 +1,306 @@
+name: Build & Deploy LamarIn (ARM64)
+
+on:
+  push:
+    branches: [staging]
+    paths-ignore:
+      - "docs/**"
+      - "*.md"
+      - "infra/terraform/**"
+  workflow_call:
+    inputs:
+      environment:
+        description: "Target GitHub Environment (staging or production)"
+        required: true
+        type: string
+      image_tag:
+        description: "Immutable image tag to build & deploy (e.g., v0.1.0)"
+        required: true
+        type: string
+    secrets: inherit
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target environment"
+        required: true
+        default: staging
+        type: choice
+        options:
+          - staging
+          - production
+      rollback_tag:
+        description: "Optional immutable tag to rollback immediately (skips build & db:migrate)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: deploy-${{ inputs.environment || (github.ref == 'refs/heads/staging' && 'staging' || 'production') }}
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref == 'refs/heads/staging' }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 25
+    environment: ${{ inputs.environment || 'staging' }}
+    steps:
+      - name: Resolve deployment target & tags
+        id: meta
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_ENV: ${{ inputs.environment }}
+          INPUT_IMAGE_TAG: ${{ inputs.image_tag }}
+          INPUT_ROLLBACK_TAG: ${{ inputs.rollback_tag }}
+          REPO_OWNER: ${{ github.repository_owner }}
+          SHA: ${{ github.sha }}
+        run: |
+          TARGET_ENV="${INPUT_ENV:-staging}"
+          if [ "$TARGET_ENV" != "production" ] && [ "$TARGET_ENV" != "staging" ]; then
+            echo "Invalid target environment: $TARGET_ENV"
+            exit 1
+          fi
+
+          LOWER_OWNER="$(printf '%s' "$REPO_OWNER" | tr '[:upper:]' '[:lower:]')"
+          IMAGE_REPO="ghcr.io/${LOWER_OWNER}/lamarin-web"
+          SHORT_SHA="$(printf '%s' "$SHA" | cut -c1-7)"
+
+          ROLLBACK_VAL="$(printf '%s' "${INPUT_ROLLBACK_TAG:-}" | tr -d '[:space:]')"
+          if [ -n "$ROLLBACK_VAL" ]; then
+            if ! printf '%s' "$ROLLBACK_VAL" | grep -Eq '^[A-Za-z0-9._-]+$' || [ "$ROLLBACK_VAL" = "latest" ]; then
+              echo "Invalid rollback_tag: must be a concrete immutable tag"
+              exit 1
+            fi
+            IS_ROLLBACK="true"
+            IMAGE_TAG="$ROLLBACK_VAL"
+          else
+            IS_ROLLBACK="false"
+            if [ -n "${INPUT_IMAGE_TAG:-}" ]; then
+              IMAGE_TAG="$INPUT_IMAGE_TAG"
+            else
+              IMAGE_TAG="staging-${SHORT_SHA}"
+            fi
+          fi
+
+          if [ "$IMAGE_TAG" = "latest" ] || [ "$IMAGE_TAG" = "prod-latest" ] || [ "$IMAGE_TAG" = "staging-latest" ]; then
+            echo "Refusing to deploy mutable :latest alias tag ($IMAGE_TAG)"
+            exit 1
+          fi
+
+          if [ "$TARGET_ENV" = "production" ]; then
+            ALIAS_TAG="prod-latest"
+            SERVICE_NAME="prod-web"
+            ENV_PREFIX="PROD"
+          else
+            ALIAS_TAG="staging-latest"
+            SERVICE_NAME="staging-web"
+            ENV_PREFIX="STAGING"
+          fi
+
+          {
+            echo "environment=${TARGET_ENV}"
+            echo "is_rollback=${IS_ROLLBACK}"
+            echo "image_repo=${IMAGE_REPO}"
+            echo "image_tag=${IMAGE_TAG}"
+            echo "alias_tag=${ALIAS_TAG}"
+            echo "service_name=${SERVICE_NAME}"
+            echo "env_prefix=${ENV_PREFIX}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Checkout repository
+        if: steps.meta.outputs.is_rollback == 'false'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup pnpm
+        if: steps.meta.outputs.is_rollback == 'false'
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+
+      - name: Setup Node.js
+        if: steps.meta.outputs.is_rollback == 'false'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        if: steps.meta.outputs.is_rollback == 'false'
+        run: pnpm install --frozen-lockfile
+
+      - name: Quality Gate (Typecheck, Lint, Tests, Secret Audit)
+        if: steps.meta.outputs.is_rollback == 'false'
+        run: |
+          pnpm typecheck
+          pnpm lint
+          pnpm test
+          if grep -rnE "NEXT_PUBLIC_[A-Z0-9_]*(SECRET|SERVICE_ROLE|GEMINI|DATABASE|DIRECT_URL|PASSWORD|DISPATCH|SALT|WEBHOOK|TOKEN|AUTH|PRIVATE)" apps packages .env.example; then
+            echo "ERROR: Forbidden secret prefixed with NEXT_PUBLIC_ detected!"
+            exit 1
+          fi
+
+      - name: Setup Docker Buildx
+        if: steps.meta.outputs.is_rollback == 'false'
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to GitHub Container Registry
+        if: steps.meta.outputs.is_rollback == 'false'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build & Push native ARM64 web image
+        if: steps.meta.outputs.is_rollback == 'false'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          platforms: linux/arm64
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.image_repo }}:${{ steps.meta.outputs.image_tag }}
+            ${{ steps.meta.outputs.image_repo }}:${{ steps.meta.outputs.alias_tag }}
+          cache-from: type=gha,scope=${{ steps.meta.outputs.environment }}-arm64
+          cache-to: type=gha,scope=${{ steps.meta.outputs.environment }}-arm64,mode=max
+          build-args: |
+            NEXT_PUBLIC_APP_URL=${{ vars.NEXT_PUBLIC_APP_URL }}
+            NEXT_PUBLIC_SUPABASE_URL=${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+            NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+            NEXT_PUBLIC_GOOGLE_LOGIN_ENABLED=${{ vars.NEXT_PUBLIC_GOOGLE_LOGIN_ENABLED }}
+            NEXT_PUBLIC_GOOGLE_CLIENT_ID=${{ vars.NEXT_PUBLIC_GOOGLE_CLIENT_ID }}
+            NEXT_PUBLIC_MIDTRANS_CLIENT_KEY=${{ vars.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY }}
+            NEXT_PUBLIC_YOUTUBE_INTRO_URL=${{ vars.NEXT_PUBLIC_YOUTUBE_INTRO_URL }}
+            NEXT_PUBLIC_TURNSTILE_SITE_KEY=${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
+
+      - name: Connect Tailscale private network
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ secrets.TAILSCALE_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TAILSCALE_OAUTH_SECRET }}
+          tags: tag:ci
+          timeout: 2m
+
+      - name: Run Drizzle database migrations
+        if: steps.meta.outputs.is_rollback == 'false'
+        env:
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
+          DATABASE_URL: ${{ secrets.DIRECT_URL }}
+          PG_SSL_CA_CERT: ${{ secrets.PG_SSL_CA_CERT }}
+        run: pnpm db:migrate
+
+      - name: Deploy container & verify /api/health (with auto-rollback)
+        id: vm_deploy
+        env:
+          VM_SSH_PRIVATE_KEY: ${{ secrets.VM_SSH_PRIVATE_KEY }}
+          VM_SSH_USER: ${{ secrets.VM_SSH_USER }}
+          VM_TAILSCALE_HOST: ${{ secrets.VM_TAILSCALE_HOST }}
+          DEPLOY_DIR: ${{ vars.DEPLOY_COMPOSE_DIR || '/data/lamarin/infra/docker' }}
+          IMAGE_REPO: ${{ steps.meta.outputs.image_repo }}
+          TARGET_TAG: ${{ steps.meta.outputs.image_tag }}
+          SERVICE_NAME: ${{ steps.meta.outputs.service_name }}
+          ENV_PREFIX: ${{ steps.meta.outputs.env_prefix }}
+          APP_URL: ${{ vars.NEXT_PUBLIC_APP_URL }}
+          GHCR_READ_TOKEN: ${{ secrets.GHCR_READ_TOKEN || secrets.GITHUB_TOKEN }}
+          GHCR_ACTOR: ${{ github.actor }}
+        run: |
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$VM_SSH_PRIVATE_KEY" > "$HOME/.ssh/deploy_key"
+          chmod 600 "$HOME/.ssh/deploy_key"
+          APP_HOST="$(node -e 'console.log(new URL(process.env.APP_URL).host)')"
+
+          ssh -i "$HOME/.ssh/deploy_key" \
+              -o StrictHostKeyChecking=accept-new \
+              -o ConnectTimeout=20 \
+              "${VM_SSH_USER}@${VM_TAILSCALE_HOST}" \
+              bash -s -- "$DEPLOY_DIR" "$IMAGE_REPO" "$TARGET_TAG" "$SERVICE_NAME" "$ENV_PREFIX" "$APP_HOST" "$GHCR_ACTOR" "$GHCR_READ_TOKEN" <<'REMOTE_EOF'
+          set -euo pipefail
+          DEPLOY_DIR="$1"
+          IMAGE_REPO="$2"
+          TARGET_TAG="$3"
+          SERVICE_NAME="$4"
+          ENV_PREFIX="$5"
+          APP_HOST="$6"
+          GHCR_ACTOR="$7"
+          GHCR_READ_TOKEN="$8"
+
+          cd "$DEPLOY_DIR"
+          printf '%s' "$GHCR_READ_TOKEN" | docker login ghcr.io -u "$GHCR_ACTOR" --password-stdin >/dev/null
+
+          TAG_VAR="${ENV_PREFIX}_IMAGE_TAG"
+          PREV_TAG="$(grep -E "^${TAG_VAR}=" .env | head -n1 | cut -d= -f2- || true)"
+
+          update_env_tag() {
+            local next_tag="$1"
+            if grep -qE "^${TAG_VAR}=" .env; then
+              sed -i "s|^${TAG_VAR}=.*|${TAG_VAR}=${next_tag}|" .env
+            else
+              printf '\n%s=%s\n' "$TAG_VAR" "$next_tag" >> .env
+            fi
+          }
+
+          check_health() {
+            for attempt in $(seq 1 18); do
+              if curl -fsS -H "Host: ${APP_HOST}" http://127.0.0.1:80/api/health >/dev/null 2>&1; then
+                echo "Healthcheck passed on attempt $attempt"
+                return 0
+              fi
+              sleep 5
+            done
+            return 1
+          }
+
+          docker pull "${IMAGE_REPO}:${TARGET_TAG}"
+          update_env_tag "$TARGET_TAG"
+          if ! docker compose up -d --no-deps "$SERVICE_NAME" || ! check_health; then
+            echo "Deployment healthcheck failed for ${TARGET_TAG}!"
+            if [ -n "$PREV_TAG" ] && [ "$PREV_TAG" != "$TARGET_TAG" ]; then
+              echo "Rolling back ${SERVICE_NAME} to ${PREV_TAG}..."
+              update_env_tag "$PREV_TAG"
+              docker compose up -d --no-deps "$SERVICE_NAME" || true
+            fi
+            exit 1
+          fi
+
+          docker image prune -af --filter "until=168h" >/dev/null || true
+          REMOTE_EOF
+          rm -f "$HOME/.ssh/deploy_key"
+
+      - name: Send Telegram Deploy Notification
+        if: always()
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_ALERT_BOT_TOKEN || secrets.TELEGRAM_BACKUP_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_ALERT_CHAT_ID || secrets.TELEGRAM_BACKUP_CHAT_ID }}
+          THREAD_ID: ${{ secrets.TELEGRAM_ALERT_THREAD_ID }}
+          JOB_STATUS: ${{ job.status }}
+          TARGET_ENV: ${{ steps.meta.outputs.environment }}
+          IMAGE_TAG: ${{ steps.meta.outputs.image_tag }}
+          IS_ROLLBACK: ${{ steps.meta.outputs.is_rollback }}
+          RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "${BOT_TOKEN:-}" ] || [ -z "${CHAT_ID:-}" ]; then
+            exit 0
+          fi
+          node -e '
+            const token = process.env.BOT_TOKEN;
+            const chatId = process.env.CHAT_ID;
+            const threadId = Number(process.env.THREAD_ID);
+            const envUpper = (process.env.TARGET_ENV || "staging").toUpperCase();
+            const action = process.env.IS_ROLLBACK === "true" ? "ROLLBACK" : "DEPLOY";
+            const status = process.env.JOB_STATUS === "success" ? "SUCCESS" : "FAILED";
+            const text = [
+              `LamarIn [${envUpper}] ${action} ${status}`,
+              `Image Tag: ${process.env.IMAGE_TAG}`,
+              `Run: ${process.env.RUN_URL}`,
+              `Waktu (UTC): ${new Date().toISOString()}`
+            ].join("\n");
+            const body = { chat_id: chatId, text, disable_web_page_preview: true };
+            if (Number.isInteger(threadId) && threadId > 0) body.message_thread_id = threadId;
+            fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(body),
+            }).catch(() => {});
+          '

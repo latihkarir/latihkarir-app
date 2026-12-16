@@ -3,9 +3,11 @@
 import { AlertCircle, ArrowRight, CheckCircle2, LoaderCircle, RotateCcw, Star } from "lucide-react";
 import Link from "next/link";
 import { type SyntheticEvent, useState } from "react";
+import { TurnstileWidget } from "@/components/security/TurnstileWidget";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { cn } from "@/components/ui/cn";
+import { getTurnstileSiteKey } from "@/lib/auth/client-config";
 import {
   RATING_METRICS,
   RATING_SCALE_LABELS,
@@ -138,6 +140,9 @@ export function FeedbackForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState<SubmittedFeedbackSummary | null>(null);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+  const turnstileEnabled = Boolean(getTurnstileSiteKey());
 
   function handleRatingChange(key: RatingFieldKey, value: number) {
     setRatings((prev) => ({
@@ -160,6 +165,7 @@ export function FeedbackForm() {
     setComment("");
     setErrorMessage(null);
     setSubmitted(null);
+    setTurnstileResetKey((prev) => prev + 1);
   }
 
   async function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
@@ -197,6 +203,10 @@ export function FeedbackForm() {
       setErrorMessage("Saran dan masukan maksimal 1000 karakter.");
       return;
     }
+    if (turnstileEnabled && !captchaToken) {
+      setErrorMessage("Selesaikan verifikasi keamanan terlebih dahulu.");
+      return;
+    }
 
     const payload: {
       visitorRole: VisitorRoleKey;
@@ -205,6 +215,7 @@ export function FeedbackForm() {
       ratingBusinessValue: number;
       visitorName?: string;
       comment?: string;
+      turnstileToken?: string;
     } = {
       visitorRole,
       ratingUsability: ratings.ratingUsability as number,
@@ -217,6 +228,9 @@ export function FeedbackForm() {
     }
     if (trimmedComment.length > 0) {
       payload.comment = trimmedComment;
+    }
+    if (captchaToken) {
+      payload.turnstileToken = captchaToken;
     }
 
     setErrorMessage(null);
@@ -258,6 +272,7 @@ export function FeedbackForm() {
           );
         }
         setIsSubmitting(false);
+        setTurnstileResetKey((prev) => prev + 1);
         return;
       }
 
@@ -270,11 +285,13 @@ export function FeedbackForm() {
         ratingBusinessValue: payload.ratingBusinessValue,
       });
       setIsSubmitting(false);
+      setTurnstileResetKey((prev) => prev + 1);
     } catch {
       setErrorMessage(
         "Terjadi gangguan koneksi saat mengirim masukan. Periksa jaringan kamu dan coba lagi.",
       );
       setIsSubmitting(false);
+      setTurnstileResetKey((prev) => prev + 1);
     }
   }
 
@@ -493,6 +510,8 @@ export function FeedbackForm() {
           className="mt-1.5 w-full rounded-[9px] border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm leading-relaxed text-[#111827] placeholder:text-[#5B6779]/80 focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 disabled:bg-[#F9FAFB]"
         />
       </div>
+
+      <TurnstileWidget resetKey={turnstileResetKey} onTokenChange={setCaptchaToken} />
 
       <div className="flex flex-col justify-between gap-3 border-t border-[#E5E7EB] pt-5 sm:flex-row sm:items-center">
         <p className="text-xs leading-relaxed text-[#5B6779]">

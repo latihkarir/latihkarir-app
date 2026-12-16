@@ -139,7 +139,7 @@ function renderShareCardCanvas(
   cv: CvProfileClientDto,
   format: CardFormat,
   hideIdentity: boolean,
-  appHost = "lamarin-drab.vercel.app",
+  appHost = "lamarin.zidworks.my.id",
 ) {
   const width = 1080;
   const height = format === "square" ? 1080 : 1920;
@@ -442,7 +442,7 @@ function renderShareCardCanvas(
   ctx.lineTo(width - padX, footerY - 38);
   ctx.stroke();
 
-  const footerHost = appHost.trim() || "lamarin-drab.vercel.app";
+  const footerHost = appHost.trim() || "lamarin.zidworks.my.id";
   ctx.textAlign = "left";
   ctx.font = `700 22px ${fontStack}`;
   ctx.fillStyle = "#2DD4BF";

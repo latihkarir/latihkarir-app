@@ -3,50 +3,73 @@
 import { AlertTriangle, ArrowLeft, Info, LoaderCircle, MailCheck } from "lucide-react";
 import Link from "next/link";
 import { type SyntheticEvent, useState } from "react";
+import { TurnstileWidget } from "@/components/security/TurnstileWidget";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
-import { createBrowserSupabaseClient } from "@/lib/supabase/browser";
+import { getTurnstileSiteKey } from "@/lib/auth/client-config";
 import { isValidEmail } from "@/lib/validation/auth";
 import { useCooldown } from "./useCooldown";
 
-export function ForgotPasswordForm() {
+export interface ForgotPasswordFormProps {
+  cspNonce?: string | null;
+}
+
+export function ForgotPasswordForm({ cspNonce = null }: ForgotPasswordFormProps) {
   const [email, setEmail] = useState("");
   const [sentEmail, setSentEmail] = useState<string | null>(null);
   const { cooldown, startCooldown } = useCooldown(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+  const turnstileEnabled = Boolean(getTurnstileSiteKey());
 
   async function requestPasswordReset(targetEmail: string) {
+    if (turnstileEnabled && !captchaToken) {
+      setErrorMessage("Selesaikan verifikasi keamanan terlebih dahulu.");
+      return;
+    }
+
     setErrorMessage(null);
     setIsSubmitting(true);
 
     try {
-      const supabase = createBrowserSupabaseClient();
-      const redirectTo = `${window.location.origin}/auth/confirm?type=recovery&next=/reset-password`;
-      const { error } = await supabase.auth.resetPasswordForEmail(targetEmail, {
-        redirectTo,
+      const response = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: targetEmail,
+          ...(captchaToken ? { turnstileToken: captchaToken } : {}),
+        }),
       });
 
-      if (error) {
-        const lowered = error.message.toLowerCase();
-        if (lowered.includes("rate limit") || lowered.includes("too many requests")) {
-          setErrorMessage("Terlalu banyak permintaan. Tunggu sebentar sebelum mencoba kembali.");
-          if (cooldown <= 0) {
-            startCooldown(60);
-          }
-        } else {
-          setErrorMessage("Gagal mengirim tautan atur ulang. Pastikan alamat emailmu benar.");
+      const parsedBody = (await response.json().catch(() => null)) as {
+        error?: { message?: string };
+      } | null;
+
+      if (!response.ok) {
+        if (response.status === 429 && cooldown <= 0) {
+          startCooldown(60);
         }
+        setErrorMessage(
+          parsedBody?.error?.message ??
+            "Gagal mengirim tautan atur ulang. Pastikan alamat emailmu benar.",
+        );
         setIsSubmitting(false);
+        setTurnstileResetKey((prev) => prev + 1);
         return;
       }
 
       setSentEmail(targetEmail);
       startCooldown(60);
       setIsSubmitting(false);
+      setTurnstileResetKey((prev) => prev + 1);
     } catch {
       setErrorMessage("Terjadi gangguan koneksi saat mengirim email. Silakan coba lagi.");
       setIsSubmitting(false);
+      setTurnstileResetKey((prev) => prev + 1);
     }
   }
 
@@ -111,6 +134,12 @@ export function ForgotPasswordForm() {
             </div>
           </div>
 
+          <TurnstileWidget
+            cspNonce={cspNonce}
+            resetKey={turnstileResetKey}
+            onTokenChange={setCaptchaToken}
+          />
+
           <Button
             type="button"
             variant="secondary"
@@ -163,6 +192,12 @@ export function ForgotPasswordForm() {
               className="mt-1.5 min-h-[44px] w-full rounded-[9px] border border-[#CBD5E1] bg-white px-3.5 text-sm text-[#111827] placeholder:text-[#5B6779]/80 focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 disabled:bg-[#F9FAFB]"
             />
           </div>
+
+          <TurnstileWidget
+            cspNonce={cspNonce}
+            resetKey={turnstileResetKey}
+            onTokenChange={setCaptchaToken}
+          />
 
           <div className="flex items-start gap-2.5 rounded-[9px] border border-[#E5E7EB] bg-[#F9FAFB] p-3.5 text-xs leading-relaxed text-[#334155]">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#0F766E]" aria-hidden="true" />

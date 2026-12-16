@@ -4,7 +4,7 @@ import { LoaderCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
-import { getGoogleClientId } from "@/lib/auth/client-config";
+import { getGoogleClientId, resolveDocumentScriptNonce } from "@/lib/auth/client-config";
 import { safeRedirectPath } from "@/lib/security/url";
 import { createBrowserSupabaseClient } from "@/lib/supabase/browser";
 import { formatSupabaseAuthError, isBannedAuthError } from "./authErrors";
@@ -108,18 +108,6 @@ export async function generateGoogleOAuthNoncePair(): Promise<{
     .join("");
 
   return { rawNonce, hashedNonce };
-}
-
-function resolveDocumentScriptNonce(fallbackNonce?: string | null): string | null {
-  if (typeof document !== "undefined") {
-    const existingWithNonce = document.querySelector<HTMLScriptElement>("script[nonce]");
-    const domNonce = existingWithNonce?.nonce || existingWithNonce?.getAttribute("nonce");
-    if (domNonce && domNonce.trim().length > 0) {
-      return domNonce.trim();
-    }
-  }
-  const cleanFallback = fallbackNonce?.trim();
-  return cleanFallback && cleanFallback.length > 0 ? cleanFallback : null;
 }
 
 function loadGoogleGsiScript(cspNonce?: string | null): Promise<boolean> {

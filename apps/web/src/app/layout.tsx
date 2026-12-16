@@ -1,5 +1,3 @@
-import { Analytics } from "@vercel/analytics/next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
 import { Schibsted_Grotesk } from "next/font/google";
 import { connection } from "next/server";
@@ -26,7 +24,7 @@ function resolveMetadataBase(): URL {
       // Fallback to default production origin if env is malformed.
     }
   }
-  return new URL("https://lamarin-drab.vercel.app");
+  return new URL("https://lamarin.zidworks.my.id");
 }
 
 const SITE_TITLE = "LamarIn — Agregator Lowongan Kerja & AI CV Review Indonesia";
@@ -100,12 +98,6 @@ export default async function RootLayout({
           {children}
         </main>
         <Footer />
-        {process.env.NODE_ENV !== "test" ? (
-          <>
-            <Analytics />
-            <SpeedInsights />
-          </>
-        ) : null}
       </body>
     </html>
   );

@@ -1,0 +1,96 @@
+#cloud-config
+hostname: ${hostname}
+package_update: true
+package_upgrade: true
+
+packages:
+  - apt-transport-https
+  - ca-certificates
+  - curl
+  - gnupg
+  - lsb-release
+  - fail2ban
+  - jq
+  - iptables-persistent
+  - netfilter-persistent
+
+write_files:
+  - path: /etc/docker/daemon.json
+    permissions: "0644"
+    content: |
+      {
+        "log-driver": "json-file",
+        "log-opts": {
+          "max-size": "10m",
+          "max-file": "3"
+        },
+        "live-restore": true
+      }
+
+  - path: /etc/sysctl.d/99-lamarin-tuning.conf
+    permissions: "0644"
+    content: |
+      vm.swappiness=10
+      vm.vfs_cache_pressure=50
+
+  - path: /etc/fail2ban/jail.d/sshd.local
+    permissions: "0644"
+    content: |
+      [sshd]
+      enabled = true
+      port = ssh
+      maxretry = 5
+      bantime = 1h
+      findtime = 10m
+
+  - path: /usr/local/sbin/lamarin-oci-firewall.sh
+    permissions: "0755"
+    content: |
+      #!/usr/bin/env bash
+      set -euo pipefail
+
+      if ! iptables -C INPUT -i tailscale0 -j ACCEPT 2>/dev/null; then
+        iptables -I INPUT 1 -i tailscale0 -j ACCEPT
+      fi
+
+      while iptables -D FORWARD -j REJECT --reject-with icmp-host-prohibited 2>/dev/null; do :; done
+
+      netfilter-persistent save
+
+runcmd:
+  # 1. Create 2 GB swapfile (essential for 1 GB RAM E2.1.Micro)
+  - |
+    if [ ! -f /swapfile ]; then
+      fallocate -l 2G /swapfile
+      chmod 600 /swapfile
+      mkswap /swapfile
+      swapon /swapfile
+      echo '/swapfile none swap sw 0 0' >> /etc/fstab
+    fi
+  - sysctl --system
+
+  # 2. Install Docker CE + Compose plugin (amd64)
+  - install -m 0755 -d /etc/apt/keyrings
+  - curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+  - chmod a+r /etc/apt/keyrings/docker.asc
+  - |
+    echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" > /etc/apt/sources.list.d/docker.list
+  - apt-get update -y
+  - apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+  - usermod -aG docker ubuntu
+  - systemctl enable --now docker
+
+  # 3. Apply OCI iptables + fail2ban
+  - /usr/local/sbin/lamarin-oci-firewall.sh
+  - systemctl enable --now fail2ban
+
+  # 4. Install Tailscale
+  - curl -fsSL https://tailscale.com/install.sh | sh
+  - |
+    if [ -n "${tailscale_auth_key}" ]; then
+      tailscale up --authkey="${tailscale_auth_key}" --hostname="${hostname}" --accept-dns=false
+    fi
+
+  # 5. Prepare monitoring directory (Uptime Kuma in Fase 2)
+  - mkdir -p /opt/lamarin-monitor
+  - chown -R ubuntu:ubuntu /opt/lamarin-monitor

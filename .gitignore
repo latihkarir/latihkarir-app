@@ -14,6 +14,8 @@ build/
 .env.local
 .env.*.local
 !.env.example
+*.pem
+*.key
 
 # Testing & Coverage
 coverage/
@@ -36,3 +38,14 @@ backups/
 *.dump
 *.tar.gz.enc
 *.tar.gz.enc.part*
+
+# Terraform & OCI local state/secrets
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+*.tfplan
+tfplan
+crash.log
+crash.*.log

@@ -1,217 +1,187 @@
-# Panduan Deploy Produksi — LamarIn
+# Panduan Deploy Produksi & Staging — LamarIn (OCI Always Free)
 
-Panduan langkah demi langkah untuk menayangkan **LamarIn** ke produksi (**Supabase + GitHub Actions + Vercel**) sesuai arsitektur *Rp0 Free-Tier* pada [`docs/PRD.md`](./PRD.md) dan [`docs/TECHNICAL_PLAN.md`](./TECHNICAL_PLAN.md).
+Panduan operasional end-to-end untuk menjalankan **LamarIn** pada arsitektur **Oracle Cloud Infrastructure (OCI) Always Free (`ap-singapore-1`)**, **Cloudflare Free**, **Self-Hosted Supabase Minimal**, **Redis**, **GitHub Actions ARM64**, dan **`schomeserver`** dengan target **$0/bulan**.
 
 ---
 
-## 1. Push Repository ke GitHub
+## 1. Ringkasan Arsitektur
 
-Pastikan remote GitHub sudah terhubung (rekomendasi **Public repo** agar GitHub Actions cron harian mendapat menit eksekusi gratis tanpa batas, atau **Private repo** dengan kuota 2.000 menit/bulan):
+```text
+User / Browser
+  └─> Cloudflare Free (DNS + CDN + WAF + Zero Trust Access)
+        └─> Encrypted Cloudflare Tunnel (tanpa port publik 80/443/5432)
+              └─> Caddy (:80 loopback) di OCI VM ARM (2 OCPU, 12 GB RAM, 153 GB)
+                    ├── prod_net (isolated)
+                    │     ├── prod-web (Next.js standalone linux/arm64, Redis cache)
+                    │     ├── prod-kong -> prod-auth (GoTrue + Brevo + Turnstile)
+                    │     ├── prod-kong -> prod-storage (S3 OCI lamarin-prod-files)
+                    │     ├── prod-db (PostgreSQL 17 + pgvector, privat via Tailscale)
+                    │     └── prod-studio / prod-meta (privat via Tailscale saja)
+                    └── staging_net (isolated, web max 2 GB RAM / 0.5 CPU)
+                          ├── staging-web (terkunci Cloudflare Access)
+                          ├── staging-kong -> staging-auth (Turnstile OFF) & staging-storage
+                          └── staging-db (PostgreSQL 17 + pgvector, lamarin-staging-files)
 
-```bash
-cd /data/work/self-project/lamarin
-gh repo create lamarin --public --source=. --remote=origin --push
-# atau jika ingin private:
-# gh repo create lamarin --private --source=. --remote=origin --push
+OCI VM AMD Micro #1 (1 GB RAM, 47 GB) ──> Uptime Kuma -> Telegram Alert
+schomeserver (Tailscale + Playwright) ──> DIRECT_URL privat & dispatch workflow GHA
 ```
 
-Buat **Fine-grained Personal Access Token (PAT)** di GitHub (`Settings -> Developer settings -> Personal access tokens -> Fine-grained tokens`) khusus untuk repository `lamarin` dengan izin:
-- `Actions: Read and write` *(dipakai oleh `POST /api/admin/scraper/trigger` untuk `workflow_dispatch`)*
-- `Metadata: Read-only`
+### Prinsip Keamanan & Isolasi
+1. **Firewall 2 Lapis:** OCI VCN Security List menutup port `80`, `443`, `5432` terhadap `0.0.0.0/0`, dan `cloud-init` mengatur aturan `iptables` Ubuntu OCI agar trafik Tunnel & Tailscale berjalan lancar.
+2. **Isolasi Prod vs Staging:** `prod_net` dan `staging_net` terpisah total. Container Staging dibatasi (`mem_limit: 2g`, `cpus: 0.5`).
+3. **Cloudflare Zero Trust Access:** Mengunci `staging.zidworks.my.id` dengan email Owner, serta memasang bypass khusus `/api/webhooks/midtrans` dan `/api/internal/revalidate`. **Jangan** pasang Cloudflare Access HTML login di `supabase-staging.zidworks.my.id` agar SSR & housekeeping Storage tetap berjalan dengan JWT/service-role key.
+4. **Anti-Bot Cloudflare Free:** **Jangan nyalakan *Bot Fight Mode*** di Cloudflare Free karena tidak bisa di-bypass per URL path dan berisiko memblokir webhook Midtrans, `/api/internal/revalidate`, maupun Uptime Kuma `/api/health`. Gunakan **WAF Custom Rules** + pengecualian path webhook/health & `cf.client.bot`, ditambah **Cloudflare Turnstile (Production-only)** pada Login, Register, Lupa Sandi (`/api/auth/forgot-password`), dan Feedback (`/api/feedback`).
 
 ---
 
-## 2. Provisioning Supabase Produksi
+## 2. Alur Branching, Release, Hotfix, & Instant Rollback
 
-1. Buat project Supabase baru (pilih region terdekat: **Singapore / `ap-southeast-1`**).
-2. Catat kredensial berikut dari **Project Settings -> API & Database**:
-   - `NEXT_PUBLIC_SUPABASE_URL` (`https://<project-ref>.supabase.co`)
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `SUPABASE_SERVICE_ROLE_KEY` *(server-only)*
-   - `DATABASE_URL` — **Transaction Pooler** port `6543` (`?pgbouncer=true&sslmode=require`) untuk runtime serverless Vercel
-   - `DIRECT_URL` — **Session Pooler** port `5432` (`postgresql://postgres.<PROJECT_REF>:<PASSWORD>@aws-0-ap-southeast-1.pooler.supabase.com:5432/postgres?sslmode=require`) untuk migrasi & GitHub Actions *(penting: Direct host `db.<ref>.supabase.co` di Free Tier bersifat IPv6-only sehingga runner IPv4 seperti GitHub Actions membutuhkan **Session Pooler** port `5432`; klien `@lamarin/db` otomatis menegakkan TLS `"require"` untuk host non-loopback — karena pooler Supabase memakai private Root CA, tambahkan `PG_SSL_CA_CERT` berisi PEM/base64 `prod-ca-2021.crt` dari **Database -> SSL Configuration** atau `PGSSLROOTCERT` bila ingin mengaktifkan verifikasi sertifikat penuh `rejectUnauthorized: true`)*
-3. Jalankan migrasi SQL (`0000_initial_tables.sql`, `0001_extensions_indexes_rls.sql`, & `0002_security_hardening_rls.sql`) ke database produksi (tanpa `--local-compat`, gunakan `--strict-security` untuk fail-closed bila policy storage lama masih tersisa):
+Repository memakai strategi **`2-branch + feature` (Release-Driven Production)**:
+
+- `feat/*` / `fix/*` -> Pull Request ke `staging` (wajib lolos `CI Quality & Security Gate`).
+- `staging` -> Setiap push memicu [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) pada runner `ubuntu-24.04-arm`:
+  - `concurrency.cancel-in-progress: true` agar push beruntun tidak menumpuk build.
+  - Menerbitkan tag immutable `staging-<short-sha>` + alias `staging-latest` dan otomatis deploy ke `staging.zidworks.my.id`.
+- `main` -> Branch siap rilis (protected: PR dari `staging`, wajib lolos CI [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)). **Merge ke `main` tidak langsung deploy Production.**
+- **Production Release (`vX.Y.Z`):**
+  1. Jalankan workflow **Release & Production Deploy** ([`.github/workflows/release.yml`](../.github/workflows/release.yml)) dari branch `main` (`patch` / `minor` / `major` / `custom`) atau push tag `v*.*.*`.
+  2. Workflow memverifikasi gate kualitas (`pnpm typecheck`, `pnpm lint`, `pnpm test`), membuat annotated Git tag + GitHub Release (dikelompokkan otomatis sesuai [`.github/release.yml`](../.github/release.yml)), lalu memanggil `deploy.yml` (`workflow_call`) dengan tag immutable `vX.Y.Z`.
+  3. Setelah `docker compose up -d`, pipeline menguji `http://127.0.0.1:80/api/health`; bila gagal, image **otomatis rollback** ke tag sebelumnya dan mengirim alert ke Telegram.
+
+### SOP Hotfix Darurat
+1. Buat branch `hotfix/<ringkas>` langsung dari `main`.
+2. Buka PR ke `main`, pastikan CI hijau, lalu merge.
+3. Trigger `release.yml` (`bump: patch`, mis. `v0.1.0` -> `v0.1.1`) untuk deploy ke Production.
+4. Segera merge balik `main` -> `staging` agar staging tidak tertinggal.
+
+### SOP Instant Rollback (~15 Detik)
+1. Buka tab **GitHub Actions -> Build & Deploy LamarIn (ARM64) -> Run workflow**.
+2. Pilih `environment: production` *(atau `staging`)* dan isi **`rollback_tag`** dengan tag immutable sebelumnya (mis. `v0.1.0`).
+3. Pipeline otomatis **melewati tahap build & `db:migrate`**, langsung menarik image tag lama dan me-restart container. *(Pastikan setiap migrasi Drizzle selalu backward-compatible agar rollback kode aman.)*
+
+---
+
+## 3. Daftar Environment Variables & GitHub Environments/Secrets
+
+> **Aturan Keras:** Jangan pernah memberi prefix `NEXT_PUBLIC_` pada secret server, dan jangan pernah commit `.env`, `.tfvars`, `.pem`, atau file `.tar.gz.enc`.
+
+### A. GitHub Environments (`staging` & `production`)
+
+#### Environment Variables (Publik — di-inline saat `next build`)
+| Variabel | `staging` | `production` | Keterangan |
+|---|---|---|---|
+| `NEXT_PUBLIC_APP_URL` | `https://staging.zidworks.my.id` | `https://lamarin.zidworks.my.id` | Origin persis tanpa trailing slash |
+| `NEXT_PUBLIC_SUPABASE_URL` | `https://supabase-staging.zidworks.my.id` | `https://supabase.zidworks.my.id` | URL Kong Self-Hosted Supabase |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `<staging-anon-jwt>` | `<prod-anon-jwt>` | Anon JWT GoTrue/Kong masing-masing stack |
+| `NEXT_PUBLIC_GOOGLE_LOGIN_ENABLED` | `true` | `true` | Aktifkan Google Identity Services |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | `<google-client-id>` | `<google-client-id>` | Web Client ID OAuth Google |
+| `NEXT_PUBLIC_MIDTRANS_CLIENT_KEY` | `<sandbox-client-key>` | `<live-client-key>` | Sandbox di staging, Live di production |
+| `NEXT_PUBLIC_YOUTUBE_INTRO_URL` | `<youtube-url>` | `<youtube-url>` | URL misi video YouTube |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | *(kosongkan)* | `<prod-site-key>` | Aktif **hanya** di Production agar E2E staging lancar |
+| `DEPLOY_COMPOSE_DIR` | `/data/lamarin/infra/docker` | `/data/lamarin/infra/docker` | Lokasi `docker-compose.yml` di VM ARM |
+
+#### Environment & Repository Secrets (Server-only)
+| Secret | Fungsi |
+|---|---|
+| `DIRECT_URL` | Koneksi Postgres port `5432` via Tailscale (`?sslmode=disable` jika internal tanpa TLS Postgres terpisah) untuk `pnpm db:migrate`, `scrape-jobs.yml`, & `backup-db.yml` |
+| `TAILSCALE_OAUTH_CLIENT_ID` & `TAILSCALE_OAUTH_SECRET` | OAuth client Tailscale (`auth_keys`, `tag:ci`) agar GitHub Actions bisa menembus jaringan privat VM |
+| `VM_SSH_USER`, `VM_TAILSCALE_HOST`, `VM_SSH_PRIVATE_KEY` | Kredensial SSH ke VM ARM melalui IP/MagicDNS Tailscale |
+| `GHCR_READ_TOKEN` *(opsional bila repo private)* | Token read `packages` untuk `docker pull` di VM |
+| `TURNSTILE_SECRET_KEY` | Hanya di environment `production` (kosong di `staging`) |
+| `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, `RATE_LIMIT_SALT`, `REVALIDATE_WEBHOOK_SECRET` | Dipakai oleh workflow scraper/revalidate/admin |
+| `APP_REVALIDATE_URL` | `https://lamarin.zidworks.my.id/api/internal/revalidate` *(publik HTTPS agar lolos SSRF guard)* |
+| `GITHUB_DISPATCH_TOKEN` | Fine-grained PAT (`Actions: Read and write`, `Metadata: Read-only`) |
+| `BACKUP_ENCRYPTION_KEY`, `TELEGRAM_BACKUP_BOT_TOKEN`, `TELEGRAM_BACKUP_CHAT_ID`, `TELEGRAM_BACKUP_THREAD_ID` | Enkripsi AES-256 & pengiriman backup database |
+| `TELEGRAM_ALERT_BOT_TOKEN`, `TELEGRAM_ALERT_CHAT_ID`, `TELEGRAM_ALERT_THREAD_ID` | Alert runtime error, deploy status, & scraper failure |
+
+### B. Variabel Kritis di VM (`infra/docker/.env`)
+Lihat template lengkap di [`infra/docker/.env.example`](../infra/docker/.env.example). Pastikan flag berikut selalu aktif pada container `prod-web` & `staging-web`:
+- `TRUST_PROXY_HEADERS=true` & `TRUSTED_PROXY_IP_HEADER=cf-connecting-ip` *(wajib agar `clientIpHash` di non-Vercel production tidak menganggap semua user IP `"unknown"`).*
+- `PGSSLMODE=disable` *(atau `?sslmode=disable` di `DATABASE_URL`/`DIRECT_URL` karena koneksi antar-container Docker/Tailscale bersifat internal terenkripsi Tailscale).*
+- `REDIS_URL=redis://prod-redis:6379` *(atau `staging-redis:6379`).*
+- `SUPABASE_JWKS_JSON` *(opsional tapi disarankan agar verifikasi JWT di `proxy.ts` tidak perlu fetch JWKS eksternal saat cold boot).*
+- `OCI_S3_ENDPOINT`, `OCI_S3_ACCESS_KEY_ID`, `OCI_S3_SECRET_KEY` *(Customer Secret Key OCI untuk Storage S3 API bucket `lamarin-prod-files` & `lamarin-staging-files`).*
+
+---
+
+## 4. Provisioning Cloud & Runtime Stack (`infra/terraform/` & `infra/docker/`)
+
+1. **Infrastruktur Cloud (`infra/terraform/`):**
+   - Lihat instruksi detail di [`infra/terraform/README.md`](../infra/terraform/README.md).
+   - Output penting setelah `terraform apply`: IP Tailscale/publik VM, namespace & bucket OCI Object Storage, dan `cloudflare_tunnel_token`.
+2. **Menjalankan Docker Compose di VM ARM:**
    ```bash
-   DIRECT_URL="postgresql://postgres.<PROJECT_REF>:<PASSWORD>@aws-0-ap-southeast-1.pooler.supabase.com:5432/postgres?sslmode=require" \
+   sudo mkdir -p /data/lamarin
+   # Salin repo / direktori infra/docker ke /data/lamarin/infra/docker
+   cd /data/lamarin/infra/docker
+   cp .env.example .env
+   chmod 600 .env
+   # Isi seluruh variabel di .env (TAILSCALE_IP, CLOUDFLARE_TUNNEL_TOKEN, JWT_SECRET, ANON_KEY, SERVICE_ROLE_KEY, OCI S3 keys, Brevo SMTP, dll.)
+
+   docker compose up -d
+   ```
+3. **Migrasi Skema & Data Awal:**
+   ```bash
+   DIRECT_URL="postgres://postgres:<PROD_PASSWORD>@<TAILSCALE_IP>:5432/postgres?sslmode=disable" \
      pnpm db:migrate -- --strict-security
    ```
-   > **Catatan Storage Policy:** Migrasi `0002` mengunci bucket privat `cv-files` (`public = false`, batas **3 MB**, `application/pdf`) secara **server-only (`service_role`)** dan menghapus policy akses langsung klien `cv_files_verified_owner_*` pada `storage.objects`. Jika log migrasi menampilkan `SECURITY WARNING` karena pembatasan kepemilikan `supabase_storage_admin`, buka **Supabase Dashboard -> Storage -> Policies** pada bucket `cv-files` dan hapus policy `cv_files_verified_owner_*` secara manual.
-4. Konfigurasi **Authentication -> Providers, URL Configuration, & Email Templates**:
-   - **Email Provider:** Pastikan **Confirm email = ON** (wajib untuk penegakan anti-bypass).
-   - **Google OAuth (opsional tapi disarankan untuk demo cepat):** Aktifkan Google Provider dan isi Client ID & Secret dari Google Cloud Console.
-   - **Site URL:** `https://<domain-vercel-anda>.vercel.app`
-   - **Redirect URLs:** tambahkan kedua URL berikut:
-     - `https://<domain-vercel-anda>.vercel.app/auth/confirm`
-     - `https://<domain-vercel-anda>.vercel.app/auth/callback`
-   - **Email Templates (disarankan untuk verifikasi lintas perangkat):**
-     - **Confirm signup:** ubah tautan tombol verifikasi ke `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=signup&next=/cv`
-     - **Reset password:** ubah tautan tombol reset kata sandi ke `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/reset-password`
-     - *(Memakai `{{ .TokenHash }}` memastikan tautan email tetap bisa dibuka dari perangkat berbeda seperti HP pengunjung pameran tanpa cookie PKCE browser asal; rute `/auth/confirm` juga tetap mendukung fallback `?code=` dari template bawaan `{{ .ConfirmationURL }}` untuk browser yang sama.)*
+   Bila bermigrasi dari Supabase Cloud: lakukan `pg_dump` / `pg_restore` schema `public`, `auth`, dan `storage` ke Postgres 17 VM Oracle serta sinkronkan isi kedua bucket (**`cv-files`** dan **`mission-proofs`**).
+4. **Monitoring Node (VM AMD Micro #1):**
+   - Jalankan [`infra/docker/monitoring/docker-compose.yml`](../infra/docker/monitoring/docker-compose.yml) untuk Uptime Kuma, akses lewat `TAILSCALE_IP:3001`, lalu pantau `https://lamarin.zidworks.my.id/api/health` + kirim notifikasi ke Telegram.
 
 ---
 
-## 3. Siapkan Secret Aplikasi & Gemini API Key
+## 5. Scraper Hibrida (`schomeserver` + GitHub Actions)
 
-Buat 2 secret kriptografis acak (`64-char hex`):
-
-```bash
-openssl rand -hex 32   # pakai sebagai RATE_LIMIT_SALT
-openssl rand -hex 32   # pakai sebagai REVALIDATE_WEBHOOK_SECRET
-```
-
-Siapkan juga `GEMINI_API_KEY` (mendukung 1 key atau beberapa key dipisahkan koma untuk rotasi/failover otomatis; pastikan model `gemini-3.5-flash-lite` & `gemini-embedding-001` aktif, atau set `GEMINI_FLASH_MODEL` opsional).
+- **GitHub Actions ([`.github/workflows/scrape-jobs.yml`](../.github/workflows/scrape-jobs.yml)):** Menjalankan 6 portal API/HTML (`karirhub`, `kalibrr`, `dealls`, `techinasia`, `pintarnya`, `kitalulus`), `reembed`, `housekeeping`, lalu hit `APP_REVALIDATE_URL`. Runner otomatis tersambung ke Tailscale bila `TAILSCALE_OAUTH_*` terisi agar bisa mengakses `DIRECT_URL` privat.
+- **`schomeserver`:** Tetap menjalankan scraper dinamis Playwright (`foundit`, `jobstreet`, `glints`) dan men-trigger harian `scrape-jobs.yml` (`37 6,10,14,18,21 * * *` WIB) serta `backup-db.yml` (`03:47 WIB`). Pastikan `.env` di `schomeserver` mengarah ke `DIRECT_URL` VM Oracle via Tailscale (`?sslmode=disable`), `NEXT_PUBLIC_SUPABASE_URL=https://supabase.zidworks.my.id`, dan `APP_REVALIDATE_URL=https://lamarin.zidworks.my.id/api/internal/revalidate`.
 
 ---
 
-## 4. Deploy ke Vercel (`apps/web`)
+## 6. Backup Otomatis Database & Restore Drill
 
-1. Import repository GitHub `lamarin` di **Vercel -> Add New Project**.
-2. Konfigurasi Build Settings:
-   - **Framework Preset:** `Next.js`
-   - **Root Directory:** `apps/web`
-   - **Node.js Version:** `22.x`
-   - **Function Region:** `sin1` (Singapore — sudah dikunci via `apps/web/vercel.json` agar satu region dengan Supabase `ap-southeast-1`)
-3. Isi seluruh **Environment Variables** (Production & Preview):
+Workflow [`.github/workflows/backup-db.yml`](../.github/workflows/backup-db.yml) berjalan harian pukul `03:47 WIB` (trigger `schomeserver`) dengan cadangan `schedule` `04:23 WIB`, mengenkripsi dump PostgreSQL 17 memakai **AES-256-CBC + PBKDF2 (`200,000` iterasi)**, memverifikasi integritas dekripsi + TOC (`pg_restore --list`), lalu mengirimkannya ke **Telegram** (split otomatis `< 45 MiB` per bagian) + **GitHub Artifacts (retensi 14 hari)**.
 
-| Variabel | Scope | Keterangan |
-|---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Publik (`NEXT_PUBLIC_`) | URL project Supabase |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Publik (`NEXT_PUBLIC_`) | Anon key Supabase |
-| `NEXT_PUBLIC_APP_URL` | Publik (`NEXT_PUBLIC_`) | Origin produksi exact, mis. `https://lamarin.vercel.app` *(tanpa trailing slash)* |
-| `DATABASE_URL` | Server-only | Connection string Transaction Pooler port `6543` (`?pgbouncer=true&sslmode=require`) |
-| `DIRECT_URL` | Server-only | Connection string Direct / Session Pooler port `5432` (`?sslmode=require`) |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server-only | Service role key Supabase |
-| `GEMINI_API_KEY` | Server-only | Google AI Studio API Key |
-| `RATE_LIMIT_SALT` | Server-only | Random 64-char hex |
-| `REVALIDATE_WEBHOOK_SECRET` | Server-only | Random 64-char hex |
-| `GITHUB_DISPATCH_TOKEN` | Server-only | GitHub fine-grained PAT (`Actions: write`) |
-| `GITHUB_REPO_OWNER` | Server-only | Username/org GitHub pemilik repo (mis. `zidane-sc`) |
-| `GITHUB_REPO_NAME` | Server-only | Nama repository (mis. `lamarin`) |
-| `MIDTRANS_IS_PRODUCTION` | Server-only | `true` untuk Production Live (`Mid-*`), `false` untuk Sandbox (`SB-Mid-*`) |
-| `MIDTRANS_SERVER_KEY` | Server-only | Midtrans Server Key untuk otorisasi Snap & Core API |
-| `MIDTRANS_SIGNATURE_SECRET_KEY` | Server-only | Midtrans Signature Secret Key untuk verifikasi `signature_key` webhook SHA-512 |
-| `NEXT_PUBLIC_MIDTRANS_CLIENT_KEY` | Publik (`NEXT_PUBLIC_`) | Midtrans Client Key untuk popup `snap.js` di browser |
-| `NEXT_PUBLIC_YOUTUBE_INTRO_URL` | Publik (`NEXT_PUBLIC_`) | URL video YouTube perkenalan LamarIn untuk misi screenshot |
+```bash
+# Backup manual lokal
+DIRECT_URL="postgres://postgres:<PASSWORD>@<TAILSCALE_IP>:5432/postgres?sslmode=disable" \
+BACKUP_ENCRYPTION_KEY="<PASSPHRASE>" \
+  pnpm db:backup -- --keep-local=7
 
-4. Setelah deploy pertama selesai dan domain `.vercel.app` terbit:
-   - Pastikan `NEXT_PUBLIC_APP_URL` di Vercel bernilai persis `https://<domain-anda>.vercel.app`, lalu klik **Redeploy** (wajib karena variabel `NEXT_PUBLIC_*` di-inline saat build).
-   - Perbarui **Site URL** dan **Redirect URLs** di Supabase Auth sesuai domain `.vercel.app` final.
+# Dry-run verifikasi arsip tanpa mengubah DB
+BACKUP_ENCRYPTION_KEY="<PASSPHRASE>" \
+  pnpm db:restore -- --file=./backups/lamarin-backup-YYYYMMDD-HHMMSSZ.tar.gz.enc.part000 --dry-run
+
+# Restore ke database lokal / darurat
+DIRECT_URL="postgresql://postgres:postgres@localhost:5432/lamarin" \
+BACKUP_ENCRYPTION_KEY="<PASSPHRASE>" \
+  pnpm db:restore -- --file=./backups/lamarin-backup-YYYYMMDD-HHMMSSZ.tar.gz.enc.part000 --local-compat --include-auth --clean
+```
+
+> Untuk restore langsung ke host non-localhost produksi, CLI mewajibkan flag pengaman `--allow-remote --confirm-restore=LAMARIN_RESTORE`.
 
 ---
 
-## 5. Konfigurasi GitHub Actions (`scrape-jobs.yml`) & Isi Data Awal
+## 7. Promosi Admin, Cutover, & Troubleshooting
 
-Di repository GitHub (**Settings -> Secrets and variables -> Actions -> Repository secrets**), tambahkan:
-- `DIRECT_URL` *(Session Pooler port `5432` agar kompatibel dengan runner IPv4 GitHub Actions)*
-- `SUPABASE_SERVICE_ROLE_KEY`
-- `NEXT_PUBLIC_SUPABASE_URL`
-- `GEMINI_API_KEY`
-- `APP_REVALIDATE_URL` = `https://<domain-anda>.vercel.app/api/internal/revalidate`
-- `REVALIDATE_WEBHOOK_SECRET` *(sama persis dengan di Vercel)*
-
-Lalu isi katalog lowongan & vektor awal ke Supabase produksi (bisa lewat CLI lokal atau langsung memicu workflow **Daily Job Scraper & Vector Indexing** di tab GitHub Actions):
-
-```bash
-DIRECT_URL="postgresql://postgres.<PROJECT_REF>:<PASSWORD>@aws-0-ap-southeast-1.pooler.supabase.com:5432/postgres?sslmode=require" \
-DATABASE_URL="$DIRECT_URL" \
-GEMINI_API_KEY="<GEMINI_API_KEY>" \
-APP_REVALIDATE_URL="https://<domain-anda>.vercel.app/api/internal/revalidate" \
-REVALIDATE_WEBHOOK_SECRET="<REVALIDATE_WEBHOOK_SECRET>" \
-  pnpm scraper:run -- --limit=30 --triggered-by=manual
-```
-
-Jika ada lowongan tanpa embedding vektor, jalankan backfill:
-
-```bash
-DIRECT_URL="postgresql://postgres.<PROJECT_REF>:<PASSWORD>@aws-0-ap-southeast-1.pooler.supabase.com:5432/postgres?sslmode=require" \
-DATABASE_URL="$DIRECT_URL" \
-GEMINI_API_KEY="<GEMINI_API_KEY>" \
-  pnpm scraper:reembed -- --limit=200
-```
-
-### Trigger Harian Deterministik dari `schomeserver` (Hybrid + Fallback Malam)
-Agar scraper tidak bergantung pada penjadwalan `on: schedule` GitHub Actions yang kerap tertunda/terlewat, `schomeserver` menggunakan `gh` CLI lewat `/home/schomeserver/.config/lamarin/run-gha-dispatch.sh` pada cron `37 6,10,14,18,21 * * *` WIB (dengan `gate` acak harian + jitter `0–45` menit). Slot `schedule` malam (`~23:13 WIB`) di workflow tetap dipertahankan sebagai cadangan (*fallback* otomatis `skip` bila hari itu sudah tercatat `triggered_by='cron'` di DB):
-
-```bash
-gh workflow run scrape-jobs.yml --repo zidane-sc/lamarin --ref main -f triggered_by=cron
-```
-
----
-
-## 6. Promosikan Akun Admin & Smoke Test Live
-
-1. Daftar / login ke aplikasi produksi menggunakan email admin (dan selesaikan verifikasi email / Google OAuth).
-2. Promosikan akun tersebut menjadi `admin` lewat Supabase SQL Editor:
+1. **Update Eksternal saat Cutover:**
+   - **Google Cloud Console:** tambahkan Redirect URI `https://supabase.zidworks.my.id/auth/v1/callback` dan JavaScript Origin `https://lamarin.zidworks.my.id`.
+   - **Midtrans Dashboard:** arahkan Payment Notification URL ke `https://lamarin.zidworks.my.id/api/webhooks/midtrans` (Live) / `https://staging.zidworks.my.id/api/webhooks/midtrans` (Sandbox).
+   - **Brevo:** pastikan domain sender (`SPF`/`DKIM`/`DMARC`) di Cloudflare DNS sudah terverifikasi.
+2. **Promosikan Akun Admin:**
    ```sql
    UPDATE public.profiles
    SET role = 'admin', updated_at = now()
    WHERE email = 'email-admin-anda@contoh.com';
    ```
-3. Uji end-to-end pada URL produksi:
-   - [ ] `GET /api/health` mengembalikan `ok: true` dan `supportsIterativeScan: true`
-   - [ ] Guest: `/`, `/jobs`, `/jobs/[id]`, `/status`, `/cara-kerja`, `/partner`, `/tim`, `/feedback` tampil mulus & katalog terisi
-   - [ ] Daftar email baru → akses `/cv` ditolak ke `/verify-email` sebelum konfirmasi → klik tautan email → masuk `/cv`
-   - [ ] Upload CV PDF (dan PDF scan jika ada) → skor & review tampil → `/cv/share` Unduh PNG + Unlock → daftar 30 loker cocok & `Saran Taktis AI` terbuka
-   - [ ] `/ai-search`, Draft Cover Letter di `/jobs/[id]`, `/tracker` persist setelah reload
-   - [ ] `/admin/scraper`, `/admin/jobs`, & `/admin/feedback`: tombol **Jalankan Sinkronisasi** memicu GitHub Actions `workflow_dispatch`, toggle `Unggulan` di `/admin/jobs` memperbarui katalog, dan ekspor CSV di `/admin/feedback` bekerja
-   - [ ] Generate & scan **QR Code** URL produksi di HP (`390px`) untuk keperluan pameran `0689`, lalu centang item deploy pada `docs/task-queue.md`.
-
----
-
-## 7. Backup Otomatis Database & Restore Drill (Telegram Terenkripsi)
-
-Karena Supabase Free Tier tidak menyediakan *automated daily backup* / PITR, workflow [`.github/workflows/backup-db.yml`](../.github/workflows/backup-db.yml) dipicu setiap hari pukul **03:47 WIB (`20:47 UTC`)** oleh `schomeserver` lewat `gh` CLI (`run-backup-dispatch.sh`), disertai *fallback schedule* pukul **04:23 WIB (`21:23 UTC`)** yang otomatis *skip* bila backup hari itu sudah sukses/berjalan:
-
-1. **Buat Passphrase Enkripsi (`BACKUP_ENCRYPTION_KEY`):**
-   ```bash
-   openssl rand -base64 32
-   ```
-   Simpan passphrase ini di **password manager** yang aman *di luar* GitHub (tanpa passphrase ini, file `.tar.gz.enc` tidak bisa dibuka).
-2. **Siapkan Bot & Channel/Group Telegram:**
-   - Buat bot di `@BotFather` lalu catat `TELEGRAM_BACKUP_BOT_TOKEN`.
-   - **Opsi A (Private Channel):** Buat Private Channel, tambahkan bot sebagai administrator (izin *Post Messages*), lalu ambil `TELEGRAM_BACKUP_CHAT_ID` (format `-100...`).
-   - **Opsi B (Forum Group dengan Topics):** Buat Private Group, aktifkan **Topics**, tambahkan bot sebagai administrator, buat topic khusus (mis. `DB Backup`), lalu ambil `TELEGRAM_BACKUP_CHAT_ID` (`-100...`) dan **ID Topic** (`TELEGRAM_BACKUP_THREAD_ID`, angka positif dari `message_thread_id`).
-3. **Tambahkan GitHub Actions Repository Secrets:**
-   - `BACKUP_ENCRYPTION_KEY` *(passphrase AES-256)*
-   - `TELEGRAM_BACKUP_BOT_TOKEN`
-   - `TELEGRAM_BACKUP_CHAT_ID`
-   - `TELEGRAM_BACKUP_THREAD_ID` *(opsional — isi hanya jika mengirim ke Topic tertentu di Forum Group)*
-   - *(Pastikan `DIRECT_URL` Session Pooler port `5432` sudah terisi dari Langkah 5.)*
-4. **Cara Kerja Keamanan:**
-   - Dump `public` (`pg_dump -Fc`) + snapshot opsional data `auth.users` & `auth.identities` diverifikasi TOC-nya (`pg_restore --list`), dikemas ke `.tar.gz`, lalu dienkripsi **AES-256-CBC + PBKDF2 (`200,000` iterasi)** menjadi `.tar.gz.enc`.
-   - Arsip terenkripsi diverifikasi bisa didekripsi kembali sebelum dikirim.
-   - Jika ukuran > 45 MiB (di bawah batas 50 MB Bot API Telegram), file otomatis dipecah menjadi `.part000`, `.part001`, dst.
-   - Pada repository **Public**, artifact GitHub Actions juga **hanya** mengunggah file `.tar.gz.enc` terenkripsi (retensi 14 hari).
-5. **Backup Manual & Restore Drill Lokal:**
-   ```bash
-   # Backup manual lokal (tersimpan terenkripsi di ./backups/)
-   DIRECT_URL="<SESSION_POOLER_5432_URL>" \
-   BACKUP_ENCRYPTION_KEY="<PASSPHRASE>" \
-     pnpm db:backup -- --keep-local=7
-
-   # Verifikasi arsip backup tanpa mengubah DB (mendukung file tunggal .enc atau .part000 / folder parts)
-   BACKUP_ENCRYPTION_KEY="<PASSPHRASE>" \
-     pnpm db:restore -- --file=./backups/lamarin-backup-YYYYMMDD-HHMMSSZ.tar.gz.enc.part000 --dry-run
-
-   # Restore ke Postgres lokal kosong (mis. container pgvector/pgvector:pg17)
-   # Catatan: cukup arahkan --file ke .part000 atau folder berisi semua part; CLI otomatis menggabungkan seluruh part!
-   DIRECT_URL="postgresql://postgres:postgres@localhost:5432/lamarin" \
-   BACKUP_ENCRYPTION_KEY="<PASSPHRASE>" \
-     pnpm db:restore -- --file=./backups/lamarin-backup-YYYYMMDD-HHMMSSZ.tar.gz.enc.part000 --local-compat --include-auth --clean
-   ```
-   > Untuk restore langsung ke host Supabase produksi, CLI mewajibkan flag pengaman ganda `--allow-remote --confirm-restore=LAMARIN_RESTORE`.
-
----
-
-## 8. Monitoring Traffic, Web Vitals, & Alert Error Telegram
-
-1. **Vercel Web Analytics & Speed Insights (`@vercel/analytics` + `@vercel/speed-insights`):**
-   - Buka **Vercel Project -> Analytics** dan **Speed Insights**, lalu klik **Enable** (gratis di Hobby plan: kuota `50,000` events/bulan untuk Web Analytics dan `10,000` events/30 hari untuk Speed Insights, otomatis *pause* tanpa biaya tambahan bila tercapai).
-   - Header CSP di `apps/web/src/proxy.ts` sudah mengizinkan beacon Vercel (`https://vitals.vercel-insights.com`, `https://va.vercel-scripts.com`).
-2. **Real-Time Alert Telegram (1 Bot + Topic Terpisah):**
-   - Di grup Telegram Forum yang sama dengan backup DB, buat topic baru khusus alert (mis. `#alerts`) dan catat `message_thread_id`-nya sebagai `TELEGRAM_ALERT_THREAD_ID`.
-   - Tambahkan env berikut di **Vercel (Production & Preview)** serta **GitHub Repository Secrets**:
-     - `TELEGRAM_BACKUP_BOT_TOKEN` & `TELEGRAM_BACKUP_CHAT_ID` *(atau pisah lewat `TELEGRAM_ALERT_BOT_TOKEN` & `TELEGRAM_ALERT_CHAT_ID`)*
-     - `TELEGRAM_ALERT_THREAD_ID` *(opsional — direkomendasikan agar alert tidak tercampur file backup `.enc`)*
-     - `ALERT_HIGH_LATENCY_MS` *(opsional, default `4000` ms untuk endpoint reguler dan `12000` ms untuk endpoint AI)*
-   - Alert mencakup: API `5xx` (`500`/`502`/`503`), unhandled server error (`instrumentation.ts`), crash client boundary (`error.tsx`/`global-error.tsx`), Gemini `429` (`429_daily`/`429_rate`/`auth_error`), high latency `ServerTiming`, kegagalan pipeline `scrape-jobs.yml`, dan peringatan ukuran DB Supabase `>= 400 MB` (dari limit `500 MB` Free Tier).
+3. **Checklist Verifikasi E2E Pasca-Deploy:**
+   - [ ] `GET https://lamarin.zidworks.my.id/api/health` -> `ok: true`, `db.ok: true`, `redis.ok: true`
+   - [ ] Register & verifikasi email via Brevo + Google OAuth + Forgot Password (cek Turnstile muncul hanya di Prod, tidak di Staging)
+   - [ ] Upload CV PDF (`cv-files` via OCI Object Storage), AI CV Review, Share Score (`/cv/share`), AI Search (`pgvector`)
+   - [ ] Top-up Midtrans Snap + webhook, misi YouTube (`mission-proofs`), dan `/admin/scraper` trigger
+   - [ ] Akses Staging `https://staging.zidworks.my.id` terkunci Cloudflare Access, sementara `SUPABASE Studio` hanya bisa dibuka lewat Tailscale (`<TAILSCALE_IP>:54323`)
+4. **Troubleshooting Umum:**
+   - **Rate limit mengira semua user 1 IP (`unknown`):** Periksa `TRUST_PROXY_HEADERS=true` & `TRUSTED_PROXY_IP_HEADER=cf-connecting-ip` di container web.
+   - **Error koneksi SSL Postgres dari Docker/Tailscale:** Pastikan `?sslmode=disable` pada connection string internal atau `PGSSLMODE=disable` (lihat `resolvePgSslOption` di `packages/db/src/client.ts`).
+   - **Turnstile gagal / double-verify error:** Login & Register langsung mengirim `captchaToken` ke GoTrue; Next.js tidak memverifikasi token itu lagi. Sebaliknya `/api/auth/forgot-password` memverifikasi token sekali di Next.js dan **tidak** meneruskan token ke GoTrue.
+   - **Midtrans webhook kena `403`/challenge di Staging:** Pastikan Bypass Application Cloudflare Zero Trust untuk `staging.zidworks.my.id/api/webhooks/midtrans` aktif dan **Bot Fight Mode** tetap nonaktif.

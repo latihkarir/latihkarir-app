@@ -10,6 +10,7 @@ import {
 } from "@lamarin/db";
 import type { JobsSearchTab } from "@/components/catalog/SearchCapsule";
 import { getAuthSessionContext } from "@/lib/auth";
+import { wrapNextCatalogCursor } from "@/lib/catalog/cursor-depth";
 import {
   buildPreferenceCatalogQuery,
   type CatalogPortalKey,
@@ -160,9 +161,17 @@ export async function CatalogSectionServer({ searchParamsPromise }: CatalogSecti
   ]);
 
   const initialJobs = jobsResult.status === "fulfilled" ? jobsResult.value.items : [];
-  const initialNextCursor = jobsResult.status === "fulfilled" ? jobsResult.value.nextCursor : null;
+  const rawInitialNextCursor =
+    jobsResult.status === "fulfilled" ? jobsResult.value.nextCursor : null;
+  const wrappedInitialCursor = wrapNextCatalogCursor(rawInitialNextCursor, 1, {
+    isVerifiedUser: Boolean(session?.isVerified),
+    skipIfSaltMissing: true,
+  });
+  const initialNextCursor = wrappedInitialCursor.nextCursor;
   const initialHasNextPage =
-    jobsResult.status === "fulfilled" ? jobsResult.value.hasNextPage : false;
+    jobsResult.status === "fulfilled" && jobsResult.value.hasNextPage
+      ? wrappedInitialCursor.hasNextPage
+      : false;
   const initialLoadError =
     jobsResult.status === "rejected"
       ? "Gagal memuat katalog lowongan saat ini. Silakan tekan Coba Lagi beberapa saat lagi."

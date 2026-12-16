@@ -6,6 +6,11 @@ import {
 } from "@lamarin/db";
 import { getAuthSessionContext } from "@/lib/auth";
 import {
+  CatalogPaginationLimitError,
+  unwrapCatalogCursor,
+  wrapNextCatalogCursor,
+} from "@/lib/catalog/cursor-depth";
+import {
   getCachedPublicCatalogJobs,
   InvalidCatalogQueryError,
   parseCatalogSearchParams,
@@ -17,7 +22,7 @@ import { clientIpHash, hasSupabaseAuthCookie } from "@/lib/security";
 export const dynamic = "force-dynamic";
 
 const USER_JOBS_RATE_LIMIT = 120;
-const GUEST_JOBS_RATE_LIMIT = 300;
+const GUEST_JOBS_RATE_LIMIT = 45;
 const JOBS_RATE_WINDOW_SECONDS = 60;
 
 export async function GET(req: Request) {
@@ -52,6 +57,10 @@ export async function GET(req: Request) {
 
     const url = new URL(req.url);
     const parsedQuery = parseCatalogSearchParams(url.searchParams, { strict: true });
+    const isVerifiedUser = Boolean(session?.isVerified);
+    const { depth: cursorDepth, dbCursor } = unwrapCatalogCursor(parsedQuery.cursor, {
+      isVerifiedUser,
+    });
 
     let activeCvId: string | null = null;
     if (session?.isVerified) {
@@ -74,7 +83,7 @@ export async function GET(req: Request) {
       hasSalaryOnly: parsedQuery.hasSalaryOnly,
       postedWithinDays: parsedQuery.postedWithinDays,
       sort: parsedQuery.sort,
-      cursor: parsedQuery.cursor,
+      cursor: dbCursor,
       limit: parsedQuery.limit,
       diversifyCompanies: true,
       activeCvId,
@@ -87,12 +96,18 @@ export async function GET(req: Request) {
         : getCachedPublicCatalogJobs(jobsQueryInput),
     );
 
+    const wrappedCursor = wrapNextCatalogCursor(result.nextCursor, cursorDepth, {
+      isVerifiedUser,
+    });
+
+    const publicItems = result.items.map(({ expiresAt: _expiresAt, ...card }) => card);
+
     const savedJobMap =
-      session?.isVerified && result.items.length > 0
+      session?.isVerified && publicItems.length > 0
         ? await timing.measure("db_saved", () =>
             getSavedApplicationsByJobIds(
               session.userId,
-              result.items.map((item) => item.id),
+              publicItems.map((item) => item.id),
             ),
           )
         : {};
@@ -102,12 +117,13 @@ export async function GET(req: Request) {
         ? "private, no-store"
         : "public, s-maxage=30, stale-while-revalidate=60";
 
-    return apiSuccess(result.items, {
+    return apiSuccess(publicItems, {
       requestId,
       timing,
       meta: {
-        nextCursor: result.nextCursor,
-        hasNextPage: result.hasNextPage,
+        nextCursor: wrappedCursor.nextCursor,
+        hasNextPage: wrappedCursor.hasNextPage,
+        ...(wrappedCursor.paginationCapped ? { paginationCapped: true } : {}),
         personalized: Boolean(activeCvId),
         savedJobMap,
       },
@@ -124,6 +140,17 @@ export async function GET(req: Request) {
         status: 400,
         message: error.message,
         details: error.details,
+        requestId,
+        timing,
+      });
+    }
+
+    if (error instanceof CatalogPaginationLimitError) {
+      return apiError({
+        code: "VALIDATION_ERROR",
+        status: 400,
+        message: error.message,
+        details: { maxPages: error.maxPages },
         requestId,
         timing,
       });

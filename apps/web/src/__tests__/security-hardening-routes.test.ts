@@ -230,9 +230,12 @@ describe("Security Hardening Routes & CSP Nonce Proxy", () => {
     expect(csp).toContain(
       "connect-src 'self' https://proj.supabase.co wss://proj.supabase.co https://accounts.google.com/gsi/",
     );
-    expect(csp).toContain("https://vitals.vercel-insights.com");
-    expect(csp).toContain("https://va.vercel-scripts.com");
-    expect(csp).toContain("frame-src 'self' https://accounts.google.com/gsi/");
+    expect(csp).not.toContain("https://vitals.vercel-insights.com");
+    expect(csp).not.toContain("https://va.vercel-scripts.com");
+    expect(csp).toContain("https://challenges.cloudflare.com");
+    expect(csp).toContain(
+      "frame-src 'self' https://accounts.google.com/gsi/ https://challenges.cloudflare.com",
+    );
     expect(csp).toContain("frame-ancestors 'none'");
     expect(csp).toContain("upgrade-insecure-requests");
   });
@@ -354,7 +357,7 @@ describe("Security Hardening Routes & CSP Nonce Proxy", () => {
       1,
       expect.objectContaining({
         bucketKey: expect.stringMatching(/^api:jobs:ip:[0-9a-f]{64}$/),
-        limit: 300,
+        limit: 45,
         windowSeconds: 60,
       }),
     );
@@ -362,7 +365,7 @@ describe("Security Hardening Routes & CSP Nonce Proxy", () => {
       2,
       expect.objectContaining({
         bucketKey: expect.stringMatching(/^api:jobs:ip:[0-9a-f]{64}$/),
-        limit: 300,
+        limit: 45,
         windowSeconds: 60,
       }),
     );
@@ -453,5 +456,81 @@ describe("Security Hardening Routes & CSP Nonce Proxy", () => {
       "https://app.lamarin.id/login?error=account_suspended",
     );
     expect(signOutMock2).toHaveBeenCalledWith({ scope: "local" });
+  });
+
+  it("GET /api/jobs/[id] strips internal ingestion fields and GET /api/jobs enforces signed cursor depth caps", async () => {
+    getAuthSessionContextMock.mockResolvedValue(null);
+    const jobId = "44444444-4444-4444-8444-444444444444";
+    getJobDetailByIdMock.mockResolvedValueOnce({
+      id: jobId,
+      sourcePortal: "glints",
+      externalId: "secret-internal-ext-id",
+      sourceUrl: "https://glints.com/id/opportunities/jobs/1",
+      title: "Backend Engineer",
+      companyName: "PT Teknologi",
+      descriptionRaw: "Build APIs",
+      requirementsJson: { minYears: 2 },
+      scrapedAt: new Date("2026-12-01T00:00:00.000Z"),
+      createdAt: new Date("2026-12-01T00:00:00.000Z"),
+      updatedAt: new Date("2026-12-01T00:00:00.000Z"),
+      expiresAt: new Date("2026-12-31T00:00:00.000Z"),
+      userContext: null,
+    });
+
+    const detailRes = await getJobDetail(new Request(`https://app.lamarin.id/api/jobs/${jobId}`), {
+      params: Promise.resolve({ id: jobId }),
+    });
+    expect(detailRes.status).toBe(200);
+    const detailJson = (await detailRes.json()) as { data: Record<string, unknown> };
+    expect(detailJson.data.title).toBe("Backend Engineer");
+    expect(detailJson.data.externalId).toBeUndefined();
+    expect(detailJson.data.scrapedAt).toBeUndefined();
+    expect(detailJson.data.requirementsJson).toBeUndefined();
+    expect(detailJson.data.expiresAt).toBeUndefined();
+
+    // Unsigned raw cursor must be rejected so scrapers cannot bypass depth tracking.
+    const unsignedCursorRes = await getJobs(
+      new Request("https://app.lamarin.id/api/jobs?cursor=eyJzb3J0IjoibmV3ZXN0In0"),
+    );
+    expect(unsignedCursorRes.status).toBe(400);
+
+    // Page 1 signs the cursor for page 2, and navigating up to guest limit (page 10) caps nextCursor.
+    listActiveJobsMock.mockResolvedValue({
+      items: [{ id: jobId, title: "Job 1", expiresAt: new Date("2026-12-31T00:00:00.000Z") }],
+      nextCursor: "db-cursor-page-2",
+      hasNextPage: true,
+    });
+    const page1Res = await getJobs(new Request("https://app.lamarin.id/api/jobs"));
+    const page1Json = (await page1Res.json()) as {
+      data: Array<Record<string, unknown>>;
+      meta: { nextCursor: string; hasNextPage: boolean };
+    };
+    expect(page1Json.data[0]?.expiresAt).toBeUndefined();
+    expect(page1Json.meta.hasNextPage).toBe(true);
+    expect(page1Json.meta.nextCursor).toMatch(/^v1\.2\.db-cursor-page-2\.[0-9a-f]{64}$/);
+
+    // Advance cursor chain from depth 2 -> 10 to verify guest cap stops further pagination.
+    let currentCursor = page1Json.meta.nextCursor;
+    for (let page = 2; page <= 9; page += 1) {
+      const nextRes = await getJobs(
+        new Request(`https://app.lamarin.id/api/jobs?cursor=${encodeURIComponent(currentCursor)}`),
+      );
+      expect(nextRes.status).toBe(200);
+      const nextJson = (await nextRes.json()) as {
+        meta: { nextCursor: string; hasNextPage: boolean };
+      };
+      currentCursor = nextJson.meta.nextCursor;
+    }
+
+    const page10Res = await getJobs(
+      new Request(`https://app.lamarin.id/api/jobs?cursor=${encodeURIComponent(currentCursor)}`),
+    );
+    expect(page10Res.status).toBe(200);
+    const page10Json = (await page10Res.json()) as {
+      meta: { nextCursor: string | null; hasNextPage: boolean; paginationCapped?: boolean };
+    };
+    expect(page10Json.meta.hasNextPage).toBe(false);
+    expect(page10Json.meta.nextCursor).toBeNull();
+    expect(page10Json.meta.paginationCapped).toBe(true);
   });
 });

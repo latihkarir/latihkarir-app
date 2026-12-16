@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { ForgotPasswordForm } from "@/components/auth/ForgotPasswordForm";
 import { getAuthSessionContext } from "@/lib/auth";
@@ -18,9 +19,12 @@ export default async function ForgotPasswordPage() {
     redirect("/cv");
   }
 
+  const headerStore = await headers();
+  const cspNonce = headerStore.get("x-nonce") ?? null;
+
   return (
     <section className="min-h-[calc(100vh-144px)] bg-[#F5F7FA] px-4 py-10 sm:px-5 lg:px-6">
-      <ForgotPasswordForm />
+      <ForgotPasswordForm cspNonce={cspNonce} />
     </section>
   );
 }

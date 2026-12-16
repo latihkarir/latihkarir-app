@@ -1,9 +1,8 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 
 const isProd = process.env.NODE_ENV === "production";
-const isHttpsOrigin =
-  (process.env.NEXT_PUBLIC_APP_URL ?? "").trim().startsWith("https://") ||
-  Boolean(process.env.VERCEL);
+const isHttpsOrigin = (process.env.NEXT_PUBLIC_APP_URL ?? "").trim().startsWith("https://");
 
 // Content-Security-Policy with per-request cryptographic nonces is emitted dynamically by src/proxy.ts.
 const securityHeaders = [
@@ -34,6 +33,9 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  output: "standalone",
+  outputFileTracingRoot: path.join(import.meta.dirname, "../../"),
+  serverExternalPackages: ["unpdf", "@cantoo/pdf-lib", "@cantoo/fontkit"],
   transpilePackages: ["@lamarin/db", "@lamarin/ai"],
   poweredByHeader: false,
   async headers() {

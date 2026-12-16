@@ -1,0 +1,212 @@
+name: Release & Production Deploy
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Semver bump type"
+        required: true
+        default: patch
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+          - custom
+      custom_version:
+        description: "Explicit semver when bump=custom (e.g., 1.0.0 or 0.2.0-rc.1)"
+        required: false
+        default: ""
+        type: string
+      prerelease:
+        description: "Mark as prerelease (e.g., deploys to staging instead of requiring main)"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: release-lamarin
+  cancel-in-progress: false
+
+jobs:
+  prepare-release:
+    runs-on: ubuntu-latest
+    outputs:
+      version_tag: ${{ steps.tag.outputs.version_tag }}
+      target_environment: ${{ steps.tag.outputs.target_environment }}
+      is_prerelease: ${{ steps.tag.outputs.is_prerelease }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Release Quality Gate
+        run: |
+          pnpm typecheck
+          pnpm lint
+          pnpm test
+
+      - name: Determine release tag & publish GitHub Release
+        id: tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          BUMP_TYPE: ${{ inputs.bump }}
+          CUSTOM_VERSION: ${{ inputs.custom_version }}
+          INPUT_PRERELEASE: ${{ inputs.prerelease }}
+          REPO: ${{ github.repository }}
+        run: |
+          node - <<'EOF'
+          const fs = require("node:fs");
+          const { execFileSync } = require("node:child_process");
+
+          const runGit = (args) => execFileSync("git", args, { encoding: "utf8" }).trim();
+          const setOutput = (k, v) => fs.appendFileSync(process.env.GITHUB_OUTPUT, `${k}=${v}\n`);
+
+          let tag = "";
+          let isPrerelease = process.env.INPUT_PRERELEASE === "true";
+
+          if (process.env.EVENT_NAME === "push") {
+            tag = process.env.REF_NAME;
+            if (!/^v\d+\.\d+\.\d+(-[A-Za-z0-9.]+)?$/.test(tag)) {
+              throw new Error(`Invalid tag format: ${tag}`);
+            }
+            if (tag.includes("-")) isPrerelease = true;
+          } else {
+            const custom = (process.env.CUSTOM_VERSION || "").trim().replace(/^v/, "");
+            let nextVer = "";
+            if (process.env.BUMP_TYPE === "custom") {
+              if (!/^\d+\.\d+\.\d+(-[A-Za-z0-9.]+)?$/.test(custom)) {
+                throw new Error(`Invalid custom_version: ${custom}`);
+              }
+              nextVer = custom;
+            } else {
+              let latestTag = "";
+              try {
+                latestTag = runGit(["describe", "--tags", "--abbrev=0", "--match", "v*.*.*"]);
+              } catch {
+                latestTag = "";
+              }
+              const pkgVer = JSON.parse(fs.readFileSync("package.json", "utf8")).version || "0.1.0";
+              const baseVer = (latestTag ? latestTag.replace(/^v/, "") : pkgVer).split("-")[0];
+              const [maj, min, pat] = baseVer.split(".").map(Number);
+              if (!latestTag) {
+                nextVer = baseVer;
+              } else if (process.env.BUMP_TYPE === "major") {
+                nextVer = `${maj + 1}.0.0`;
+              } else if (process.env.BUMP_TYPE === "minor") {
+                nextVer = `${maj}.${min + 1}.0`;
+              } else {
+                nextVer = `${maj}.${min}.${pat + 1}`;
+              }
+            }
+            if (nextVer.includes("-")) isPrerelease = true;
+            tag = `v${nextVer}`;
+
+            if (!isPrerelease && process.env.REF_NAME !== "main") {
+              throw new Error(`Stable releases must be created from main (current branch: ${process.env.REF_NAME})`);
+            }
+          }
+
+          let prevTag = "";
+          try {
+            prevTag = runGit(["describe", "--tags", "--abbrev=0", "--match", "v*.*.*", `${tag}^`]);
+          } catch {
+            try {
+              const allTags = runGit(["tag", "--sort=-v:refname", "--list", "v*.*.*"]).split("\n").filter(Boolean);
+              prevTag = allTags.find((t) => t !== tag) || "";
+            } catch {
+              prevTag = "";
+            }
+          }
+
+          const range = prevTag ? `${prevTag}..HEAD` : "HEAD";
+          const commits = runGit(["log", range, "--no-merges", "--pretty=format:%h|%s"])
+            .split("\n")
+            .filter(Boolean);
+
+          const groups = {
+            feat: [],
+            fix: [],
+            perf: [],
+            maint: [],
+            docs: [],
+            other: [],
+          };
+
+          for (const line of commits) {
+            const sep = line.indexOf("|");
+            if (sep <= 0) continue;
+            const hash = line.slice(0, sep);
+            const subj = line.slice(sep + 1);
+            const entry = `- ${subj} (${hash})`;
+            if (/^feat(\(.+\))?:/i.test(subj)) groups.feat.push(entry);
+            else if (/^fix(\(.+\))?:/i.test(subj)) groups.fix.push(entry);
+            else if (/^(perf|refactor)(\(.+\))?:/i.test(subj)) groups.perf.push(entry);
+            else if (/^(ci|build|chore)(\(.+\))?:/i.test(subj)) groups.maint.push(entry);
+            else if (/^docs(\(.+\))?:/i.test(subj)) groups.docs.push(entry);
+            else groups.other.push(entry);
+          }
+
+          const sections = [
+            ["✨ Features", groups.feat],
+            ["🐛 Bug Fixes", groups.fix],
+            ["⚡ Performance & Refactor", groups.perf],
+            ["🔧 CI, Build & Maintenance", groups.maint],
+            ["📚 Documentation", groups.docs],
+            ["📦 Other Changes", groups.other],
+          ]
+            .filter(([, list]) => list.length > 0)
+            .map(([title, list]) => `### ${title}\n${list.join("\n")}`);
+
+          if (prevTag) {
+            sections.push(`**Full Changelog**: https://github.com/${process.env.REPO}/compare/${prevTag}...${tag}`);
+          }
+
+          const notesPath = "/tmp/release-notes.md";
+          fs.writeFileSync(notesPath, sections.join("\n\n") || `Release ${tag}`);
+
+          if (process.env.EVENT_NAME === "workflow_dispatch") {
+            runGit(["config", "user.name", "github-actions[bot]"]);
+            runGit(["config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"]);
+            runGit(["tag", "-a", tag, "-m", `Release ${tag}`]);
+            runGit(["push", "origin", tag]);
+          }
+
+          const ghArgs = ["release", "create", tag, "--title", `LamarIn ${tag}`, "--notes-file", notesPath];
+          if (isPrerelease) ghArgs.push("--prerelease");
+          execFileSync("gh", ghArgs, { stdio: "inherit" });
+
+          setOutput("version_tag", tag);
+          setOutput("is_prerelease", String(isPrerelease));
+          setOutput("target_environment", isPrerelease ? "staging" : "production");
+          EOF
+
+  deploy-release:
+    needs: prepare-release
+    uses: ./.github/workflows/deploy.yml
+    with:
+      environment: ${{ needs.prepare-release.outputs.target_environment }}
+      image_tag: ${{ needs.prepare-release.outputs.version_tag }}
+    secrets: inherit

@@ -4,7 +4,9 @@ import { ArrowRight, Eye, EyeOff, LoaderCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type SyntheticEvent, useState } from "react";
+import { TurnstileWidget } from "@/components/security/TurnstileWidget";
 import { Button } from "@/components/ui/Button";
+import { getTurnstileSiteKey } from "@/lib/auth/client-config";
 import { createBrowserSupabaseClient } from "@/lib/supabase/browser";
 import { isValidEmail } from "@/lib/validation/auth";
 import { formatSupabaseAuthError, isUnconfirmedEmailError } from "./authErrors";
@@ -16,6 +18,7 @@ export interface LoginFormProps {
   isBusy: boolean;
   onSubmittingChange: (submitting: boolean) => void;
   onError: (message: string | null) => void;
+  cspNonce?: string | null;
 }
 
 export function LoginForm({
@@ -25,11 +28,15 @@ export function LoginForm({
   isBusy,
   onSubmittingChange,
   onError,
+  cspNonce = null,
 }: LoginFormProps) {
   const router = useRouter();
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+  const turnstileEnabled = Boolean(getTurnstileSiteKey());
 
   async function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -46,6 +53,10 @@ export function LoginForm({
       onError("Masukkan kata sandi akunmu.");
       return;
     }
+    if (turnstileEnabled && !captchaToken) {
+      onError("Selesaikan verifikasi keamanan terlebih dahulu.");
+      return;
+    }
 
     onError(null);
     setIsSubmitting(true);
@@ -56,6 +67,7 @@ export function LoginForm({
       const { data, error } = await supabase.auth.signInWithPassword({
         email: normalizedEmail,
         password,
+        ...(captchaToken ? { options: { captchaToken } } : {}),
       });
 
       if (error) {
@@ -67,6 +79,7 @@ export function LoginForm({
         onError(formatSupabaseAuthError(error.message, "login", error.code));
         setIsSubmitting(false);
         onSubmittingChange(false);
+        setTurnstileResetKey((prev) => prev + 1);
         return;
       }
 
@@ -81,6 +94,7 @@ export function LoginForm({
       onError("Terjadi gangguan jaringan saat mencoba masuk. Silakan coba lagi.");
       setIsSubmitting(false);
       onSubmittingChange(false);
+      setTurnstileResetKey((prev) => prev + 1);
     }
   }
 
@@ -143,6 +157,12 @@ export function LoginForm({
           </button>
         </div>
       </div>
+
+      <TurnstileWidget
+        cspNonce={cspNonce}
+        resetKey={turnstileResetKey}
+        onTokenChange={setCaptchaToken}
+      />
 
       <Button
         type="submit"
