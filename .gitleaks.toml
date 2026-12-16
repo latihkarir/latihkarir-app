@@ -1,0 +1,12 @@
+title = "LamarIn Gitleaks Config"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Ignore documented placeholder templates"
+paths = [
+  '''^\.env\.example$''',
+  '''^infra/docker/\.env\.example$''',
+  '''^infra/terraform/terraform\.tfvars\.example$''',
+]

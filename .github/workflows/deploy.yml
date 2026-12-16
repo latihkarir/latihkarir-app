@@ -17,7 +17,6 @@ on:
         description: "Immutable image tag to build & deploy (e.g., v0.1.0)"
         required: true
         type: string
-    secrets: inherit
   workflow_dispatch:
     inputs:
       environment:

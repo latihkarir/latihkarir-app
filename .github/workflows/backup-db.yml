@@ -102,8 +102,21 @@ jobs:
         if: github.event_name == 'workflow_dispatch' || steps.backup_gate.outputs.should_run == 'true'
         run: pnpm install --frozen-lockfile
 
+      - name: Check Tailscale OAuth credentials availability
+        id: ts_check
+        if: github.event_name == 'workflow_dispatch' || steps.backup_gate.outputs.should_run == 'true'
+        env:
+          TAILSCALE_OAUTH_CLIENT_ID: ${{ secrets.TAILSCALE_OAUTH_CLIENT_ID }}
+          TAILSCALE_OAUTH_SECRET: ${{ secrets.TAILSCALE_OAUTH_SECRET }}
+        run: |
+          if [ -n "${TAILSCALE_OAUTH_CLIENT_ID:-}" ] && [ -n "${TAILSCALE_OAUTH_SECRET:-}" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Connect Tailscale private network (when OCI DB is behind Tailscale)
-        if: ${{ (github.event_name == 'workflow_dispatch' || steps.backup_gate.outputs.should_run == 'true') && secrets.TAILSCALE_OAUTH_CLIENT_ID != '' && secrets.TAILSCALE_OAUTH_SECRET != '' }}
+        if: (github.event_name == 'workflow_dispatch' || steps.backup_gate.outputs.should_run == 'true') && steps.ts_check.outputs.enabled == 'true'
         uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
         with:
           oauth-client-id: ${{ secrets.TAILSCALE_OAUTH_CLIENT_ID }}
