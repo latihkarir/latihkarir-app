@@ -17,7 +17,7 @@ User / Browser
                     │     ├── prod-kong -> prod-storage (S3 OCI lamarin-prod-files)
                     │     ├── prod-db (PostgreSQL 17 + pgvector, privat via Tailscale)
                     │     └── prod-studio / prod-meta (privat via Tailscale saja)
-                    └── staging_net (isolated, web max 2 GB RAM / 0.5 CPU)
+                    └── staging_net (isolated, web max 768 MB RAM / 0.35 CPU)
                           ├── staging-web (terkunci Cloudflare Access)
                           ├── staging-kong -> staging-auth (Turnstile OFF) & staging-storage
                           └── staging-db (PostgreSQL 17 + pgvector, lamarin-staging-files)
@@ -28,7 +28,7 @@ schomeserver (Tailscale + Playwright) ──> DIRECT_URL privat & dispatch workf
 
 ### Prinsip Keamanan & Isolasi
 1. **Firewall 2 Lapis:** OCI VCN Security List menutup port `80`, `443`, `5432` terhadap `0.0.0.0/0`, dan `cloud-init` mengatur aturan `iptables` Ubuntu OCI agar trafik Tunnel & Tailscale berjalan lancar.
-2. **Isolasi Prod vs Staging:** `prod_net` dan `staging_net` terpisah total. Container Staging dibatasi (`mem_limit: 2g`, `cpus: 0.5`).
+2. **Isolasi Prod vs Staging:** `prod_net` dan `staging_net` terpisah total. Container Staging dibatasi ketat (`staging-web`: `mem_limit: 768m`, `cpus: 0.35`, `cpu_shares: 256`; prioritas CPU Production lebih tinggi `cpu_shares: 2048`).
 3. **Cloudflare Zero Trust Access:** Mengunci `staging.zidworks.my.id` dengan email Owner, serta memasang bypass khusus `/api/webhooks/midtrans` dan `/api/internal/revalidate`. **Jangan** pasang Cloudflare Access HTML login di `supabase-staging.zidworks.my.id` agar SSR & housekeeping Storage tetap berjalan dengan JWT/service-role key.
 4. **Anti-Bot Cloudflare Free:** **Jangan nyalakan *Bot Fight Mode*** di Cloudflare Free karena tidak bisa di-bypass per URL path dan berisiko memblokir webhook Midtrans, `/api/internal/revalidate`, maupun Uptime Kuma `/api/health`. Gunakan **WAF Custom Rules** + pengecualian path webhook/health & `cf.client.bot`, ditambah **Cloudflare Turnstile (Production-only)** pada Login, Register, Lupa Sandi (`/api/auth/forgot-password`), dan Feedback (`/api/feedback`).
 
