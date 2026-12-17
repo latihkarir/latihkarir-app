@@ -203,7 +203,8 @@ export function resolveTelegramAlertConfig(
 }
 
 function getAlertEnvironmentLabel(): string {
-  const explicitEnv = process.env.ALERT_ENV?.trim();
+  const explicitEnv =
+    process.env.ALERT_ENV?.trim() || process.env.OTEL_DEPLOYMENT_ENVIRONMENT?.trim();
   if (explicitEnv) {
     return explicitEnv;
   }

@@ -209,4 +209,28 @@ describe("telegram monitoring alerts", () => {
       else process.env.ALERT_ENV = prevAlertEnv;
     }
   });
+
+  it("uses ALERT_ENV or OTEL_DEPLOYMENT_ENVIRONMENT to distinguish staging from production", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("VERCEL_ENV", "");
+    vi.stubEnv("GITHUB_ACTIONS", "");
+    vi.stubEnv("ALERT_ENV", "");
+    vi.stubEnv("OTEL_DEPLOYMENT_ENVIRONMENT", "staging");
+
+    const fromOtel = formatTelegramAlertMessage({
+      category: "server_error",
+      title: "Staging Render Failure",
+      fingerprint: "stg-render-err",
+    });
+    expect(fromOtel).toContain("<b>Env:</b> <code>staging</code>");
+
+    vi.stubEnv("ALERT_ENV", "production");
+    const fromAlertEnv = formatTelegramAlertMessage({
+      category: "server_error",
+      title: "Prod Render Failure",
+      fingerprint: "prod-render-err",
+    });
+    expect(fromAlertEnv).toContain("<b>Env:</b> <code>production</code>");
+    vi.unstubAllEnvs();
+  });
 });
