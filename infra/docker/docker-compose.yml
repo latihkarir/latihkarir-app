@@ -641,14 +641,14 @@ services:
   # Enable by setting COMPOSE_PROFILES=telemetry in .env
   # ============================================================================
   alloy:
-    image: grafana/alloy:v1.8.3
+    image: grafana/alloy:v1.23.0
     profiles: ["telemetry"]
     restart: unless-stopped
     privileged: true
     logging: *default-logging
     network_mode: host
     pid: host
-    mem_limit: 192m
+    mem_limit: 256m
     cpus: 0.15
     cpu_shares: 128
     environment:
