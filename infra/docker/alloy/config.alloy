@@ -70,10 +70,19 @@ prometheus.scrape "containers" {
 // ============================================================================
 // 2b. Edge Proxy (Caddy), Cloudflare Tunnel, and PostgreSQL Metrics
 // ============================================================================
+prometheus.relabel "caddy" {
+	rule {
+		source_labels = ["host"]
+		target_label  = "vhost"
+	}
+
+	forward_to = [prometheus.relabel.add_host.receiver]
+}
+
 prometheus.scrape "caddy" {
 	scrape_interval = "30s"
 	targets         = [{ "__address__" = "127.0.0.1:2020" }]
-	forward_to      = [prometheus.relabel.add_host.receiver]
+	forward_to      = [prometheus.relabel.caddy.receiver]
 }
 
 prometheus.scrape "cloudflared" {
