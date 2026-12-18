@@ -45,7 +45,7 @@ services:
       retries: 3
 
   loki:
-    image: grafana/loki:3.5.0
+    image: grafana/loki:3.7.11
     restart: unless-stopped
     logging: *default-logging
     mem_limit: 384m
