@@ -45,27 +45,37 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "lamarin" {
   tunnel_id  = cloudflare_zero_trust_tunnel_cloudflared.lamarin.id
 
   config = {
-    ingress = [
-      {
-        hostname = local.prod_fqdn
-        service  = "http://127.0.0.1:80"
-      },
-      {
-        hostname = local.prod_supabase_fqdn
-        service  = "http://127.0.0.1:80"
-      },
-      {
-        hostname = local.staging_fqdn
-        service  = "http://127.0.0.1:80"
-      },
-      {
-        hostname = local.staging_supabase_fqdn
-        service  = "http://127.0.0.1:80"
-      },
-      {
-        service = "http_status:404"
-      }
-    ]
+    ingress = concat(
+      [
+        {
+          hostname = local.prod_fqdn
+          service  = "http://127.0.0.1:80"
+        },
+        {
+          hostname = local.prod_supabase_fqdn
+          service  = "http://127.0.0.1:80"
+        },
+        {
+          hostname = local.staging_fqdn
+          service  = "http://127.0.0.1:80"
+        },
+        {
+          hostname = local.staging_supabase_fqdn
+          service  = "http://127.0.0.1:80"
+        }
+      ],
+      length(local.grafana_allowed_emails) > 0 ? [
+        {
+          hostname = local.grafana_fqdn
+          service  = "http://127.0.0.1:3002"
+        }
+      ] : [],
+      [
+        {
+          service = "http_status:404"
+        }
+      ]
+    )
   }
 }
 
@@ -74,12 +84,15 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "lamarin" {
 # ==============================================================================
 
 locals {
-  tunnel_dns_records = toset([
-    var.prod_subdomain,
-    var.prod_supabase_subdomain,
-    var.staging_subdomain,
-    var.staging_supabase_subdomain,
-  ])
+  tunnel_dns_records = toset(concat(
+    [
+      var.prod_subdomain,
+      var.prod_supabase_subdomain,
+      var.staging_subdomain,
+      var.staging_supabase_subdomain,
+    ],
+    length(local.grafana_allowed_emails) > 0 ? [var.grafana_subdomain] : []
+  ))
 }
 
 resource "cloudflare_dns_record" "tunnel" {
@@ -160,6 +173,34 @@ resource "cloudflare_zero_trust_access_application" "staging_bypass_revalidate" 
       decision   = "bypass"
       precedence = 1
       include    = [{ everyone = {} }]
+    }
+  ]
+}
+
+resource "cloudflare_zero_trust_access_application" "grafana" {
+  count = length(local.grafana_allowed_emails) > 0 ? 1 : 0
+
+  account_id                = var.cloudflare_account_id
+  name                      = "LamarIn Grafana"
+  domain                    = local.grafana_fqdn
+  type                      = "self_hosted"
+  session_duration          = "24h"
+  app_launcher_visible      = true
+  auto_redirect_to_identity = length(var.cloudflare_access_allowed_idp_ids) == 1
+  allowed_idps              = length(var.cloudflare_access_allowed_idp_ids) > 0 ? var.cloudflare_access_allowed_idp_ids : null
+
+  policies = [
+    {
+      name       = "Allow Grafana Viewer/Admin Emails"
+      decision   = "allow"
+      precedence = 1
+      include = [
+        for email in local.grafana_allowed_emails : {
+          email = {
+            email = email
+          }
+        }
+      ]
     }
   ]
 }

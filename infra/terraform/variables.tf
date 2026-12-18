@@ -199,9 +199,21 @@ variable "staging_supabase_subdomain" {
   default     = "supabase-staging"
 }
 
+variable "grafana_subdomain" {
+  type        = string
+  description = "Subdomain label for Grafana dashboard routed via Cloudflare Tunnel + Zero Trust Access."
+  default     = "grafana"
+}
+
 variable "cloudflare_access_allowed_emails" {
   type        = list(string)
   description = "Email addresses allowed through Cloudflare Zero Trust Access on staging.<domain> (e.g. your Google email). Leave empty to skip creating Access applications for now."
+  default     = []
+}
+
+variable "cloudflare_grafana_allowed_emails" {
+  type        = list(string)
+  description = "Optional separate email allowlist for grafana.<domain> Zero Trust Access. Falls back to cloudflare_access_allowed_emails when empty."
   default     = []
 }
 
@@ -214,10 +226,12 @@ variable "cloudflare_access_allowed_idp_ids" {
 locals {
   compartment_id = coalesce(var.oci_compartment_ocid, var.oci_tenancy_ocid)
 
-  prod_fqdn             = var.prod_subdomain == "@" ? var.domain_name : "${var.prod_subdomain}.${var.domain_name}"
-  prod_supabase_fqdn    = "${var.prod_supabase_subdomain}.${var.domain_name}"
-  staging_fqdn          = "${var.staging_subdomain}.${var.domain_name}"
-  staging_supabase_fqdn = "${var.staging_supabase_subdomain}.${var.domain_name}"
+  prod_fqdn              = var.prod_subdomain == "@" ? var.domain_name : "${var.prod_subdomain}.${var.domain_name}"
+  prod_supabase_fqdn     = "${var.prod_supabase_subdomain}.${var.domain_name}"
+  staging_fqdn           = "${var.staging_subdomain}.${var.domain_name}"
+  staging_supabase_fqdn  = "${var.staging_supabase_subdomain}.${var.domain_name}"
+  grafana_fqdn           = "${var.grafana_subdomain}.${var.domain_name}"
+  grafana_allowed_emails = length(var.cloudflare_grafana_allowed_emails) > 0 ? var.cloudflare_grafana_allowed_emails : var.cloudflare_access_allowed_emails
 
   common_tags = {
     "Project"   = "LamarIn"

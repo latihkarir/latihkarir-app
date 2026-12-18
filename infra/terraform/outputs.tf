@@ -50,6 +50,7 @@ output "cloudflare_hostnames" {
     prod_supabase    = "https://${local.prod_supabase_fqdn}"
     staging_web      = "https://${local.staging_fqdn}"
     staging_supabase = "https://${local.staging_supabase_fqdn}"
+    grafana          = length(local.grafana_allowed_emails) > 0 ? "https://${local.grafana_fqdn}" : null
   }
 }
 

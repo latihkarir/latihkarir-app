@@ -34,6 +34,7 @@ if ! terraform state list 2>/dev/null | grep -q '^oci_core_subnet\.public$'; the
     -target=cloudflare_zero_trust_access_application.staging \
     -target=cloudflare_zero_trust_access_application.staging_bypass_midtrans \
     -target=cloudflare_zero_trust_access_application.staging_bypass_revalidate \
+    -target=cloudflare_zero_trust_access_application.grafana \
     -auto-approve
 else
   echo "Step 1: Base network/storage/Cloudflare already in state; skipping targeted apply."
