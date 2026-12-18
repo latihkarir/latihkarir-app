@@ -177,6 +177,14 @@ resource "cloudflare_zero_trust_access_application" "staging_bypass_revalidate" 
   ]
 }
 
+resource "cloudflare_zero_trust_access_service_token" "grafana_mcp" {
+  count = length(local.grafana_allowed_emails) > 0 ? 1 : 0
+
+  account_id = var.cloudflare_account_id
+  name       = "LamarIn Grafana MCP"
+  duration   = "8760h"
+}
+
 resource "cloudflare_zero_trust_access_application" "grafana" {
   count = length(local.grafana_allowed_emails) > 0 ? 1 : 0
 
@@ -198,6 +206,18 @@ resource "cloudflare_zero_trust_access_application" "grafana" {
         for email in local.grafana_allowed_emails : {
           email = {
             email = email
+          }
+        }
+      ]
+    },
+    {
+      name       = "Allow Grafana MCP Service Token"
+      decision   = "non_identity"
+      precedence = 2
+      include = [
+        {
+          service_token = {
+            token_id = cloudflare_zero_trust_access_service_token.grafana_mcp[0].id
           }
         }
       ]
