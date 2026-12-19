@@ -132,19 +132,21 @@ services:
       - -c
       - |
         mkdir -p /tmp/grafana-provisioning/alerting
-        ln -sfn /etc/grafana/provisioning-src/datasources /tmp/grafana-provisioning/datasources
-        ln -sfn /etc/grafana/provisioning-src/dashboards /tmp/grafana-provisioning/dashboards
-        cp /etc/grafana/provisioning-src/alerting/policies.yaml /tmp/grafana-provisioning/alerting/policies.yaml
-        cp /etc/grafana/provisioning-src/alerting/rules.yaml /tmp/grafana-provisioning/alerting/rules.yaml
+        ln -sfn /etc/grafana/provisioning/datasources /tmp/grafana-provisioning/datasources
+        ln -sfn /etc/grafana/provisioning/dashboards /tmp/grafana-provisioning/dashboards
+        cp /etc/grafana/alerting-templates/policies.yaml /tmp/grafana-provisioning/alerting/policies.yaml
+        cp /etc/grafana/alerting-templates/rules.yaml /tmp/grafana-provisioning/alerting/rules.yaml
         awk '{
           gsub(/__TELEGRAM_ALERT_BOT_TOKEN__/, ENVIRON["TELEGRAM_ALERT_BOT_TOKEN"]);
           gsub(/__TELEGRAM_ALERT_CHAT_ID__/, ENVIRON["TELEGRAM_ALERT_CHAT_ID"]);
           gsub(/__TELEGRAM_ALERT_THREAD_ID__/, ENVIRON["TELEGRAM_ALERT_THREAD_ID"]);
           print
-        }' /etc/grafana/provisioning-src/alerting/contact-points.yaml > /tmp/grafana-provisioning/alerting/contact-points.yaml
+        }' /etc/grafana/alerting-templates/contact-points.yaml > /tmp/grafana-provisioning/alerting/contact-points.yaml
         exec /run.sh
     volumes:
-      - ./grafana/provisioning:/etc/grafana/provisioning-src:ro
+      - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./grafana/provisioning/alerting:/etc/grafana/alerting-templates:ro
       - grafana_data:/var/lib/grafana
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health | grep -q ok"]
