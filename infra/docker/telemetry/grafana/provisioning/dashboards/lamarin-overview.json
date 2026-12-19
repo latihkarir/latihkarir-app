@@ -1,8 +1,8 @@
 {
   "uid": "lamarin-overview",
-  "title": "LamarIn Overview",
-  "description": "Full-stack observability for LamarIn (Product KPIs, Edge, Web, Databases, Containers, Host, Logs & Traces)",
-  "tags": ["lamarin", "production", "azure", "telemetry"],
+  "title": "LatihKarir Overview",
+  "description": "Full-stack observability for LatihKarir (Product KPIs, Edge, Web, Databases, Containers, Host, Logs & Traces)",
+  "tags": ["latihkarir", "production", "azure", "telemetry"],
   "timezone": "Asia/Jakarta",
   "schemaVersion": 39,
   "version": 3,
@@ -289,7 +289,7 @@
     {
       "id": 10,
       "type": "row",
-      "title": "Product & Business KPIs (LamarIn)",
+      "title": "Product & Business KPIs (LatihKarir)",
       "collapsed": false,
       "gridPos": { "h": 1, "w": 24, "x": 0, "y": 4 }
     },

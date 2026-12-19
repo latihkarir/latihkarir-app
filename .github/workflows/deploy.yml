@@ -1,4 +1,4 @@
-name: Build & Deploy LamarIn (AMD64)
+name: Build & Deploy LatihKarir (AMD64)
 
 on:
   push:
@@ -64,7 +64,7 @@ jobs:
           fi
 
           LOWER_OWNER="$(printf '%s' "$REPO_OWNER" | tr '[:upper:]' '[:lower:]')"
-          IMAGE_REPO="ghcr.io/${LOWER_OWNER}/lamarin-web"
+          IMAGE_REPO="ghcr.io/${LOWER_OWNER}/latihkarir-web"
           SHORT_SHA="$(printf '%s' "$SHA" | cut -c1-7)"
 
           ROLLBACK_VAL="$(printf '%s' "${INPUT_ROLLBACK_TAG:-}" | tr -d '[:space:]')"
@@ -290,7 +290,7 @@ jobs:
             const action = process.env.IS_ROLLBACK === "true" ? "ROLLBACK" : "DEPLOY";
             const status = process.env.JOB_STATUS === "success" ? "SUCCESS" : "FAILED";
             const text = [
-              `LamarIn [${envUpper}] ${action} ${status}`,
+              `LatihKarir [${envUpper}] ${action} ${status}`,
               `Image Tag: ${process.env.IMAGE_TAG}`,
               `Run: ${process.env.RUN_URL}`,
               `Waktu (UTC): ${new Date().toISOString()}`

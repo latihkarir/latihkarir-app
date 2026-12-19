@@ -194,7 +194,7 @@ jobs:
             runGit(["push", "origin", tag]);
           }
 
-          const ghArgs = ["release", "create", tag, "--title", `LamarIn ${tag}`, "--notes-file", notesPath];
+          const ghArgs = ["release", "create", tag, "--title", `LatihKarir ${tag}`, "--notes-file", notesPath];
           if (isPrerelease) ghArgs.push("--prerelease");
           execFileSync("gh", ghArgs, { stdio: "inherit" });
 

@@ -3,7 +3,7 @@ apiVersion: 1
 groups:
   - orgId: 1
     name: lamarin-infra-alerts
-    folder: LamarIn Alerts
+    folder: LatihKarir Alerts
     interval: 1m
     rules:
       - uid: lamarin-host-cpu-high

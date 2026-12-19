@@ -177,7 +177,7 @@ jobs:
             const chatId = process.env.CHAT_ID;
             const threadId = Number(process.env.THREAD_ID);
             const text = [
-              "LamarIn [SCRAPER] GitHub Actions Workflow Failed",
+              "LatihKarir [SCRAPER] GitHub Actions Workflow Failed",
               `Command: ${process.env.INPUT_COMMAND || "scrape"}`,
               `Run: ${process.env.RUN_URL}`,
               `Waktu (UTC): ${new Date().toISOString()}`
