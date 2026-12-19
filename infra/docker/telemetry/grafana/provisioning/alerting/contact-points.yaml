@@ -9,8 +9,8 @@ contactPoints:
         disableResolveMessage: false
         settings:
           bottoken: ${TELEGRAM_ALERT_BOT_TOKEN}
-          chatid: "${TELEGRAM_ALERT_CHAT_ID}"
-          message_thread_id: "${TELEGRAM_ALERT_THREAD_ID}"
+          chatid: '"${TELEGRAM_ALERT_CHAT_ID}"'
+          message_thread_id: '"${TELEGRAM_ALERT_THREAD_ID}"'
           parse_mode: HTML
           disable_web_page_preview: true
           message: |

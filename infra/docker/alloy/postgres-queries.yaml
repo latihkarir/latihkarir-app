@@ -30,11 +30,15 @@ lamarin_entities:
         usage: "GAUGE"
         description: "Total rows in entity table"
 
-lamarin_ai_usage_24h:
+lamarin_ai_usage:
   query: |
-    SELECT action_type, status, COUNT(*)::float AS requests, COALESCE(AVG(latency_ms), 0)::float AS avg_latency_ms
+    SELECT
+      action_type,
+      status,
+      COUNT(*)::float AS requests_total,
+      COUNT(*) FILTER (WHERE created_at >= NOW() - INTERVAL '24 hours')::float AS requests_24h,
+      COALESCE(AVG(latency_ms), 0)::float AS avg_latency_ms
     FROM public.ai_usage_logs
-    WHERE created_at >= NOW() - INTERVAL '24 hours'
     GROUP BY action_type, status
   metrics:
     - action_type:
@@ -43,12 +47,15 @@ lamarin_ai_usage_24h:
     - status:
         usage: "LABEL"
         description: "AI request outcome status"
-    - requests:
+    - requests_total:
+        usage: "GAUGE"
+        description: "Total AI requests all-time"
+    - requests_24h:
         usage: "GAUGE"
         description: "AI requests in the last 24 hours"
     - avg_latency_ms:
         usage: "GAUGE"
-        description: "Average AI latency (ms) in the last 24 hours"
+        description: "Average AI latency (ms)"
 
 lamarin_credit_orders:
   query: |
