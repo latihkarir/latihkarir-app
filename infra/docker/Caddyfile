@@ -9,6 +9,20 @@
 	metrics /metrics
 }
 
+http://latihkarir.id {
+	log {
+		output stdout
+		format json
+	}
+	reverse_proxy prod-web:3000 {
+		header_up X-Real-IP {http.request.header.CF-Connecting-IP}
+	}
+}
+
+http://www.latihkarir.id {
+	redir https://latihkarir.id{uri} permanent
+}
+
 http://lamarin.zidworks.my.id {
 	log {
 		output stdout
