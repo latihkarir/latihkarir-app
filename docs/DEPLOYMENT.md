@@ -1,6 +1,8 @@
-# Panduan Deploy Produksi & Staging — LamarIn (OCI Always Free)
+# Panduan Deploy Produksi & Staging — LatihKarir
 
-Panduan operasional end-to-end untuk menjalankan **LamarIn** pada arsitektur **Oracle Cloud Infrastructure (OCI) Always Free (`ap-singapore-1`)**, **Cloudflare Free**, **Self-Hosted Supabase Minimal**, **Redis**, **GitHub Actions ARM64**, dan **`schomeserver`** dengan target **$0/bulan**.
+Panduan operasional end-to-end untuk menjalankan **LatihKarir** (`latihkarir/latihkarir-app`) pada arsitektur **Azure VM (AMD64)**, **Cloudflare Free (DNS + Tunnel + Zero Trust + Turnstile)**, **Self-Hosted Supabase Minimal**, **Redis**, dan **GitHub Actions**.
+
+> **Catatan transisi rebrand:** Repository sudah dipindah ke `latihkarir/latihkarir-app` dan image Docker ke `ghcr.io/latihkarir/latihkarir-web`. Beberapa nama host/path lama (`/data/lamarin`, `lamarin.zidworks.my.id`, `lamarin-prod-files`) masih dipakai sampai domain `latihkarir.id` aktif dan rename aplikasi selesai.
 
 ---
 
@@ -10,27 +12,27 @@ Panduan operasional end-to-end untuk menjalankan **LamarIn** pada arsitektur **O
 User / Browser
   └─> Cloudflare Free (DNS + CDN + WAF + Zero Trust Access)
         └─> Encrypted Cloudflare Tunnel (tanpa port publik 80/443/5432)
-              └─> Caddy (:80 loopback) di OCI VM ARM (2 OCPU, 12 GB RAM, 153 GB)
+              └─> Caddy (:80 internal) di Azure VM (AMD64)
                     ├── prod_net (isolated)
-                    │     ├── prod-web (Next.js standalone linux/arm64, Redis cache)
+                    │     ├── prod-web (Next.js standalone linux/amd64, Redis cache)
                     │     ├── prod-kong -> prod-auth (GoTrue + Brevo + Turnstile)
-                    │     ├── prod-kong -> prod-storage (S3 OCI lamarin-prod-files)
+                    │     ├── prod-kong -> prod-storage (S3 / MinIO bucket lamarin-prod-files)
                     │     ├── prod-db (PostgreSQL 17 + pgvector, privat via Tailscale)
                     │     └── prod-studio / prod-meta (privat via Tailscale saja)
-                    └── staging_net (isolated, web max 768 MB RAM / 0.35 CPU)
-                          ├── staging-web (terkunci Cloudflare Access)
-                          ├── staging-kong -> staging-auth (Turnstile OFF) & staging-storage
-                          └── staging-db (PostgreSQL 17 + pgvector, lamarin-staging-files)
+                    ├── staging_net (isolated, web max 768 MB RAM / 0.35 CPU)
+                    │     ├── staging-web (terkunci Cloudflare Access)
+                    │     ├── staging-kong -> staging-auth (Turnstile OFF) & staging-storage
+                    │     └── staging-db (PostgreSQL 17 + pgvector, lamarin-staging-files)
+                    └── telemetry (LGTM Stack + Alloy: Grafana :3002 via Cloudflare Access, Prometheus, Loki, Tempo)
 
-OCI VM AMD Micro #1 (1 GB RAM, 47 GB) ──> Uptime Kuma -> Telegram Alert
-schomeserver (Tailscale + Playwright) ──> DIRECT_URL privat & dispatch workflow GHA
+GitHub Actions (scrape-jobs.yml + backup-db.yml) ──> Tailscale OAuth tag:ci ──> DIRECT_URL privat & Telegram Alert
 ```
 
 ### Prinsip Keamanan & Isolasi
-1. **Firewall 2 Lapis:** OCI VCN Security List menutup port `80`, `443`, `5432` terhadap `0.0.0.0/0`, dan `cloud-init` mengatur aturan `iptables` Ubuntu OCI agar trafik Tunnel & Tailscale berjalan lancar.
+1. **Firewall 2 Lapis:** Firewall cloud menutup port aplikasi/DB terhadap `0.0.0.0/0`, sementara trafik publik masuk eksklusif lewat **Cloudflare Tunnel** dan akses admin/DB/SSH lewat **Tailscale**.
 2. **Isolasi Prod vs Staging:** `prod_net` dan `staging_net` terpisah total. Container Staging dibatasi ketat (`staging-web`: `mem_limit: 768m`, `cpus: 0.35`, `cpu_shares: 256`; prioritas CPU Production lebih tinggi `cpu_shares: 2048`).
-3. **Cloudflare Zero Trust Access:** Mengunci `staging.zidworks.my.id` dengan email Owner, serta memasang bypass khusus `/api/webhooks/midtrans` dan `/api/internal/revalidate`. **Jangan** pasang Cloudflare Access HTML login di `supabase-staging.zidworks.my.id` agar SSR & housekeeping Storage tetap berjalan dengan JWT/service-role key.
-4. **Anti-Bot Cloudflare Free:** **Jangan nyalakan *Bot Fight Mode*** di Cloudflare Free karena tidak bisa di-bypass per URL path dan berisiko memblokir webhook Midtrans, `/api/internal/revalidate`, maupun Uptime Kuma `/api/health`. Gunakan **WAF Custom Rules** + pengecualian path webhook/health & `cf.client.bot`, ditambah **Cloudflare Turnstile (Production-only)** pada Login, Register, Lupa Sandi (`/api/auth/forgot-password`), dan Feedback (`/api/feedback`).
+3. **Cloudflare Zero Trust Access:** Mengunci `staging.zidworks.my.id` dan `grafana.zidworks.my.id` dengan Access Policy, serta memasang bypass khusus `/api/webhooks/midtrans` dan `/api/internal/revalidate` di staging. **Jangan** pasang Cloudflare Access HTML login di `supabase-staging.zidworks.my.id` agar SSR & housekeeping Storage tetap berjalan dengan JWT/service-role key.
+4. **Anti-Bot Cloudflare Free:** **Jangan nyalakan *Bot Fight Mode*** di Cloudflare Free karena tidak bisa di-bypass per URL path dan berisiko memblokir webhook Midtrans maupun `/api/internal/revalidate`. Gunakan **WAF Custom Rules** + pengecualian path webhook/health & `cf.client.bot`, ditambah **Cloudflare Turnstile (Production-only)** pada Login, Register, Lupa Sandi (`/api/auth/forgot-password`), dan Feedback (`/api/feedback`).
 
 ---
 
@@ -38,10 +40,10 @@ schomeserver (Tailscale + Playwright) ──> DIRECT_URL privat & dispatch workf
 
 Repository memakai strategi **`2-branch + feature` (Release-Driven Production)**:
 
-- `feat/*` / `fix/*` -> Pull Request ke `staging` (wajib lolos `CI Quality & Security Gate`).
-- `staging` -> Setiap push memicu [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) pada runner `ubuntu-24.04-arm`:
+- `feat/*` / `fix/*` -> Pull Request ke `staging` (wajib lolos [`CI Quality & Security Gate`](../.github/workflows/ci.yml): `typecheck`, `lint`, `test`, audit `NEXT_PUBLIC_`, `pnpm audit`, dan OSS `gitleaks` CLI).
+- `staging` -> Setiap push memicu [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) pada runner `ubuntu-24.04` (`linux/amd64`):
   - `concurrency.cancel-in-progress: true` agar push beruntun tidak menumpuk build.
-  - Menerbitkan tag immutable `staging-<short-sha>` + alias `staging-latest` dan otomatis deploy ke `staging.zidworks.my.id`.
+  - Menerbitkan tag immutable `staging-<short-sha>` + alias `staging-latest` ke `ghcr.io/latihkarir/latihkarir-web` dan otomatis deploy ke `staging.zidworks.my.id`.
 - `main` -> Branch siap rilis (protected: PR dari `staging`, wajib lolos CI [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)). **Merge ke `main` tidak langsung deploy Production.**
 - **Production Release (`vX.Y.Z`):**
   1. Jalankan workflow **Release & Production Deploy** ([`.github/workflows/release.yml`](../.github/workflows/release.yml)) dari branch `main` (`patch` / `minor` / `major` / `custom`) atau push tag `v*.*.*`.
@@ -55,7 +57,7 @@ Repository memakai strategi **`2-branch + feature` (Release-Driven Production)**
 4. Segera merge balik `main` -> `staging` agar staging tidak tertinggal.
 
 ### SOP Instant Rollback (~15 Detik)
-1. Buka tab **GitHub Actions -> Build & Deploy LamarIn (ARM64) -> Run workflow**.
+1. Buka tab **GitHub Actions -> Build & Deploy LatihKarir (AMD64) -> Run workflow**.
 2. Pilih `environment: production` *(atau `staging`)* dan isi **`rollback_tag`** dengan tag immutable sebelumnya (mis. `v0.1.0`).
 3. Pipeline otomatis **melewati tahap build & `db:migrate`**, langsung menarik image tag lama dan me-restart container. *(Pastikan setiap migrasi Drizzle selalu backward-compatible agar rollback kode aman.)*
 
@@ -104,23 +106,19 @@ Lihat template lengkap di [`infra/docker/.env.example`](../infra/docker/.env.exa
 
 ---
 
-## 4. Provisioning Cloud & Runtime Stack (`infra/terraform/` & `infra/docker/`)
+## 4. Provisioning & Runtime Stack (`infra/docker/`)
 
-1. **Infrastruktur Cloud (`infra/terraform/`):**
-   - Lihat instruksi detail di [`infra/terraform/README.md`](../infra/terraform/README.md).
-   - Output penting setelah `terraform apply`: IP Tailscale/publik VM, namespace & bucket OCI Object Storage, dan `cloudflare_tunnel_token`.
-2. **Menjalankan Docker Compose di VM ARM:**
+1. **Menjalankan Docker Compose di Azure VM:**
    ```bash
    sudo mkdir -p /data/lamarin
-   # Salin repo / direktori infra/docker ke /data/lamarin/infra/docker
    cd /data/lamarin/infra/docker
    cp .env.example .env
    chmod 600 .env
-   # Isi seluruh variabel di .env (TAILSCALE_IP, CLOUDFLARE_TUNNEL_TOKEN, JWT_SECRET, ANON_KEY, SERVICE_ROLE_KEY, OCI S3 keys, Brevo SMTP, dll.)
+   # Isi seluruh variabel di .env (TAILSCALE_IP, CLOUDFLARE_TUNNEL_TOKEN, JWT_SECRET, ANON_KEY, SERVICE_ROLE_KEY, S3 keys, Brevo SMTP, dll.)
 
    docker compose up -d
    ```
-3. **Migrasi Skema & Data Awal:**
+2. **Migrasi Skema & Data Awal:**
    Pastikan stack Compose (`prod-db`, `prod-auth`, `prod-storage`) sudah `healthy` agar schema `auth` dan tabel `storage.buckets` tersedia:
    ```bash
    # Jika DB masih baru/kosong, restore backup Supabase Cloud tanpa --clean:
@@ -132,16 +130,16 @@ Lihat template lengkap di [`infra/docker/.env.example`](../infra/docker/.env.exa
    DIRECT_URL="postgres://postgres:<PROD_PASSWORD>@<TAILSCALE_IP>:5432/postgres?sslmode=disable" \
      pnpm db:migrate -- --strict-security
    ```
-   Bila bermigrasi dari Supabase Cloud, sinkronkan juga isi kedua bucket (**`cv-files`** dan **`mission-proofs`**) ke OCI Object Storage.
-4. **Monitoring Node (VM AMD Micro #1):**
-   - Jalankan [`infra/docker/monitoring/docker-compose.yml`](../infra/docker/monitoring/docker-compose.yml) untuk Uptime Kuma, akses lewat `TAILSCALE_IP:3001`, lalu pantau `https://lamarin.zidworks.my.id/api/health` + kirim notifikasi ke Telegram.
+   Bila bermigrasi dari Supabase Cloud, sinkronkan juga isi kedua bucket (**`cv-files`** dan **`mission-proofs`**) ke storage S3/MinIO aktif.
+3. **Monitoring Tambahan (Opsional — Uptime Kuma):**
+   - Dapat menjalankan [`infra/docker/monitoring/docker-compose.yml`](../infra/docker/monitoring/docker-compose.yml) untuk Uptime Kuma (`TAILSCALE_IP:3001`) memantau `https://lamarin.zidworks.my.id/api/health`, di samping stack Grafana Alerting utama.
 
 ---
 
 ## 5. Scraper Hibrida (`schomeserver` + GitHub Actions)
 
 - **GitHub Actions ([`.github/workflows/scrape-jobs.yml`](../.github/workflows/scrape-jobs.yml)):** Menjalankan 6 portal API/HTML (`karirhub`, `kalibrr`, `dealls`, `techinasia`, `pintarnya`, `kitalulus`), `reembed`, `housekeeping`, lalu hit `APP_REVALIDATE_URL`. Runner otomatis tersambung ke Tailscale bila `TAILSCALE_OAUTH_*` terisi agar bisa mengakses `DIRECT_URL` privat.
-- **`schomeserver`:** Tetap menjalankan scraper dinamis Playwright (`foundit`, `jobstreet`, `glints`) dan men-trigger harian `scrape-jobs.yml` (`37 6,10,14,18,21 * * *` WIB) serta `backup-db.yml` (`03:47 WIB`). Pastikan `.env` di `schomeserver` mengarah ke `DIRECT_URL` VM Oracle via Tailscale (`?sslmode=disable`), `NEXT_PUBLIC_SUPABASE_URL=https://supabase.zidworks.my.id`, dan `APP_REVALIDATE_URL=https://lamarin.zidworks.my.id/api/internal/revalidate`.
+- **`schomeserver`:** Tetap menjalankan scraper dinamis Playwright (`foundit`, `jobstreet`, `glints`) dan men-trigger harian `scrape-jobs.yml` (`37 6,10,14,18,21 * * *` WIB) serta `backup-db.yml` (`03:47 WIB`). Pastikan `.env` di `schomeserver` mengarah ke `DIRECT_URL` Azure VM via Tailscale (`?sslmode=disable`), `NEXT_PUBLIC_SUPABASE_URL=https://supabase.zidworks.my.id`, dan `APP_REVALIDATE_URL=https://lamarin.zidworks.my.id/api/internal/revalidate`.
 
 ---
 
@@ -208,8 +206,8 @@ Observability memakai **OpenTelemetry (OTLP/HTTP)** dari `apps/web` yang dikirim
   # (Biarkan TELEMETRY_INGEST_BIND_IP=127.0.0.1 jika berjalan di VM yang sama dengan Alloy)
   docker compose up -d
   ```
-  Akses Grafana secara privat via Tailscale di `http://<TAILSCALE_IP_VM>:3002` (Prometheus, Loki, dan Tempo beserta korelasi `TraceID` -> logs/metrics sudah ter-provision otomatis).
-- **Aktifkan Collector Alloy di OCI ARM VM (`infra/docker/.env`):**
+  Akses Grafana melalui `https://grafana.zidworks.my.id` *(Cloudflare Zero Trust Access)* atau secara privat via Tailscale di `http://<TAILSCALE_IP_VM>:3002` (Prometheus, Loki, dan Tempo beserta korelasi `TraceID` -> logs/metrics serta alert Telegram sudah ter-provision otomatis).
+- **Aktifkan Collector Alloy di Azure VM (`infra/docker/.env`):**
   ```dotenv
   COMPOSE_PROFILES=telemetry
   TELEMETRY_TARGET_HOST=127.0.0.1
