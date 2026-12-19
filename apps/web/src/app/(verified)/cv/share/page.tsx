@@ -32,7 +32,7 @@ export default async function ShareCvPage() {
 
   if (!cv) {
     return (
-      <main className="min-h-[calc(100vh-144px)] bg-cream px-4 py-12 tablet:px-6">
+      <main className="min-h-[calc(100vh-144px)] bg-canvas-alt px-4 py-12 tablet:px-6">
         <section className="mx-auto max-w-[620px] rounded-[22px] border border-border bg-surface p-6 text-center shadow-card tablet:p-8">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-crimson-border bg-crimson-soft text-crimson">
             <FileUp className="h-6 w-6" aria-hidden="true" />
@@ -78,7 +78,7 @@ export default async function ShareCvPage() {
   }
 
   return (
-    <main className="min-h-[calc(100vh-144px)] bg-cream">
+    <main className="min-h-[calc(100vh-144px)] bg-canvas-alt">
       <ShareScoreStudio cv={cv} />
     </main>
   );

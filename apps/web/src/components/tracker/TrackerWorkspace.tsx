@@ -6,10 +6,8 @@ import {
   ArrowRight,
   Bookmark,
   Check,
-  ChevronLeft,
-  ChevronRight,
-  Download,
-  GripHorizontal,
+  ChevronDown,
+  FileText,
   LayoutGrid,
   List,
   Loader2,
@@ -32,7 +30,7 @@ import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
 import { SmartScrollRail } from "@/components/ui/SmartScrollRail";
-import { getPortalDisplayLabel, WORK_MODE_LABELS, WORK_MODES } from "@/lib/catalog/format";
+import { getPortalDisplayLabel, WORK_MODE_LABELS } from "@/lib/catalog/format";
 import {
   type NoteSaveState,
   TrackerCard,
@@ -44,7 +42,6 @@ import {
   APPLICATION_STATUS_LABELS,
   computeTrackerPipelineMetrics,
   filterAndSortTrackerItems,
-  formatTrackerCsv,
   parseClientApiEnvelope,
   TRACKER_COLUMNS,
   TRACKER_SORT_OPTIONS,
@@ -113,6 +110,7 @@ export function TrackerWorkspace({
   const [portalFilter, setPortalFilter] = useState<string>("all");
   const [workModeFilter, setWorkModeFilter] = useState<TrackerWorkModeFilter>("all");
   const [coverLetterFilter, setCoverLetterFilter] = useState<TrackerCoverLetterFilter>("all");
+  const [showRejected, setShowRejected] = useState<boolean>(false);
   const [sortBy, setSortBy] = useState<TrackerSortOption>("recent");
   const [showMobileFilters, setShowMobileFilters] = useState<boolean>(false);
   const [mobileActiveStage, setMobileActiveStage] = useState<ApplicationStatus>(() =>
@@ -121,7 +119,6 @@ export function TrackerWorkspace({
   const [searchQuery, setSearchQuery] = useState<string>("");
 
   const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
-  const [csvExported, setCsvExported] = useState<boolean>(false);
   const [toastError, setToastError] = useState<string | null>(null);
   const [moveFeedback, setMoveFeedback] = useState<{
     applicationId: string;
@@ -180,7 +177,6 @@ export function TrackerWorkspace({
   const toastTimerRef = useRef<number | undefined>(undefined);
   const moveToastTimerRef = useRef<number | undefined>(undefined);
   const justMovedTimerRef = useRef<number | undefined>(undefined);
-  const csvTimerRef = useRef<number | undefined>(undefined);
 
   const draggingIdRef = useRef<string | null>(null);
   const dragDepthRef = useRef<Record<string, number>>({});
@@ -366,7 +362,6 @@ export function TrackerWorkspace({
       window.clearTimeout(toastTimerRef.current);
       window.clearTimeout(moveToastTimerRef.current);
       window.clearTimeout(justMovedTimerRef.current);
-      window.clearTimeout(csvTimerRef.current);
       flushPendingNotesRef.current({ keepalive: true, unmount: true });
     };
   }, []);
@@ -459,11 +454,14 @@ export function TrackerWorkspace({
     : pipelineMetrics.totalAll;
 
   const visibleColumns = useMemo(() => {
-    if (statusFilter === "all") {
+    if (statusFilter !== "all") {
+      return TRACKER_COLUMNS.filter((col) => col.status === statusFilter);
+    }
+    if (showRejected) {
       return TRACKER_COLUMNS;
     }
-    return TRACKER_COLUMNS.filter((col) => col.status === statusFilter);
-  }, [statusFilter]);
+    return TRACKER_COLUMNS.filter((col) => col.status !== "rejected");
+  }, [showRejected, statusFilter]);
 
   const itemsByStatus = useMemo(() => {
     const grouped: Record<ApplicationStatus, TrackerApplicationItem[]> = {
@@ -957,33 +955,7 @@ export function TrackerWorkspace({
     setPortalFilter("all");
     setWorkModeFilter("all");
     setCoverLetterFilter("all");
-  }
-
-  function handleExportCsv() {
-    const sourceItems = filteredItems.length > 0 ? filteredItems : items;
-    if (sourceItems.length === 0) {
-      return;
-    }
-    const csvContent = formatTrackerCsv(sourceItems, noteDrafts);
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    const todayIso = new Date().toISOString().slice(0, 10);
-    link.href = url;
-    link.setAttribute("download", `lamarin-tracker-${todayIso}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-
-    setCsvExported(true);
-    setLiveAnnouncement(`File CSV (${sourceItems.length} lamaran) berhasil diunduh.`);
-    window.clearTimeout(csvTimerRef.current);
-    csvTimerRef.current = window.setTimeout(() => {
-      if (isMountedRef.current) {
-        setCsvExported(false);
-      }
-    }, 2500);
+    setShowRejected(false);
   }
 
   // Drag & Drop handlers
@@ -1130,14 +1102,6 @@ export function TrackerWorkspace({
     });
   }
 
-  function scrollKanbanBoardBy(deltaX: number) {
-    const container = kanbanBoardScrollRef.current;
-    if (!container) {
-      return;
-    }
-    container.scrollBy({ left: deltaX, behavior: "smooth" });
-  }
-
   const activeNextCursor = useMemo(() => {
     const allCursor = nextCursorByFilter.all ?? null;
     if (allCursor === null) {
@@ -1245,7 +1209,8 @@ export function TrackerWorkspace({
       count: statusCounts.saved,
       dotClass: "bg-[#64748B]",
       barClass: "bg-[#64748B]",
-      activeClasses: "border-crimson bg-surface shadow-[0_8px_20px_rgba(197,0,0,0.12)]",
+      activeClasses:
+        "border-[#141414] bg-[radial-gradient(180px_100px_at_95%_5%,rgba(231,0,0,0.28),transparent_72%),#141414] text-white shadow-[0_12px_24px_rgba(20,20,20,0.16)]",
     },
     {
       index: "02",
@@ -1253,9 +1218,10 @@ export function TrackerWorkspace({
       name: "Dilamar",
       sub: "Menunggu HRD",
       count: statusCounts.applied,
-      dotClass: "bg-crimson",
-      barClass: "bg-crimson",
-      activeClasses: "border-crimson bg-surface shadow-[0_8px_20px_rgba(197,0,0,0.12)]",
+      dotClass: "bg-[#C50000]",
+      barClass: "bg-[#C50000]",
+      activeClasses:
+        "border-[#141414] bg-[radial-gradient(180px_100px_at_95%_5%,rgba(231,0,0,0.28),transparent_72%),#141414] text-white shadow-[0_12px_24px_rgba(20,20,20,0.16)]",
     },
     {
       index: "03",
@@ -1265,7 +1231,8 @@ export function TrackerWorkspace({
       count: statusCounts.interview,
       dotClass: "bg-[#D97706]",
       barClass: "bg-[#D97706]",
-      activeClasses: "border-crimson bg-surface shadow-[0_8px_20px_rgba(197,0,0,0.12)]",
+      activeClasses:
+        "border-[#141414] bg-[radial-gradient(180px_100px_at_95%_5%,rgba(231,0,0,0.28),transparent_72%),#141414] text-white shadow-[0_12px_24px_rgba(20,20,20,0.16)]",
     },
     {
       index: "04",
@@ -1275,7 +1242,8 @@ export function TrackerWorkspace({
       count: statusCounts.offer,
       dotClass: "bg-[#059669]",
       barClass: "bg-[#059669]",
-      activeClasses: "border-crimson bg-surface shadow-[0_8px_20px_rgba(197,0,0,0.12)]",
+      activeClasses:
+        "border-[#141414] bg-[radial-gradient(180px_100px_at_95%_5%,rgba(231,0,0,0.28),transparent_72%),#141414] text-white shadow-[0_12px_24px_rgba(20,20,20,0.16)]",
     },
   ];
 
@@ -1292,55 +1260,17 @@ export function TrackerWorkspace({
           className="grid grid-cols-1 items-stretch gap-[18px] desktop:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]"
         >
           <div className="flex min-w-0 flex-col justify-between gap-[18px] rounded-[20px] border border-hairline bg-surface p-5 shadow-[0_10px_26px_rgba(20,20,20,0.04)] tablet:px-6 tablet:py-[22px]">
-            <div className="flex flex-col justify-between gap-3 tablet:flex-row tablet:items-start">
-              <div className="min-w-0 max-w-2xl">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold tracking-[0.08em] text-crimson uppercase">
-                  PELACAK LAMARAN &middot; GRATIS 0 KREDIT
-                </span>
-                <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-ink tablet:text-[30px] tablet:leading-tight">
-                  Pelacak Lamaran Kerja
-                </h1>
-                <p className="mt-1.5 text-sm leading-relaxed text-ink-secondary">
-                  Kelola seluruh proses lamaran dari tersimpan hingga penawaran kerja — seret kartu
-                  di papan atau ubah tahap dalam 1 klik.
-                </p>
-              </div>
-
-              <div className="flex shrink-0 flex-wrap items-center gap-2">
-                {items.length > 0 ? (
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={handleExportCsv}
-                    className="min-h-[44px] flex-1 tablet:min-h-[38px] tablet:flex-initial"
-                  >
-                    {csvExported ? (
-                      <>
-                        <Check className="h-4 w-4 text-match" aria-hidden="true" />
-                        <span className="text-match">CSV Diunduh</span>
-                      </>
-                    ) : (
-                      <>
-                        <Download className="h-4 w-4" aria-hidden="true" />
-                        <span>Ekspor CSV</span>
-                      </>
-                    )}
-                  </Button>
-                ) : null}
-
-                <Link
-                  href="/jobs"
-                  className={buttonVariants({
-                    variant: "primary",
-                    size: "sm",
-                    className: "min-h-[44px] flex-1 tablet:min-h-[38px] tablet:flex-initial",
-                  })}
-                >
-                  <span>Cari Lowongan</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </div>
+            <div className="min-w-0 max-w-2xl">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold tracking-[0.08em] text-crimson uppercase">
+                PELACAK LAMARAN &middot; GRATIS 0 KREDIT
+              </span>
+              <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-ink tablet:text-[30px] tablet:leading-tight">
+                Pelacak Lamaran Kerja
+              </h1>
+              <p className="mt-1.5 text-sm leading-relaxed text-ink-secondary">
+                Kelola seluruh proses lamaran dari tersimpan hingga penawaran kerja — seret kartu di
+                papan atau ubah tahap dalam 1 klik.
+              </p>
             </div>
 
             {/* Pipeline Stats + 4-Stage Clickable KPI Pipeline */}
@@ -1392,28 +1322,31 @@ export function TrackerWorkspace({
                         aria-pressed={isSelected}
                         onClick={() => handleStatusFilterChange(isSelected ? "all" : step.status)}
                         className={cn(
-                          "relative flex w-[156px] shrink-0 snap-start cursor-pointer flex-col overflow-hidden rounded-[14px] border px-3.5 py-3 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson",
+                          "relative flex w-[156px] shrink-0 snap-start cursor-pointer flex-col rounded-[16px] border px-3.5 py-[13px] text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson",
                           isSelected
                             ? step.activeClasses
-                            : "border-hairline bg-surface-input hover:border-crimson/40 hover:bg-surface",
+                            : "border-[#E4E6EB] bg-[#F8F9FA] hover:border-crimson/40 hover:bg-surface",
                         )}
                       >
-                        <span
-                          aria-hidden="true"
-                          className={cn("absolute inset-x-0 top-0 h-[3px]", step.barClass)}
-                        />
-                        <div className="mt-0.5 flex w-full items-baseline justify-between gap-1.5">
-                          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-ink-muted">
+                        <div className="flex w-full items-center justify-between gap-1.5">
+                          <span
+                            className={cn(
+                              "inline-flex items-center gap-1.5 rounded-full border px-2 py-[3px] text-[11px] font-extrabold",
+                              isSelected
+                                ? "border-white/16 bg-white/10 text-white"
+                                : "border-[#E4E6EB] bg-white text-[#52525B]",
+                            )}
+                          >
                             <span
                               aria-hidden="true"
-                              className={cn("h-2 w-2 rounded-full", step.dotClass)}
+                              className={cn("h-[7px] w-[7px] rounded-full", step.dotClass)}
                             />
                             <span className="tnum-strict">{step.index}</span>
                           </span>
                           <strong
                             className={cn(
-                              "tnum-strict text-xl leading-[1.1] font-extrabold",
-                              isSelected ? "text-crimson" : "text-ink",
+                              "tnum-strict text-[20px] leading-[1.1] font-extrabold",
+                              isSelected ? "text-white" : "text-ink",
                             )}
                           >
                             {step.count}
@@ -1421,13 +1354,20 @@ export function TrackerWorkspace({
                         </div>
                         <span
                           className={cn(
-                            "mt-2 text-xs font-extrabold",
-                            isSelected ? "text-crimson" : "text-ink",
+                            "mt-2 text-[13px] font-extrabold",
+                            isSelected ? "text-white" : "text-ink",
                           )}
                         >
                           {step.name}
                         </span>
-                        <small className="mt-0.5 text-[11px] text-ink-muted">{step.sub}</small>
+                        <small
+                          className={cn(
+                            "mt-0.5 text-[11px]",
+                            isSelected ? "text-white/72" : "text-ink-muted",
+                          )}
+                        >
+                          {step.sub}
+                        </small>
                       </button>
                     );
                   })}
@@ -1445,28 +1385,31 @@ export function TrackerWorkspace({
                       aria-pressed={isSelected}
                       onClick={() => handleStatusFilterChange(isSelected ? "all" : step.status)}
                       className={cn(
-                        "group relative flex cursor-pointer flex-col overflow-hidden rounded-[14px] border px-[13px] py-3 text-left transition-all hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson",
+                        "group relative flex cursor-pointer flex-col rounded-[16px] border px-3.5 py-[13px] text-left transition-all hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson",
                         isSelected
                           ? step.activeClasses
-                          : "border-hairline bg-surface-input hover:border-crimson/40 hover:bg-surface",
+                          : "border-[#E4E6EB] bg-[#F8F9FA] hover:border-crimson/40 hover:bg-surface",
                       )}
                     >
-                      <span
-                        aria-hidden="true"
-                        className={cn("absolute inset-x-0 top-0 h-[3px]", step.barClass)}
-                      />
-                      <div className="mt-0.5 flex w-full items-baseline justify-between gap-1.5">
-                        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-ink-muted">
+                      <div className="flex w-full items-center justify-between gap-1.5">
+                        <span
+                          className={cn(
+                            "inline-flex items-center gap-1.5 rounded-full border px-2 py-[3px] text-[11px] font-extrabold",
+                            isSelected
+                              ? "border-white/16 bg-white/10 text-white"
+                              : "border-[#E4E6EB] bg-white text-[#52525B]",
+                          )}
+                        >
                           <span
                             aria-hidden="true"
-                            className={cn("h-2 w-2 rounded-full", step.dotClass)}
+                            className={cn("h-[7px] w-[7px] rounded-full", step.dotClass)}
                           />
                           <span className="tnum-strict">{step.index}</span>
                         </span>
                         <strong
                           className={cn(
                             "tnum-strict text-[20px] leading-[1.1] font-extrabold",
-                            isSelected ? "text-crimson" : "text-ink",
+                            isSelected ? "text-white" : "text-ink",
                           )}
                         >
                           {step.count}
@@ -1474,13 +1417,20 @@ export function TrackerWorkspace({
                       </div>
                       <span
                         className={cn(
-                          "mt-2 text-xs font-extrabold",
-                          isSelected ? "text-crimson" : "text-ink",
+                          "mt-2 text-[13px] font-extrabold",
+                          isSelected ? "text-white" : "text-ink",
                         )}
                       >
                         {step.name}
                       </span>
-                      <small className="mt-[3px] text-[11px] text-ink-muted">{step.sub}</small>
+                      <small
+                        className={cn(
+                          "mt-[3px] text-[11px]",
+                          isSelected ? "text-white/72" : "text-ink-muted",
+                        )}
+                      >
+                        {step.sub}
+                      </small>
                     </button>
                   );
                 })}
@@ -1528,22 +1478,37 @@ export function TrackerWorkspace({
                 SARAN AKSI HARI INI
               </span>
               <p className="mb-3 text-[12.5px] leading-[1.48] text-white/90">
-                {statusCounts.interview > 0
-                  ? "Siapkan poin jawaban & catatan pertanyaan untuk jadwal wawancara terdekatmu."
-                  : statusCounts.saved > 0
-                    ? "Kamu punya lowongan tersimpan yang siap dikirim — lengkapi draf surat lamaranmu sekarang."
-                    : "Jelajahi katalog lowongan resmi dan simpan posisi incaranmu ke Tracker."}
+                {statusCounts.offer > 0
+                  ? `Selamat! Kamu punya ${statusCounts.offer} penawaran masuk — tinjau benefit & negosiasi gaji.`
+                  : statusCounts.interview > 0
+                    ? `Ada ${statusCounts.interview} proses wawancara aktif — latih jawaban HRD langsung via simulasi video AI.`
+                    : statusCounts.saved > 0
+                      ? `Kamu punya ${statusCounts.saved} lowongan tersimpan — pilih 1 dan kirim lamaran hari ini.`
+                      : "Jelajahi katalog lowongan resmi dan simpan posisi incaranmu ke Tracker."}
               </p>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <Link
-                  href="/jobs"
-                  className="text-xs font-extrabold text-[#FCA5A5] transition-colors hover:text-white"
+                  href={
+                    statusCounts.offer > 0 || statusCounts.interview > 0
+                      ? "/wawancara"
+                      : statusCounts.saved > 0
+                        ? "/cv"
+                        : "/jobs"
+                  }
+                  className="inline-flex items-center rounded-[10px] border border-white/22 px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-white/10"
                 >
-                  Jelajahi Loker &rarr;
+                  {statusCounts.offer > 0
+                    ? "Tips Negosiasi"
+                    : statusCounts.interview > 0
+                      ? "Mulai Latihan AI"
+                      : statusCounts.saved > 0
+                        ? "Cek CV Dulu"
+                        : "Jelajahi Loker"}{" "}
+                  &rarr;
                 </Link>
                 <Link
                   href="/jobs"
-                  className="inline-flex items-center rounded-full bg-crimson px-3 py-1.5 text-[11.5px] font-extrabold text-white transition-colors hover:bg-crimson-bright"
+                  className="inline-flex items-center rounded-[10px] bg-crimson px-3.5 py-2 text-xs font-extrabold text-white transition-colors hover:bg-crimson-bright"
                 >
                   + Tambah Loker
                 </Link>
@@ -1601,65 +1566,11 @@ export function TrackerWorkspace({
           </div>
         ) : (
           <>
-            {/* Interactive Pipeline Distribution Bar */}
-            <div className="rounded-[18px] border border-hairline bg-surface px-4 py-3 shadow-card">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-extrabold text-ink">Alur Pipeline Lamaran</span>
-                <div className="flex flex-wrap items-center gap-3 text-[11px] text-ink-secondary">
-                  <span>
-                    <strong className="tnum-strict font-bold text-crimson">
-                      {pipelineMetrics.activePipelineCount}
-                    </strong>{" "}
-                    sedang aktif diproses
-                  </span>
-                  {statusCounts.offer > 0 ? (
-                    <span>
-                      <strong className="tnum-strict font-bold text-match">
-                        {statusCounts.offer}
-                      </strong>{" "}
-                      penawaran
-                    </span>
-                  ) : null}
-                  {statusCounts.rejected > 0 ? (
-                    <span>
-                      <strong className="tnum-strict font-bold text-danger">
-                        {statusCounts.rejected}
-                      </strong>{" "}
-                      belum lolos
-                    </span>
-                  ) : null}
-                </div>
-              </div>
-
-              <div
-                role="img"
-                aria-label={`Distribusi alur lamaran: ${pipelineMetrics.segments
-                  .map((seg) => `${seg.label} ${seg.count}`)
-                  .join(", ")}`}
-                className="mt-2 flex h-2.5 w-full gap-0.5 overflow-hidden rounded-full bg-canvas"
-              >
-                {pipelineMetrics.segments.map((seg) =>
-                  seg.count > 0 ? (
-                    <div
-                      key={seg.status}
-                      style={{ flexGrow: seg.count }}
-                      title={`${seg.label}: ${seg.count} lamaran (${seg.percent}%)`}
-                      className={cn(
-                        "h-full min-w-[6px] transition-opacity",
-                        seg.barColorClass,
-                        statusFilter !== "all" && statusFilter !== seg.status && "opacity-35",
-                      )}
-                    />
-                  ) : null,
-                )}
-              </div>
-            </div>
-
-            {/* Toolbar: Search + Filters + Rejected Toggle + View Switcher + SmartScrollRail Stage Tabs */}
-            <div className="rounded-[20px] border border-hairline bg-surface p-3.5 shadow-card">
+            {/* Toolbar: Search + Portal Select + Ada Draf Surat + Arsip Ditolak + Sort + View Switcher */}
+            <div className="rounded-[18px] border border-[#E4E6EB] bg-surface p-3 shadow-card">
               <div className="flex flex-col gap-2.5 tablet:flex-row tablet:flex-wrap tablet:items-center tablet:justify-between desktop:flex-nowrap">
                 {/* Search input */}
-                <div className="relative order-1 w-full min-w-0 tablet:min-w-[220px] tablet:flex-1 desktop:min-w-[220px] desktop:max-w-[320px]">
+                <div className="relative order-1 w-full min-w-0 tablet:min-w-[240px] tablet:flex-1">
                   <Search
                     className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-muted"
                     aria-hidden="true"
@@ -1670,9 +1581,9 @@ export function TrackerWorkspace({
                     type="search"
                     value={searchQuery}
                     onChange={(event) => setSearchQuery(event.target.value)}
-                    placeholder="Cari nama posisi, perusahaan, atau portal..."
+                    placeholder="Cari nama posisi, perusahaan, atau portal sumber..."
                     aria-label="Cari posisi, perusahaan, kota, atau catatan di pelacak"
-                    className="min-h-[44px] w-full rounded-full border border-input-border bg-surface-input pr-12 pl-10 text-sm text-ink placeholder:text-ink-muted transition-colors focus:border-crimson focus:bg-surface focus:outline-none focus:ring-2 focus:ring-crimson/20 tablet:min-h-[38px] tablet:pr-9"
+                    className="min-h-[44px] w-full rounded-[12px] border border-[#E4E6EB] bg-[#F8F9FA] pr-12 pl-10 text-sm text-ink placeholder:text-ink-muted transition-colors focus:border-crimson focus:bg-surface focus:outline-none focus:ring-2 focus:ring-crimson/15 tablet:min-h-[40px] tablet:pr-9"
                   />
                   {searchQuery.length > 0 ? (
                     <button
@@ -1694,9 +1605,9 @@ export function TrackerWorkspace({
                     onClick={() => setShowMobileFilters((prev) => !prev)}
                     className={cn(
                       "inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson",
-                      showMobileFilters || activeSecondaryFilterCount > 0
+                      showMobileFilters || activeSecondaryFilterCount > 0 || showRejected
                         ? "border-crimson bg-crimson-soft text-crimson"
-                        : "border-input-border bg-surface text-ink-secondary",
+                        : "border-[#E4E6EB] bg-white text-ink-secondary",
                     )}
                   >
                     <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1714,7 +1625,7 @@ export function TrackerWorkspace({
                     value={sortBy}
                     onChange={(event) => setSortBy(event.target.value as TrackerSortOption)}
                     aria-label="Urutkan daftar lamaran (seluler)"
-                    className="min-h-[44px] min-w-0 flex-1 cursor-pointer rounded-full border border-input-border bg-surface px-3.5 text-xs font-semibold text-ink transition-colors focus:border-crimson focus:outline-none focus:ring-2 focus:ring-crimson/20"
+                    className="min-h-[44px] min-w-0 flex-1 cursor-pointer rounded-full border border-[#E4E6EB] bg-white px-3.5 text-xs font-bold text-ink transition-colors focus:border-crimson focus:outline-none focus:ring-2 focus:ring-crimson/15"
                   >
                     {TRACKER_SORT_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -1731,66 +1642,62 @@ export function TrackerWorkspace({
                     showMobileFilters ? "grid grid-cols-2" : "hidden",
                   )}
                 >
-                  <select
-                    id="tracker-portal-filter"
-                    name="portal"
-                    value={portalFilter}
-                    onChange={(event) => setPortalFilter(event.target.value)}
-                    aria-label="Filter portal lowongan"
-                    className="min-h-[44px] cursor-pointer rounded-full border border-input-border bg-surface px-3.5 text-xs font-semibold text-ink transition-colors focus:border-crimson focus:outline-none focus:ring-2 focus:ring-crimson/20 tablet:min-h-[38px]"
-                  >
-                    <option value="all">Semua Portal</option>
-                    {availablePortals.map((portal) => (
-                      <option key={portal} value={portal}>
-                        {getPortalDisplayLabel(portal)}
+                  <div className="relative">
+                    <select
+                      id="tracker-portal-filter"
+                      name="portal"
+                      value={portalFilter}
+                      onChange={(event) => setPortalFilter(event.target.value)}
+                      aria-label="Filter portal lowongan"
+                      className="min-h-[44px] w-full cursor-pointer appearance-none rounded-full border border-[#E4E6EB] bg-white pr-8 pl-3.5 text-xs font-bold text-ink transition-colors hover:border-border-strong focus:border-crimson focus:outline-none focus:ring-2 focus:ring-crimson/15 tablet:min-h-[38px]"
+                    >
+                      <option value="all">
+                        Semua Portal ({availablePortals.length > 0 ? availablePortals.length : 9})
                       </option>
-                    ))}
-                  </select>
-
-                  <select
-                    id="tracker-work-mode-filter"
-                    name="workMode"
-                    value={workModeFilter}
-                    onChange={(event) =>
-                      setWorkModeFilter(event.target.value as TrackerWorkModeFilter)
-                    }
-                    aria-label="Filter sistem kerja"
-                    className="min-h-[44px] cursor-pointer rounded-full border border-input-border bg-surface px-3.5 text-xs font-semibold text-ink transition-colors focus:border-crimson focus:outline-none focus:ring-2 focus:ring-crimson/20 tablet:min-h-[38px]"
-                  >
-                    <option value="all">Semua Sistem</option>
-                    {WORK_MODES.map((wm) => (
-                      <option key={wm} value={wm}>
-                        {WORK_MODE_LABELS[wm]}
-                      </option>
-                    ))}
-                  </select>
-
-                  <select
-                    id="tracker-cover-letter-filter"
-                    name="coverLetter"
-                    value={coverLetterFilter}
-                    onChange={(event) =>
-                      setCoverLetterFilter(event.target.value as TrackerCoverLetterFilter)
-                    }
-                    aria-label="Filter status draf surat lamaran"
-                    className="min-h-[44px] cursor-pointer rounded-full border border-input-border bg-surface px-3.5 text-xs font-semibold text-ink transition-colors focus:border-crimson focus:outline-none focus:ring-2 focus:ring-crimson/20 tablet:min-h-[38px]"
-                  >
-                    <option value="all">Semua Surat</option>
-                    <option value="with_draft">Ada Draf Surat</option>
-                    <option value="without_draft">Belum Ada Draf</option>
-                  </select>
+                      {availablePortals.map((portal) => (
+                        <option key={portal} value={portal}>
+                          {getPortalDisplayLabel(portal)}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown
+                      className="pointer-events-none absolute top-1/2 right-3 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted"
+                      aria-hidden="true"
+                    />
+                  </div>
 
                   <button
                     type="button"
-                    aria-pressed={statusFilter === "rejected"}
+                    aria-pressed={coverLetterFilter === "with_draft"}
                     onClick={() =>
-                      handleStatusFilterChange(statusFilter === "rejected" ? "all" : "rejected")
+                      setCoverLetterFilter((prev) => (prev === "with_draft" ? "all" : "with_draft"))
                     }
                     className={cn(
-                      "inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold whitespace-nowrap transition-colors tablet:min-h-[38px]",
-                      statusFilter === "rejected"
+                      "inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-full border px-3.5 text-xs font-bold whitespace-nowrap transition-colors tablet:min-h-[38px]",
+                      coverLetterFilter === "with_draft"
+                        ? "border-crimson bg-crimson-soft text-crimson"
+                        : "border-[#E4E6EB] bg-white text-ink hover:bg-[#F8F9FA]",
+                    )}
+                  >
+                    <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>Ada Draf Surat</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    aria-pressed={showRejected}
+                    onClick={() => {
+                      const next = !showRejected;
+                      setShowRejected(next);
+                      if (!next && statusFilter === "rejected") {
+                        handleStatusFilterChange("all");
+                      }
+                    }}
+                    className={cn(
+                      "inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-full border px-3.5 text-xs font-bold whitespace-nowrap transition-colors tablet:min-h-[38px]",
+                      showRejected
                         ? "border-danger bg-danger-soft text-danger"
-                        : "border-input-border bg-surface text-ink-secondary hover:bg-canvas hover:text-ink",
+                        : "border-[#E4E6EB] bg-white text-ink hover:bg-[#F8F9FA]",
                     )}
                   >
                     <span>
@@ -1798,33 +1705,39 @@ export function TrackerWorkspace({
                     </span>
                   </button>
 
-                  <select
-                    id="tracker-sort-desktop"
-                    name="sortDesktop"
-                    value={sortBy}
-                    onChange={(event) => setSortBy(event.target.value as TrackerSortOption)}
-                    aria-label="Urutkan daftar lamaran"
-                    className="hidden min-h-[38px] cursor-pointer rounded-full border border-input-border bg-surface px-3.5 text-xs font-semibold text-ink transition-colors focus:border-crimson focus:outline-none focus:ring-2 focus:ring-crimson/20 tablet:block"
-                  >
-                    {TRACKER_SORT_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        Urutkan: {opt.label}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="relative hidden tablet:block">
+                    <select
+                      id="tracker-sort-desktop"
+                      name="sortDesktop"
+                      value={sortBy}
+                      onChange={(event) => setSortBy(event.target.value as TrackerSortOption)}
+                      aria-label="Urutkan daftar lamaran"
+                      className="min-h-[38px] cursor-pointer appearance-none rounded-full border border-[#E4E6EB] bg-white pr-8 pl-3.5 text-xs font-bold text-ink transition-colors hover:border-border-strong focus:border-crimson focus:outline-none focus:ring-2 focus:ring-crimson/15"
+                    >
+                      {TRACKER_SORT_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          Urutkan: {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown
+                      className="pointer-events-none absolute top-1/2 right-3 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted"
+                      aria-hidden="true"
+                    />
+                  </div>
                 </div>
 
                 {/* View Switcher */}
-                <fieldset className="order-4 inline-flex w-full rounded-full border border-hairline bg-canvas p-1 tablet:order-2 tablet:w-auto tablet:shrink-0 desktop:order-3">
+                <fieldset className="order-4 inline-flex w-full rounded-full border border-[#E4E6EB] bg-[#F3F4F6] p-1 tablet:order-2 tablet:w-auto tablet:shrink-0 desktop:order-3">
                   <legend className="sr-only">Pilih tampilan pelacak</legend>
                   <button
                     type="button"
                     aria-pressed={viewMode === "kanban"}
                     onClick={() => handleViewModeChange("kanban")}
                     className={cn(
-                      "inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3.5 text-xs font-bold transition-colors tablet:min-h-[32px] tablet:flex-initial",
+                      "inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3.5 text-xs font-extrabold transition-colors tablet:min-h-[32px] tablet:flex-initial",
                       viewMode === "kanban"
-                        ? "bg-obsidian text-white shadow-xs"
+                        ? "bg-crimson text-white shadow-xs"
                         : "text-ink-secondary hover:text-ink",
                     )}
                   >
@@ -1837,9 +1750,9 @@ export function TrackerWorkspace({
                     aria-pressed={viewMode === "list"}
                     onClick={() => handleViewModeChange("list")}
                     className={cn(
-                      "inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3.5 text-xs font-bold transition-colors tablet:min-h-[32px] tablet:flex-initial",
+                      "inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3.5 text-xs font-extrabold transition-colors tablet:min-h-[32px] tablet:flex-initial",
                       viewMode === "list"
-                        ? "bg-obsidian text-white shadow-xs"
+                        ? "bg-crimson text-white shadow-xs"
                         : "text-ink-secondary hover:text-ink",
                     )}
                   >
@@ -1849,11 +1762,11 @@ export function TrackerWorkspace({
                 </fieldset>
               </div>
 
-              {/* Stage Quick-Filter Tabs inside SmartScrollRail (Desktop/Tablet + List mode) */}
+              {/* Stage Quick-Filter Tabs inside SmartScrollRail (List mode only on Desktop/Tablet) */}
               <div
                 className={cn(
                   "mt-3 min-w-0 border-t border-hairline pt-3",
-                  viewMode === "kanban" ? "hidden tablet:block" : "block",
+                  viewMode === "kanban" ? "hidden" : "block",
                 )}
               >
                 <SmartScrollRail surface="surface" ariaLabel="Filter tahap lamaran">
@@ -2147,76 +2060,28 @@ export function TrackerWorkspace({
                   </SmartScrollRail>
                 </div>
 
-                {/* Subtle Drag & Drop Hint Strip on Desktop */}
-                {visibleColumns.length > 1 ? (
-                  <div className="hidden items-center justify-between gap-3 text-[11.5px] text-ink-secondary tablet:flex">
-                    <span className="inline-flex items-center gap-1.5">
-                      <GripHorizontal className="h-3.5 w-3.5 text-crimson" aria-hidden="true" />
-                      <span>
-                        Tip: Seret dan lepas kartu antar kolom (atau gunakan panah kiri/kanan pada
-                        ikon grip) untuk pindah tahap.
-                      </span>
+                {draggingId && draggedItem ? (
+                  <div className="hidden items-center justify-end text-[11.5px] tablet:flex">
+                    <span className="rounded-full border border-crimson-border bg-crimson-soft px-2.5 py-0.5 font-bold text-crimson">
+                      Memindahkan: {draggedItem.jobTitle} &middot; Esc batal
                     </span>
-
-                    <div className="flex shrink-0 items-center gap-2">
-                      {draggingId && draggedItem ? (
-                        <span className="rounded-full border border-crimson-border bg-crimson-soft px-2.5 py-0.5 font-bold text-crimson">
-                          Memindahkan: {draggedItem.jobTitle} &middot; Esc batal
-                        </span>
-                      ) : null}
-
-                      {/* Horizontal Board Scroll Controls for medium-large viewports */}
-                      <div className="hidden items-center gap-1 lg:flex xl:hidden">
-                        <button
-                          type="button"
-                          onClick={() => scrollKanbanBoardBy(-280)}
-                          aria-label="Geser papan Kanban ke kiri"
-                          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-hairline bg-surface text-ink-secondary shadow-xs hover:bg-canvas"
-                        >
-                          <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => scrollKanbanBoardBy(280)}
-                          aria-label="Geser papan Kanban ke kanan"
-                          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-hairline bg-surface text-ink-secondary shadow-xs hover:bg-canvas"
-                        >
-                          <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                ) : statusFilter !== "all" ? (
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-secondary">
-                    <span>
-                      Menampilkan hanya tahap{" "}
-                      <strong className="font-bold text-ink">
-                        {APPLICATION_STATUS_LABELS[statusFilter]}
-                      </strong>
-                      .
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleStatusFilterChange("all")}
-                      className="inline-flex min-h-[44px] cursor-pointer items-center gap-1 rounded-full border border-crimson-border bg-crimson-soft px-3 text-xs font-bold text-crimson transition-colors hover:bg-crimson-tint tablet:min-h-[32px]"
-                    >
-                      <span>Lihat Semua Tahap</span>
-                    </button>
                   </div>
                 ) : null}
 
-                {/* 5-Column Kanban Board */}
+                {/* 4-Column (or 5-Column with Rejected) Kanban Board */}
                 <div
                   ref={kanbanBoardScrollRef}
                   className={cn(
-                    "tracker-kanban-scroll gap-3.5 xl:gap-2.5 wide:gap-3.5",
+                    "tracker-kanban-scroll gap-3.5",
                     draggingId && "cursor-grabbing",
                     visibleColumns.length === 1
                       ? "grid grid-cols-1"
-                      : "grid grid-cols-1 tablet:grid-cols-2 tablet:items-stretch lg:flex lg:items-stretch lg:overflow-x-auto lg:pb-2 xl:grid xl:grid-cols-5 xl:items-stretch xl:overflow-visible xl:pb-0",
+                      : visibleColumns.length <= 4
+                        ? "grid grid-cols-1 tablet:grid-cols-2 tablet:items-stretch desktop:grid-cols-4"
+                        : "grid grid-cols-1 tablet:grid-cols-2 tablet:items-stretch lg:flex lg:items-stretch lg:overflow-x-auto lg:pb-2 xl:grid xl:grid-cols-5 xl:items-stretch xl:overflow-visible xl:pb-0",
                   )}
                 >
-                  {visibleColumns.map((column) => {
+                  {visibleColumns.map((column, colIdx) => {
                     const columnItems = itemsByStatus[column.status];
                     const hideOnMobile =
                       statusFilter === "all" && column.status !== mobileActiveStage;
@@ -2226,6 +2091,7 @@ export function TrackerWorkspace({
                       draggedItem?.status !== column.status;
                     const isEligibleTarget =
                       Boolean(draggingId) && draggedItem?.status !== column.status;
+                    const stageNum = String(colIdx + 1).padStart(2, "0");
 
                     return (
                       <section
@@ -2241,42 +2107,38 @@ export function TrackerWorkspace({
                         }
                         onDrop={(event) => handleStageDrop(event, column.status)}
                         className={cn(
-                          "flex min-w-0 flex-col self-stretch overflow-hidden rounded-[18px] border transition-all duration-150",
-                          visibleColumns.length > 1 &&
-                            "tablet:min-h-[340px] lg:w-[260px] lg:min-w-[260px] lg:shrink-0 xl:w-auto xl:min-w-0",
+                          "flex min-w-0 flex-col self-stretch overflow-hidden rounded-[22px] border p-3 transition-all duration-150",
+                          visibleColumns.length > 1 && "tablet:min-h-[340px]",
+                          visibleColumns.length > 4 &&
+                            "lg:w-[272px] lg:min-w-[272px] lg:shrink-0 xl:w-auto xl:min-w-0",
                           hideOnMobile && "hidden tablet:flex",
                           isColumnDropTarget
-                            ? column.dropHighlightClass
+                            ? "border-[1.5px] border-dashed border-crimson bg-[#FEF2F2] shadow-[0_12px_28px_rgba(197,0,0,0.1)]"
                             : isEligibleTarget
-                              ? "border-dashed border-border-strong bg-surface/90"
-                              : "border-hairline bg-surface/75",
+                              ? "border-dashed border-border-strong bg-[#EBEDF1]"
+                              : "border-[#DFE2E8] bg-[#EBEDF1] shadow-[inset_0_1px_0_rgba(255,255,255,0.72)]",
                         )}
                       >
-                        {/* 3px Color-Coded Top Accent Strip */}
-                        <div
-                          className={cn("h-[3px] w-full shrink-0", column.topStripClass)}
-                          aria-hidden="true"
-                        />
-
-                        <div className="flex flex-1 flex-col p-3 xl:p-2.5">
-                          {/* Flat Column Header */}
-                          <div className="mb-3 flex items-start justify-between gap-2 px-0.5">
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-2">
+                        <div className="flex flex-1 flex-col">
+                          {/* Recessed Lane Header with White Pill Badge */}
+                          <div className="mb-2.5 flex items-start justify-between gap-2 border-b border-obsidian/[0.06] px-1 pt-1 pb-2.5">
+                            <div className="flex min-w-0 items-center gap-2">
+                              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#E4E6EB] bg-white px-2 py-1 text-[11px] font-extrabold text-[#3F3F46] shadow-[0_2px_6px_rgba(20,20,20,0.04)]">
                                 <span
                                   aria-hidden="true"
-                                  className={cn(
-                                    "h-2.5 w-2.5 shrink-0 rounded-full",
-                                    column.dotClass,
-                                  )}
+                                  className={cn("h-[7px] w-[7px] rounded-full", column.dotClass)}
                                 />
-                                <h2 className="truncate text-xs font-extrabold text-ink">
+                                <span className="tnum-strict">{stageNum}</span>
+                              </span>
+
+                              <div className="min-w-0">
+                                <h2 className="truncate text-[13px] font-extrabold text-ink">
                                   {column.label}
                                 </h2>
+                                <p className="mt-0.5 truncate text-[11px] text-ink-muted">
+                                  {column.description}
+                                </p>
                               </div>
-                              <p className="mt-0.5 truncate pl-4.5 text-[11px] text-ink-muted">
-                                {column.description}
-                              </p>
                             </div>
 
                             {isColumnDropTarget ? (
@@ -2284,7 +2146,7 @@ export function TrackerWorkspace({
                                 Lepas &rarr;
                               </span>
                             ) : (
-                              <span className="tnum-strict shrink-0 rounded-full border border-hairline bg-canvas px-2 py-0.5 text-xs font-bold text-ink-secondary">
+                              <span className="tnum-strict shrink-0 rounded-full border border-[#E4E6EB] bg-white px-2.5 py-0.5 text-xs font-extrabold text-ink shadow-[0_2px_6px_rgba(20,20,20,0.04)]">
                                 {columnItems.length}
                               </span>
                             )}
@@ -2293,14 +2155,14 @@ export function TrackerWorkspace({
                           {columnItems.length === 0 ? (
                             <div
                               className={cn(
-                                "flex min-h-[132px] flex-1 flex-col items-center justify-center rounded-[14px] border border-dashed p-4 text-center text-xs transition-colors",
+                                "flex min-h-[132px] flex-1 flex-col items-center justify-center rounded-[16px] border border-dashed p-4 text-center text-xs transition-colors",
                                 isColumnDropTarget
                                   ? cn(
                                       column.headerBorderClass,
                                       column.headerBgClass,
                                       "font-semibold text-ink",
                                     )
-                                  : "border-border bg-canvas/60 text-ink-muted",
+                                  : "border-[#CBD0D8] bg-white/65 text-ink-muted",
                               )}
                             >
                               {isColumnDropTarget ? (
@@ -2313,14 +2175,12 @@ export function TrackerWorkspace({
                                 </p>
                               ) : (
                                 <>
-                                  <p>
-                                    Belum ada lamaran di tahap {column.shortLabel.toLowerCase()}.
+                                  <p className="font-bold text-ink-secondary">Belum ada kartu</p>
+                                  <p className="mt-1 text-[11px] text-ink-muted">
+                                    {draggingId
+                                      ? "Jatuhkan kartu di kolom ini."
+                                      : "Geser kartu ke tahap ini atau tambah dari katalog."}
                                   </p>
-                                  {draggingId ? (
-                                    <p className="mt-1 text-[11px] font-medium text-crimson">
-                                      Jatuhkan kartu di kolom ini
-                                    </p>
-                                  ) : null}
                                 </>
                               )}
                             </div>

@@ -82,7 +82,7 @@ export default async function VerifiedCvBuilderPage({ searchParams }: VerifiedCv
     : null;
 
   return (
-    <main className="min-h-[calc(100vh-144px)] bg-cream">
+    <main className="min-h-[calc(100vh-144px)] bg-canvas-alt">
       <CvBuilderWorkspace
         initialBuilderDoc={initialBuilderDoc}
         initialActiveBuilderCv={initialActiveBuilderCv}

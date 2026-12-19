@@ -50,7 +50,6 @@ import { CvBuilderAtsPreview } from "@/components/cv/CvBuilderAtsPreview";
 import { CvStudioHeroBar, type CvStudioStepItem } from "@/components/cv/CvStudioHeroBar";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Button, buttonVariants } from "@/components/ui/Button";
-import { Chip } from "@/components/ui/Chip";
 import { cn } from "@/components/ui/cn";
 import { SmartScrollRail } from "@/components/ui/SmartScrollRail";
 import { CREDITS_UPDATED_EVENT, dispatchCreditsUpdated } from "@/lib/credits/client";
@@ -968,68 +967,179 @@ export function CvBuilderWorkspace({
 
   let assignedFirstUnverifiedRef = false;
 
-  const renderHygieneMeter = () => (
-    <section className="rounded-2xl border border-border bg-surface p-4 shadow-card">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-[11px] font-extrabold uppercase tracking-wide text-crimson">
-            Pemeriksa Kesiapan ATS (Real-Time · 0 Kredit)
-          </p>
-          <h2 className="mt-0.5 text-base font-extrabold text-ink">
-            Skor Kesiapan:{" "}
-            <span className="tnum-strict text-crimson">{lintReport.overallScore}</span>/100
-          </h2>
-        </div>
-        <Chip
-          variant={
-            lintReport.readinessLabel === "Siap Melamar"
-              ? "match"
-              : lintReport.readinessLabel === "Perlu Poles"
-                ? "crimson"
-                : "amber"
-          }
-        >
-          <span>{lintReport.readinessLabel}</span>
-        </Chip>
-      </div>
+  const renderHygieneMeter = () => {
+    const score = Math.max(0, Math.min(100, Math.round(lintReport.overallScore)));
+    const ringRadius = 18;
+    const ringCirc = 2 * Math.PI * ringRadius;
+    const ringOffset = ringCirc * (1 - score / 100);
+    const isReady = lintReport.readinessLabel === "Siap Melamar";
+    const needsPolish = lintReport.readinessLabel === "Perlu Poles";
+    const ringStrokeColor = isReady ? "#4ADE80" : needsPolish ? "#F87171" : "#FBBF24";
+    const barGradientClass = isReady
+      ? "from-match to-match-bright"
+      : needsPolish
+        ? "from-crimson to-crimson-bright"
+        : "from-accent-gap to-accent-gap-bar";
+    const estPagesLabel =
+      lintReport.estimatedPages <= 1
+        ? "Est. 1 halaman"
+        : `Est. ${Math.ceil(lintReport.estimatedPages)} halaman`;
 
-      <div className="mt-3 space-y-2">
-        {lintReport.checks.map((item) => {
-          const fixAction = item.fixAction;
-          return (
-            <div
-              key={item.id}
-              className={cn(
-                "flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs",
-                item.severity === "pass"
-                  ? "border-match-border bg-match-soft/60 text-match"
-                  : item.severity === "warn"
-                    ? "border-accent-gap-border bg-accent-gap-soft text-accent-gap"
-                    : "border-hairline bg-canvas text-ink-secondary",
-              )}
-            >
-              <span className="min-w-0 flex-1 font-medium">{item.message}</span>
-              {fixAction ? (
-                <button
-                  type="button"
-                  onClick={() => handleApplyFix(fixAction)}
-                  className="shrink-0 cursor-pointer rounded-full border border-current bg-surface px-2.5 py-0.5 text-[11px] font-bold hover:opacity-85"
-                >
-                  {fixAction === "enable_compact"
-                    ? "Mode Kompak"
-                    : fixAction === "remove_pronouns"
-                      ? "Hapus Saya/Kami"
-                      : fixAction === "verify_metrics"
-                        ? "Cek Poin"
-                        : "Isi Target"}
-                </button>
-              ) : null}
+    return (
+      <section className="overflow-hidden rounded-[18px] border border-hairline bg-surface shadow-card">
+        {/* Unique Obsidian Diagnostic Header with Radial Score Gauge */}
+        <div className="flex items-center justify-between gap-3 bg-[radial-gradient(220px_110px_at_96%_8%,rgba(231,0,0,0.28),transparent_72%),#141414] px-4 py-3.5 text-white">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5">
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "h-1.5 w-1.5 rounded-full",
+                  isReady
+                    ? "bg-match-bright"
+                    : needsPolish
+                      ? "bg-crimson-bright"
+                      : "bg-accent-gap-bar",
+                )}
+              />
+              <p className="truncate text-[10.5px] font-extrabold tracking-[0.07em] text-[#FCA5A5] uppercase">
+                Pemeriksa Kesiapan ATS (Real-Time · 0 Kredit)
+              </p>
             </div>
-          );
-        })}
-      </div>
-    </section>
-  );
+            <div className="mt-1.5 flex flex-wrap items-center gap-2">
+              <h2 className="text-[15px] font-extrabold tracking-tight text-white">
+                Skor Kesiapan: <span className="tnum-strict text-white">{score}</span>
+                <span className="text-xs font-semibold text-white/60">/100</span>
+              </h2>
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-extrabold",
+                  isReady
+                    ? "border-match-bright/35 bg-match-bright/15 text-[#86EFAC]"
+                    : needsPolish
+                      ? "border-crimson-border/35 bg-crimson/25 text-[#FCA5A5]"
+                      : "border-accent-gap-border/35 bg-accent-gap-bar/20 text-[#FDE68A]",
+                )}
+              >
+                {lintReport.readinessLabel}
+              </span>
+            </div>
+          </div>
+
+          <div
+            aria-hidden="true"
+            className="relative flex h-12 w-12 shrink-0 items-center justify-center"
+          >
+            <svg aria-hidden="true" viewBox="0 0 44 44" className="h-12 w-12 -rotate-90">
+              <circle
+                cx="22"
+                cy="22"
+                r={ringRadius}
+                fill="none"
+                stroke="rgba(255,255,255,0.14)"
+                strokeWidth="4"
+              />
+              <circle
+                cx="22"
+                cy="22"
+                r={ringRadius}
+                fill="none"
+                stroke={ringStrokeColor}
+                strokeWidth="4"
+                strokeLinecap="round"
+                strokeDasharray={ringCirc}
+                strokeDashoffset={ringOffset}
+              />
+            </svg>
+            <span className="tnum-strict absolute text-xs font-extrabold text-white">{score}</span>
+          </div>
+        </div>
+
+        {/* Progress Meter & Quick Spec Chips */}
+        <div className="border-b border-hairline bg-[#F8F9FA] px-4 py-2.5">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#E4E6EB]">
+            <div
+              className={cn(
+                "h-full rounded-full bg-gradient-to-r transition-all duration-300",
+                barGradientClass,
+              )}
+              style={{ width: `${score}%` }}
+            />
+          </div>
+          <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10.5px] font-bold text-ink">
+            <span className="inline-flex items-center rounded-md border border-[#E4E6EB] bg-white px-2 py-0.5">
+              1-Kolom ATS
+            </span>
+            <span className="inline-flex items-center rounded-md border border-[#E4E6EB] bg-white px-2 py-0.5">
+              {estPagesLabel}
+            </span>
+            <span className="inline-flex items-center rounded-md border border-[#E4E6EB] bg-white px-2 py-0.5">
+              A4 · 210&times;297 mm
+            </span>
+          </div>
+        </div>
+
+        {/* Diagnostic Checklist */}
+        <div className="space-y-2 p-3.5">
+          {lintReport.checks.map((item) => {
+            const fixAction = item.fixAction;
+            const isPass = item.severity === "pass";
+            const isWarn = item.severity === "warn";
+
+            return (
+              <div
+                key={item.id}
+                className={cn(
+                  "flex items-start justify-between gap-2.5 rounded-xl border px-3 py-2.5 text-xs transition-colors",
+                  isPass
+                    ? "border-match-border/75 bg-match-soft/40 text-ink"
+                    : isWarn
+                      ? "border-accent-gap-border bg-accent-gap-soft/75 text-ink"
+                      : "border-hairline bg-[#F8F9FA] text-ink-secondary",
+                )}
+              >
+                <div className="flex min-w-0 flex-1 items-start gap-2">
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full",
+                      isPass
+                        ? "bg-match text-white"
+                        : isWarn
+                          ? "bg-accent-gap-bar text-white"
+                          : "bg-ink-muted/20 text-ink-secondary",
+                    )}
+                  >
+                    {isPass ? (
+                      <Check className="h-2.5 w-2.5 stroke-[3]" />
+                    ) : (
+                      <AlertCircle className="h-2.5 w-2.5" />
+                    )}
+                  </span>
+                  <span className="min-w-0 flex-1 leading-snug font-medium">{item.message}</span>
+                </div>
+                {fixAction ? (
+                  <button
+                    type="button"
+                    onClick={() => handleApplyFix(fixAction)}
+                    className="shrink-0 cursor-pointer rounded-lg border border-obsidian bg-obsidian px-2.5 py-1 text-[11px] font-bold text-white transition-colors hover:bg-crimson hover:border-crimson"
+                  >
+                    {fixAction === "enable_compact"
+                      ? "Mode Kompak"
+                      : fixAction === "remove_pronouns"
+                        ? "Hapus Saya/Kami"
+                        : fixAction === "verify_metrics"
+                          ? "Cek Poin"
+                          : "Isi Target"}
+                  </button>
+                ) : null}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    );
+  };
 
   const renderLayoutControls = () => (
     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1274,9 +1384,9 @@ export function CvBuilderWorkspace({
                     aria-selected={isSelected}
                     onClick={() => setActiveStep(step.id)}
                     className={cn(
-                      "inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold whitespace-nowrap transition-all",
+                      "inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 rounded-[8px] border px-3.5 py-1.5 text-xs font-bold whitespace-nowrap transition-all",
                       isSelected
-                        ? "border-obsidian bg-obsidian text-cream shadow-card"
+                        ? "border-obsidian bg-obsidian text-white shadow-card"
                         : "border-border bg-surface text-ink-secondary hover:text-ink",
                     )}
                   >
@@ -1315,10 +1425,10 @@ export function CvBuilderWorkspace({
                     aria-selected={isSelected}
                     onClick={() => setActiveStep(step.id)}
                     className={cn(
-                      "relative flex cursor-pointer flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-3 text-[11px] font-bold transition-all",
+                      "relative flex cursor-pointer flex-col items-center justify-center gap-1 rounded-[8px] px-1.5 py-2.5 text-[11px] font-bold transition-all",
                       isSelected
-                        ? "bg-crimson text-white shadow-crimson"
-                        : "text-cream/75 hover:bg-obsidian-800 hover:text-white",
+                        ? "bg-crimson text-white shadow-[0_4px_12px_rgba(197,0,0,0.3)]"
+                        : "text-white/75 hover:bg-obsidian-800 hover:text-white",
                     )}
                   >
                     {step.done ? (
@@ -2811,7 +2921,7 @@ export function CvBuilderWorkspace({
           {/* ZONE 3: Right Live A4 Artboard Preview (desktop only) */}
           <aside
             aria-label="Live Preview Dokumen CV A4"
-            className="hidden min-w-0 flex-col space-y-4 bg-canvas/80 p-4 desktop:flex"
+            className="hidden min-w-0 flex-col space-y-4 bg-[#EBEDF1] p-4 desktop:flex"
           >
             {renderHygieneMeter()}
 
@@ -2848,10 +2958,10 @@ export function CvBuilderWorkspace({
         <div
           role="status"
           aria-label="Status Kanvas Dokumen CV"
-          className="flex flex-wrap items-center justify-between gap-2 border-t border-hairline bg-surface px-4 py-2.5 text-[11px] font-semibold text-ink-muted tablet:px-5"
+          className="flex flex-wrap items-center justify-between gap-2 border-t border-hairline bg-surface px-4 py-2.5 text-[11px] font-semibold text-ink-secondary tablet:px-5"
         >
           <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-canvas px-2.5 py-0.5 text-ink">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E4E6EB] bg-[#F3F4F6] px-2.5 py-0.5 font-bold text-ink">
               <span className="h-2 w-2 rounded-full bg-match-bright" aria-hidden="true" />
               <span>
                 Est.{" "}
@@ -2860,7 +2970,7 @@ export function CvBuilderWorkspace({
                   : `${Math.ceil(lintReport.estimatedPages)} halaman`}
               </span>
             </span>
-            <span>A4 Portrait (210 &times; 297 mm)</span>
+            <span className="font-bold text-ink">A4 Portrait (210 &times; 297 mm)</span>
           </div>
           <div className="flex items-center gap-2">
             <span>1-Kolom ATS-Readable</span>

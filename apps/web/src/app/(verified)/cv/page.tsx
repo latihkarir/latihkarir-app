@@ -61,7 +61,7 @@ export default async function VerifiedCvPage() {
   }
 
   return (
-    <main className="min-h-[calc(100vh-144px)] bg-cream">
+    <main className="min-h-[calc(100vh-144px)] bg-canvas-alt">
       <CvReviewStudio
         initialCv={cv}
         initialMatches={initialMatches}

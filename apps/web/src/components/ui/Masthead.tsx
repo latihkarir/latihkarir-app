@@ -337,11 +337,13 @@ export function Masthead({ session, creditBalance = null }: MastheadProps) {
                     href="/credits"
                     prefetch={false}
                     title="Dompet Kredit & Misi"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-obsidian/90 px-3 py-1.5 text-xs font-extrabold text-white shadow-sm transition-colors hover:bg-obsidian"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-gradient-to-r from-[#ECEEF2] to-white px-3 py-1.5 text-xs font-extrabold text-ink shadow-[0_4px_12px_rgba(60,0,0,0.14)] transition-all hover:from-white hover:to-white"
                   >
-                    <Coins className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
+                    <Coins className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
                     <span className="tnum-strict">{liveCreditBalance ?? 0}</span>
-                    <span className="hidden font-semibold text-white/80 sm:inline">Kredit</span>
+                    <span className="hidden font-semibold text-ink-secondary sm:inline">
+                      Kredit
+                    </span>
                   </Link>
                 </>
               )}
@@ -353,15 +355,15 @@ export function Masthead({ session, creditBalance = null }: MastheadProps) {
                   onClick={() => setAccountMenuOpen((prev) => !prev)}
                   aria-expanded={accountMenuOpen}
                   aria-haspopup="menu"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/12 p-1 pr-2.5 text-left text-xs font-bold text-white transition-colors hover:bg-white/20 cursor-pointer"
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/90 bg-white p-1 pr-2.5 text-left text-xs font-extrabold text-ink shadow-[0_4px_12px_rgba(60,0,0,0.14)] transition-colors hover:bg-[#F8F9FA]"
                 >
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[11px] font-extrabold text-crimson">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-crimson text-[11px] font-extrabold text-white">
                     {extractInitials(displayName)}
                   </span>
                   <span className="hidden max-w-[120px] truncate tablet:inline">{displayName}</span>
                   <ChevronDown
                     className={cn(
-                      "hidden h-3.5 w-3.5 text-white/80 transition-transform tablet:inline",
+                      "hidden h-3.5 w-3.5 text-ink-muted transition-transform tablet:inline",
                       accountMenuOpen && "rotate-180",
                     )}
                     aria-hidden="true"

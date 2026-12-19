@@ -12,8 +12,10 @@ import {
   Loader2,
   MapPin,
   PanelRightOpen,
+  Pencil,
   StickyNote,
   Trash2,
+  X,
 } from "lucide-react";
 import Link from "next/link";
 import {
@@ -27,7 +29,11 @@ import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { cn } from "@/components/ui/cn";
 import { Monogram } from "@/components/ui/Monogram";
-import { getPortalDisplayLabel, WORK_MODE_LABELS } from "@/lib/catalog/format";
+import {
+  formatCatalogSalaryDisplay,
+  getPortalDisplayLabel,
+  WORK_MODE_LABELS,
+} from "@/lib/catalog/format";
 import { safeExternalUrl } from "@/lib/security/url";
 import {
   APPLICATION_STATUS_LABELS,
@@ -103,6 +109,15 @@ export function TrackerCard({
   const workModeLabel = WORK_MODE_LABELS[item.workMode] ?? item.workMode;
   const locationLabel = item.city?.trim() || item.locationRaw?.trim() || "Indonesia";
   const activityDateLabel = formatShortDateId(item.appliedAt ?? item.createdAt);
+  const salaryInfo = formatCatalogSalaryDisplay({
+    salaryMin: item.salaryMin ?? null,
+    salaryMax: item.salaryMax ?? null,
+    salaryCurrency: item.salaryCurrency ?? "IDR",
+    sourcePortal: item.sourcePortal,
+  });
+  const salaryBadgeLabel = salaryInfo.hasExplicitSalary
+    ? salaryInfo.text.replace(/\/bln$/i, "")
+    : "Tidak Ditampilkan";
 
   const currentStatusIndex = TRACKER_STATUS_SEQUENCE.indexOf(item.status);
   const prevStatus =
@@ -185,7 +200,7 @@ export function TrackerCard({
         <div className="min-w-0 flex-1">
           {mode === "kanban" ? (
             <>
-              {/* Kanban Row 1: Drag Grip + Monogram + Company Name + Match Pill */}
+              {/* Kanban Row 1: Drag Grip + Monogram + Portal + Match Pill + Quick Remove */}
               <div className="flex items-center justify-between gap-1.5">
                 <div className="flex min-w-0 flex-1 items-center gap-1.5">
                   <button
@@ -196,7 +211,7 @@ export function TrackerCard({
                     aria-keyshortcuts="ArrowLeft ArrowRight"
                     aria-label={`Pindahkan ${item.jobTitle} dengan tombol panah kiri atau kanan, atau seret kartu`}
                     title="Seret kartu atau tekan panah kiri/kanan untuk pindah tahap"
-                    className="hidden h-6 w-3.5 shrink-0 cursor-grab items-center justify-center rounded text-ink-muted transition-colors group-hover:text-crimson hover:bg-crimson-soft focus-visible:text-crimson focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-crimson active:cursor-grabbing tablet:inline-flex"
+                    className="hidden h-6 w-3.5 shrink-0 cursor-grab items-center justify-center rounded text-[#C4C4CC] transition-colors group-hover:text-ink-secondary hover:bg-crimson-soft focus-visible:text-crimson focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-crimson active:cursor-grabbing tablet:inline-flex"
                   >
                     <GripVertical className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -207,33 +222,45 @@ export function TrackerCard({
                     className="h-6 w-6 rounded-[7px] text-[10px]"
                   />
 
-                  <p
-                    title={item.companyName}
-                    className="min-w-0 flex-1 truncate text-xs font-semibold text-ink-secondary"
-                  >
-                    {item.companyName}
-                  </p>
+                  <span className="min-w-0 truncate text-xs font-bold text-ink-secondary">
+                    {getPortalDisplayLabel(item.sourcePortal)}
+                  </span>
                 </div>
 
-                {matchScore !== null ? (
-                  <span
-                    title="Skor kecocokan dengan CV aktif"
-                    className={cn(
-                      "inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[10.5px] font-bold",
-                      matchScore >= 70
-                        ? "border-match-border bg-match-soft text-match"
-                        : matchScore >= 50
-                          ? "border-accent-gap-border bg-accent-gap-soft text-accent-gap"
-                          : "border-hairline bg-canvas text-ink-secondary",
-                    )}
+                <div className="flex shrink-0 items-center gap-1">
+                  {matchScore !== null ? (
+                    <span
+                      title="Skor kecocokan dengan CV aktif"
+                      className={cn(
+                        "inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] font-extrabold",
+                        matchScore >= 70
+                          ? "border-match-border bg-match-soft text-match"
+                          : matchScore >= 50
+                            ? "border-accent-gap-border bg-accent-gap-soft text-accent-gap"
+                            : "border-hairline bg-canvas text-ink-secondary",
+                      )}
+                    >
+                      <span aria-hidden="true">&#10003;</span>
+                      <span className="tnum-strict">{matchScore}%</span>
+                      <span>Cocok</span>
+                    </span>
+                  ) : null}
+
+                  <button
+                    type="button"
+                    disabled={isDeletePending}
+                    onClick={() => setConfirmingDelete(true)}
+                    aria-label="Hapus lamaran dari pelacak"
+                    title="Hapus dari pelacak"
+                    className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-danger-soft hover:text-danger disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    <span className="tnum-strict">{matchScore}%</span>
-                  </span>
-                ) : null}
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
               </div>
 
-              {/* Kanban Row 2: Full-Width Job Title (+ Archived Badge if needed) */}
-              <div className="mt-1.5 min-w-0">
+              {/* Kanban Row 2: Job Title + Company Name */}
+              <div className="mt-2 min-w-0">
                 {item.jobStatus === "archived" ? (
                   <div className="mb-1">
                     <Chip
@@ -247,7 +274,7 @@ export function TrackerCard({
                   </div>
                 ) : null}
 
-                <h3 className="text-[13.5px] font-bold leading-snug text-ink">
+                <h3 className="text-[14px] font-extrabold leading-snug text-ink">
                   <Link
                     href={`/jobs/${item.jobId}`}
                     draggable={false}
@@ -256,31 +283,37 @@ export function TrackerCard({
                     <span className="line-clamp-2 min-w-0">{item.jobTitle}</span>
                   </Link>
                 </h3>
+                <p title={item.companyName} className="mt-0.5 truncate text-xs text-ink-secondary">
+                  {item.companyName}
+                </p>
               </div>
 
-              {/* Kanban Row 3: Fact Strip */}
-              <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-ink-muted">
-                <span className="inline-flex min-w-0 items-center gap-1">
-                  <MapPin className="h-3 w-3 shrink-0 text-crimson" aria-hidden="true" />
+              {/* Kanban Row 3: Location + Salary Chip Strip */}
+              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1.5">
+                <span className="inline-flex min-w-0 items-center gap-1 rounded-[8px] bg-[#F4F5F7] px-2 py-1 text-[11px] font-semibold text-[#52525B]">
+                  <MapPin className="h-3 w-3 shrink-0 text-ink-muted" aria-hidden="true" />
                   <span className="truncate">
-                    {locationLabel} · {workModeLabel}
+                    {workModeLabel} &middot; {locationLabel}
                   </span>
                 </span>
-                <span aria-hidden="true" className="text-border-strong">
-                  ·
+                <span className="tnum-strict inline-flex shrink-0 items-center rounded-[8px] border border-[#E4E6EB] bg-[#FAFAFA] px-2 py-1 text-[11px] font-extrabold text-ink">
+                  {salaryBadgeLabel}
                 </span>
-                <span>{getPortalDisplayLabel(item.sourcePortal)}</span>
-                {activityDateLabel ? (
-                  <>
-                    <span aria-hidden="true" className="text-border-strong">
-                      ·
-                    </span>
-                    <span>
-                      {item.appliedAt ? "Dilamar" : "Disimpan"} {activityDateLabel}
-                    </span>
-                  </>
-                ) : null}
               </div>
+
+              {/* Kanban Row 4: Inline Note Strip */}
+              <button
+                type="button"
+                data-note-preview="true"
+                onClick={() => onOpenDrawer(item, "notes", { focusNotes: true })}
+                title="Klik untuk buka & edit catatan"
+                className="mt-2.5 flex w-full cursor-pointer items-center gap-2 rounded-[10px] border border-transparent bg-[#F4F5F7] px-2.5 py-1.5 text-left text-[11.5px] text-ink-secondary transition-colors hover:border-crimson/40 hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson"
+              >
+                <Pencil className="h-3 w-3 shrink-0 text-ink-muted" aria-hidden="true" />
+                <span className="line-clamp-1 min-w-0 flex-1">
+                  {hasNotes ? noteText : "Tambahkan catatan lamaran..."}
+                </span>
+              </button>
             </>
           ) : (
             <div className="flex min-w-0 flex-1 items-start gap-3">
@@ -361,14 +394,9 @@ export function TrackerCard({
             </div>
           )}
 
-          {/* Soft Signal Chips (Cover Letter & Note Preview) */}
-          {item.hasCoverLetter || hasNotes ? (
-            <div
-              className={cn(
-                "mt-2.5 flex flex-wrap items-center gap-1.5",
-                mode === "list" && "tablet:pl-[56px]",
-              )}
-            >
+          {/* Soft Signal Chips (List Mode only — Kanban shows inline note + footer pill) */}
+          {mode === "list" && (item.hasCoverLetter || hasNotes) ? (
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 tablet:pl-[56px]">
               {item.hasCoverLetter ? (
                 <button
                   type="button"
@@ -399,8 +427,10 @@ export function TrackerCard({
         {/* Controls */}
         <div
           className={cn(
-            "flex flex-col gap-2 border-t border-hairline pt-2.5",
-            mode === "list" && "desktop:w-[330px] desktop:shrink-0 desktop:border-t-0 desktop:pt-0",
+            "flex flex-col gap-2",
+            mode === "kanban"
+              ? "pt-0"
+              : "border-t border-hairline pt-2.5 desktop:w-[330px] desktop:shrink-0 desktop:border-t-0 desktop:pt-0",
           )}
         >
           {confirmingDelete ? (
@@ -435,6 +465,76 @@ export function TrackerCard({
                 </Button>
               </div>
             </fieldset>
+          ) : mode === "kanban" ? (
+            <div className="mt-0.5 flex flex-col gap-2 border-t border-dashed border-[#E2E4E9] pt-2.5">
+              {/* Full-Width Obsidian Advance Stage CTA */}
+              {nextStatus ? (
+                <button
+                  type="button"
+                  disabled={isStatusPending}
+                  onClick={() => onStatusChange(item.id, nextStatus)}
+                  className="inline-flex min-h-[38px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-[11px] bg-obsidian px-3 py-2 text-xs font-extrabold text-white transition-colors hover:bg-crimson disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson"
+                >
+                  {isStatusPending ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                  ) : null}
+                  <span>
+                    {item.status === "saved"
+                      ? "Tandai Dilamar"
+                      : item.status === "applied"
+                        ? "Masuk Wawancara"
+                        : "Dapat Penawaran"}{" "}
+                    &rarr;
+                  </span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onOpenDrawer(item, "notes")}
+                  className="inline-flex min-h-[38px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-[11px] bg-obsidian px-3 py-2 text-xs font-extrabold text-white transition-colors hover:bg-crimson focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson"
+                >
+                  <span>Detail &amp; Catatan &rarr;</span>
+                </button>
+              )}
+
+              {/* Footer: Draf Surat pill + Compact Stage Select */}
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => onOpenDrawer(item, "cover-letter")}
+                  title="Detail & Surat"
+                  className="inline-flex min-h-[30px] cursor-pointer items-center gap-1.5 rounded-[8px] border border-crimson-border bg-crimson-soft px-2.5 py-1 text-[11.5px] font-extrabold text-crimson transition-colors hover:bg-crimson-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson"
+                >
+                  <FileText className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  <span>{item.hasCoverLetter ? "Draf Surat ✓" : "Draf Surat"}</span>
+                </button>
+
+                <div className="relative">
+                  <select
+                    id={`tracker-card-status-${item.id}`}
+                    name="status"
+                    value={item.status}
+                    disabled={isStatusPending}
+                    onChange={(event) => {
+                      const chosen = event.target.value as ApplicationStatus;
+                      onStatusChange(item.id, chosen);
+                    }}
+                    aria-label="Ubah status lamaran"
+                    className="min-h-[30px] cursor-pointer appearance-none rounded-[8px] border border-[#E4E6EB] bg-white pr-6 pl-2.5 text-[11.5px] font-bold text-ink transition-colors hover:border-border-strong focus:border-crimson focus:outline-none disabled:cursor-wait disabled:opacity-60"
+                  >
+                    {TRACKER_STATUS_SEQUENCE.map((statusOption) => (
+                      <option key={statusOption} value={statusOption}>
+                        {TRACKER_COLUMN_MAP[statusOption].shortLabel}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    className="pointer-events-none absolute top-1/2 right-1.5 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted"
+                    aria-hidden="true"
+                  />
+                </div>
+              </div>
+            </div>
           ) : (
             <>
               {/* Mobile Tactile Stage Picker Trigger (uses BottomSheet when provided) */}
@@ -502,9 +602,7 @@ export function TrackerCard({
                   >
                     {TRACKER_STATUS_SEQUENCE.map((statusOption) => (
                       <option key={statusOption} value={statusOption}>
-                        {mode === "kanban"
-                          ? TRACKER_COLUMN_MAP[statusOption].shortLabel
-                          : APPLICATION_STATUS_LABELS[statusOption]}
+                        {APPLICATION_STATUS_LABELS[statusOption]}
                       </option>
                     ))}
                   </select>

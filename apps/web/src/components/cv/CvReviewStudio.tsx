@@ -1501,142 +1501,153 @@ export function CvReviewStudio({
 
           {/* Active File Card */}
           {cv ? (
-            <section className="rounded-[22px] border border-border bg-surface p-5 shadow-card">
-              <div className="flex items-start gap-3.5">
-                {activeRemotePdfSource ? (
-                  <PdfDocumentPreview
-                    source={activeRemotePdfSource}
-                    variant="thumbnail"
-                    onExpand={() => setPdfModalMode("active")}
-                  />
-                ) : null}
+            <section
+              aria-label="CV Aktif Saat Ini"
+              className="overflow-hidden rounded-[20px] border border-[#E4E6EB] bg-surface shadow-[0_10px_26px_rgba(20,20,20,0.04)]"
+            >
+              {/* Top Status Bar */}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline bg-[#F8F9FA] px-4 py-2.5">
+                <span className="text-[10.5px] font-extrabold tracking-[0.07em] text-ink-secondary uppercase">
+                  CV Aktif Saat Ini
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-match-border bg-match-soft px-2.5 py-0.5 text-[11px] font-bold text-match">
+                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-match-bright" />
+                  <span>Review Lengkap Aktif</span>
+                </span>
+              </div>
 
-                <div className="min-w-0 flex-1">
-                  <p className="text-[11px] font-bold uppercase tracking-wide text-ink-muted">
-                    CV Aktif Saat Ini
-                  </p>
-                  <p className="mt-0.5 truncate text-sm font-extrabold text-ink">
-                    {cv.sourceType === "builder" ? cv.label : (cv.fileName ?? "Profil_CV.pdf")}
-                  </p>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                    {activeFileSize ? (
-                      <Chip variant="neutral">
-                        <span className="tnum-strict">{activeFileSize.value}</span>{" "}
-                        <span>{activeFileSize.unit}</span>
-                      </Chip>
+              <div className="p-4">
+                {/* Document Identity Row */}
+                <div className="flex items-center gap-3.5">
+                  {activeRemotePdfSource ? (
+                    <PdfDocumentPreview
+                      source={activeRemotePdfSource}
+                      variant="thumbnail"
+                      onExpand={() => setPdfModalMode("active")}
+                    />
+                  ) : null}
+
+                  <div className="min-w-0 flex-1">
+                    <p
+                      title={
+                        cv.sourceType === "builder" ? cv.label : (cv.fileName ?? "Profil_CV.pdf")
+                      }
+                      className="line-clamp-2 text-[14px] leading-snug font-extrabold break-all text-ink"
+                    >
+                      {cv.sourceType === "builder" ? cv.label : (cv.fileName ?? "Profil_CV.pdf")}
+                    </p>
+
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                      {activeFileSize ? (
+                        <span className="inline-flex items-center gap-1 rounded-[7px] border border-[#E4E6EB] bg-[#F4F5F7] px-2 py-0.5 text-[11px] font-bold text-ink-secondary">
+                          <span className="tnum-strict text-ink">{activeFileSize.value}</span>
+                          <span>{activeFileSize.unit}</span>
+                        </span>
+                      ) : null}
+                      <span className="inline-flex items-center rounded-[7px] border border-crimson-border bg-crimson-soft px-2 py-0.5 text-[11px] font-extrabold text-crimson">
+                        {cv.sourceType === "builder" ? "CV Builder ATS" : "PDF"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Clear Visual Hierarchy Action Bar */}
+                <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-dashed border-[#E2E4E9] pt-3.5">
+                  {cv.sourceType === "builder" ? (
+                    <Link
+                      href="/cv/builder"
+                      prefetch={false}
+                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-[10px] border border-crimson-border bg-crimson-soft px-3 text-xs font-extrabold text-crimson transition-colors hover:bg-crimson-tint sm:min-h-[38px]"
+                    >
+                      <FilePenLine className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>Edit di CV Builder</span>
+                    </Link>
+                  ) : null}
+
+                  {cv.hasStoredFile !== false || pdfBytesCacheRef.current.has(cv.id) ? (
+                    <button
+                      type="button"
+                      onClick={() => setPdfModalMode("active")}
+                      className="inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] bg-obsidian px-3.5 text-xs font-extrabold text-white transition-colors hover:bg-crimson focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson sm:min-h-[38px]"
+                    >
+                      <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>Lihat File PDF</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setResultTab("profile");
+                        setExtractTab("raw");
+                        document
+                          .getElementById("cv-extracted-profile")
+                          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                      }}
+                      className="inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] bg-obsidian px-3.5 text-xs font-extrabold text-white transition-colors hover:bg-crimson focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson sm:min-h-[38px]"
+                    >
+                      <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>Lihat Teks PDF</span>
+                    </button>
+                  )}
+
+                  {cv.hasStoredFile !== false ? (
+                    <a
+                      href={`/api/cv/${encodeURIComponent(cv.id)}/file?download=1`}
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[10px] border border-[#E4E6EB] bg-white px-3 text-xs font-bold text-ink transition-colors hover:border-border-strong hover:bg-[#F8F9FA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson sm:min-h-[38px]"
+                    >
+                      <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>Unduh</span>
+                    </a>
+                  ) : null}
+
+                  {!confirmDeleteOpen ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setConfirmDeleteOpen(true);
+                        setDeleteError(null);
+                      }}
+                      title="Hapus permanen data CV"
+                      className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border border-[#E4E6EB] bg-white px-3 text-xs font-bold text-ink-muted transition-colors hover:border-danger-border hover:bg-danger-soft hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger sm:min-h-[38px]"
+                    >
+                      <Trash2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>Hapus Data</span>
+                    </button>
+                  ) : null}
+                </div>
+
+                {confirmDeleteOpen ? (
+                  <div className="mt-3 rounded-xl border border-danger-border bg-danger-soft p-3.5">
+                    <p className="text-xs font-semibold text-danger">
+                      Hapus permanen file PDF, hasil review, dan semua riwayat kecocokan lowongan
+                      dari akunmu?
+                    </p>
+                    {deleteError ? (
+                      <p className="mt-1.5 text-xs text-danger">{deleteError}</p>
                     ) : null}
-                    <Chip variant="crimson">
-                      <span>{cv.sourceType === "builder" ? "CV Builder ATS" : "PDF"}</span>
-                    </Chip>
-                    <Chip variant="match">
-                      <span>Review Lengkap Aktif</span>
-                    </Chip>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        disabled={isDeleting}
+                        onClick={handleDeleteAllCvData}
+                        className="min-h-[44px] sm:min-h-[36px]"
+                      >
+                        <span>{isDeleting ? "Menghapus..." : "Ya, Hapus Semua"}</span>
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        disabled={isDeleting}
+                        onClick={() => setConfirmDeleteOpen(false)}
+                        className="min-h-[44px] sm:min-h-[36px]"
+                      >
+                        <span>Batal</span>
+                      </Button>
+                    </div>
                   </div>
-                </div>
-              </div>
-
-              <div className="mt-4 flex flex-wrap items-center gap-2">
-                {cv.sourceType === "builder" ? (
-                  <Link
-                    href="/cv/builder"
-                    prefetch={false}
-                    className={buttonVariants({
-                      variant: "soft",
-                      size: "sm",
-                      className: "min-h-[44px] sm:min-h-[38px]",
-                    })}
-                  >
-                    <FilePenLine className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Edit di CV Builder</span>
-                  </Link>
-                ) : null}
-                {cv.hasStoredFile !== false || pdfBytesCacheRef.current.has(cv.id) ? (
-                  <Button
-                    variant="soft"
-                    size="sm"
-                    onClick={() => setPdfModalMode("active")}
-                    className="min-h-[44px] sm:min-h-[38px]"
-                  >
-                    <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Lihat File PDF</span>
-                  </Button>
-                ) : (
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => {
-                      setResultTab("profile");
-                      setExtractTab("raw");
-                      document
-                        .getElementById("cv-extracted-profile")
-                        ?.scrollIntoView({ behavior: "smooth", block: "start" });
-                    }}
-                    className="min-h-[44px] sm:min-h-[38px]"
-                  >
-                    <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Lihat Teks PDF</span>
-                  </Button>
-                )}
-
-                {cv.hasStoredFile !== false ? (
-                  <a
-                    href={`/api/cv/${encodeURIComponent(cv.id)}/file?download=1`}
-                    className={buttonVariants({
-                      variant: "secondary",
-                      size: "sm",
-                      className: "min-h-[44px] sm:min-h-[38px]",
-                    })}
-                  >
-                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Unduh</span>
-                  </a>
-                ) : null}
-
-                {!confirmDeleteOpen ? (
-                  <Button
-                    variant="danger"
-                    size="sm"
-                    onClick={() => {
-                      setConfirmDeleteOpen(true);
-                      setDeleteError(null);
-                    }}
-                    className="min-h-[44px] sm:min-h-[38px]"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Hapus Data</span>
-                  </Button>
                 ) : null}
               </div>
-
-              {confirmDeleteOpen ? (
-                <div className="mt-3 rounded-xl border border-danger-border bg-danger-soft p-3.5">
-                  <p className="text-xs font-semibold text-danger">
-                    Hapus permanen file PDF, hasil review, dan semua riwayat kecocokan lowongan dari
-                    akunmu?
-                  </p>
-                  {deleteError ? <p className="mt-1.5 text-xs text-danger">{deleteError}</p> : null}
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <Button
-                      variant="primary"
-                      size="sm"
-                      disabled={isDeleting}
-                      onClick={handleDeleteAllCvData}
-                      className="min-h-[44px] sm:min-h-[36px]"
-                    >
-                      <span>{isDeleting ? "Menghapus..." : "Ya, Hapus Semua"}</span>
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      disabled={isDeleting}
-                      onClick={() => setConfirmDeleteOpen(false)}
-                      className="min-h-[44px] sm:min-h-[36px]"
-                    >
-                      <span>Batal</span>
-                    </Button>
-                  </div>
-                </div>
-              ) : null}
             </section>
           ) : null}
 

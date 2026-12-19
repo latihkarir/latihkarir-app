@@ -542,7 +542,10 @@ export function PdfDocumentPreview({
     if (isLoading) {
       return (
         <SkeletonBox
-          className={cn("h-[104px] w-[76px] shrink-0 rounded-lg border border-border", className)}
+          className={cn(
+            "h-[92px] w-[68px] shrink-0 rounded-[10px] border border-border",
+            className,
+          )}
         />
       );
     }
@@ -555,13 +558,28 @@ export function PdfDocumentPreview({
             onClick={onExpand}
             aria-label="Buka pratinjau penuh file PDF CV"
             className={cn(
-              "group flex h-[104px] w-[76px] shrink-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-border bg-canvas p-2 text-center text-ink-secondary transition-colors hover:border-crimson hover:bg-crimson-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson",
+              "group relative flex h-[92px] w-[68px] shrink-0 cursor-pointer flex-col items-center justify-between overflow-hidden rounded-[10px] border border-[#DFE2E8] bg-gradient-to-b from-white to-[#F4F5F7] p-2 text-center shadow-[0_2px_8px_rgba(20,20,20,0.05)] transition-all hover:-translate-y-0.5 hover:border-crimson/55 hover:shadow-[0_6px_14px_rgba(197,0,0,0.12)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson",
               className,
             )}
           >
-            <FileText className="h-5 w-5 text-crimson" aria-hidden="true" />
-            <span className="text-[10px] font-bold text-ink">PDF</span>
-            <span className="inline-flex items-center gap-0.5 text-[9.5px] font-semibold text-crimson">
+            {/* Subtle folded-page corner */}
+            <span
+              aria-hidden="true"
+              className="absolute top-0 right-0 h-3.5 w-3.5 rounded-bl-[5px] border-b border-l border-[#E4E6EB] bg-[#ECEEF2]"
+            />
+            <div className="mt-1 flex flex-col items-center gap-1">
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-[8px] border border-crimson-border bg-crimson-soft text-crimson">
+                <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+              </span>
+              <span className="text-[9.5px] font-extrabold tracking-wider text-ink">PDF</span>
+            </div>
+
+            <div aria-hidden="true" className="w-full space-y-1 px-0.5 opacity-60">
+              <div className="h-1 w-full rounded-full bg-[#D1D5DB]" />
+              <div className="h-1 w-3/4 rounded-full bg-[#E5E7EB]" />
+            </div>
+
+            <span className="inline-flex items-center gap-0.5 rounded-full bg-white px-1.5 py-0.5 text-[9px] font-bold text-crimson shadow-xs ring-1 ring-crimson-border/60 transition-colors group-hover:bg-crimson group-hover:text-white group-hover:ring-crimson">
               <Maximize2 className="h-2.5 w-2.5" aria-hidden="true" />
               <span>Lihat</span>
             </span>
@@ -571,12 +589,12 @@ export function PdfDocumentPreview({
       return (
         <div
           className={cn(
-            "flex h-[104px] w-[76px] shrink-0 flex-col items-center justify-center rounded-lg border border-border bg-canvas p-2 text-center text-ink-muted",
+            "flex h-[92px] w-[68px] shrink-0 flex-col items-center justify-center gap-1 rounded-[10px] border border-[#DFE2E8] bg-gradient-to-b from-white to-[#F4F5F7] p-2 text-center text-ink-muted",
             className,
           )}
         >
-          <FileText className="h-5 w-5 text-crimson" aria-hidden="true" />
-          <span className="mt-1 text-[10px] font-semibold">PDF</span>
+          <FileText className="h-4 w-4 text-crimson" aria-hidden="true" />
+          <span className="text-[9.5px] font-bold text-ink">PDF</span>
         </div>
       );
     }
@@ -587,16 +605,16 @@ export function PdfDocumentPreview({
         onClick={onExpand}
         aria-label="Buka pratinjau penuh file PDF CV"
         className={cn(
-          "group relative h-[104px] w-[76px] shrink-0 cursor-pointer overflow-hidden rounded-lg border border-border bg-surface text-left transition-colors hover:border-crimson focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson",
+          "group relative h-[92px] w-[68px] shrink-0 cursor-pointer overflow-hidden rounded-[10px] border border-[#DFE2E8] bg-white text-left shadow-[0_2px_8px_rgba(20,20,20,0.06)] transition-all hover:-translate-y-0.5 hover:border-crimson focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson",
           className,
         )}
       >
         <PdfPageCanvas doc={doc} pageNumber={1} targetCssWidth={120} className="h-full w-full" />
-        <span className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-obsidian/85 px-1.5 py-0.5 text-[10px] font-bold text-white">
+        <span className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-obsidian/88 px-1.5 py-0.5 text-[9.5px] font-bold text-white backdrop-blur-[2px]">
           <span>
             <span className="tnum-strict">{pageCount}</span> hal
           </span>
-          <Maximize2 className="h-2.5 w-2.5 text-crimson-border" aria-hidden="true" />
+          <Maximize2 className="h-2.5 w-2.5 text-[#FCA5A5]" aria-hidden="true" />
         </span>
       </button>
     );
