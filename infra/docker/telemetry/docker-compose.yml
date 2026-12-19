@@ -123,11 +123,28 @@ services:
       GF_USERS_ALLOW_SIGN_UP: "false"
       GF_ANALYTICS_REPORTING_ENABLED: "false"
       GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_PATHS_PROVISIONING: /tmp/grafana-provisioning
       TELEGRAM_ALERT_BOT_TOKEN: ${TELEGRAM_ALERT_BOT_TOKEN:-123456:disabled}
       TELEGRAM_ALERT_CHAT_ID: ${TELEGRAM_ALERT_CHAT_ID:--1000000000}
       TELEGRAM_ALERT_THREAD_ID: ${TELEGRAM_ALERT_THREAD_ID:-1}
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        mkdir -p /tmp/grafana-provisioning/alerting
+        ln -sfn /etc/grafana/provisioning-src/datasources /tmp/grafana-provisioning/datasources
+        ln -sfn /etc/grafana/provisioning-src/dashboards /tmp/grafana-provisioning/dashboards
+        cp /etc/grafana/provisioning-src/alerting/policies.yaml /tmp/grafana-provisioning/alerting/policies.yaml
+        cp /etc/grafana/provisioning-src/alerting/rules.yaml /tmp/grafana-provisioning/alerting/rules.yaml
+        awk '{
+          gsub(/__TELEGRAM_ALERT_BOT_TOKEN__/, ENVIRON["TELEGRAM_ALERT_BOT_TOKEN"]);
+          gsub(/__TELEGRAM_ALERT_CHAT_ID__/, ENVIRON["TELEGRAM_ALERT_CHAT_ID"]);
+          gsub(/__TELEGRAM_ALERT_THREAD_ID__/, ENVIRON["TELEGRAM_ALERT_THREAD_ID"]);
+          print
+        }' /etc/grafana/provisioning-src/alerting/contact-points.yaml > /tmp/grafana-provisioning/alerting/contact-points.yaml
+        exec /run.sh
     volumes:
-      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/provisioning:/etc/grafana/provisioning-src:ro
       - grafana_data:/var/lib/grafana
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health | grep -q ok"]
