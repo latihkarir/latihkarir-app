@@ -63,7 +63,7 @@ groups:
             datasourceUid: prometheus
             model:
               datasource: { type: prometheus, uid: prometheus }
-              expr: '100 * (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes))'
+              expr: "100 * (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes))"
               instant: true
               refId: A
           - refId: B
@@ -145,7 +145,7 @@ groups:
             datasourceUid: prometheus
             model:
               datasource: { type: prometheus, uid: prometheus }
-              expr: 'min by (env) (pg_up)'
+              expr: "min by (env) (pg_up)"
               instant: true
               refId: A
           - refId: B
@@ -186,7 +186,7 @@ groups:
             datasourceUid: prometheus
             model:
               datasource: { type: prometheus, uid: prometheus }
-              expr: 'sum(cloudflared_tunnel_ha_connections)'
+              expr: "sum(cloudflared_tunnel_ha_connections)"
               instant: true
               refId: A
           - refId: B
