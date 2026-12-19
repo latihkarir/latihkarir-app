@@ -1149,28 +1149,36 @@ export function CvReviewStudio({
       />
 
       {/* Main 2-Column Workspace */}
-      <div className="mt-6 grid grid-cols-1 gap-6 desktop:grid-cols-12">
-        {/* Left Column: Clean Studio Upload Dock + Builder Cross-Entry + Active File + Privacy */}
-        <div className="min-w-0 space-y-4 desktop:col-span-5">
-          <section className="overflow-hidden rounded-[22px] border border-border bg-surface shadow-card">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline bg-canvas/70 px-5 py-3.5">
-              <div className="flex items-center gap-2 text-[11px] font-extrabold tracking-[0.06em] text-ink uppercase">
-                <span className="h-2 w-2 rounded-full bg-crimson" aria-hidden="true" />
-                <span>UNGGAH CV PDF &middot; MAKS 3 MB</span>
+      <div className="mt-6 grid grid-cols-1 items-start gap-[18px] desktop:grid-cols-[minmax(0,410px)_minmax(0,1fr)]">
+        {/* Left Column: Folder-Tab Studio Upload Dock + Builder Cross-Entry + Active File + Privacy */}
+        <div className="min-w-0 space-y-4">
+          <section className="flex min-w-0 flex-col">
+            {/* Folder-Tab Header */}
+            <div className="relative z-10 -mb-px flex items-end justify-between gap-2.5">
+              <div className="inline-flex items-end">
+                <div className="inline-flex h-[30px] items-center gap-[7px] rounded-t-[12px] bg-[#EDEDED] pr-[13px] pl-[11px] text-[11px] font-extrabold tracking-[0.05em] whitespace-nowrap text-crimson uppercase">
+                  <span
+                    className="h-[7px] w-[7px] shrink-0 rounded-full bg-crimson-bright shadow-[0_0_0_3px_rgba(231,0,0,0.2)]"
+                    aria-hidden="true"
+                  />
+                  <span>UNGGAH CV PDF &middot; MAKS 3 MB</span>
+                </div>
+                <svg
+                  className="-ml-px block h-[14px] w-[14px] shrink-0 fill-[#EDEDED]"
+                  viewBox="0 0 14 14"
+                  aria-hidden="true"
+                >
+                  <path d="M0 0C0 7.732 6.268 14 14 14H0V0Z" />
+                </svg>
               </div>
-              <span className="rounded-full border border-crimson-border bg-crimson-soft px-2.5 py-0.5 text-[11px] font-bold text-crimson">
+              <span className="pb-1.5 text-[11.5px] font-bold whitespace-nowrap text-ink-secondary">
                 <span className="tnum-strict">{liveCvReviewCost}</span> Kredit / Analisis
               </span>
             </div>
 
-            <div className="p-5 tablet:p-6">
-              <p className="text-xs leading-relaxed text-ink-secondary">
-                Unggah file CV PDF kamu (mendukung PDF teks maupun ekspor Canva/pindai) agar{" "}
-                <span className="font-bold text-ink">AI CV Review</span> dapat menilai kelayakan dan
-                kecocokan lowongan.
-              </p>
-
-              <form onSubmit={handleAnalyzeSubmit} className="mt-4 space-y-4">
+            {/* Dot-Grid Dock Body */}
+            <div className="rounded-[0_20px_24px_18px] border border-hairline bg-surface bg-[radial-gradient(rgba(20,20,20,0.04)_1px,transparent_1px)] bg-[length:14px_14px] p-[18px] shadow-[0_16px_38px_rgba(20,20,20,0.06)]">
+              <form onSubmit={handleAnalyzeSubmit} className="space-y-4">
                 <section
                   aria-label="Area unggah file PDF CV"
                   onDragEnter={(e) => {
@@ -1647,14 +1655,14 @@ export function CvReviewStudio({
           </aside>
         </div>
         {/* Right / Main Column */}
-        <div className="min-w-0 space-y-6 desktop:col-span-7">
+        <div className="min-w-0 space-y-4">
           {/* Analyzing Live Scanner Console */}
           {isAnalyzing ? (
             <section
               aria-live="polite"
-              className="space-y-4 rounded-[22px] border border-border bg-surface p-5 shadow-card tablet:p-6"
+              className="space-y-4 rounded-[24px] border border-hairline bg-surface p-5 shadow-[0_14px_34px_rgba(20,20,20,0.05)] tablet:p-6"
             >
-              <div className="bg-obsidian-surface rounded-2xl border border-obsidian-700 p-5 text-white">
+              <div className="relative overflow-hidden rounded-[22px] border border-white/10 bg-[linear-gradient(125deg,#141414_0%,#240909_54%,#7A0000_100%)] p-5 text-white shadow-[0_20px_42px_rgba(20,20,20,0.16)]">
                 <div className="flex items-center gap-2 text-xs font-bold text-crimson-border">
                   <Sparkles className="h-4 w-4 motion-safe:animate-pulse" aria-hidden="true" />
                   <span>
@@ -1685,82 +1693,196 @@ export function CvReviewStudio({
 
           {/* Empty State When No CV Yet */}
           {!isAnalyzing && !cv ? (
-            <section className="rounded-[22px] border border-border bg-surface p-5 shadow-card tablet:p-7">
-              <div className="bg-obsidian-surface relative overflow-hidden rounded-2xl border border-obsidian-700 p-5 text-white tablet:p-6">
-                <Chip variant="glass">
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Belum Ada CV yang Diulas</span>
-                </Chip>
-                <h2 className="mt-3 text-xl font-extrabold tracking-tight text-white tablet:text-2xl">
-                  Cek Skor Kesiapan CV-mu dalam Hitungan Detik
-                </h2>
-                <p className="mt-1.5 text-sm leading-relaxed text-cream/80">
-                  AI akan mengekstrak profilmu dari file PDF CV, menilai 4 pilar utama di bawah ini,
-                  lalu mencocokkannya dengan lowongan kerja aktif.
-                </p>
-                <div className="mt-5 flex flex-wrap gap-2.5">
-                  <Button
-                    variant="primary"
-                    size="lg"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="min-h-[44px]"
-                  >
-                    <FileUp className="h-4 w-4" aria-hidden="true" />
-                    <span>Pilih File PDF CV</span>
-                  </Button>
-                </div>
-              </div>
+            <div className="space-y-4">
+              {/* Top Obsidian-to-Crimson Score Card */}
+              <section className="relative overflow-hidden rounded-[28px_14px_28px_18px] border border-white/10 bg-[linear-gradient(125deg,#141414_0%,#240909_54%,#7A0000_100%)] p-6 text-white shadow-[0_20px_42px_rgba(20,20,20,0.16)] tablet:px-7 tablet:py-[26px]">
+                <svg
+                  className="pointer-events-none absolute inset-0 h-full w-full"
+                  viewBox="0 0 700 220"
+                  preserveAspectRatio="xMidYMid slice"
+                  aria-hidden="true"
+                >
+                  <circle
+                    cx="620"
+                    cy="40"
+                    r="135"
+                    stroke="rgba(255,255,255,0.14)"
+                    strokeWidth="1"
+                    fill="none"
+                  />
+                  <circle
+                    cx="620"
+                    cy="40"
+                    r="195"
+                    stroke="rgba(255,255,255,0.09)"
+                    strokeWidth="1"
+                    fill="none"
+                  />
+                  <path d="M480 0L700 0L700 220L390 220Z" fill="rgba(255,255,255,0.05)" />
+                </svg>
 
-              <div className="mt-6">
-                <h3 className="text-sm font-extrabold text-ink">4 Pilar Penilaian AI CV Review</h3>
-                <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="relative z-10 flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-[22px]">
+                  {/* Circular Gauge Ring */}
+                  <div
+                    role="img"
+                    aria-label="Skor Kesiapan CV"
+                    className="relative h-24 w-24 shrink-0"
+                  >
+                    <svg
+                      viewBox="0 0 100 100"
+                      className="h-full w-full -rotate-90"
+                      aria-hidden="true"
+                    >
+                      <circle
+                        cx="50"
+                        cy="50"
+                        r="42"
+                        fill="rgba(255,255,255,0.1)"
+                        stroke="rgba(255,255,255,0.24)"
+                        strokeWidth="7"
+                      />
+                      <circle
+                        cx="50"
+                        cy="50"
+                        r="42"
+                        fill="none"
+                        stroke="#FCA5A5"
+                        strokeWidth="7"
+                        strokeLinecap="round"
+                        strokeDasharray="263.89"
+                        strokeDashoffset="263.89"
+                      />
+                    </svg>
+                    <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
+                      <strong className="tnum-strict text-2xl font-extrabold text-white">
+                        &mdash;
+                      </strong>
+                      <span className="mt-0.5 text-[10.5px] font-bold text-white/78">/ 100</span>
+                    </div>
+                  </div>
+
+                  <div className="min-w-0 flex-1">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FCA5A5]/35 bg-[#E70000]/25 px-2.5 py-1 text-[11px] font-extrabold tracking-[0.04em] text-[#FEE2E2] uppercase">
+                      <Sparkles className="h-3 w-3" aria-hidden="true" />
+                      <span>Menunggu CV PDF</span>
+                    </span>
+                    <h2 className="mt-2.5 text-[19px] font-extrabold tracking-[-0.02em] text-white tablet:text-[23px]">
+                      Cek Skor Kesiapan CV-mu
+                    </h2>
+                    <p className="mt-1.5 text-[13px] leading-[1.55] text-white/88">
+                      Unggah file PDF di sebelah kiri untuk melihat evaluasi 4 pilar HRD dan
+                      kecocokan lowongan aktif.
+                    </p>
+                    <div className="mt-3.5 flex flex-wrap gap-2.5">
+                      <Button
+                        variant="glass"
+                        size="sm"
+                        onClick={() => fileInputRef.current?.click()}
+                        className="min-h-[40px]"
+                      >
+                        <FileUp className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Pilih File PDF</span>
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              {/* Unified Result Sheet: 2x2 Hairline Matrix (Zero Card-in-Card) */}
+              <section
+                aria-label="4 Pilar Penilaian AI CV Review"
+                className="overflow-hidden rounded-[24px] border border-hairline bg-surface shadow-[0_14px_34px_rgba(20,20,20,0.05)]"
+              >
+                <div className="grid grid-cols-1 sm:grid-cols-2">
                   {[
                     {
                       title: "Profil & Kontak",
-                      desc: "Kelengkapan kontak aktif, ringkasan diri, dan kejelasan posisi target.",
+                      weight: "Bobot 25%",
+                      desc: "Kelengkapan kontak aktif, tautan portofolio, dan ringkasan posisi target.",
                       icon: <User className="h-4 w-4" aria-hidden="true" />,
                     },
                     {
-                      title: "Pengalaman Kerja & Proyek",
-                      desc: "Dampak pencapaian terukur, kata kerja aktif, dan relevansi tanggung jawab.",
+                      title: "Pengalaman & Proyek",
+                      weight: "Bobot 30%",
+                      desc: "Dampak pencapaian terukur, kata kerja aktif, dan kejelasan kontribusi.",
                       icon: <Briefcase className="h-4 w-4" aria-hidden="true" />,
                     },
                     {
                       title: "Pendidikan & Prestasi",
+                      weight: "Bobot 20%",
                       desc: "Riwayat akademik, organisasi, penghargaan, dan sertifikasi relevan.",
                       icon: <GraduationCap className="h-4 w-4" aria-hidden="true" />,
                     },
                     {
-                      title: "Skill & Kesesuaian Target",
-                      desc: "Kecocokan keahlian teknis/non-teknis dengan kebutuhan peran yang dilamar.",
+                      title: "Skill & Target",
+                      weight: "Bobot 25%",
+                      desc: "Kesesuaian keahlian teknis/non-teknis dengan kebutuhan peran target.",
                       icon: <Wrench className="h-4 w-4" aria-hidden="true" />,
                     },
-                  ].map((pillar) => (
-                    <div
+                  ].map((pillar, idx) => (
+                    <article
                       key={pillar.title}
-                      className="rounded-xl border border-hairline bg-canvas/70 p-4"
+                      className={cn(
+                        "p-5 tablet:px-[22px] tablet:py-5",
+                        idx % 2 === 0 ? "sm:border-r sm:border-[#F1F2F6]" : "",
+                        idx < 2
+                          ? "border-b border-[#F1F2F6]"
+                          : idx === 2
+                            ? "border-b border-[#F1F2F6] sm:border-b-0"
+                            : "",
+                      )}
                     >
                       <div className="flex items-center gap-2.5">
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-crimson-soft text-crimson">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-crimson-soft text-crimson">
                           {pillar.icon}
-                        </div>
-                        <p className="text-sm font-bold text-ink">{pillar.title}</p>
+                        </span>
+                        <strong className="text-sm font-extrabold text-ink">{pillar.title}</strong>
+                        <span className="tnum-strict ml-auto rounded-full border border-hairline bg-canvas-alt px-2 py-0.5 text-[11px] font-bold whitespace-nowrap text-ink-secondary">
+                          {pillar.weight}
+                        </span>
                       </div>
-                      <p className="mt-2 text-xs leading-relaxed text-ink-secondary">
+                      <p className="mt-2.5 text-xs leading-relaxed text-ink-secondary">
                         {pillar.desc}
                       </p>
-                    </div>
+                      <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-canvas-alt">
+                        <span className="block h-full w-0 rounded-full bg-gradient-to-r from-crimson-bright to-crimson" />
+                      </div>
+                    </article>
                   ))}
                 </div>
-              </div>
-            </section>
+              </section>
+            </div>
           ) : null}
 
           {/* Populated CV Results */}
           {!isAnalyzing && cv ? (
             <>
-              {/* Obsidian Score Card */}
-              <section className="bg-obsidian-surface relative overflow-hidden rounded-[22px] border border-obsidian-700 p-5 text-white shadow-proof tablet:p-6">
+              {/* Obsidian-to-Crimson Score Card */}
+              <section className="relative overflow-hidden rounded-[28px_14px_28px_18px] border border-white/10 bg-[linear-gradient(125deg,#141414_0%,#240909_54%,#7A0000_100%)] p-6 text-white shadow-[0_20px_42px_rgba(20,20,20,0.16)] tablet:px-7 tablet:py-[26px]">
+                <svg
+                  className="pointer-events-none absolute inset-0 h-full w-full"
+                  viewBox="0 0 700 220"
+                  preserveAspectRatio="xMidYMid slice"
+                  aria-hidden="true"
+                >
+                  <circle
+                    cx="620"
+                    cy="40"
+                    r="135"
+                    stroke="rgba(255,255,255,0.14)"
+                    strokeWidth="1"
+                    fill="none"
+                  />
+                  <circle
+                    cx="620"
+                    cy="40"
+                    r="195"
+                    stroke="rgba(255,255,255,0.09)"
+                    strokeWidth="1"
+                    fill="none"
+                  />
+                  <path d="M480 0L700 0L700 220L390 220Z" fill="rgba(255,255,255,0.05)" />
+                </svg>
                 <div className="relative z-10 flex flex-col gap-5 sm:flex-row sm:items-center">
                   {/* Score Ring */}
                   <div className="flex items-center gap-4">
@@ -1887,14 +2009,14 @@ export function CvReviewStudio({
                 </div>
               </section>
 
-              {/* Unified Result Sheet: 4 Tabs via SmartScrollRail + Seamless Body */}
+              {/* Unified Result Sheet: Obsidian Tab Bar + Seamless Body */}
               <section
                 id="cv-extracted-profile"
-                className="scroll-mt-20 overflow-hidden rounded-[22px] border border-border bg-surface shadow-card"
+                className="scroll-mt-20 overflow-hidden rounded-[24px] border border-hairline bg-surface shadow-[0_14px_34px_rgba(20,20,20,0.05)]"
               >
-                <div className="border-b border-hairline bg-canvas/55 px-3 py-2.5 tablet:px-5">
+                <div className="bg-obsidian px-3.5 py-2.5">
                   <SmartScrollRail
-                    surface="surface"
+                    surface="obsidian"
                     ariaLabel="Kategori hasil analisis CV"
                     trackClassName="gap-1.5"
                   >
@@ -1928,10 +2050,10 @@ export function CvReviewStudio({
                             aria-selected={active}
                             onClick={() => setResultTab(tab.id)}
                             className={cn(
-                              "inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold whitespace-nowrap transition-all",
+                              "inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 rounded-[11px] px-3.5 py-2 text-[12.5px] whitespace-nowrap transition-all",
                               active
-                                ? "border-obsidian bg-obsidian text-cream shadow-card"
-                                : "border-transparent bg-surface text-ink-secondary hover:border-border hover:text-ink",
+                                ? "bg-gradient-to-br from-crimson-bright to-crimson font-extrabold text-white shadow-[0_6px_16px_rgba(197,0,0,0.35)]"
+                                : "bg-transparent font-bold text-white/70 hover:bg-white/10 hover:text-white",
                             )}
                           >
                             <span>{tab.label}</span>
@@ -1939,7 +2061,7 @@ export function CvReviewStudio({
                               <span
                                 className={cn(
                                   "rounded-full px-1.5 py-0.5 text-[10px] font-extrabold",
-                                  active ? "bg-white/15 text-cream" : "bg-canvas text-ink-muted",
+                                  active ? "bg-white/20 text-white" : "bg-white/12 text-white/80",
                                 )}
                               >
                                 {tab.badge}
