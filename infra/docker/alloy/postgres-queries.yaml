@@ -1,0 +1,101 @@
+lamarin_jobs:
+  query: |
+    SELECT status, COUNT(*)::float AS count
+    FROM public.jobs
+    GROUP BY status
+  metrics:
+    - status:
+        usage: "LABEL"
+        description: "Job listing status (active or archived)"
+    - count:
+        usage: "GAUGE"
+        description: "Total jobs per status"
+
+lamarin_entities:
+  query: |
+    SELECT entity, count::float AS count FROM (
+      SELECT 'profiles' AS entity, COUNT(*) AS count FROM public.profiles
+      UNION ALL
+      SELECT 'cv_profiles', COUNT(*) FROM public.cv_profiles
+      UNION ALL
+      SELECT 'cover_letters', COUNT(*) FROM public.cover_letters
+      UNION ALL
+      SELECT 'saved_applications', COUNT(*) FROM public.saved_applications
+    ) s
+  metrics:
+    - entity:
+        usage: "LABEL"
+        description: "LamarIn entity table name"
+    - count:
+        usage: "GAUGE"
+        description: "Total rows in entity table"
+
+lamarin_ai_usage_24h:
+  query: |
+    SELECT action_type, status, COUNT(*)::float AS requests, COALESCE(AVG(latency_ms), 0)::float AS avg_latency_ms
+    FROM public.ai_usage_logs
+    WHERE created_at >= NOW() - INTERVAL '24 hours'
+    GROUP BY action_type, status
+  metrics:
+    - action_type:
+        usage: "LABEL"
+        description: "AI action type"
+    - status:
+        usage: "LABEL"
+        description: "AI request outcome status"
+    - requests:
+        usage: "GAUGE"
+        description: "AI requests in the last 24 hours"
+    - avg_latency_ms:
+        usage: "GAUGE"
+        description: "Average AI latency (ms) in the last 24 hours"
+
+lamarin_credit_orders:
+  query: |
+    SELECT status, COUNT(*)::float AS count
+    FROM public.credit_orders
+    GROUP BY status
+  metrics:
+    - status:
+        usage: "LABEL"
+        description: "Credit order status"
+    - count:
+        usage: "GAUGE"
+        description: "Total credit orders by status"
+
+lamarin_scrape_latest:
+  query: |
+    SELECT DISTINCT ON (source_portal)
+      source_portal,
+      status,
+      CASE status
+        WHEN 'success' THEN 1
+        WHEN 'partial' THEN 0.5
+        WHEN 'running' THEN 0.25
+        WHEN 'queued' THEN 0.25
+        ELSE 0
+      END::float AS status_code,
+      jobs_found::float AS jobs_found,
+      jobs_inserted::float AS jobs_inserted,
+      EXTRACT(EPOCH FROM started_at)::float AS started_timestamp_seconds
+    FROM public.scrape_runs
+    ORDER BY source_portal, started_at DESC
+  metrics:
+    - source_portal:
+        usage: "LABEL"
+        description: "Job source portal"
+    - status:
+        usage: "LABEL"
+        description: "Latest scraper status"
+    - status_code:
+        usage: "GAUGE"
+        description: "Latest scraper status numeric (1=success, 0.5=partial, 0=failed)"
+    - jobs_found:
+        usage: "GAUGE"
+        description: "Jobs found in latest run"
+    - jobs_inserted:
+        usage: "GAUGE"
+        description: "Jobs inserted in latest run"
+    - started_timestamp_seconds:
+        usage: "GAUGE"
+        description: "Start Unix timestamp of latest run"

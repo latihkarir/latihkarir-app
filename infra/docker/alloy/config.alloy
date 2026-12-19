@@ -92,7 +92,8 @@ prometheus.scrape "cloudflared" {
 }
 
 prometheus.exporter.postgres "prod_db" {
-	disable_settings_metrics = true
+	disable_settings_metrics   = true
+	custom_queries_config_path = "/etc/alloy/postgres-queries.yaml"
 	data_source_names = [
 		"postgresql://postgres:" + sys.env("PROD_POSTGRES_PASSWORD") + "@" + sys.env("TAILSCALE_IP") + ":5432/postgres?sslmode=disable",
 	]
@@ -114,7 +115,8 @@ prometheus.scrape "prod_db" {
 }
 
 prometheus.exporter.postgres "staging_db" {
-	disable_settings_metrics = true
+	disable_settings_metrics   = true
+	custom_queries_config_path = "/etc/alloy/postgres-queries.yaml"
 	data_source_names = [
 		"postgresql://postgres:" + sys.env("STAGING_POSTGRES_PASSWORD") + "@" + sys.env("TAILSCALE_IP") + ":54332/postgres?sslmode=disable",
 	]
