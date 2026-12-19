@@ -13,8 +13,10 @@ groups:
         noDataState: OK
         execErrState: Alerting
         annotations:
-          summary: "VM CPU usage exceeded 85% for 5 minutes."
+          summary: "Penggunaan CPU VM melewati 85% selama 5 menit berturut-turut."
+          unit: "%"
         labels:
+          env: "azure-vm (prod & staging)"
           severity: warning
         data:
           - refId: A
@@ -54,8 +56,10 @@ groups:
         noDataState: OK
         execErrState: Alerting
         annotations:
-          summary: "VM memory usage exceeded 90% for 5 minutes (OOM risk)."
+          summary: "Penggunaan RAM VM melewati 90% selama 5 menit (risiko OOM)."
+          unit: "%"
         labels:
+          env: "azure-vm (prod & staging)"
           severity: critical
         data:
           - refId: A
@@ -95,8 +99,10 @@ groups:
         noDataState: OK
         execErrState: Alerting
         annotations:
-          summary: "VM root disk usage exceeded 85%."
+          summary: "Pemakaian root disk VM melewati 85%."
+          unit: "%"
         labels:
+          env: "azure-vm (prod & staging)"
           severity: critical
         data:
           - refId: A
@@ -136,7 +142,8 @@ groups:
         noDataState: Alerting
         execErrState: Alerting
         annotations:
-          summary: "PostgreSQL exporter reports database unreachable (pg_up == 0)."
+          summary: "Database PostgreSQL tidak dapat dijangkau oleh exporter (pg_up = 0)."
+          unit: "(1=UP, 0=DOWN)"
         labels:
           severity: critical
         data:
@@ -177,8 +184,10 @@ groups:
         noDataState: Alerting
         execErrState: Alerting
         annotations:
-          summary: "Cloudflare Tunnel active HA connections dropped below 2."
+          summary: "Koneksi aktif Cloudflare Tunnel turun di bawah 2 HA connections."
+          unit: "connections"
         labels:
+          env: "edge (prod & staging)"
           severity: critical
         data:
           - refId: A
@@ -218,8 +227,10 @@ groups:
         noDataState: OK
         execErrState: Alerting
         annotations:
-          summary: "More than 5 HTTP 5xx responses recorded at Caddy edge in 5 minutes."
+          summary: "Terdeteksi lebih dari 5 response HTTP 5xx di Caddy edge dalam 5 menit terakhir."
+          unit: "req / 5m"
         labels:
+          env: "edge (prod & staging)"
           severity: critical
         data:
           - refId: A
