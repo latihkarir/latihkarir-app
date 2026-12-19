@@ -220,17 +220,17 @@ groups:
                   reducer: { params: [], type: last }
                   type: query
 
-      - uid: lamarin-edge-5xx-spike
-        title: Edge HTTP 5xx Spike
+      - uid: lamarin-prod-5xx
+        title: Prod HTTP 5xx Detected
         condition: C
-        for: 2m
+        for: 0m
         noDataState: OK
         execErrState: Alerting
         annotations:
-          summary: "Terdeteksi lebih dari 5 response HTTP 5xx di Caddy edge dalam 5 menit terakhir."
+          summary: "Terdeteksi HTTP 5xx di production (lamarin.zidworks.my.id) dalam 5 menit terakhir."
           unit: "req / 5m"
         labels:
-          env: "edge (prod & staging)"
+          env: production
           severity: critical
         data:
           - refId: A
@@ -238,7 +238,50 @@ groups:
             datasourceUid: prometheus
             model:
               datasource: { type: prometheus, uid: prometheus }
-              expr: 'sum(increase(caddy_http_request_duration_seconds_count{server="srv1", code=~"5.."}[5m])) or vector(0)'
+              expr: 'sum(increase(caddy_http_request_duration_seconds_count{server="srv1", vhost="lamarin.zidworks.my.id", code=~"5.."}[5m])) or vector(0)'
+              instant: true
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              datasource: { type: __expr__, uid: __expr__ }
+              expression: A
+              reducer: last
+              refId: B
+              type: reduce
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              datasource: { type: __expr__, uid: __expr__ }
+              expression: B
+              refId: C
+              type: threshold
+              conditions:
+                - evaluator: { params: [0.5], type: gt }
+                  operator: { type: and }
+                  query: { params: [C] }
+                  reducer: { params: [], type: last }
+                  type: query
+
+      - uid: lamarin-edge-5xx-spike
+        title: Edge HTTP 5xx Spike (Non-Prod)
+        condition: C
+        for: 2m
+        noDataState: OK
+        execErrState: Alerting
+        annotations:
+          summary: "Terdeteksi lebih dari 5 response HTTP 5xx di non-production (staging/edge) dalam 5 menit terakhir."
+          unit: "req / 5m"
+        labels:
+          env: "non-prod (staging & edge)"
+          severity: warning
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              datasource: { type: prometheus, uid: prometheus }
+              expr: 'sum(increase(caddy_http_request_duration_seconds_count{server="srv1", vhost!="lamarin.zidworks.my.id", code=~"5.."}[5m])) or vector(0)'
               instant: true
               refId: A
           - refId: B
@@ -258,6 +301,49 @@ groups:
               type: threshold
               conditions:
                 - evaluator: { params: [5], type: gt }
+                  operator: { type: and }
+                  query: { params: [C] }
+                  reducer: { params: [], type: last }
+                  type: query
+
+      - uid: lamarin-prod-app-errors
+        title: Prod App Error Logs (Loki)
+        condition: C
+        for: 1m
+        noDataState: OK
+        execErrState: Alerting
+        annotations:
+          summary: "Muncul minimal 3 baris log error/exception di container prod-web dalam 5 menit terakhir."
+          unit: "logs / 5m"
+        labels:
+          env: production
+          severity: warning
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: loki
+            model:
+              datasource: { type: loki, uid: loki }
+              expr: 'sum(count_over_time({service="prod-web"} |~ "(?i)(error|fatal|panic|exception|unhandled)" != "context canceled" != "level=info" [5m]))'
+              queryType: instant
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              datasource: { type: __expr__, uid: __expr__ }
+              expression: A
+              reducer: last
+              refId: B
+              type: reduce
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              datasource: { type: __expr__, uid: __expr__ }
+              expression: B
+              refId: C
+              type: threshold
+              conditions:
+                - evaluator: { params: [2], type: gt }
                   operator: { type: and }
                   query: { params: [C] }
                   reducer: { params: [], type: last }
