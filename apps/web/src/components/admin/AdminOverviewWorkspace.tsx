@@ -319,11 +319,11 @@ export function AdminOverviewWorkspace({
       cta: "Kelola & Index",
     });
   }
-  if (jobs.stale14d > 0) {
+  if (jobs.stale30d > 0) {
     alerts.push({
       id: "stale-jobs",
       tone: "teal",
-      title: `${jobs.stale14d} Lowongan Aktif > 14 Hari Tidak Ter-refresh`,
+      title: `${jobs.stale30d} Lowongan Aktif > 30 Hari Tidak Ter-refresh`,
       detail: "Tinjau lowongan lama atau arsipkan posisi yang sudah tutup.",
       href: "/admin/jobs?status=active",
       cta: "Tinjau Lowongan",

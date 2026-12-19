@@ -76,7 +76,7 @@ const SAMPLE_ANALYTICS: AdminAnalyticsDashboardDto = {
     vectorReady: 465,
     salaryDisclosed: 210,
     manualOrPartner: 6,
-    stale14d: 3,
+    stale30d: 3,
     byPortal: [
       { key: "glints", count: 220 },
       { key: "manual", count: 4 },
