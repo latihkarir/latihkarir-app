@@ -268,7 +268,7 @@ export function AdminJobDetailDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#042F2E]/45 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex justify-end bg-obsidian/50 backdrop-blur-[1px]"
       role="dialog"
       aria-modal="true"
       aria-label="Detail Lengkap Lowongan Admin"
@@ -286,12 +286,12 @@ export function AdminJobDetailDrawer({
       />
 
       <aside className="relative flex h-full w-full max-w-2xl flex-col bg-white shadow-proof">
-        <div className="flex items-center justify-between gap-3 border-b border-[#E5E7EB] px-5 py-4">
+        <div className="flex items-center justify-between gap-3 border-b border-hairline px-5 py-4">
           <div className="min-w-0">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#0F766E]">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-crimson">
               Inspeksi Lowongan Admin
             </p>
-            <h2 className="mt-0.5 truncate text-base font-extrabold text-[#111827]">
+            <h2 className="mt-0.5 truncate text-base font-extrabold text-ink">
               {detail ? detail.title : "Memuat detail lowongan..."}
             </h2>
           </div>
@@ -301,7 +301,7 @@ export function AdminJobDetailDrawer({
             onClick={onClose}
             disabled={Boolean(actionBusy)}
             aria-label="Tutup panel detail"
-            className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[#334155] hover:bg-[#F1F5F9]"
+            className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink-secondary hover:bg-canvas"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -310,18 +310,18 @@ export function AdminJobDetailDrawer({
         <div className="flex-1 overflow-y-auto px-5 py-5">
           {isLoading ? (
             <div className="space-y-4">
-              <div className="h-24 animate-pulse rounded-xl bg-[#F1F5F9]" />
+              <div className="h-24 animate-pulse rounded-xl bg-canvas" />
               <div className="grid grid-cols-3 gap-3">
-                <div className="h-20 animate-pulse rounded-xl bg-[#F1F5F9]" />
-                <div className="h-20 animate-pulse rounded-xl bg-[#F1F5F9]" />
-                <div className="h-20 animate-pulse rounded-xl bg-[#F1F5F9]" />
+                <div className="h-20 animate-pulse rounded-xl bg-canvas" />
+                <div className="h-20 animate-pulse rounded-xl bg-canvas" />
+                <div className="h-20 animate-pulse rounded-xl bg-canvas" />
               </div>
-              <div className="h-60 animate-pulse rounded-xl bg-[#F1F5F9]" />
+              <div className="h-60 animate-pulse rounded-xl bg-canvas" />
             </div>
           ) : errorMessage || !detail ? (
             <div
               role="alert"
-              className="flex items-start gap-2.5 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] p-4 text-sm text-[#BE123C]"
+              className="flex items-start gap-2.5 rounded-xl border border-danger-border bg-danger-soft p-4 text-sm text-danger"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{errorMessage ?? "Lowongan tidak ditemukan."}</span>
@@ -334,8 +334,8 @@ export function AdminJobDetailDrawer({
                   className={cn(
                     "flex items-start gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs font-medium",
                     notice.tone === "match"
-                      ? "border-[#86EFAC] bg-[#DCFCE7] text-[#15803D]"
-                      : "border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C]",
+                      ? "border-match-border bg-match-soft text-match"
+                      : "border-danger-border bg-danger-soft text-danger",
                   )}
                 >
                   {notice.tone === "match" ? (
@@ -348,7 +348,7 @@ export function AdminJobDetailDrawer({
               ) : null}
 
               {/* Identity Header */}
-              <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4">
+              <div className="rounded-xl border border-hairline bg-canvas/70 p-4">
                 <div className="flex items-start gap-3">
                   <Monogram name={detail.companyName} size="md" />
                   <div className="min-w-0 flex-1">
@@ -362,9 +362,9 @@ export function AdminJobDetailDrawer({
                       </Chip>
                       <Chip variant="neutral">{getPortalDisplayLabel(detail.sourcePortal)}</Chip>
                     </div>
-                    <h3 className="mt-2 text-lg font-extrabold text-[#111827]">{detail.title}</h3>
-                    <p className="text-sm font-semibold text-[#334155]">{detail.companyName}</p>
-                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#5B6779]">
+                    <h3 className="mt-2 text-lg font-extrabold text-ink">{detail.title}</h3>
+                    <p className="text-sm font-semibold text-ink-secondary">{detail.companyName}</p>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-muted">
                       <span className="inline-flex items-center gap-1">
                         <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
                         {detail.city || detail.locationRaw || "Lokasi fleksibel"} ·{" "}
@@ -379,11 +379,11 @@ export function AdminJobDetailDrawer({
                   </div>
                 </div>
 
-                <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#E5E7EB] pt-3">
+                <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-hairline pt-3">
                   <Link
                     href={`/jobs/${detail.id}`}
                     target="_blank"
-                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs font-semibold text-[#111827] hover:bg-[#F1F5F9]"
+                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-input-border bg-white px-3 text-xs font-semibold text-ink hover:bg-canvas"
                   >
                     <span>Halaman Publik</span>
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -394,14 +394,14 @@ export function AdminJobDetailDrawer({
                       href={externalApplyUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#99F6E4] bg-[#F0FDFA] px-3 text-xs font-semibold text-[#0F766E] hover:bg-[#CCFBF1]/60"
+                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-crimson-border bg-crimson-soft px-3 text-xs font-semibold text-crimson hover:bg-crimson-tint"
                     >
                       <span>Sumber Asli Portal</span>
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
                   ) : (
-                    <span className="text-xs text-[#5B6779]">
-                      Sumber internal LamarIn ({detail.externalId})
+                    <span className="text-xs text-ink-muted">
+                      Sumber internal Latih Karir ({detail.externalId})
                     </span>
                   )}
                 </div>
@@ -409,50 +409,50 @@ export function AdminJobDetailDrawer({
 
               {/* Engagement & Vector Telemetry */}
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <div className="rounded-xl border border-[#E5E7EB] bg-white p-3">
-                  <div className="flex items-center justify-between text-[11px] font-semibold text-[#5B6779]">
+                <div className="rounded-xl border border-hairline bg-white p-3">
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-ink-muted">
                     <span>Tracker Pelamar</span>
-                    <Users className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
+                    <Users className="h-3.5 w-3.5 text-crimson" aria-hidden="true" />
                   </div>
-                  <p className="tnum-strict mt-1.5 text-xl font-extrabold text-[#111827]">
+                  <p className="tnum-strict mt-1.5 text-xl font-extrabold text-ink">
                     {detail.savedCount}
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-[#E5E7EB] bg-white p-3">
-                  <div className="flex items-center justify-between text-[11px] font-semibold text-[#5B6779]">
+                <div className="rounded-xl border border-hairline bg-white p-3">
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-ink-muted">
                     <span>AI Match Review</span>
-                    <Sparkles className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
+                    <Sparkles className="h-3.5 w-3.5 text-crimson" aria-hidden="true" />
                   </div>
-                  <p className="tnum-strict mt-1.5 text-xl font-extrabold text-[#111827]">
+                  <p className="tnum-strict mt-1.5 text-xl font-extrabold text-ink">
                     {detail.matchCount}
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-[#E5E7EB] bg-white p-3">
-                  <div className="flex items-center justify-between text-[11px] font-semibold text-[#5B6779]">
+                <div className="rounded-xl border border-hairline bg-white p-3">
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-ink-muted">
                     <span>Surat Lamaran</span>
-                    <FileText className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
+                    <FileText className="h-3.5 w-3.5 text-crimson" aria-hidden="true" />
                   </div>
-                  <p className="tnum-strict mt-1.5 text-xl font-extrabold text-[#111827]">
+                  <p className="tnum-strict mt-1.5 text-xl font-extrabold text-ink">
                     {detail.coverLetterCount}
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-[#E5E7EB] bg-white p-3">
-                  <div className="flex items-center justify-between text-[11px] font-semibold text-[#5B6779]">
+                <div className="rounded-xl border border-hairline bg-white p-3">
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-ink-muted">
                     <span>Model Vektor</span>
-                    <Cpu className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
+                    <Cpu className="h-3.5 w-3.5 text-crimson" aria-hidden="true" />
                   </div>
-                  <p className="mt-1.5 truncate text-xs font-bold text-[#111827]">
+                  <p className="mt-1.5 truncate text-xs font-bold text-ink">
                     {detail.hasEmbedding ? detail.embeddingModel : "Belum diindeks"}
                   </p>
                 </div>
               </div>
 
               {/* Pipeline Breakdown */}
-              <div className="rounded-xl border border-[#E5E7EB] bg-white p-4">
-                <p className="text-xs font-bold uppercase tracking-wide text-[#5B6779]">
+              <div className="rounded-xl border border-hairline bg-white p-4">
+                <p className="text-xs font-bold uppercase tracking-wide text-ink-muted">
                   Distribusi Pipeline Pelamar
                 </p>
                 <div className="mt-3 grid grid-cols-5 gap-2 text-center">
@@ -481,12 +481,12 @@ export function AdminJobDetailDrawer({
                   ].map((item) => (
                     <div
                       key={item.key}
-                      className="rounded-lg border border-[#F1F5F9] bg-[#F9FAFB] px-2 py-2"
+                      className="rounded-lg border border-hairline bg-canvas/70 px-2 py-2"
                     >
-                      <span className="block text-[10px] font-medium text-[#5B6779]">
+                      <span className="block text-[10px] font-medium text-ink-muted">
                         {item.label}
                       </span>
-                      <span className="tnum-strict mt-0.5 block text-sm font-extrabold text-[#111827]">
+                      <span className="tnum-strict mt-0.5 block text-sm font-extrabold text-ink">
                         {item.val}
                       </span>
                     </div>
@@ -495,38 +495,38 @@ export function AdminJobDetailDrawer({
               </div>
 
               {/* Structured Metadata */}
-              <div className="rounded-xl border border-[#E5E7EB] bg-white p-4">
-                <p className="text-xs font-bold uppercase tracking-wide text-[#5B6779]">
+              <div className="rounded-xl border border-hairline bg-white p-4">
+                <p className="text-xs font-bold uppercase tracking-wide text-ink-muted">
                   Metadata Terstruktur
                 </p>
                 <dl className="mt-3 grid grid-cols-1 gap-x-4 gap-y-2.5 text-xs sm:grid-cols-2">
                   <div>
-                    <dt className="text-[#5B6779]">Klaster Bidang</dt>
-                    <dd className="font-semibold text-[#111827]">
+                    <dt className="text-ink-muted">Klaster Bidang</dt>
+                    <dd className="font-semibold text-ink">
                       {CLUSTER_META[detail.categoryCluster]?.label ?? detail.categoryCluster}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[#5B6779]">Kompensasi</dt>
-                    <dd className="font-semibold text-[#111827]">
+                    <dt className="text-ink-muted">Kompensasi</dt>
+                    <dd className="font-semibold text-ink">
                       {salaryInfo?.text ?? "Gaji tidak ditampilkan"}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[#5B6779]">Terakhir Terpantau</dt>
-                    <dd className="font-medium text-[#334155]">
+                    <dt className="text-ink-muted">Terakhir Terpantau</dt>
+                    <dd className="font-medium text-ink-secondary">
                       {formatWibDateTime(detail.lastSeenAt)}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[#5B6779]">Dibuat / Diperbarui</dt>
-                    <dd className="font-medium text-[#334155]">
+                    <dt className="text-ink-muted">Dibuat / Diperbarui</dt>
+                    <dd className="font-medium text-ink-secondary">
                       {formatWibDateTime(detail.createdAt)}
                     </dd>
                   </div>
                   <div className="sm:col-span-2">
-                    <dt className="text-[#5B6779]">Content Hash</dt>
-                    <dd className="truncate font-mono text-[11px] text-[#5B6779]">
+                    <dt className="text-ink-muted">Content Hash</dt>
+                    <dd className="truncate font-mono text-[11px] text-ink-muted">
                       {detail.contentHash}
                     </dd>
                   </div>
@@ -534,18 +534,18 @@ export function AdminJobDetailDrawer({
               </div>
 
               {/* Skills & Summary */}
-              <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 space-y-3">
+              <div className="rounded-xl border border-hairline bg-white p-4 space-y-3">
                 <div>
-                  <p className="text-xs font-bold text-[#111827]">Skill Wajib</p>
+                  <p className="text-xs font-bold text-ink">Skill Wajib</p>
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
                     {detail.requiredSkills.length > 0 ? (
                       detail.requiredSkills.map((skill) => (
-                        <Chip key={skill} variant="teal">
+                        <Chip key={skill} variant="crimson">
                           {skill}
                         </Chip>
                       ))
                     ) : (
-                      <span className="text-xs text-[#5B6779]">
+                      <span className="text-xs text-ink-muted">
                         Belum ada skill wajib tercatat.
                       </span>
                     )}
@@ -554,7 +554,7 @@ export function AdminJobDetailDrawer({
 
                 {detail.preferredSkills.length > 0 ? (
                   <div>
-                    <p className="text-xs font-bold text-[#111827]">Skill Nilai Plus</p>
+                    <p className="text-xs font-bold text-ink">Skill Nilai Plus</p>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
                       {detail.preferredSkills.map((skill) => (
                         <Chip key={skill} variant="neutral">
@@ -567,16 +567,16 @@ export function AdminJobDetailDrawer({
 
                 {detail.summaryShort ? (
                   <div>
-                    <p className="text-xs font-bold text-[#111827]">Ringkasan Singkat</p>
-                    <p className="mt-1 text-xs leading-relaxed text-[#334155]">
+                    <p className="text-xs font-bold text-ink">Ringkasan Singkat</p>
+                    <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
                       {detail.summaryShort}
                     </p>
                   </div>
                 ) : null}
 
                 <div>
-                  <p className="text-xs font-bold text-[#111827]">Deskripsi Pekerjaan</p>
-                  <div className="mt-1.5 max-h-72 overflow-y-auto rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] p-3 text-xs leading-relaxed whitespace-pre-wrap text-[#334155]">
+                  <p className="text-xs font-bold text-ink">Deskripsi Pekerjaan</p>
+                  <div className="mt-1.5 max-h-72 overflow-y-auto rounded-lg border border-hairline bg-canvas/70 p-3 text-xs leading-relaxed whitespace-pre-wrap text-ink-secondary">
                     {detail.descriptionRaw}
                   </div>
                 </div>
@@ -587,10 +587,10 @@ export function AdminJobDetailDrawer({
 
         {/* Action Footer */}
         {detail ? (
-          <div className="border-t border-[#E5E7EB] bg-[#F9FAFB] px-5 py-3.5">
+          <div className="border-t border-hairline bg-canvas/70 px-5 py-3.5">
             {confirmDelete ? (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] px-3.5 py-2.5">
-                <p className="text-xs font-semibold text-[#BE123C]">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-danger-border bg-danger-soft px-3.5 py-2.5">
+                <p className="text-xs font-semibold text-danger">
                   Hapus permanen lowongan ini dari database beserta data relasi?
                 </p>
                 <div className="flex items-center gap-2">
@@ -665,7 +665,7 @@ export function AdminJobDetailDrawer({
                     <Star
                       className={cn(
                         "h-3.5 w-3.5",
-                        detail.isFeatured ? "fill-[#0F766E] text-[#0F766E]" : "text-[#64748B]",
+                        detail.isFeatured ? "fill-crimson text-crimson" : "text-ink-muted",
                       )}
                       aria-hidden="true"
                     />

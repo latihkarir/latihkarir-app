@@ -10,7 +10,6 @@ import {
   Search,
 } from "lucide-react";
 import { type SyntheticEvent, useEffect, useRef, useState } from "react";
-import { AdminSubnav } from "@/components/admin/AdminSubnav";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { cn } from "@/components/ui/cn";
@@ -208,16 +207,16 @@ export function AdminAuditLogsWorkspace({
   }
 
   return (
-    <div className="bg-[#F5F7FA] pb-14">
-      <section className="border-b border-[#E5E7EB] bg-white">
-        <div className="mx-auto w-full max-w-[1640px] px-4 py-5 sm:px-5 lg:px-6">
+    <div className="space-y-6">
+      <section className="rounded-[22px] border border-hairline bg-surface p-5 shadow-card tablet:p-6">
+        <div>
           <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
             <div className="max-w-2xl min-w-0">
-              <Chip variant="teal">Jejak Audit Internal</Chip>
-              <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-[#111827] sm:text-3xl">
+              <Chip variant="crimson">Jejak Audit Internal</Chip>
+              <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
                 Audit Log Tindakan Administrator
               </h1>
-              <p className="mt-2 text-sm leading-relaxed text-[#5B6779]">
+              <p className="mt-2 text-sm leading-relaxed text-ink-muted">
                 Catat dan telusuri seluruh perubahan penting yang dilakukan admin: CRUD lowongan,
                 penyesuaian kredit, perubahan peran, moderasi akun, review misi, dan pemicu scraper.
               </p>
@@ -239,12 +238,11 @@ export function AdminAuditLogsWorkspace({
             </Button>
           </div>
 
-          <AdminSubnav />
 
           {data.tableMissing ? (
             <div
               role="status"
-              className="mt-5 flex items-start gap-2.5 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] px-4 py-3 text-sm text-[#B45309]"
+              className="mt-5 flex items-start gap-2.5 rounded-xl border border-accent-gap-border bg-accent-gap-soft px-4 py-3 text-sm text-accent-gap"
             >
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <div>
@@ -260,7 +258,7 @@ export function AdminAuditLogsWorkspace({
           {errorMessage ? (
             <div
               role="alert"
-              className="mt-5 flex items-center justify-between gap-3 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] px-4 py-3 text-sm text-[#BE123C]"
+              className="mt-5 flex items-center justify-between gap-3 rounded-xl border border-danger-border bg-danger-soft px-4 py-3 text-sm text-danger"
             >
               <div className="flex items-center gap-2">
                 <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -280,13 +278,13 @@ export function AdminAuditLogsWorkspace({
         </div>
       </section>
 
-      <div className="mx-auto mt-6 w-full max-w-[1640px] space-y-6 px-4 sm:px-5 lg:px-6">
+      <div className="space-y-6">
         {/* Filter Bar */}
-        <section className="rounded-[14px] border border-[#E5E7EB] bg-white p-4 shadow-card sm:p-5">
+        <section className="rounded-[20px] border border-hairline bg-white p-4 shadow-card sm:p-5">
           <form onSubmit={handleSearchSubmit} className="flex flex-col gap-3 lg:flex-row">
             <div className="relative min-w-0 flex-1">
               <Search
-                className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#94A3B8]"
+                className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-muted"
                 aria-hidden="true"
               />
               <label htmlFor="audit-search-q" className="sr-only">
@@ -299,7 +297,7 @@ export function AdminAuditLogsWorkspace({
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Cari email admin, objek target, atau ringkasan tindakan..."
-                className="min-h-[44px] w-full rounded-lg border border-[#CBD5E1] bg-white pr-3 pl-10 text-sm text-[#111827] placeholder:text-[#94A3B8]"
+                className="min-h-[44px] w-full rounded-lg border border-input-border bg-white pr-3 pl-10 text-sm text-ink placeholder:text-ink-muted"
               />
             </div>
 
@@ -310,7 +308,7 @@ export function AdminAuditLogsWorkspace({
                 aria-label="Filter jenis tindakan audit"
                 value={filters.action}
                 onChange={(e) => void fetchAuditLogs({ ...filters, action: e.target.value })}
-                className="min-h-[44px] rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs font-medium text-[#111827]"
+                className="min-h-[44px] rounded-lg border border-input-border bg-white px-3 text-xs font-medium text-ink"
               >
                 <option value="all">Semua Tindakan</option>
                 {ADMIN_AUDIT_ACTION_LIST.map((act) => (
@@ -326,7 +324,7 @@ export function AdminAuditLogsWorkspace({
                 aria-label="Filter tipe objek target"
                 value={filters.targetType}
                 onChange={(e) => void fetchAuditLogs({ ...filters, targetType: e.target.value })}
-                className="min-h-[44px] rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs font-medium text-[#111827]"
+                className="min-h-[44px] rounded-lg border border-input-border bg-white px-3 text-xs font-medium text-ink"
               >
                 <option value="all">Semua Target</option>
                 {ADMIN_AUDIT_TARGET_TYPE_LIST.map((tt) => (
@@ -354,11 +352,11 @@ export function AdminAuditLogsWorkspace({
         </section>
 
         {/* Audit Timeline List */}
-        <section className="rounded-[14px] border border-[#E5E7EB] bg-white shadow-card">
-          <div className="flex items-center justify-between border-b border-[#E5E7EB] px-5 py-3.5">
+        <section className="rounded-[20px] border border-hairline bg-white shadow-card">
+          <div className="flex items-center justify-between border-b border-hairline px-5 py-3.5">
             <div className="flex items-center gap-2">
-              <ClipboardList className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
-              <h2 className="text-sm font-bold text-[#111827]">
+              <ClipboardList className="h-4 w-4 text-crimson" aria-hidden="true" />
+              <h2 className="text-sm font-bold text-ink">
                 Riwayat Tindakan (<span className="tnum-strict">{data.items.length}</span> termuat)
               </h2>
             </div>
@@ -366,16 +364,16 @@ export function AdminAuditLogsWorkspace({
 
           {isLoading ? (
             <div className="space-y-3 p-5">
-              <div className="h-16 animate-pulse rounded-xl bg-[#F1F5F9]" />
-              <div className="h-16 animate-pulse rounded-xl bg-[#F1F5F9]" />
-              <div className="h-16 animate-pulse rounded-xl bg-[#F1F5F9]" />
+              <div className="h-16 animate-pulse rounded-xl bg-canvas" />
+              <div className="h-16 animate-pulse rounded-xl bg-canvas" />
+              <div className="h-16 animate-pulse rounded-xl bg-canvas" />
             </div>
           ) : data.items.length === 0 ? (
-            <div className="px-5 py-12 text-center text-sm text-[#5B6779]">
+            <div className="px-5 py-12 text-center text-sm text-ink-muted">
               Belum ada catatan audit log yang cocok dengan filter saat ini.
             </div>
           ) : (
-            <div className="divide-y divide-[#E5E7EB]">
+            <div className="divide-y divide-hairline">
               {data.items.map((log) => {
                 const actionMeta = ADMIN_AUDIT_ACTION_META[log.action] ?? {
                   label: log.action,
@@ -393,23 +391,23 @@ export function AdminAuditLogsWorkspace({
                         <Chip variant="neutral">
                           {TARGET_TYPE_LABELS[log.targetType] ?? log.targetType}
                         </Chip>
-                        <span className="min-w-0 [overflow-wrap:anywhere] text-xs font-bold text-[#111827]">
+                        <span className="min-w-0 [overflow-wrap:anywhere] text-xs font-bold text-ink">
                           {log.targetLabel}
                         </span>
                       </div>
 
-                      <span className="shrink-0 text-xs text-[#5B6779]">
+                      <span className="shrink-0 text-xs text-ink-muted">
                         {age} · {wib}
                       </span>
                     </div>
 
-                    <p className="mt-2 [overflow-wrap:anywhere] text-sm text-[#111827]">
+                    <p className="mt-2 [overflow-wrap:anywhere] text-sm text-ink">
                       {log.summary}
                     </p>
 
-                    <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#5B6779]">
+                    <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-muted">
                       <span className="min-w-0 [overflow-wrap:anywhere]">
-                        Admin: <strong className="text-[#334155]">{log.adminEmail}</strong>
+                        Admin: <strong className="text-ink-secondary">{log.adminEmail}</strong>
                       </span>
                       <span className="min-w-0 [overflow-wrap:anywhere] font-mono text-[11px]">
                         Target ID: {log.targetId}
@@ -418,10 +416,10 @@ export function AdminAuditLogsWorkspace({
 
                     {hasMeta ? (
                       <details className="mt-2.5">
-                        <summary className="cursor-pointer text-xs font-semibold text-[#0F766E] hover:underline">
+                        <summary className="cursor-pointer text-xs font-semibold text-crimson hover:underline">
                           Lihat metadata JSON
                         </summary>
-                        <pre className="mt-2 overflow-x-auto rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] p-3 font-mono text-[11px] text-[#334155]">
+                        <pre className="mt-2 overflow-x-auto rounded-lg border border-hairline bg-canvas p-3 font-mono text-[11px] text-ink-secondary">
                           {JSON.stringify(log.metadataJson, null, 2)}
                         </pre>
                       </details>
@@ -433,7 +431,7 @@ export function AdminAuditLogsWorkspace({
           )}
 
           {data.hasNextPage && data.nextCursor ? (
-            <div className="flex justify-center border-t border-[#E5E7EB] px-5 py-4">
+            <div className="flex justify-center border-t border-hairline px-5 py-4">
               <Button
                 type="button"
                 variant="secondary"

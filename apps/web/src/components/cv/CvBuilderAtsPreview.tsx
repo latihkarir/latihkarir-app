@@ -41,7 +41,7 @@ function renderBulletTextWithHighlight(
               type="button"
               onClick={onHighlightClick}
               title="Klik untuk mengisi atau menghapus angka ini di editor"
-              className="mx-0.5 inline-block cursor-pointer rounded bg-[#FEF3C7] px-1 py-0.5 font-semibold text-[#92400E] underline decoration-dashed hover:bg-[#FDE68A]"
+              className="mx-0.5 inline-block cursor-pointer rounded bg-accent-gap-soft px-1 py-0.5 font-semibold text-accent-gap underline decoration-dashed hover:bg-accent-gap-border"
             >
               {part}
             </button>
@@ -75,7 +75,7 @@ export function CvBuilderAtsPreview({
     const headingClass = cn(
       "border-b pb-0.5 font-extrabold uppercase tracking-wider",
       isCompact ? "text-[10.5px]" : "text-[11.5px]",
-      isModern ? "border-[#0F766E] text-[#0F766E]" : "border-[#334155] text-[#111827]",
+      isModern ? "border-crimson text-crimson" : "border-ink text-ink",
     );
 
     if (sectionKey === "summary") {
@@ -87,7 +87,7 @@ export function CvBuilderAtsPreview({
           <h3 className={headingClass}>{headingLabel}</h3>
           <p
             className={cn(
-              "mt-1.5 break-words text-[#111827]",
+              "mt-1.5 break-words text-ink",
               isCompact ? "text-[10.5px] leading-[1.34]" : "text-[11.5px] leading-[1.45]",
             )}
           >
@@ -144,7 +144,7 @@ export function CvBuilderAtsPreview({
                   <div className="flex flex-wrap items-baseline justify-between gap-x-2">
                     <p
                       className={cn(
-                        "font-bold text-[#111827]",
+                        "font-bold text-ink",
                         isCompact ? "text-[11px]" : "text-[12px]",
                       )}
                     >
@@ -153,7 +153,7 @@ export function CvBuilderAtsPreview({
                     {period ? (
                       <span
                         className={cn(
-                          "shrink-0 text-[#475569]",
+                          "shrink-0 text-ink-secondary",
                           isCompact ? "text-[10px]" : "text-[11px]",
                         )}
                       >
@@ -164,7 +164,7 @@ export function CvBuilderAtsPreview({
                   {companyLine ? (
                     <p
                       className={cn(
-                        "italic text-[#475569]",
+                        "italic text-ink-secondary",
                         isCompact ? "text-[10px]" : "text-[11px]",
                       )}
                     >
@@ -174,7 +174,7 @@ export function CvBuilderAtsPreview({
                   {displayBullets.length > 0 ? (
                     <ul
                       className={cn(
-                        "mt-1 list-disc pl-4 text-[#111827]",
+                        "mt-1 list-disc pl-4 text-ink",
                         isCompact
                           ? "space-y-0.5 text-[10.5px] leading-[1.34]"
                           : "space-y-1 text-[11.5px] leading-[1.42]",
@@ -234,7 +234,7 @@ export function CvBuilderAtsPreview({
                   <div className="flex flex-wrap items-baseline justify-between gap-x-2">
                     <p
                       className={cn(
-                        "font-bold text-[#111827]",
+                        "font-bold text-ink",
                         isCompact ? "text-[11px]" : "text-[12px]",
                       )}
                     >
@@ -243,7 +243,7 @@ export function CvBuilderAtsPreview({
                     {proj.period?.trim() ? (
                       <span
                         className={cn(
-                          "shrink-0 text-[#475569]",
+                          "shrink-0 text-ink-secondary",
                           isCompact ? "text-[10px]" : "text-[11px]",
                         )}
                       >
@@ -254,7 +254,7 @@ export function CvBuilderAtsPreview({
                   {proj.url?.trim() ? (
                     <p
                       className={cn(
-                        "break-all italic text-[#475569]",
+                        "break-all italic text-ink-secondary",
                         isCompact ? "text-[10px]" : "text-[10.5px]",
                       )}
                     >
@@ -264,7 +264,7 @@ export function CvBuilderAtsPreview({
                   {displayBullets.length > 0 ? (
                     <ul
                       className={cn(
-                        "mt-1 list-disc pl-4 text-[#111827]",
+                        "mt-1 list-disc pl-4 text-ink",
                         isCompact
                           ? "space-y-0.5 text-[10.5px] leading-[1.34]"
                           : "space-y-1 text-[11.5px] leading-[1.42]",
@@ -317,7 +317,7 @@ export function CvBuilderAtsPreview({
                   <div className="flex flex-wrap items-baseline justify-between gap-x-2">
                     <p
                       className={cn(
-                        "font-bold text-[#111827]",
+                        "font-bold text-ink",
                         isCompact ? "text-[11px]" : "text-[12px]",
                       )}
                     >
@@ -326,7 +326,7 @@ export function CvBuilderAtsPreview({
                     {years ? (
                       <span
                         className={cn(
-                          "shrink-0 text-[#475569]",
+                          "shrink-0 text-ink-secondary",
                           isCompact ? "text-[10px]" : "text-[11px]",
                         )}
                       >
@@ -337,7 +337,7 @@ export function CvBuilderAtsPreview({
                   {degreeLine ? (
                     <p
                       className={cn(
-                        "text-[#111827]",
+                        "text-ink",
                         isCompact ? "text-[10.5px]" : "text-[11.5px]",
                       )}
                     >
@@ -347,7 +347,7 @@ export function CvBuilderAtsPreview({
                   {edu.achievements?.trim() ? (
                     <ul
                       className={cn(
-                        "mt-0.5 list-disc pl-4 text-[#475569]",
+                        "mt-0.5 list-disc pl-4 text-ink-secondary",
                         isCompact ? "text-[10px]" : "text-[11px]",
                       )}
                     >
@@ -397,7 +397,7 @@ export function CvBuilderAtsPreview({
           <h3 className={headingClass}>{headingLabel}</h3>
           <div
             className={cn(
-              "mt-1.5 space-y-1 text-[#111827]",
+              "mt-1.5 space-y-1 text-ink",
               isCompact ? "text-[10.5px] leading-[1.34]" : "text-[11.5px] leading-[1.42]",
             )}
           >
@@ -421,7 +421,7 @@ export function CvBuilderAtsPreview({
           <h3 className={headingClass}>{headingLabel}</h3>
           <ul
             className={cn(
-              "mt-1.5 list-disc space-y-0.5 pl-4 text-[#111827]",
+              "mt-1.5 list-disc space-y-0.5 pl-4 text-ink",
               isCompact ? "text-[10.5px]" : "text-[11.5px]",
             )}
           >
@@ -446,9 +446,10 @@ export function CvBuilderAtsPreview({
   return (
     <div
       data-testid="cv-builder-ats-sheet"
+      data-cv-a4-paper="true"
       className={cn(
-        "mx-auto w-full max-w-[794px] rounded-xl border border-[#CBD5E1] bg-white text-[#111827] shadow-card",
-        isCompact ? "px-5 py-5 sm:px-7 sm:py-6" : "px-6 py-6 sm:px-9 sm:py-8",
+        "mx-auto w-full max-w-[794px] rounded-xl border border-border bg-surface text-ink shadow-card",
+        isCompact ? "px-5 py-5 tablet:px-7 tablet:py-6" : "px-6 py-6 tablet:px-9 tablet:py-8",
         className,
       )}
     >
@@ -456,7 +457,7 @@ export function CvBuilderAtsPreview({
       <header className={cn(isClassic ? "text-center" : "text-left")}>
         <h2
           className={cn(
-            "break-words font-extrabold tracking-tight text-[#111827]",
+            "break-words font-extrabold tracking-tight text-ink",
             isCompact ? "text-[19px]" : "text-[22px]",
           )}
         >
@@ -467,7 +468,7 @@ export function CvBuilderAtsPreview({
             className={cn(
               "mt-0.5 font-bold",
               isCompact ? "text-[11.5px]" : "text-[12.5px]",
-              isModern ? "text-[#0F766E]" : "text-[#111827]",
+              isModern ? "text-crimson" : "text-ink",
             )}
           >
             {doc.targetRole.trim()}
@@ -476,14 +477,14 @@ export function CvBuilderAtsPreview({
         {contactItems.length > 0 ? (
           <p
             className={cn(
-              "mt-1 break-words text-[#475569]",
+              "mt-1 break-words text-ink-secondary",
               isCompact ? "text-[10px]" : "text-[11px]",
             )}
           >
             {contactItems.join("  |  ")}
           </p>
         ) : (
-          <p className="mt-1 text-[10.5px] italic text-[#94A3B8]">Kota | No. HP | Email aktif</p>
+          <p className="mt-1 text-[10.5px] italic text-ink-muted">Kota | No. HP | Email aktif</p>
         )}
       </header>
 

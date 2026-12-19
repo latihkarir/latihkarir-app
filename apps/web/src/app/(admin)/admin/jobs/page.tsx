@@ -24,9 +24,9 @@ import {
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Kelola Lowongan Admin — LamarIn",
+  title: "Kelola Lowongan Admin — Latih Karir",
   description:
-    "Panel manajemen lowongan lengkap LamarIn: tambah lowongan manual/partner, edit detail, aksi massal, dan sinkronisasi vektor AI.",
+    "Panel manajemen lowongan lengkap Latih Karir: tambah lowongan manual/partner, edit detail, aksi massal, dan sinkronisasi vektor AI.",
   robots: {
     index: false,
     follow: false,

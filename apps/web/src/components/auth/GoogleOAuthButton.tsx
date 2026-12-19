@@ -466,7 +466,7 @@ export function GoogleOAuthButton({
           inert={disabled || isLoading || !gisReady || undefined}
           aria-disabled={disabled || isLoading || !gisReady || undefined}
           className={cn(
-            "flex min-h-[44px] w-full items-center justify-center overflow-hidden rounded-[9px]",
+            "flex min-h-[44px] w-full items-center justify-center overflow-hidden rounded-[12px]",
             (!gisReady || isLoading) && "hidden",
             disabled && "pointer-events-none opacity-60",
           )}
@@ -482,7 +482,7 @@ export function GoogleOAuthButton({
             disabled || isLoading || (!gisUnavailable && Boolean(resolvedClientId) && !gisReady)
           }
           onClick={gisUnavailable ? handleFallbackOAuthSignIn : undefined}
-          className="min-h-[44px] w-full rounded-[9px] border-[#CBD5E1] font-semibold text-[#111827] hover:bg-[#F9FAFB]"
+          className="h-[44px] w-full justify-center gap-2.5 rounded-[12px] border border-[#D4D7DD] bg-surface px-3.5 text-[13px] font-bold text-ink shadow-none transition-all hover:border-crimson hover:bg-[#FAFAFB] hover:shadow-[0_6px_16px_rgba(197,0,0,0.08)]"
         >
           {isLoading ? (
             <>

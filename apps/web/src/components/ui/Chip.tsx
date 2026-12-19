@@ -1,14 +1,26 @@
 import type { HTMLAttributes } from "react";
 import { cn } from "./cn";
 
-export type ChipVariant = "neutral" | "teal" | "match" | "amber" | "rose";
+export type ChipVariant =
+  | "neutral"
+  | "crimson"
+  | "teal"
+  | "obsidian"
+  | "glass"
+  | "match"
+  | "amber"
+  | "rose";
 
 const CHIP_VARIANT_CLASSES: Record<ChipVariant, string> = {
-  neutral: "bg-[#EEF2F6] text-[#334155] border-transparent",
-  teal: "bg-[#F0FDFA] text-[#0F766E] border-[#99F6E4]",
-  match: "bg-[#DCFCE7] text-[#15803D] border-[#86EFAC]",
-  amber: "bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]",
-  rose: "bg-[#FFF1F2] text-[#BE123C] border-[#FECDD3]",
+  neutral: "bg-canvas text-ink-secondary border-hairline",
+  crimson: "bg-crimson-soft text-crimson border-crimson-border",
+  // Legacy alias mapped cleanly to Crimson brand pill
+  teal: "bg-crimson-soft text-crimson border-crimson-border",
+  obsidian: "bg-obsidian text-white border-obsidian-700",
+  glass: "bg-white/15 text-white border-white/25",
+  match: "bg-match-soft text-match border-match-border",
+  amber: "bg-accent-gap-soft text-accent-gap border-accent-gap-border",
+  rose: "bg-danger-soft text-danger border-danger-border",
 };
 
 export interface ChipProps extends HTMLAttributes<HTMLSpanElement> {
@@ -19,7 +31,7 @@ export function Chip({ className, variant = "neutral", children, ...props }: Chi
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium leading-5 whitespace-nowrap",
+        "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold leading-5 whitespace-nowrap",
         CHIP_VARIANT_CLASSES[variant],
         className,
       )}

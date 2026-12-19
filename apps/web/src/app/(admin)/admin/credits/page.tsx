@@ -10,9 +10,9 @@ import { getAuthSessionContext } from "@/lib/auth";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Admin Misi, Order & Kredit — LamarIn",
+  title: "Admin Misi, Order & Kredit — Latih Karir",
   description:
-    "Panel administrasi LamarIn untuk memverifikasi bukti misi, memantau seluruh order Midtrans, ledger mutasi kredit, dan referral.",
+    "Panel administrasi Latih Karir untuk memverifikasi bukti misi, memantau seluruh order Midtrans, ledger mutasi kredit, dan referral.",
   robots: {
     index: false,
     follow: false,

@@ -26,7 +26,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BRAND_MARK_ARROW_PATH, BRAND_MARK_L_PATH } from "@/components/ui/BrandLogo";
+import { BRAND_MARK_K_PATH, BRAND_MARK_L_PATH } from "@/components/ui/BrandLogo";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { cn } from "@/components/ui/cn";
@@ -115,9 +115,9 @@ function getScoreBarColor(score: number): string {
     return "#4ADE80";
   }
   if (score >= 55) {
-    return "#2DD4BF";
+    return "#FBBF24";
   }
-  return "#FBBF24";
+  return "#F87171";
 }
 
 function getReadinessPillPalette(label: CvProfileClientDto["readinessLabel"]): {
@@ -129,7 +129,7 @@ function getReadinessPillPalette(label: CvProfileClientDto["readinessLabel"]): {
     return { bg: "rgba(34, 197, 94, 0.16)", border: "rgba(74, 222, 128, 0.45)", text: "#86EFAC" };
   }
   if (label === "Perlu Poles") {
-    return { bg: "rgba(45, 212, 191, 0.16)", border: "rgba(45, 212, 191, 0.45)", text: "#5EEAD4" };
+    return { bg: "rgba(197, 0, 0, 0.22)", border: "rgba(252, 165, 165, 0.48)", text: "#FCA5A5" };
   }
   return { bg: "rgba(251, 191, 36, 0.16)", border: "rgba(251, 191, 36, 0.45)", text: "#FDE68A" };
 }
@@ -139,7 +139,7 @@ function renderShareCardCanvas(
   cv: CvProfileClientDto,
   format: CardFormat,
   hideIdentity: boolean,
-  appHost = "lamarin.zidworks.my.id",
+  appHost = "latihkarir.id",
 ) {
   const width = 1080;
   const height = format === "square" ? 1080 : 1920;
@@ -152,26 +152,26 @@ function renderShareCardCanvas(
   }
 
   const fontStack =
-    '"Schibsted Grotesk", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    '"Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
 
-  // Midnight Petrol background gradient
+  // Obsidian Editorial background gradient
   const bgGradient = ctx.createLinearGradient(0, 0, width, height);
-  bgGradient.addColorStop(0, "#042F2E");
-  bgGradient.addColorStop(0.55, "#0B3D3A");
-  bgGradient.addColorStop(1, "#134E4A");
+  bgGradient.addColorStop(0, "#141414");
+  bgGradient.addColorStop(0.58, "#1C1C1E");
+  bgGradient.addColorStop(1, "#261414");
   ctx.fillStyle = bgGradient;
   ctx.fillRect(0, 0, width, height);
 
-  // Subtle decorative glow rings
-  const topGlow = ctx.createRadialGradient(width - 120, 140, 20, width - 120, 140, 420);
-  topGlow.addColorStop(0, "rgba(45, 212, 191, 0.18)");
-  topGlow.addColorStop(1, "rgba(45, 212, 191, 0)");
+  // Subtle decorative Crimson & warm Cream glow rings
+  const topGlow = ctx.createRadialGradient(width - 120, 140, 20, width - 120, 140, 440);
+  topGlow.addColorStop(0, "rgba(197, 0, 0, 0.26)");
+  topGlow.addColorStop(1, "rgba(197, 0, 0, 0)");
   ctx.fillStyle = topGlow;
   ctx.fillRect(0, 0, width, height);
 
   const bottomGlow = ctx.createRadialGradient(140, height - 160, 20, 140, height - 160, 460);
-  bottomGlow.addColorStop(0, "rgba(15, 118, 110, 0.28)");
-  bottomGlow.addColorStop(1, "rgba(15, 118, 110, 0)");
+  bottomGlow.addColorStop(0, "rgba(255, 253, 239, 0.08)");
+  bottomGlow.addColorStop(1, "rgba(255, 253, 239, 0)");
   ctx.fillStyle = bottomGlow;
   ctx.fillRect(0, 0, width, height);
 
@@ -180,7 +180,7 @@ function renderShareCardCanvas(
   const isStory = format === "story";
   const topOffset = isStory ? 116 : 72;
 
-  // Brand header: official LamarIn L + launch arrow mark + dual-tone wordmark
+  // Brand header: official Latih Karir LK monogram + wordmark
   const markSize = 56;
   const markBgGradient = ctx.createLinearGradient(
     padX + 3.5,
@@ -188,14 +188,14 @@ function renderShareCardCanvas(
     padX + markSize - 3.5,
     topOffset + markSize - 1.75,
   );
-  markBgGradient.addColorStop(0, "#148F85");
-  markBgGradient.addColorStop(0.52, "#0F766E");
-  markBgGradient.addColorStop(1, "#0A5A54");
+  markBgGradient.addColorStop(0, "#E70000");
+  markBgGradient.addColorStop(0.55, "#C50000");
+  markBgGradient.addColorStop(1, "#991B1B");
 
   drawRoundedRect(ctx, padX, topOffset, markSize, markSize, 13.5);
   ctx.fillStyle = markBgGradient;
   ctx.fill();
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
+  ctx.strokeStyle = "rgba(255, 253, 239, 0.2)";
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
@@ -208,31 +208,28 @@ function renderShareCardCanvas(
     ctx.fillStyle = "#FFFFFF";
     ctx.fill(new Path2D(BRAND_MARK_L_PATH));
 
-    const arrowGradient = ctx.createLinearGradient(31, 33, 50, 14);
-    arrowGradient.addColorStop(0, "#2DD4BF");
-    arrowGradient.addColorStop(1, "#99F6E4");
-    ctx.fillStyle = arrowGradient;
-    ctx.fill(new Path2D(BRAND_MARK_ARROW_PATH));
+    ctx.fillStyle = "#FCA5A5";
+    ctx.fill(new Path2D(BRAND_MARK_K_PATH));
     ctx.restore();
   } else {
     ctx.fillStyle = "#FFFFFF";
-    ctx.font = `800 30px ${fontStack}`;
+    ctx.font = `800 28px ${fontStack}`;
     ctx.textBaseline = "middle";
     ctx.textAlign = "center";
-    ctx.fillText("L", padX + 28, topOffset + 29);
+    ctx.fillText("LK", padX + 28, topOffset + 29);
   }
 
   ctx.textBaseline = "middle";
   ctx.textAlign = "left";
   ctx.font = `800 26px ${fontStack}`;
-  const lamarText = "Lamar";
+  const latihText = "Latih ";
   ctx.fillStyle = "#FFFFFF";
-  ctx.fillText(lamarText, padX + 74, topOffset + 20);
-  const lamarWidth = ctx.measureText(lamarText).width;
-  ctx.fillStyle = "#2DD4BF";
-  ctx.fillText("In", padX + 74 + lamarWidth, topOffset + 20);
+  ctx.fillText(latihText, padX + 74, topOffset + 20);
+  const latihWidth = ctx.measureText(latihText).width;
+  ctx.fillStyle = "#FCA5A5";
+  ctx.fillText("Karir", padX + 74 + latihWidth, topOffset + 20);
   ctx.font = `500 18px ${fontStack}`;
-  ctx.fillStyle = "#99F6E4";
+  ctx.fillStyle = "rgba(255, 253, 239, 0.78)";
   ctx.fillText("AI CV Review", padX + 74, topOffset + 46);
 
   // Privacy / Verified chip on top right
@@ -242,19 +239,19 @@ function renderShareCardCanvas(
   const pillW = pillTextWidth + 44;
   const pillH = 42;
   drawRoundedRect(ctx, width - padX - pillW, topOffset + 7, pillW, pillH, 21);
-  ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+  ctx.fillStyle = "rgba(255, 253, 239, 0.08)";
   ctx.fill();
-  ctx.strokeStyle = "rgba(153, 246, 228, 0.28)";
+  ctx.strokeStyle = "rgba(255, 253, 239, 0.22)";
   ctx.lineWidth = 1.5;
   ctx.stroke();
-  ctx.fillStyle = "#CCFBF1";
+  ctx.fillStyle = "#FFFDEF";
   ctx.textAlign = "center";
   ctx.fillText(rightPillText, width - padX - pillW / 2, topOffset + 29);
 
   // Candidate identity block
   const identityY = topOffset + (isStory ? 128 : 96);
   const rawName = cv.parsedProfile.identity?.full_name?.trim() ?? "";
-  const displayName = hideIdentity || !rawName ? "Kandidat LamarIn" : rawName;
+  const displayName = hideIdentity || !rawName ? "Kandidat Latih Karir" : rawName;
   const targetLabel = cv.targetRole?.trim() || "Otomatis Sesuai Profil CV";
 
   ctx.textAlign = "left";
@@ -262,7 +259,7 @@ function renderShareCardCanvas(
   ctx.font = `700 ${isStory ? 44 : 38}px ${fontStack}`;
   ctx.fillStyle = "#FFFFFF";
   const nameLines = wrapTextLines(ctx, displayName, contentWidth, 1);
-  ctx.fillText(nameLines[0] ?? "Kandidat LamarIn", padX, identityY);
+  ctx.fillText(nameLines[0] ?? "Kandidat Latih Karir", padX, identityY);
 
   let metaY = identityY + 38;
   if (!hideIdentity) {
@@ -273,7 +270,7 @@ function renderShareCardCanvas(
     ].filter((part): part is string => Boolean(part));
     if (contactParts.length > 0) {
       ctx.font = `500 20px ${fontStack}`;
-      ctx.fillStyle = "#99F6E4";
+      ctx.fillStyle = "rgba(255, 253, 239, 0.78)";
       const contactLine = wrapTextLines(ctx, contactParts.join(" · "), contentWidth, 1);
       ctx.fillText(contactLine[0] ?? "", padX, metaY);
       metaY += 36;
@@ -281,17 +278,16 @@ function renderShareCardCanvas(
   }
 
   ctx.font = `600 22px ${fontStack}`;
-  ctx.fillStyle = "#5EEAD4";
+  ctx.fillStyle = "#FCA5A5";
   const targetLines = wrapTextLines(ctx, `Target Peran: ${targetLabel}`, contentWidth, 1);
   ctx.fillText(targetLines[0] ?? `Target Peran: ${targetLabel}`, padX, metaY);
-
   // Hero Score Panel
   const scoreBoxY = metaY + (isStory ? 54 : 36);
   const scoreBoxH = isStory ? 280 : 228;
   drawRoundedRect(ctx, padX, scoreBoxY, contentWidth, scoreBoxH, 28);
-  ctx.fillStyle = "rgba(4, 47, 46, 0.65)";
+  ctx.fillStyle = "rgba(20, 20, 20, 0.72)";
   ctx.fill();
-  ctx.strokeStyle = "rgba(45, 212, 191, 0.35)";
+  ctx.strokeStyle = "rgba(252, 165, 165, 0.28)";
   ctx.lineWidth = 2;
   ctx.stroke();
 
@@ -322,7 +318,7 @@ function renderShareCardCanvas(
   ctx.fillStyle = "#FFFFFF";
   ctx.fillText(String(scoreValue), scoreCenterX, scoreCenterY - 8);
   ctx.font = `600 18px ${fontStack}`;
-  ctx.fillStyle = "#99F6E4";
+  ctx.fillStyle = "rgba(255, 253, 239, 0.75)";
   ctx.fillText("dari 100", scoreCenterX, scoreCenterY + 28);
 
   // Readiness badge + summary beside score ring
@@ -354,7 +350,7 @@ function renderShareCardCanvas(
   ctx.fillText("Skor Kesiapan CV", infoX, badgeY + 86);
 
   ctx.font = `500 20px ${fontStack}`;
-  ctx.fillStyle = "#CCFBF1";
+  ctx.fillStyle = "rgba(255, 253, 239, 0.85)";
   const subTakeaway =
     cv.generalReview[0]?.trim() ||
     "Struktur, dampak pencapaian, dan kesesuaian skill telah dievaluasi.";
@@ -366,7 +362,7 @@ function renderShareCardCanvas(
   // 4 Section Progress Bars
   const barsY = scoreBoxY + scoreBoxH + (isStory ? 64 : 42);
   ctx.font = `700 22px ${fontStack}`;
-  ctx.fillStyle = "#99F6E4";
+  ctx.fillStyle = "#FCA5A5";
   ctx.fillText("RINGKASAN SKOR PER BAGIAN", padX, barsY);
 
   const sections: SectionBarItem[] = [
@@ -383,7 +379,7 @@ function renderShareCardCanvas(
 
     ctx.textAlign = "left";
     ctx.font = `600 22px ${fontStack}`;
-    ctx.fillStyle = "#F8FAFC";
+    ctx.fillStyle = "#FFFDEF";
     ctx.fillText(section.label, padX, rowY);
 
     ctx.textAlign = "right";
@@ -410,13 +406,13 @@ function renderShareCardCanvas(
     drawRoundedRect(ctx, padX, highlightBoxY, contentWidth, highlightBoxH, 24);
     ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
     ctx.fill();
-    ctx.strokeStyle = "rgba(153, 246, 228, 0.2)";
+    ctx.strokeStyle = "rgba(255, 253, 239, 0.18)";
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
     ctx.textAlign = "left";
     ctx.font = `700 20px ${fontStack}`;
-    ctx.fillStyle = "#5EEAD4";
+    ctx.fillStyle = "#FCA5A5";
     ctx.fillText("SOROTAN UTAMA AI", padX + 32, highlightBoxY + 48);
 
     const highlightText =
@@ -435,22 +431,22 @@ function renderShareCardCanvas(
 
   // Footer
   const footerY = height - (isStory ? 96 : 64);
-  ctx.strokeStyle = "rgba(153, 246, 228, 0.22)";
+  ctx.strokeStyle = "rgba(255, 253, 239, 0.18)";
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.moveTo(padX, footerY - 38);
   ctx.lineTo(width - padX, footerY - 38);
   ctx.stroke();
 
-  const footerHost = appHost.trim() || "lamarin.zidworks.my.id";
+  const footerHost = appHost.trim() || "latihkarir.id";
   ctx.textAlign = "left";
   ctx.font = `700 22px ${fontStack}`;
-  ctx.fillStyle = "#2DD4BF";
+  ctx.fillStyle = "#FCA5A5";
   ctx.fillText(footerHost, padX, footerY);
 
   ctx.textAlign = "right";
   ctx.font = `500 20px ${fontStack}`;
-  ctx.fillStyle = "#CCFBF1";
+  ctx.fillStyle = "#FFFDEF";
   ctx.fillText("AI CV Review & Katalog Loker Indonesia", width - padX, footerY);
 }
 
@@ -468,7 +464,7 @@ function buildShareSummaryText(
   const topHighlight = cv.generalReview[0]?.trim();
 
   return [
-    `${candidate} baru saja mengecek kesiapan CV untuk target ${target} di LamarIn!`,
+    `${candidate} baru saja mengecek kesiapan CV untuk target ${target} di Latih Karir!`,
     `Skor AI CV Review: ${score}/100 (${cv.readinessLabel}).`,
     `• Profil & Kontak: ${Math.round(cv.sectionScores.profile_contact)}%`,
     `• Pengalaman & Proyek: ${Math.round(cv.sectionScores.work_experience)}%`,
@@ -606,7 +602,7 @@ export function ShareScoreStudio({ cv }: ShareScoreStudioProps) {
     renderShareCardCanvas(canvas, cv, format, hideIdentity, appHost);
     const dataUrl = canvas.toDataURL("image/png");
     const link = document.createElement("a");
-    link.download = `lamarin-skor-cv-${format === "square" ? "1x1" : "9x16"}.png`;
+    link.download = `latihkarir-skor-cv-${format === "square" ? "1x1" : "9x16"}.png`;
     link.href = dataUrl;
     document.body.appendChild(link);
     link.click();
@@ -642,7 +638,7 @@ export function ShareScoreStudio({ cv }: ShareScoreStudioProps) {
         if (pngBlob) {
           const candidateFile = new File(
             [pngBlob],
-            `lamarin-skor-cv-${format === "square" ? "1x1" : "9x16"}.png`,
+            `latihkarir-skor-cv-${format === "square" ? "1x1" : "9x16"}.png`,
             { type: "image/png" },
           );
           if (
@@ -694,7 +690,7 @@ export function ShareScoreStudio({ cv }: ShareScoreStudioProps) {
   };
 
   const handleShareX = async () => {
-    const shortTweet = `Skor AI CV Review saya di LamarIn: ${Math.round(
+    const shortTweet = `Skor AI CV Review saya di Latih Karir: ${Math.round(
       cv.overallScore,
     )}/100 (${cv.readinessLabel})! Cek skor CV & rekomendasi loker gratis di ${appOrigin}`;
     const intentUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shortTweet)}`;
@@ -728,22 +724,22 @@ export function ShareScoreStudio({ cv }: ShareScoreStudioProps) {
         <div className="min-w-0">
           <Link
             href="/cv"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F766E] transition-colors hover:text-[#115E59]"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-crimson transition-colors hover:text-crimson-dark"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Kembali ke AI CV Review</span>
           </Link>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#111827] sm:text-3xl">
+          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-ink tablet:text-3xl">
             Bagikan Kartu Skor CV
           </h1>
-          <p className="mt-1 text-sm leading-relaxed text-[#5B6779]">
+          <p className="mt-1 text-sm leading-relaxed text-ink-secondary">
             Pilih format kartu untuk LinkedIn atau Story, atur privasi nama, lalu unduh PNG atau
             bagikan progres belajarmu kapan saja.
           </p>
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          <Chip variant={isUnlocked ? "match" : "teal"}>
+          <Chip variant={isUnlocked ? "match" : "crimson"}>
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{isUnlocked ? "Pernah Dibagikan" : "Siap Dibagikan"}</span>
           </Chip>
@@ -752,16 +748,16 @@ export function ShareScoreStudio({ cv }: ShareScoreStudioProps) {
 
       {/* Shared Status Banner */}
       {isUnlocked ? (
-        <div className="mt-6 flex flex-col gap-4 rounded-2xl border border-[#86EFAC] bg-[#DCFCE7] p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-6 flex flex-col gap-4 rounded-[22px] border border-match-border bg-match-soft p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
-            <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#15803D] text-white">
+            <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-match text-white">
               <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-sm font-bold text-[#14532D]">
+              <p className="text-sm font-bold text-match">
                 Kartu Skor CV Siap &amp; Pernah Dibagikan
               </p>
-              <p className="mt-0.5 text-xs text-[#166534]">
+              <p className="mt-0.5 text-xs text-ink-secondary">
                 {statusMessage ??
                   `Tercatat dibagikan${
                     unlockedChannel ? ` melalui kanal ${unlockedChannel.replace("_", " ")}` : ""
@@ -772,9 +768,9 @@ export function ShareScoreStudio({ cv }: ShareScoreStudioProps) {
           <Link
             href="/cv"
             className={buttonVariants({
-              variant: "primary",
+              variant: "dark",
               size: "lg",
-              className: "min-h-[44px] shrink-0 bg-[#15803D] hover:bg-[#166534]",
+              className: "min-h-[44px] shrink-0",
             })}
           >
             <span>Kembali ke Review &amp; Loker</span>
@@ -786,7 +782,7 @@ export function ShareScoreStudio({ cv }: ShareScoreStudioProps) {
       {missionBonusMessage ? (
         <div
           role="status"
-          className="mt-5 flex items-center justify-between gap-3 rounded-xl border border-[#86EFAC] bg-[#DCFCE7] px-4 py-3 text-sm font-semibold text-[#15803D]"
+          className="mt-5 flex items-center justify-between gap-3 rounded-xl border border-match-border bg-match-soft px-4 py-3 text-sm font-semibold text-match"
         >
           <span className="flex items-center gap-2">
             <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -801,37 +797,37 @@ export function ShareScoreStudio({ cv }: ShareScoreStudioProps) {
       {errorMessage ? (
         <div
           role="alert"
-          className="mt-5 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] px-4 py-3 text-sm font-medium text-[#BE123C]"
+          className="mt-5 rounded-xl border border-danger-border bg-danger-soft px-4 py-3 text-sm font-medium text-danger"
         >
           {errorMessage}
         </div>
       ) : null}
 
       {!isUnlocked && statusMessage ? (
-        <div className="mt-5 rounded-xl border border-[#99F6E4] bg-[#F0FDFA] px-4 py-3 text-sm font-medium text-[#0F766E]">
+        <div className="mt-5 rounded-xl border border-crimson-border bg-crimson-soft px-4 py-3 text-sm font-medium text-crimson">
           {statusMessage}
         </div>
       ) : null}
 
       {/* Main 2-Column Workspace */}
-      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div className="mt-6 grid grid-cols-1 gap-6 desktop:grid-cols-12">
         {/* Left: Live Canvas Preview */}
-        <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-card lg:col-span-6">
+        <div className="rounded-[22px] border border-border bg-surface p-5 shadow-card desktop:col-span-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-bold text-[#111827]">Pratinjau Kartu PNG</h2>
-              <p className="text-xs text-[#5B6779]">
+              <h2 className="text-base font-extrabold text-ink">Pratinjau Kartu PNG</h2>
+              <p className="text-xs text-ink-secondary">
                 Resolusi tinggi <span className="tnum-strict">1080</span>×
                 <span className="tnum-strict">{format === "square" ? "1080" : "1920"}</span> px
               </p>
             </div>
             <Chip variant="neutral">
-              Skor <span className="tnum-strict font-bold text-[#111827]">{roundedScore}</span>
+              Skor <span className="tnum-strict font-bold text-ink">{roundedScore}</span>
               /100
             </Chip>
           </div>
 
-          <div className="mt-4 flex items-center justify-center rounded-xl border border-[#E5E7EB] bg-[#F5F7FA] p-4">
+          <div className="mt-4 flex items-center justify-center rounded-xl border border-hairline bg-canvas p-4">
             <canvas
               ref={canvasRef}
               aria-label={`Pratinjau kartu skor AI CV Review ${roundedScore} dari 100`}
@@ -844,13 +840,13 @@ export function ShareScoreStudio({ cv }: ShareScoreStudioProps) {
         </div>
 
         {/* Right: Format, Privacy & 4 Share Actions */}
-        <div className="space-y-5 lg:col-span-6">
+        <div className="space-y-5 desktop:col-span-6">
           {/* Format & Privacy Controls */}
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-card sm:p-6">
-            <h2 className="text-base font-bold text-[#111827]">
+          <div className="rounded-[22px] border border-border bg-surface p-5 shadow-card tablet:p-6">
+            <h2 className="text-base font-extrabold text-ink">
               1. Sesuaikan Format &amp; Privasi
             </h2>
-            <p className="mt-1 text-xs text-[#5B6779]">
+            <p className="mt-1 text-xs text-ink-secondary">
               Atur dimensi kartu sesuai media sosial pilihanmu sebelum mengunduh atau membagikan.
             </p>
 
@@ -861,14 +857,14 @@ export function ShareScoreStudio({ cv }: ShareScoreStudioProps) {
                 onClick={() => setFormat("square")}
                 aria-pressed={format === "square"}
                 className={cn(
-                  "flex min-h-[52px] cursor-pointer flex-col items-start justify-center rounded-xl border px-4 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]",
+                  "flex min-h-[52px] cursor-pointer flex-col items-start justify-center rounded-xl border px-4 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson",
                   format === "square"
-                    ? "border-[#0F766E] bg-[#F0FDFA] text-[#0F766E]"
-                    : "border-[#E5E7EB] bg-white text-[#334155] hover:bg-[#F9FAFB]",
+                    ? "border-crimson bg-crimson-soft text-crimson"
+                    : "border-border bg-surface text-ink-secondary hover:bg-canvas",
                 )}
               >
                 <span className="text-sm font-bold">1:1 Square (1080×1080)</span>
-                <span className="text-xs text-[#5B6779]">Ideal untuk LinkedIn &amp; Feed</span>
+                <span className="text-xs text-ink-muted">Ideal untuk LinkedIn &amp; Feed</span>
               </button>
 
               <button
@@ -876,21 +872,21 @@ export function ShareScoreStudio({ cv }: ShareScoreStudioProps) {
                 onClick={() => setFormat("story")}
                 aria-pressed={format === "story"}
                 className={cn(
-                  "flex min-h-[52px] cursor-pointer flex-col items-start justify-center rounded-xl border px-4 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]",
+                  "flex min-h-[52px] cursor-pointer flex-col items-start justify-center rounded-xl border px-4 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson",
                   format === "story"
-                    ? "border-[#0F766E] bg-[#F0FDFA] text-[#0F766E]"
-                    : "border-[#E5E7EB] bg-white text-[#334155] hover:bg-[#F9FAFB]",
+                    ? "border-crimson bg-crimson-soft text-crimson"
+                    : "border-border bg-surface text-ink-secondary hover:bg-canvas",
                 )}
               >
                 <span className="text-sm font-bold">9:16 Story (1080×1920)</span>
-                <span className="text-xs text-[#5B6779]">Ideal untuk IG Story &amp; Status WA</span>
+                <span className="text-xs text-ink-muted">Ideal untuk IG Story &amp; Status WA</span>
               </button>
             </div>
 
             {/* Privacy Toggle */}
-            <div className="mt-4 flex items-center justify-between gap-4 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4">
+            <div className="mt-4 flex items-center justify-between gap-4 rounded-xl border border-hairline bg-canvas p-4">
               <div className="flex min-w-0 items-start gap-3">
-                <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F0FDFA] text-[#0F766E]">
+                <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-crimson-soft text-crimson">
                   {hideIdentity ? (
                     <EyeOff className="h-4 w-4" aria-hidden="true" />
                   ) : (
@@ -898,12 +894,12 @@ export function ShareScoreStudio({ cv }: ShareScoreStudioProps) {
                   )}
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[#111827]">
+                  <p className="text-sm font-semibold text-ink">
                     Sembunyikan Nama &amp; Kontak
                   </p>
-                  <p className="mt-0.5 text-xs text-[#5B6779]">
+                  <p className="mt-0.5 text-xs text-ink-secondary">
                     {hideIdentity
-                      ? "Kartu menampilkan label anonim “Kandidat LamarIn” demi keamanan privasi."
+                      ? "Kartu menampilkan label anonim “Kandidat Latih Karir” demi keamanan privasi."
                       : "Nama dan kontak ringkas dari CV akan ditampilkan di bagian atas kartu."}
                   </p>
                 </div>
@@ -916,13 +912,13 @@ export function ShareScoreStudio({ cv }: ShareScoreStudioProps) {
                 aria-label="Sembunyikan Nama dan Kontak"
                 onClick={() => setHideIdentity((prev) => !prev)}
                 className={cn(
-                  "relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]",
-                  hideIdentity ? "bg-[#0F766E]" : "bg-[#CBD5E1]",
+                  "relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson",
+                  hideIdentity ? "bg-crimson" : "bg-border-strong",
                 )}
               >
                 <span
                   className={cn(
-                    "inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform",
+                    "inline-block h-5 w-5 transform rounded-full bg-surface shadow transition-transform",
                     hideIdentity ? "translate-x-6" : "translate-x-1",
                   )}
                 />
@@ -931,18 +927,18 @@ export function ShareScoreStudio({ cv }: ShareScoreStudioProps) {
           </div>
 
           {/* Optional Social Share & PNG Export Actions */}
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-card sm:p-6">
+          <div className="rounded-[22px] border border-border bg-surface p-5 shadow-card tablet:p-6">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h2 className="text-base font-bold text-[#111827]">
+                <h2 className="text-base font-extrabold text-ink">
                   2. Unduh PNG atau Bagikan ke Sosmed
                 </h2>
-                <p className="mt-1 text-xs text-[#5B6779]">
+                <p className="mt-1 text-xs text-ink-secondary">
                   Opsional — unduh kartu PNG beresolusi tinggi atau bagikan progres kesiapan CV-mu
                   kapan saja.
                 </p>
               </div>
-              <Share2 className="h-5 w-5 shrink-0 text-[#0F766E]" aria-hidden="true" />
+              <Share2 className="h-5 w-5 shrink-0 text-crimson" aria-hidden="true" />
             </div>
 
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -1004,7 +1000,7 @@ export function ShareScoreStudio({ cv }: ShareScoreStudioProps) {
                 className="min-h-[44px] w-full justify-start"
               >
                 {unlockedChannel === "copy_text" && isUnlocked ? (
-                  <Check className="h-4 w-4 shrink-0 text-[#15803D]" aria-hidden="true" />
+                  <Check className="h-4 w-4 shrink-0 text-match" aria-hidden="true" />
                 ) : (
                   <Copy className="h-4 w-4 shrink-0" aria-hidden="true" />
                 )}
@@ -1015,11 +1011,11 @@ export function ShareScoreStudio({ cv }: ShareScoreStudioProps) {
             </div>
 
             {/* Text preview box */}
-            <div className="mt-4 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3.5">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-[#5B6779]">
+            <div className="mt-4 rounded-xl border border-hairline bg-canvas p-3.5">
+              <p className="text-[11px] font-bold uppercase tracking-wide text-ink-muted">
                 Teks Ringkasan Siap Bagikan
               </p>
-              <pre className="mt-1.5 whitespace-pre-wrap break-words font-sans text-xs leading-relaxed text-[#334155]">
+              <pre className="mt-1.5 whitespace-pre-wrap break-words font-sans text-xs leading-relaxed text-ink-secondary">
                 {summaryText}
               </pre>
             </div>
@@ -1028,27 +1024,27 @@ export function ShareScoreStudio({ cv }: ShareScoreStudioProps) {
       </div>
 
       {/* Collapsible Tahap 1 & 2: Transparansi Teks PDF & Profil (D11) */}
-      <section className="mt-6 rounded-2xl border border-[#E5E7EB] bg-white shadow-card">
+      <section className="mt-6 rounded-[22px] border border-border bg-surface shadow-card">
         <button
           type="button"
           aria-expanded={showTransparencyDrawer}
           onClick={() => setShowTransparencyDrawer((prev) => !prev)}
-          className="flex min-h-[56px] w-full cursor-pointer items-center justify-between gap-4 rounded-2xl px-5 py-4 text-left transition-colors hover:bg-[#F9FAFB] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] sm:px-6"
+          className="flex min-h-[56px] w-full cursor-pointer items-center justify-between gap-4 rounded-[22px] px-5 py-4 text-left transition-colors hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson tablet:px-6"
         >
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F0FDFA] text-[#0F766E]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-crimson-soft text-crimson">
               <FileText className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-sm font-bold text-[#111827] sm:text-base">
+              <h2 className="text-sm font-extrabold text-ink tablet:text-base">
                 Tahap 1 &amp; 2: Transparansi Teks PDF &amp; Profil
               </h2>
-              <p className="mt-0.5 text-xs text-[#5B6779]">
+              <p className="mt-0.5 text-xs text-ink-secondary">
                 Tinjau teks mentah PDF dan hasil ekstraksi profil terstruktur yang dipakai AI.
               </p>
             </div>
           </div>
-          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] text-[#334155]">
+          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-hairline bg-canvas text-ink-secondary">
             {showTransparencyDrawer ? (
               <ChevronUp className="h-4 w-4" aria-hidden="true" />
             ) : (
@@ -1058,12 +1054,12 @@ export function ShareScoreStudio({ cv }: ShareScoreStudioProps) {
         </button>
 
         {showTransparencyDrawer ? (
-          <div className="border-t border-[#E5E7EB] px-5 py-5 sm:px-6">
+          <div className="border-t border-hairline px-5 py-5 tablet:px-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div
                 role="tablist"
                 aria-label="Tahap transparansi ekstraksi CV"
-                className="inline-flex rounded-lg border border-[#E5E7EB] bg-[#F1F5F9] p-1"
+                className="inline-flex rounded-full border border-hairline bg-canvas p-1"
               >
                 <button
                   type="button"
@@ -1071,10 +1067,10 @@ export function ShareScoreStudio({ cv }: ShareScoreStudioProps) {
                   aria-selected={transparencyTab === "raw"}
                   onClick={() => setTransparencyTab("raw")}
                   className={cn(
-                    "min-h-[44px] cursor-pointer rounded-md px-3 text-xs font-semibold transition-colors sm:min-h-[38px]",
+                    "min-h-[44px] cursor-pointer rounded-full px-3.5 text-xs font-bold transition-colors sm:min-h-[38px]",
                     transparencyTab === "raw"
-                      ? "bg-white text-[#111827] shadow-xs"
-                      : "text-[#5B6779] hover:text-[#111827]",
+                      ? "bg-surface text-ink shadow-card"
+                      : "text-ink-muted hover:text-ink",
                   )}
                 >
                   Tahap 1: Teks PDF
@@ -1085,19 +1081,19 @@ export function ShareScoreStudio({ cv }: ShareScoreStudioProps) {
                   aria-selected={transparencyTab === "structured"}
                   onClick={() => setTransparencyTab("structured")}
                   className={cn(
-                    "min-h-[44px] cursor-pointer rounded-md px-3 text-xs font-semibold transition-colors sm:min-h-[38px]",
+                    "min-h-[44px] cursor-pointer rounded-full px-3.5 text-xs font-bold transition-colors sm:min-h-[38px]",
                     transparencyTab === "structured"
-                      ? "bg-white text-[#111827] shadow-xs"
-                      : "text-[#5B6779] hover:text-[#111827]",
+                      ? "bg-surface text-ink shadow-card"
+                      : "text-ink-muted hover:text-ink",
                   )}
                 >
                   Tahap 2: Profil Terstruktur
                 </button>
               </div>
 
-              <span className="text-xs text-[#5B6779]">
-                File: <strong className="text-[#111827]">{cv.fileName ?? "cv.pdf"}</strong> ·{" "}
-                <span className="tnum-strict font-semibold text-[#111827]">
+              <span className="text-xs text-ink-secondary">
+                File: <strong className="text-ink">{cv.fileName ?? "cv.pdf"}</strong> ·{" "}
+                <span className="tnum-strict font-semibold text-ink">
                   {cv.rawText.length}
                 </span>{" "}
                 karakter
@@ -1105,29 +1101,29 @@ export function ShareScoreStudio({ cv }: ShareScoreStudioProps) {
             </div>
 
             {transparencyTab === "raw" ? (
-              <div className="mt-4 max-h-[320px] overflow-y-auto rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4">
-                <pre className="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-[#334155]">
+              <div className="mt-4 max-h-[320px] overflow-y-auto rounded-xl border border-hairline bg-canvas p-4">
+                <pre className="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-ink-secondary">
                   {cv.rawText || "Teks mentah PDF tidak tersedia."}
                 </pre>
               </div>
             ) : (
               <div className="mt-4 space-y-4">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3.5">
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-[#5B6779]">
+                  <div className="rounded-xl border border-hairline bg-canvas p-3.5">
+                    <p className="text-[11px] font-bold uppercase tracking-wide text-ink-muted">
                       Identitas Terekstrak
                     </p>
-                    <div className="mt-2 space-y-1.5 text-xs text-[#334155]">
+                    <div className="mt-2 space-y-1.5 text-xs text-ink-secondary">
                       <p className="flex items-center gap-2">
-                        <User className="h-3.5 w-3.5 shrink-0 text-[#0F766E]" aria-hidden="true" />
-                        <span className="font-semibold text-[#111827]">
+                        <User className="h-3.5 w-3.5 shrink-0 text-crimson" aria-hidden="true" />
+                        <span className="font-semibold text-ink">
                           {hideIdentity
                             ? "Disembunyikan di kartu bagikan"
                             : cv.parsedProfile.identity?.full_name?.trim() || "Tidak tercantum"}
                         </span>
                       </p>
                       <p className="flex items-center gap-2">
-                        <Mail className="h-3.5 w-3.5 shrink-0 text-[#0F766E]" aria-hidden="true" />
+                        <Mail className="h-3.5 w-3.5 shrink-0 text-crimson" aria-hidden="true" />
                         <span className="break-all">
                           {hideIdentity
                             ? "Disembunyikan di kartu bagikan"
@@ -1135,7 +1131,7 @@ export function ShareScoreStudio({ cv }: ShareScoreStudioProps) {
                         </span>
                       </p>
                       <p className="flex items-center gap-2">
-                        <Phone className="h-3.5 w-3.5 shrink-0 text-[#0F766E]" aria-hidden="true" />
+                        <Phone className="h-3.5 w-3.5 shrink-0 text-crimson" aria-hidden="true" />
                         <span>
                           {hideIdentity
                             ? "Disembunyikan di kartu bagikan"
@@ -1144,7 +1140,7 @@ export function ShareScoreStudio({ cv }: ShareScoreStudioProps) {
                       </p>
                       <p className="flex items-center gap-2">
                         <MapPin
-                          className="h-3.5 w-3.5 shrink-0 text-[#0F766E]"
+                          className="h-3.5 w-3.5 shrink-0 text-crimson"
                           aria-hidden="true"
                         />
                         <span>
@@ -1156,30 +1152,30 @@ export function ShareScoreStudio({ cv }: ShareScoreStudioProps) {
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3.5">
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-[#5B6779]">
+                  <div className="rounded-xl border border-hairline bg-canvas p-3.5">
+                    <p className="text-[11px] font-bold uppercase tracking-wide text-ink-muted">
                       Ringkasan Profil &amp; Target
                     </p>
-                    <div className="mt-2 space-y-1.5 text-xs text-[#334155]">
+                    <div className="mt-2 space-y-1.5 text-xs text-ink-secondary">
                       <p className="flex items-center gap-2">
                         <Briefcase
-                          className="h-3.5 w-3.5 shrink-0 text-[#0F766E]"
+                          className="h-3.5 w-3.5 shrink-0 text-crimson"
                           aria-hidden="true"
                         />
                         <span>
                           Target:{" "}
-                          <strong className="text-[#111827]">{cv.targetRole ?? "Otomatis"}</strong>
+                          <strong className="text-ink">{cv.targetRole ?? "Otomatis"}</strong>
                         </span>
                       </p>
                       <p className="flex items-center gap-2">
                         <GraduationCap
-                          className="h-3.5 w-3.5 shrink-0 text-[#0F766E]"
+                          className="h-3.5 w-3.5 shrink-0 text-crimson"
                           aria-hidden="true"
                         />
                         <span>
                           Pengalaman:{" "}
                           {typeof cv.parsedProfile.years_of_experience === "number" ? (
-                            <strong className="text-[#111827]">
+                            <strong className="text-ink">
                               <span className="tnum-strict">
                                 {cv.parsedProfile.years_of_experience}
                               </span>{" "}
@@ -1190,9 +1186,9 @@ export function ShareScoreStudio({ cv }: ShareScoreStudioProps) {
                           )}
                         </span>
                       </p>
-                      <p className="text-xs text-[#5B6779]">
+                      <p className="text-xs text-ink-secondary">
                         Industri:{" "}
-                        <strong className="text-[#111827]">
+                        <strong className="text-ink">
                           {cv.parsedProfile.primary_industry?.trim() || "Umum / Lintas Bidang"}
                         </strong>
                       </p>
@@ -1201,20 +1197,20 @@ export function ShareScoreStudio({ cv }: ShareScoreStudioProps) {
                 </div>
 
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wide text-[#5B6779]">
+                  <p className="text-xs font-bold uppercase tracking-wide text-ink-muted">
                     Skill Terekstrak (
                     <span className="tnum-strict">{cv.parsedProfile.skills.length}</span>)
                   </p>
                   {cv.parsedProfile.skills.length > 0 ? (
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {cv.parsedProfile.skills.map((skill) => (
-                        <Chip key={skill} variant="teal">
+                        <Chip key={skill} variant="crimson">
                           {skill}
                         </Chip>
                       ))}
                     </div>
                   ) : (
-                    <p className="mt-1 text-xs text-[#5B6779]">
+                    <p className="mt-1 text-xs text-ink-secondary">
                       Belum ada daftar skill spesifik yang terdeteksi.
                     </p>
                   )}

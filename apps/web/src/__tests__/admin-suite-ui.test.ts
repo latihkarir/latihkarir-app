@@ -226,13 +226,13 @@ describe("Admin Suite UI Rendering & Navigation", () => {
     const markup = renderToStaticMarkup(
       createElement(AdminOverviewWorkspace, { initialAnalytics: SAMPLE_ANALYTICS }),
     );
-    expect(markup).toContain("Dashboard Analitik &amp; Operasional LamarIn");
+    expect(markup).toContain("Dashboard Analitik &amp; Operasional Latih Karir");
     expect(markup).toContain("3 Bukti Misi Menunggu Review");
     expect(markup).toContain("15 Lowongan Aktif Belum Memiliki Vektor");
     expect(markup).toContain('href="/admin/jobs?vectorStatus=missing"');
     expect(markup).toContain('href="/admin/users?verified=unverified"');
-    expect(markup).toContain("Grafik Tren Harian LamarIn");
-    expect(markup).toContain("Kurasi LamarIn");
+    expect(markup).toContain("Grafik Tren Harian Latih Karir");
+    expect(markup).toContain("Kurasi Latih Karir");
     expect(markup).toContain("Masukan Pengguna");
     expect(markup).toContain("Monitor Kuota Free-Tier");
     expect(markup).toContain("120.0 MB / 500 MB");
@@ -353,7 +353,7 @@ describe("Admin Suite UI Rendering & Navigation", () => {
     );
     expect(markup).toContain("Tambah Lowongan");
     expect(markup).toContain("Staff Backend Kurasi");
-    expect(markup).toContain("Kurasi LamarIn");
+    expect(markup).toContain("Kurasi Latih Karir");
     expect(markup).toContain("Belum Vektor");
   });
 

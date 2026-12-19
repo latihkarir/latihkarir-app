@@ -1,0 +1,7 @@
+<svg width="1000" height="260" viewBox="0 0 500 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <title>Latih Karir</title>
+  <rect x="16" y="15" width="100" height="100" rx="25" fill="#FFFFFF"/>
+  <path d="M32 38H46V79H60V92H32V38Z" fill="#DC2626"/>
+  <path d="M78 38H96L77 65L96 92H78L59 65L78 38Z" fill="#991B1B"/>
+  <text x="142" y="88" font-family="'Schibsted Grotesk', system-ui, -apple-system, sans-serif" font-size="68" font-weight="800" letter-spacing="-2" fill="#FFFFFF">Latih<tspan fill="#F87171">Karir</tspan></text>
+</svg>

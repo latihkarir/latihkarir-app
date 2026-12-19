@@ -1,0 +1,8 @@
+<svg width="800" height="800" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <title>Latih Karir</title>
+  <rect x="115" y="46" width="170" height="170" rx="42" fill="#DC2626"/>
+  <path d="M142 86H166V155H190V176H142V86Z" fill="#FFFFFF"/>
+  <path d="M221 86H251L219 131L251 176H221L189 131L221 86Z" fill="#FCA5A5"/>
+  <text x="200" y="294" text-anchor="middle" font-family="'Schibsted Grotesk', system-ui, -apple-system, sans-serif" font-size="64" font-weight="800" letter-spacing="-2" fill="#141414">Latih<tspan fill="#DC2626">Karir</tspan></text>
+  <text x="200" y="334" text-anchor="middle" font-family="'Schibsted Grotesk', system-ui, -apple-system, sans-serif" font-size="21" font-weight="600" fill="#52525B">Siapkan Diri Sebelum Melamar</text>
+</svg>

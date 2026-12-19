@@ -1,6 +1,16 @@
 "use client";
 
-import { AlertTriangle, Coins, ShieldCheck } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  Bookmark,
+  ChevronDown,
+  Coins,
+  Kanban,
+  ShieldCheck,
+  UserCircle2,
+  Video,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -14,8 +24,7 @@ import {
   readPendingReferralCode,
 } from "@/lib/credits/client";
 import { createBrowserSupabaseClient } from "@/lib/supabase/browser";
-import { BrandLogo } from "./BrandLogo";
-import { buttonVariants } from "./Button";
+import { BrandMark } from "./BrandLogo";
 import { cn } from "./cn";
 import { extractInitials } from "./initials";
 import { getDisplayName, isNavItemActive, MobileNav, PRIMARY_NAV_ITEMS } from "./MobileNav";
@@ -31,6 +40,7 @@ export function Masthead({ session, creditBalance = null }: MastheadProps) {
   const router = useRouter();
   const [liveSession, setLiveSession] = useState<AuthSessionContext | null>(session);
   const [liveCreditBalance, setLiveCreditBalance] = useState<number | null>(creditBalance);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
 
   const serverSessionRef = useRef<AuthSessionContext | null>(session);
   serverSessionRef.current = session;
@@ -39,11 +49,9 @@ export function Masthead({ session, creditBalance = null }: MastheadProps) {
   const lastRefreshAttemptRef = useRef<RefreshAttemptRecord | null>(null);
   const inFlightSyncRef = useRef<Promise<void> | null>(null);
   const prevPathnameRef = useRef<string>(pathname);
+  const accountMenuRef = useRef<HTMLDivElement | null>(null);
 
   const displayName = liveSession ? getDisplayName(liveSession) : "";
-  const isAdminRoute = pathname.startsWith("/admin");
-  const isProfileRoute = pathname === "/profile" || pathname.startsWith("/profile/");
-  const isCreditsRoute = pathname === "/credits" || pathname.startsWith("/credits/");
 
   useEffect(() => {
     setLiveSession(session);
@@ -53,6 +61,24 @@ export function Masthead({ session, creditBalance = null }: MastheadProps) {
   useEffect(() => {
     setLiveCreditBalance(creditBalance);
   }, [creditBalance]);
+
+  useEffect(() => {
+    if (!accountMenuOpen) return;
+    const handleClickOutside = (event: MouseEvent) => {
+      if (accountMenuRef.current && !accountMenuRef.current.contains(event.target as Node)) {
+        setAccountMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setAccountMenuOpen(false);
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [accountMenuOpen]);
 
   const syncAuthState = useCallback(
     (checkRemoteVerification = false) => {
@@ -150,6 +176,7 @@ export function Masthead({ session, creditBalance = null }: MastheadProps) {
   useEffect(() => {
     if (prevPathnameRef.current !== pathname) {
       prevPathnameRef.current = pathname;
+      setAccountMenuOpen(false);
       void syncAuthState(false);
     }
   }, [pathname, syncAuthState]);
@@ -207,149 +234,236 @@ export function Masthead({ session, creditBalance = null }: MastheadProps) {
   }, [liveSession?.isVerified]);
 
   return (
-    <header className="sticky top-0 z-40 h-16 w-full border-b border-[#E5E7EB] bg-[#FFFFFF]">
-      <div className="mx-auto flex h-full w-full max-w-[1840px] items-center justify-between gap-3 px-4 sm:px-5 lg:gap-4 lg:px-7">
-        <Link
-          href="/"
-          prefetch={false}
-          className="flex min-h-[44px] min-w-0 shrink-0 items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]"
-        >
-          <BrandLogo
-            markSize={36}
-            wordmarkSize="md"
-            showBadge
-            badgeClassName="hidden sm:inline-flex"
-          />
-        </Link>
+    <header
+      id="landingNav"
+      className="sticky top-0 z-40 h-14 w-full border-b border-white/15 bg-crimson text-white shadow-sm tablet:h-[66px]"
+    >
+      <div className="mx-auto flex h-full w-full max-w-[1440px] items-center justify-between gap-2 px-3 min-[375px]:px-4 sm:gap-3 tablet:px-6 desktop:px-10">
+        {/* Left: Brand Lockup + Desktop Nav */}
+        <div className="flex min-w-0 items-center gap-3 desktop:gap-6">
+          <Link
+            href="/"
+            className="inline-flex shrink-0 items-center gap-2 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:gap-2.5"
+            aria-label="Latih Karir Beranda"
+          >
+            <span className="flex h-7 w-7 items-center justify-center rounded-[9px] bg-white shadow-sm min-[375px]:h-8 min-[375px]:w-8 min-[375px]:rounded-[10px] tablet:h-9 tablet:w-9">
+              <BrandMark size={20} variant="borderless" decorative className="tablet:h-[22px] tablet:w-[22px]" />
+            </span>
+            <span className="whitespace-nowrap text-[15px] font-extrabold tracking-[-0.025em] text-white min-[375px]:text-[16.5px] tablet:text-[18px]">
+              Latih Karir
+            </span>
+          </Link>
+          <span className="hidden h-5 w-px bg-white/25 desktop:inline-block" aria-hidden="true" />
 
-        <nav
-          aria-label="Navigasi utama"
-          className="hidden h-full items-center gap-1 lg:flex xl:gap-2"
-        >
-          {PRIMARY_NAV_ITEMS.map((item) => {
-            const active = isNavItemActive(pathname, item);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                prefetch={false}
-                className={cn(
-                  "inline-flex h-full items-center whitespace-nowrap border-b-[2.5px] px-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#0F766E] xl:px-3.5",
-                  active
-                    ? "border-[#0F766E] font-semibold text-[#0F766E]"
-                    : "border-transparent font-medium text-[#334155] hover:bg-[#F8FAFC] hover:text-[#111827]",
-                )}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
+          <nav aria-label="Navigasi utama" className="hidden items-center gap-1 desktop:flex">
+            {PRIMARY_NAV_ITEMS.map((item) => {
+              const active = isNavItemActive(pathname, item);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  prefetch={
+                    item.href === "/cv" || item.href === "/tracker" ? false : undefined
+                  }
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "relative inline-flex h-[66px] items-center gap-1 px-3 text-[13.5px] font-bold transition-colors",
+                    active ? "text-white" : "text-white/80 hover:text-white",
+                  )}
+                >
+                  <span>{item.label}</span>
+                  {item.badge ? (
+                    <sup className="-top-1.5 rounded-[4px] border border-white/55 bg-white/10 px-1 py-[1.5px] text-[9px] font-extrabold leading-none text-white">
+                      {item.badge}
+                    </sup>
+                  ) : null}
+                  {active ? (
+                    <span
+                      aria-hidden="true"
+                      className="absolute right-2.5 bottom-0 left-2.5 h-[3px] rounded-t-full bg-white"
+                    />
+                  ) : null}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
 
-        <div className="hidden shrink-0 items-center gap-2.5 lg:flex">
+        {/* Right: Actions / Auth State */}
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 tablet:gap-3">
+          {/* Guest Saved Shortcut (desktop) */}
           {!liveSession ? (
+            <Link
+              href="/tracker"
+              prefetch={false}
+              className="hidden items-center gap-1.5 rounded-lg px-2 py-1.5 text-[13px] font-bold text-white/90 transition-colors hover:bg-white/10 hover:text-white desktop:inline-flex"
+            >
+              <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Tersimpan</span>
+              <span className="tnum-strict inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-white px-1 text-[10px] font-extrabold text-crimson">
+                0
+              </span>
+            </Link>
+          ) : null}
+
+          {liveSession ? (
             <>
-              <Link
-                href="/login"
-                prefetch={false}
-                className={buttonVariants({ variant: "secondary", size: "sm" })}
-              >
-                Masuk
-              </Link>
-              <Link
-                href="/cv"
-                prefetch={false}
-                className={buttonVariants({ variant: "primary", size: "sm" })}
-              >
-                AI CV Review ✦
-              </Link>
-            </>
-          ) : !liveSession.isVerified ? (
-            <>
-              <Link
-                href="/verify-email"
-                prefetch={false}
-                className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-3 text-xs font-semibold text-[#B45309] transition-colors hover:bg-[#FEF3C7]"
-              >
-                <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Belum Terverifikasi</span>
-              </Link>
-              <SignOutButton variant="ghost" size="sm" ariaLabel="Keluar dari akun" />
+              {/* Unverified Warning Pill */}
+              {!liveSession.isVerified ? (
+                <Link
+                  href="/verify-email"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3 py-1.5 text-xs font-extrabold text-obsidian transition-colors hover:bg-amber-300"
+                >
+                  <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="hidden sm:inline">Verifikasi Email</span>
+                  <span className="sm:hidden">Verifikasi</span>
+                </Link>
+              ) : (
+                <>
+                  {liveSession.role === "admin" ? (
+                    <Link
+                      href="/admin"
+                      prefetch={false}
+                      className="hidden items-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-3 py-1.5 text-xs font-extrabold text-white transition-colors hover:bg-white hover:text-crimson tablet:inline-flex"
+                    >
+                      <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Admin</span>
+                    </Link>
+                  ) : null}
+                  <Link
+                    href="/credits"
+                    prefetch={false}
+                    title="Dompet Kredit & Misi"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-obsidian/90 px-3 py-1.5 text-xs font-extrabold text-white shadow-sm transition-colors hover:bg-obsidian"
+                  >
+                    <Coins className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
+                    <span className="tnum-strict">{liveCreditBalance ?? 0}</span>
+                    <span className="hidden font-semibold text-white/80 sm:inline">Kredit</span>
+                  </Link>
+                </>
+              )}
+
+              {/* User Avatar Dropdown (Desktop/Tablet) */}
+              <div ref={accountMenuRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setAccountMenuOpen((prev) => !prev)}
+                  aria-expanded={accountMenuOpen}
+                  aria-haspopup="menu"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/12 p-1 pr-2.5 text-left text-xs font-bold text-white transition-colors hover:bg-white/20 cursor-pointer"
+                >
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[11px] font-extrabold text-crimson">
+                    {extractInitials(displayName)}
+                  </span>
+                  <span className="hidden max-w-[120px] truncate tablet:inline">{displayName}</span>
+                  <ChevronDown
+                    className={cn(
+                      "hidden h-3.5 w-3.5 text-white/80 transition-transform tablet:inline",
+                      accountMenuOpen && "rotate-180",
+                    )}
+                    aria-hidden="true"
+                  />
+                </button>
+
+                {accountMenuOpen ? (
+                  <div
+                    role="menu"
+                    className="absolute right-0 mt-2 w-64 origin-top-right rounded-[18px] border border-hairline bg-surface p-2 text-ink shadow-elevated"
+                  >
+                    <div className="border-b border-hairline px-3 py-2.5">
+                      <p className="truncate text-sm font-extrabold text-ink">{displayName}</p>
+                      <p className="truncate text-xs text-ink-muted">{liveSession.email}</p>
+                    </div>
+
+                    <div className="py-1.5">
+                      <Link
+                        href="/profile"
+                        prefetch={false}
+                        role="menuitem"
+                        onClick={() => setAccountMenuOpen(false)}
+                        className="flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-xs font-bold text-ink-secondary transition-colors hover:bg-canvas hover:text-ink"
+                      >
+                        <UserCircle2 className="h-4 w-4 text-ink-muted" aria-hidden="true" />
+                        <span>Profil & Preferensi</span>
+                      </Link>
+                      <Link
+                        href="/tracker"
+                        prefetch={false}
+                        role="menuitem"
+                        onClick={() => setAccountMenuOpen(false)}
+                        className="flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-xs font-bold text-ink-secondary transition-colors hover:bg-canvas hover:text-ink"
+                      >
+                        <Kanban className="h-4 w-4 text-ink-muted" aria-hidden="true" />
+                        <span>Pelacak Lamaran</span>
+                      </Link>
+                      <Link
+                        href="/wawancara"
+                        role="menuitem"
+                        onClick={() => setAccountMenuOpen(false)}
+                        className="flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-xs font-bold text-ink-secondary transition-colors hover:bg-canvas hover:text-ink"
+                      >
+                        <Video className="h-4 w-4 text-ink-muted" aria-hidden="true" />
+                        <span>Latihan Wawancara AI</span>
+                      </Link>
+                      <Link
+                        href="/credits"
+                        prefetch={false}
+                        role="menuitem"
+                        onClick={() => setAccountMenuOpen(false)}
+                        className="flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-xs font-bold text-ink-secondary transition-colors hover:bg-canvas hover:text-ink"
+                      >
+                        <Coins className="h-4 w-4 text-amber-600" aria-hidden="true" />
+                        <span>Dompet Kredit & Check-In</span>
+                      </Link>
+
+                      {liveSession.role === "admin" ? (
+                        <Link
+                          href="/admin"
+                          prefetch={false}
+                          role="menuitem"
+                          onClick={() => setAccountMenuOpen(false)}
+                          className="mt-1 flex items-center gap-2.5 rounded-[10px] bg-crimson-soft px-3 py-2 text-xs font-extrabold text-crimson transition-colors hover:bg-crimson-tint"
+                        >
+                          <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                          <span>Admin Control Center</span>
+                        </Link>
+                      ) : null}
+                    </div>
+
+                    <div className="border-t border-hairline pt-1.5">
+                      <SignOutButton className="w-full justify-start rounded-[10px] border-0 bg-transparent px-3 py-2 text-xs font-bold text-crimson hover:bg-crimson-soft" />
+                    </div>
+                  </div>
+                ) : null}
+              </div>
             </>
           ) : (
             <>
+              <span
+                className="hidden h-5 w-px bg-white/25 desktop:inline-block"
+                aria-hidden="true"
+              />
               <Link
-                href="/credits"
-                prefetch={false}
-                title="Dompet Kredit AI, Misi Gratis & Top Up"
-                aria-current={isCreditsRoute ? "page" : undefined}
-                className={cn(
-                  "inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]",
-                  isCreditsRoute
-                    ? "border-[#0F766E] bg-[#0F766E] text-white"
-                    : liveCreditBalance !== null && liveCreditBalance < 5
-                      ? "border-[#FDE68A] bg-[#FFFBEB] text-[#B45309] hover:bg-[#FEF3C7]"
-                      : "border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E] hover:bg-[#CCFBF1]/70",
-                )}
+                href="/login"
+                className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-[10px] bg-white px-2.5 text-[11.5px] font-extrabold text-obsidian shadow-[0_6px_16px_rgba(60,0,0,0.16)] transition-all hover:bg-cream active:scale-[0.98] min-[375px]:px-3 min-[375px]:text-[12px] sm:h-10 sm:gap-2.5 sm:rounded-[12px] sm:px-4 sm:text-[13px]"
               >
-                <Coins className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>
-                  {liveCreditBalance !== null ? (
-                    <>
-                      <span className="tnum-strict">{liveCreditBalance}</span> Kredit
-                    </>
-                  ) : (
-                    "Kredit AI"
-                  )}
+                <span>Mulai Sekarang</span>
+                <span className="hidden h-[18px] w-[18px] items-center justify-center rounded-full bg-crimson text-white min-[350px]:flex sm:h-[22px] sm:w-[22px]">
+                  <ArrowRight className="h-2.5 w-2.5 sm:h-3 sm:w-3" aria-hidden="true" />
                 </span>
               </Link>
-
-              {liveSession.role === "admin" ? (
-                <Link
-                  href="/admin"
-                  prefetch={false}
-                  aria-current={isAdminRoute ? "page" : undefined}
-                  className={buttonVariants({
-                    variant: isAdminRoute ? "primary" : "soft",
-                    size: "sm",
-                  })}
-                >
-                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Admin</span>
-                </Link>
-              ) : null}
-
-              <Link
-                href="/profile"
-                prefetch={false}
-                title={`Profil & Pengaturan — ${displayName}`}
-                aria-label={`Buka profil dan pengaturan akun ${displayName}`}
-                aria-current={isProfileRoute ? "page" : undefined}
-                className={cn(
-                  "inline-flex h-9 items-center gap-2 rounded-full border py-1 pl-1 pr-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]",
-                  isProfileRoute
-                    ? "border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E]"
-                    : "border-[#E5E7EB] bg-[#F9FAFB] text-[#111827] hover:bg-[#F1F5F9]",
-                )}
-              >
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#0F766E] text-[11px] font-bold text-white">
-                  {extractInitials(displayName)}
-                </span>
-                <span className="max-w-[120px] truncate">{displayName}</span>
-              </Link>
-
-              <SignOutButton variant="ghost" size="sm" ariaLabel="Keluar dari akun" />
             </>
           )}
-        </div>
 
-        <MobileNav
-          session={liveSession}
-          creditBalance={liveCreditBalance}
-          onDrawerOpen={() => {
-            void syncAuthState(true);
-          }}
-        />
+          {/* Mobile/Tablet Menu Trigger */}
+          <MobileNav
+            session={liveSession}
+            creditBalance={liveCreditBalance}
+            onDrawerOpen={() => {
+              void syncAuthState(true);
+            }}
+          />
+        </div>
       </div>
     </header>
   );

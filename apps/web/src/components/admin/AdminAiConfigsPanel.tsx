@@ -189,30 +189,30 @@ function SingleFeatureConfigCard({ config, tableMissing, onSaved }: SingleFeatur
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex flex-col justify-between rounded-[14px] border border-[#E5E7EB] bg-white p-5 shadow-card"
+      className="flex flex-col justify-between rounded-[20px] border border-hairline bg-white p-5 shadow-card"
     >
       <div className="space-y-4">
-        <div className="flex items-start justify-between gap-3 border-b border-[#F1F5F9] pb-3.5">
+        <div className="flex items-start justify-between gap-3 border-b border-hairline pb-3.5">
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="text-base font-bold text-[#111827]">{meta.title}</h3>
+              <h3 className="text-base font-bold text-ink">{meta.title}</h3>
               <Chip variant={isEnabled ? "match" : "rose"}>
                 {isEnabled ? "Aktif" : "Maintenance"}
               </Chip>
             </div>
-            <p className="mt-1 text-xs text-[#5B6779]">{meta.subtitle}</p>
+            <p className="mt-1 text-xs text-ink-muted">{meta.subtitle}</p>
           </div>
-          <SlidersHorizontal className="h-4 w-4 shrink-0 text-[#0F766E]" aria-hidden="true" />
+          <SlidersHorizontal className="h-4 w-4 shrink-0 text-crimson" aria-hidden="true" />
         </div>
 
         {/* Toggle */}
-        <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-3.5 py-2.5 text-xs font-semibold text-[#111827]">
+        <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-hairline bg-canvas px-3.5 py-2.5 text-xs font-semibold text-ink">
           <span>Aktifkan Fitur untuk Pengguna</span>
           <input
             type="checkbox"
             checked={isEnabled}
             onChange={(e) => setIsEnabled(e.target.checked)}
-            className="h-4 w-4 accent-[#0F766E]"
+            className="h-4 w-4 accent-crimson"
           />
         </label>
 
@@ -220,7 +220,7 @@ function SingleFeatureConfigCard({ config, tableMissing, onSaved }: SingleFeatur
           <div>
             <label
               htmlFor={`ai-maint-${config.featureKey}`}
-              className="block text-xs font-semibold text-[#334155]"
+              className="block text-xs font-semibold text-ink-secondary"
             >
               Pesan Mode Pemeliharaan
             </label>
@@ -231,7 +231,7 @@ function SingleFeatureConfigCard({ config, tableMissing, onSaved }: SingleFeatur
               value={maintenanceMessage}
               onChange={(e) => setMaintenanceMessage(e.target.value)}
               placeholder="Contoh: Layanan sedang dioptimasi sementara."
-              className="mt-1 min-h-[40px] w-full rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-3 text-xs text-[#111827]"
+              className="mt-1 min-h-[40px] w-full rounded-lg border border-accent-gap-border bg-accent-gap-soft px-3 text-xs text-ink"
             />
           </div>
         ) : null}
@@ -240,7 +240,7 @@ function SingleFeatureConfigCard({ config, tableMissing, onSaved }: SingleFeatur
           <div>
             <label
               htmlFor={`ai-cost-${config.featureKey}`}
-              className="block text-xs font-semibold text-[#334155]"
+              className="block text-xs font-semibold text-ink-secondary"
             >
               Tarif Kredit
             </label>
@@ -251,14 +251,14 @@ function SingleFeatureConfigCard({ config, tableMissing, onSaved }: SingleFeatur
               max={1000}
               value={creditCost}
               onChange={(e) => setCreditCost(e.target.value)}
-              className="tnum-strict mt-1 min-h-[40px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm font-bold text-[#0F766E]"
+              className="tnum-strict mt-1 min-h-[40px] w-full rounded-lg border border-input-border bg-white px-3 text-sm font-bold text-crimson"
             />
           </div>
 
           <div>
             <label
               htmlFor={`ai-burst-${config.featureKey}`}
-              className="block text-xs font-semibold text-[#334155]"
+              className="block text-xs font-semibold text-ink-secondary"
             >
               Burst / Menit
             </label>
@@ -269,7 +269,7 @@ function SingleFeatureConfigCard({ config, tableMissing, onSaved }: SingleFeatur
               max={120}
               value={burstLimitPerMin}
               onChange={(e) => setBurstLimitPerMin(e.target.value)}
-              className="tnum-strict mt-1 min-h-[40px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-[#111827]"
+              className="tnum-strict mt-1 min-h-[40px] w-full rounded-lg border border-input-border bg-white px-3 text-sm text-ink"
             />
           </div>
         </div>
@@ -279,7 +279,7 @@ function SingleFeatureConfigCard({ config, tableMissing, onSaved }: SingleFeatur
             <div>
               <label
                 htmlFor={`ai-model-${config.featureKey}`}
-                className="block text-xs font-semibold text-[#334155]"
+                className="block text-xs font-semibold text-ink-secondary"
               >
                 Model Gemini (Kosong = Default Env)
               </label>
@@ -291,7 +291,7 @@ function SingleFeatureConfigCard({ config, tableMissing, onSaved }: SingleFeatur
                 value={geminiModel}
                 onChange={(e) => setGeminiModel(e.target.value)}
                 placeholder="gemini-3.5-flash-lite"
-                className="mt-1 min-h-[40px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 font-mono text-xs text-[#111827]"
+                className="mt-1 min-h-[40px] w-full rounded-lg border border-input-border bg-white px-3 font-mono text-xs text-ink"
               />
               <datalist id={`ai-models-${config.featureKey}`}>
                 {MODEL_SUGGESTIONS.filter(Boolean).map((m) => (
@@ -304,7 +304,7 @@ function SingleFeatureConfigCard({ config, tableMissing, onSaved }: SingleFeatur
               <div>
                 <label
                   htmlFor={`ai-temp-${config.featureKey}`}
-                  className="block text-xs font-semibold text-[#334155]"
+                  className="block text-xs font-semibold text-ink-secondary"
                 >
                   Temperature (0–2)
                 </label>
@@ -316,14 +316,14 @@ function SingleFeatureConfigCard({ config, tableMissing, onSaved }: SingleFeatur
                   max={2}
                   value={temperature}
                   onChange={(e) => setTemperature(e.target.value)}
-                  className="tnum-strict mt-1 min-h-[40px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-[#111827]"
+                  className="tnum-strict mt-1 min-h-[40px] w-full rounded-lg border border-input-border bg-white px-3 text-sm text-ink"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor={`ai-tokens-${config.featureKey}`}
-                  className="block text-xs font-semibold text-[#334155]"
+                  className="block text-xs font-semibold text-ink-secondary"
                 >
                   Max Tokens
                 </label>
@@ -334,7 +334,7 @@ function SingleFeatureConfigCard({ config, tableMissing, onSaved }: SingleFeatur
                   max={8192}
                   value={maxOutputTokens}
                   onChange={(e) => setMaxOutputTokens(e.target.value)}
-                  className="tnum-strict mt-1 min-h-[40px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-[#111827]"
+                  className="tnum-strict mt-1 min-h-[40px] w-full rounded-lg border border-input-border bg-white px-3 text-sm text-ink"
                 />
               </div>
             </div>
@@ -343,7 +343,7 @@ function SingleFeatureConfigCard({ config, tableMissing, onSaved }: SingleFeatur
               <div>
                 <label
                   htmlFor={`ai-daily-${config.featureKey}`}
-                  className="block text-xs font-semibold text-[#334155]"
+                  className="block text-xs font-semibold text-ink-secondary"
                 >
                   Batas Percobaan Gagal Harian
                 </label>
@@ -354,7 +354,7 @@ function SingleFeatureConfigCard({ config, tableMissing, onSaved }: SingleFeatur
                   max={5000}
                   value={dailyQuotaLimit}
                   onChange={(e) => setDailyQuotaLimit(e.target.value)}
-                  className="tnum-strict mt-1 min-h-[40px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-[#111827]"
+                  className="tnum-strict mt-1 min-h-[40px] w-full rounded-lg border border-input-border bg-white px-3 text-sm text-ink"
                 />
               </div>
             ) : null}
@@ -362,7 +362,7 @@ function SingleFeatureConfigCard({ config, tableMissing, onSaved }: SingleFeatur
             <div>
               <label
                 htmlFor={`ai-guidance-${config.featureKey}`}
-                className="block text-xs font-semibold text-[#334155]"
+                className="block text-xs font-semibold text-ink-secondary"
               >
                 Panduan Tambahan Prompt (Opsional)
               </label>
@@ -373,26 +373,26 @@ function SingleFeatureConfigCard({ config, tableMissing, onSaved }: SingleFeatur
                 value={customGuidance}
                 onChange={(e) => setCustomGuidance(e.target.value)}
                 placeholder="Tambahan pedoman kurasi yang disisipkan aman setelah aturan inti anti-injection..."
-                className="mt-1 w-full rounded-lg border border-[#CBD5E1] bg-white p-2.5 text-xs text-[#111827]"
+                className="mt-1 w-full rounded-lg border border-input-border bg-white p-2.5 text-xs text-ink"
               />
             </div>
           </>
         ) : (
-          <div className="rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] p-3 text-xs text-[#5B6779]">
+          <div className="rounded-xl border border-hairline bg-canvas p-3 text-xs text-ink-muted">
             Model embedding terkunci pada <code className="font-mono">gemini-embedding-001</code>{" "}
             (768 dimensi) agar konsisten dengan indeks vektor HNSW lowongan.
           </div>
         )}
       </div>
 
-      <div className="mt-5 space-y-2.5 border-t border-[#F1F5F9] pt-4">
+      <div className="mt-5 space-y-2.5 border-t border-hairline pt-4">
         {notice ? (
           <div
             role={notice.tone === "danger" ? "alert" : "status"}
             className={
               notice.tone === "match"
-                ? "flex items-center gap-1.5 rounded-lg border border-[#86EFAC] bg-[#DCFCE7] px-3 py-2 text-xs font-medium text-[#15803D]"
-                : "flex items-center gap-1.5 rounded-lg border border-[#FECDD3] bg-[#FFF1F2] px-3 py-2 text-xs font-medium text-[#BE123C]"
+                ? "flex items-center gap-1.5 rounded-lg border border-match-border bg-match-soft px-3 py-2 text-xs font-medium text-match"
+                : "flex items-center gap-1.5 rounded-lg border border-danger-border bg-danger-soft px-3 py-2 text-xs font-medium text-danger"
             }
           >
             {notice.tone === "match" ? (
@@ -429,7 +429,7 @@ export function AdminAiConfigsPanel({
       {tableMissing ? (
         <div
           role="status"
-          className="flex items-start gap-2.5 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] p-4 text-xs font-medium text-[#B45309]"
+          className="flex items-start gap-2.5 rounded-xl border border-accent-gap-border bg-accent-gap-soft p-4 text-xs font-medium text-accent-gap"
         >
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <div>

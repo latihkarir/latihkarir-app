@@ -242,7 +242,8 @@ describe("reconcileAuthSession & MobileNav auth state sync", () => {
   it("renders Masthead and MobileNav cleanly in SSR without browser Supabase env", () => {
     const guestHtml = renderToStaticMarkup(createElement(Masthead, { session: null }));
     expect(guestHtml).toContain('aria-label="Buka menu navigasi"');
-    expect(guestHtml).toContain("Masuk");
+    expect(guestHtml).toContain("Mulai Sekarang");
+    expect(guestHtml).toContain('href="/login"');
 
     const verifiedHtml = renderToStaticMarkup(
       createElement(Masthead, { session: makeAuthContext(), creditBalance: 25 }),

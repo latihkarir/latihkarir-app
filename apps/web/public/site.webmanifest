@@ -1,11 +1,11 @@
 {
-  "name": "LamarIn \u2014 Agregator Lowongan & AI CV Review",
-  "short_name": "LamarIn",
-  "description": "Agregator lowongan kerja Indonesia lintas jenjang dengan analisis CV berbasis AI dan pelacak lamaran pribadi.",
+  "name": "Latih Karir \u2014 Agregator Lowongan Kerja & AI CV Review Indonesia",
+  "short_name": "Latih Karir",
+  "description": "Platform agregator lowongan kerja Indonesia lintas jenjang dengan AI CV Review, AI CV Builder ATS, dan pelacak lamaran pribadi.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F5F7FA",
-  "theme_color": "#0F766E",
+  "background_color": "#FFFDEF",
+  "theme_color": "#C50000",
   "icons": [
     {
       "src": "/icon-192.png",

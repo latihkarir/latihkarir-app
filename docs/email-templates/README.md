@@ -1,8 +1,6 @@
-# Brand Logo Kit & Template Email — LamarIn
+# Brand Logo Kit & Template Email — Latih Karir
 
-Seluruh aset logo resmi **LamarIn** dirancang mengikuti sistem visual **Pacific Teal & Midnight Petrol** (`docs/DESIGN.md`) dengan tipografi **Schibsted Grotesk ExtraBold** (sudah di-outline menjadi vector path pada SVG sehingga aman dibuka di Figma, Canva, Illustrator, maupun browser tanpa perlu menginstal font).
-
-Pratinjau lengkap seluruh varian tersedia di [`docs/design/lamarin-brand-sheet.png`](../design/lamarin-brand-sheet.png).
+Seluruh aset logo dan template email resmi **Latih Karir** mengikuti sistem visual **Crimson Editorial & Obsidian** (`#C50000`, `#E70000`, `#141414`, `#FFF5F4`) dengan tipografi **Plus Jakarta Sans** dan kompatibilitas penuh Gmail, Outlook, serta Apple Mail.
 
 ---
 
@@ -11,65 +9,60 @@ Pratinjau lengkap seluruh varian tersedia di [`docs/design/lamarin-brand-sheet.p
 ### Favicon & App Icons (Otomatis Terpasang di `layout.tsx`)
 | File | Ukuran / Format | Kegunaan |
 |---|---|---|
-| `apps/web/public/icon.svg` | Vector SVG (`64×64`) | Favicon modern (Chrome, Firefox, Edge, Safari) |
-| `apps/web/public/favicon.ico` | Multi-size ICO (`16/32/48px`) | Fallback tab browser & bookmark lama |
+| `apps/web/public/icon.svg` | Vector SVG | Favicon modern (Chrome, Firefox, Edge, Safari) |
+| `apps/web/public/favicon.ico` | Multi-size ICO | Fallback tab browser & bookmark lama |
 | `apps/web/public/apple-touch-icon.png` | PNG `180×180` | Ikon Home Screen iOS / iPadOS |
 | `apps/web/public/icon-192.png` | PNG `192×192` | PWA & Android launcher |
 | `apps/web/public/icon-512.png` | PNG `512×512` | PWA splash / store listing |
-| `apps/web/public/site.webmanifest` | Web App Manifest | Metadata aplikasi (`theme_color: #0F766E`) |
+| `apps/web/public/site.webmanifest` | Web App Manifest | Metadata aplikasi (`short_name: "Latih Karir"`, `theme_color: #C50000`) |
 
-### Brand Kit (`apps/web/public/brand/`)
+### Brand Kit Latih Karir (`apps/web/public/brand/lk/` & `apps/web/public/brand/lk-png/`)
 | File | Format / Ukuran | Kegunaan |
 |---|---|---|
-| `lamarin-mark.svg` | SVG (`64×64`) | Ikon utama Pacific Teal (background terang) |
-| `lamarin-mark-dark.svg` | SVG (`64×64`) | Ikon Midnight Petrol (background gelap/emerald) |
-| `lamarin-mark-mono-dark.svg` | SVG (`64×64`) | Stempel / watermark monokrom gelap (`#111827`) |
-| `lamarin-mark-mono-white.svg` | SVG (`64×64`) | Watermark / overlay putih murni (`#FFFFFF`) |
-| `lamarin-mark-512.png` / `lamarin-mark-1024.png` | PNG transparan `512px` / `1024px` | Profil media sosial, avatar GitHub, Google OAuth app icon, flyer |
-| `lamarin-logo-light.svg` / `.png` | SVG & PNG `1200×310` | Lockup horizontal untuk background terang (web, deck, poster) |
-| `lamarin-logo-dark.svg` / `.png` | SVG & PNG `1200×310` | Lockup horizontal untuk background gelap / Midnight Petrol |
-| `lamarin-logo-stacked-light.svg` | SVG (`180×131`) | Lockup vertikal untuk poster, QR card, atau square badge |
-| `lamarin-logo-stacked-dark.svg` | SVG (`180×131`) | Lockup vertikal untuk slide gelap / video bumper |
-| `lamarin-email-light.png` | PNG `420×108` (`2.5×` retina) | Header email background putih (`width="168" height="43"`) |
-| `lamarin-email-dark.png` | PNG `420×108` (`2.5×` retina) | Header email Midnight Petrol (`width="168" height="43"`) |
-| `lamarin-og.png` | PNG `1200×630` | OpenGraph & Twitter Card preview (WhatsApp, LinkedIn, X) |
+| `brand/lk/lk-icon-primary.svg` | Vector SVG | Ikon utama Latih Karir (merah & putih) |
+| `brand/lk/lk-icon-borderless.svg` | Vector SVG | Monogram LK tanpa frame untuk badge putih navbar |
+| `brand/lk-png/lk-logo-navbar-dark-2000.png` | PNG transparan `2000×520` (`28KB`) | Header email Obsidian-Crimson (`width="160" height="42"`) |
+| `brand/lk-png/lk-logo-navbar-light-2000.png` | PNG transparan `2000×520` (`30KB`) | Header email / dokumen berlatar putih |
+| `brand/lk-png/lk-logo-horizontal-dark-2400.png` | PNG transparan `2400px` | Deck presentasi, banner gelap |
+| `brand/lk-png/lk-logo-horizontal-light-2400.png` | PNG transparan `2400px` | Deck presentasi, dokumen cetak terang |
+| `brand/lk-png/latihkarir-share-card-hd-1200.png` | PNG `1200px` | OpenGraph & preview tautan sosial |
 
 ---
 
 ## 2. Pemasangan Template Email di Supabase Auth
 
-Buka **Supabase Dashboard → Authentication → Emails** lalu tempel isi file berikut (pastikan `apps/web/public/brand/` sudah ter-deploy ke Vercel agar `{{ .SiteURL }}/brand/lamarin-email-dark.png` dapat dimuat oleh Gmail/Outlook/Apple Mail):
+Buka **Supabase Dashboard → Authentication → Emails** lalu tempel isi file berikut (pastikan `apps/web/public/brand/lk-png/` sudah ter-deploy agar `{{ .SiteURL }}/brand/lk-png/lk-logo-navbar-dark-2000.png` dapat dimuat oleh Gmail/Outlook/Apple Mail):
 
 | Template Supabase | Subject Disarankan | File HTML |
 |---|---|---|
-| **Confirm sign up** | `Konfirmasi Email Akun LamarIn Kamu` | [`confirm-signup.html`](./confirm-signup.html) |
-| **Reset password** | `Atur Ulang Kata Sandi Akun LamarIn` | [`reset-password.html`](./reset-password.html) |
-| **Change email address** | `Konfirmasi Perubahan Email Akun LamarIn` | [`change-email.html`](./change-email.html) |
+| **Confirm sign up** | `Konfirmasi Email Akun Latih Karir Kamu` | [`confirm-signup.html`](./confirm-signup.html) |
+| **Reset password** | `Atur Ulang Kata Sandi Akun Latih Karir` | [`reset-password.html`](./reset-password.html) |
+| **Change email address** | `Konfirmasi Perubahan Email Akun Latih Karir` | [`change-email.html`](./change-email.html) |
 
-> **Catatan kompatibilitas email client & tautan verifikasi:** Email client seperti Gmail & Outlook memblokir SVG inline maupun eksternal. Karena itu semua template di folder ini menggunakan raster PNG retina **`{{ .SiteURL }}/brand/lamarin-email-dark.png`** (`420×108px`, dirender `168×43px`) dengan atribut `alt="LamarIn"` bergaya kontras tinggi sebagai fallback bila gambar dimatikan. Template `confirm-signup.html` dan `reset-password.html` memakai `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}` agar tautan aman dibuka lintas perangkat, sedangkan `change-email.html` memakai `{{ .ConfirmationURL }}` bawaan Supabase Auth.
+> **Catatan kompatibilitas email client & tautan verifikasi:** Email client seperti Gmail & Outlook memblokir SVG inline maupun eksternal. Karena itu semua template di folder ini menggunakan raster PNG retina **`{{ .SiteURL }}/brand/lk-png/lk-logo-navbar-dark-2000.png`** (dirender `160×42px`, `28KB`) dengan atribut `alt="Latih Karir"` kontras tinggi sebagai fallback bila gambar dimatikan. Template `confirm-signup.html` dan `reset-password.html` memakai `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}` agar tautan aman dibuka lintas perangkat, sedangkan `change-email.html` memakai `{{ .ConfirmationURL }}` bawaan Supabase Auth.
 
 ---
 
 ## 3. Snippet Cepat untuk Email Lain / Signature
 
-**Pada header gelap (Midnight Petrol `#042F2E`):**
+**Pada header gelap Obsidian-Crimson (`#141414 → #6B0000`):**
 ```html
 <img
-  src="https://lamarin-drab.vercel.app/brand/lamarin-email-dark.png"
-  alt="LamarIn"
-  width="168"
-  height="43"
-  style="display:block;border:0;width:168px;height:43px;"
+  src="https://latihkarir.id/brand/lk-png/lk-logo-navbar-dark-2000.png"
+  alt="Latih Karir"
+  width="160"
+  height="42"
+  style="display:block;border:0;width:160px;height:42px;"
 />
 ```
 
 **Pada header putih / terang (`#FFFFFF`):**
 ```html
 <img
-  src="https://lamarin-drab.vercel.app/brand/lamarin-email-light.png"
-  alt="LamarIn"
-  width="168"
-  height="43"
-  style="display:block;border:0;width:168px;height:43px;"
+  src="https://latihkarir.id/brand/lk-png/lk-logo-navbar-light-2000.png"
+  alt="Latih Karir"
+  width="160"
+  height="42"
+  style="display:block;border:0;width:160px;height:42px;"
 />
 ```

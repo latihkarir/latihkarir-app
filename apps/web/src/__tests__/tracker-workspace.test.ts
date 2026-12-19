@@ -290,7 +290,7 @@ describe("Tracker utilities & workspace rendering", () => {
     expect(kanbanCardHtml).toContain("Hubungi Bu Rina HR minggu depan");
     expect(kanbanCardHtml).toContain("Detail &amp; Surat");
     expect(kanbanCardHtml).not.toContain(">Catatan<");
-    expect(kanbanCardHtml).toContain("bg-[#DCFCE7]");
+    expect(kanbanCardHtml).toContain("bg-match-soft");
 
     const lowMatchKanbanHtml = renderToStaticMarkup(
       createElement(TrackerCard, {
@@ -305,7 +305,7 @@ describe("Tracker utilities & workspace rendering", () => {
       }),
     );
     expect(lowMatchKanbanHtml).toContain("42%");
-    expect(lowMatchKanbanHtml).toContain("bg-[#F1F5F9]");
+    expect(lowMatchKanbanHtml).toContain("bg-canvas");
 
     const listCardHtml = renderToStaticMarkup(
       createElement(TrackerCard, {

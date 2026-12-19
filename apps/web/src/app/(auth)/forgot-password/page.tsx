@@ -7,8 +7,8 @@ import { getAuthSessionContext } from "@/lib/auth";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Lupa Kata Sandi | LamarIn",
-  description: "Kirim tautan aman untuk mengatur ulang kata sandi akun LamarIn kamu.",
+  title: "Lupa Kata Sandi — Latih Karir",
+  description: "Kirim tautan aman untuk mengatur ulang kata sandi akun Latih Karir kamu.",
   robots: { index: false, follow: false },
 };
 
@@ -22,9 +22,5 @@ export default async function ForgotPasswordPage() {
   const headerStore = await headers();
   const cspNonce = headerStore.get("x-nonce") ?? null;
 
-  return (
-    <section className="min-h-[calc(100vh-144px)] bg-[#F5F7FA] px-4 py-10 sm:px-5 lg:px-6">
-      <ForgotPasswordForm cspNonce={cspNonce} />
-    </section>
-  );
+  return <ForgotPasswordForm cspNonce={cspNonce} />;
 }

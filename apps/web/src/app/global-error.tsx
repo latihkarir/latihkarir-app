@@ -19,8 +19,8 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
       <body
         style={{
           margin: 0,
-          backgroundColor: "#F5F7FA",
-          color: "#111827",
+          backgroundColor: "#FFFDEF",
+          color: "#141414",
           fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
           minHeight: "100vh",
           display: "flex",
@@ -88,9 +88,9 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
               style={{
                 minHeight: "44px",
                 padding: "0 18px",
-                borderRadius: "10px",
+                borderRadius: "9999px",
                 border: "none",
-                backgroundColor: "#0F766E",
+                backgroundColor: "#C50000",
                 color: "#FFFFFF",
                 fontSize: "14px",
                 fontWeight: 600,

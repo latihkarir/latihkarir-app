@@ -8,8 +8,8 @@ import {
   Briefcase,
   Check,
   CheckCircle2,
-  Coins,
   Compass,
+  Copy,
   Download,
   Edit3,
   Eye,
@@ -44,6 +44,7 @@ import {
 import type { SavedBookmarkRef } from "@/components/catalog/JobBookmarkButton";
 import { MonogramJobCard } from "@/components/catalog/MonogramJobCard";
 import { CreditConfirmDialog } from "@/components/credits/CreditConfirmDialog";
+import { CvStudioHeroBar, type CvStudioStepItem } from "@/components/cv/CvStudioHeroBar";
 import {
   PdfDocumentPreview,
   type PdfPreviewSource,
@@ -53,6 +54,7 @@ import { Button, buttonVariants } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { cn } from "@/components/ui/cn";
 import { JobCardSkeleton, SkeletonBox } from "@/components/ui/Skeleton";
+import { SmartScrollRail } from "@/components/ui/SmartScrollRail";
 import {
   CREDITS_UPDATED_EVENT,
   computeFileSha256Hex,
@@ -147,22 +149,22 @@ function formatBytesParts(
 
 function getScoreBarFillClass(score: number): string {
   if (score >= 75) {
-    return "bg-[#22C55E]";
+    return "bg-match-bright";
   }
   if (score >= 55) {
-    return "bg-[#2DD4BF]";
+    return "bg-accent-gap-bar";
   }
-  return "bg-[#F59E0B]";
+  return "bg-crimson-bright";
 }
 
 function getReadinessChipVariant(
   label: CvProfileClientDto["readinessLabel"],
-): "match" | "teal" | "amber" {
+): "match" | "crimson" | "amber" {
   if (label === "Siap Melamar") {
     return "match";
   }
   if (label === "Perlu Poles") {
-    return "teal";
+    return "crimson";
   }
   return "amber";
 }
@@ -195,23 +197,23 @@ function SectionReviewCard({
   const roundedScore = Math.max(0, Math.min(100, Math.round(section.score)));
 
   return (
-    <article className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-card">
+    <article className="rounded-2xl border border-hairline bg-canvas/55 p-4 tablet:p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F0FDFA] text-[#0F766E]">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-crimson-soft text-crimson">
             {icon}
           </div>
-          <h3 className="text-sm font-bold text-[#111827] sm:text-base">{title}</h3>
+          <h3 className="text-sm font-extrabold text-ink tablet:text-[15px]">{title}</h3>
         </div>
 
         <span
           className={cn(
             "shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-bold",
             roundedScore >= 75
-              ? "border-[#86EFAC] bg-[#DCFCE7] text-[#15803D]"
+              ? "border-match-border bg-match-soft text-match"
               : roundedScore >= 55
-                ? "border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E]"
-                : "border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]",
+                ? "border-accent-gap-border bg-accent-gap-soft text-accent-gap"
+                : "border-crimson-border bg-crimson-soft text-crimson",
           )}
         >
           <span className="tnum-strict">{roundedScore}</span>
@@ -221,14 +223,14 @@ function SectionReviewCard({
 
       {positives.length > 0 ? (
         <div className="mt-4">
-          <p className="text-[11px] font-bold uppercase tracking-wide text-[#15803D]">
+          <p className="text-[11px] font-bold uppercase tracking-wide text-match">
             Kekuatan Utama
           </p>
-          <ul className="mt-1.5 space-y-1.5 text-xs leading-relaxed text-[#334155] sm:text-[13px]">
+          <ul className="mt-1.5 space-y-1.5 text-xs leading-relaxed text-ink-secondary sm:text-[13px]">
             {positives.map((item) => (
               <li key={item} className="flex items-start gap-2">
                 <CheckCircle2
-                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#15803D]"
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-match"
                   aria-hidden="true"
                 />
                 <span className="min-w-0 break-words">{item}</span>
@@ -239,16 +241,16 @@ function SectionReviewCard({
       ) : null}
 
       {section.improvements.length > 0 ? (
-        <div className="mt-4 border-t border-[#F1F5F9] pt-3.5">
-          <p className="text-[11px] font-bold uppercase tracking-wide text-[#B45309]">
+        <div className="mt-4 border-t border-hairline pt-3.5">
+          <p className="text-[11px] font-bold uppercase tracking-wide text-accent-gap">
             Saran Perbaikan
           </p>
-          <ul className="mt-1.5 space-y-1.5 text-xs leading-relaxed text-[#334155] sm:text-[13px]">
+          <ul className="mt-1.5 space-y-1.5 text-xs leading-relaxed text-ink-secondary sm:text-[13px]">
             {section.improvements.map((item) => (
               <li key={item} className="flex items-start gap-2">
                 <span
                   aria-hidden="true"
-                  className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#F59E0B]"
+                  className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent-gap-bar"
                 />
                 <span className="min-w-0 break-words">{item}</span>
               </li>
@@ -331,9 +333,10 @@ export function CvReviewStudio({
   const [insufficientCreditsError, setInsufficientCreditsError] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analyzeStep, setAnalyzeStep] = useState<1 | 2 | 3>(1);
+  const [resultTab, setResultTab] = useState<"pillars" | "rewrite" | "profile" | "jobs">("pillars");
+  const [copiedRewriteIdx, setCopiedRewriteIdx] = useState<number | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [uploadNotice, setUploadNotice] = useState<string | null>(null);
-
   useEffect(() => {
     setCreditBalance(initialCreditBalance);
   }, [initialCreditBalance]);
@@ -1082,26 +1085,20 @@ export function CvReviewStudio({
     [selectedFile?.size],
   );
 
-  const pipelineSteps = useMemo(
-    () => [
-      {
-        step: 1 as const,
-        label: "1. PDF → Teks Mentah",
-        hint: "Ekstrak isi PDF hingga 3 MB",
-      },
-      {
-        step: 2 as const,
-        label: "2. Profil Terstruktur",
-        hint: "Identitas, pengalaman, skill & YoE",
-      },
-      {
-        step: 3 as const,
-        label: "3. Review & 30 Loker",
-        hint: "Skor 4 bagian & kecocokan langsung terbuka",
-      },
-    ],
-    [],
-  );
+  const heroSteps: CvStudioStepItem[] = useMemo(() => {
+    const makeState = (step: 1 | 2 | 3): CvStudioStepItem["state"] => {
+      if (!isAnalyzing && cv) return "done";
+      if (isAnalyzing && analyzeStep > step) return "done";
+      if (isAnalyzing && analyzeStep === step) return "active";
+      if (!isAnalyzing && !cv && step === 1) return "active";
+      return "idle";
+    };
+    return [
+      { num: "01", label: "PDF → Teks Mentah", state: makeState(1) },
+      { num: "02", label: "Profil Terstruktur", state: makeState(2) },
+      { num: "03", label: "Skor & Loker Cocok", state: makeState(3) },
+    ];
+  }, [analyzeStep, cv, isAnalyzing]);
 
   const overallScoreRounded = cv ? Math.max(0, Math.min(100, Math.round(cv.overallScore))) : 0;
   const ringCircumference = 2 * Math.PI * 44;
@@ -1125,464 +1122,356 @@ export function CvReviewStudio({
       ]
     : [];
 
+  const handleCopyRewrite = async (text: string, idx: number) => {
+    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        setCopiedRewriteIdx(idx);
+        window.setTimeout(() => {
+          setCopiedRewriteIdx((curr) => (curr === idx ? null : curr));
+        }, 2000);
+      } catch {
+        // Ignore clipboard errors
+      }
+    }
+  };
+
   return (
-    <div className="mx-auto w-full max-w-[1640px] overflow-x-clip px-4 py-5 sm:px-5 lg:px-6 lg:py-6">
-      {/* Header Band */}
-      <section className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-card sm:p-6">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <Chip variant="teal">
-                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>
-                  Privasi Terjaga · <span className="tnum-strict">{liveCvReviewCost}</span> Kredit /
-                  Analisis Baru
-                </span>
-              </Chip>
-              <Link
-                href="/credits"
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#FDE68A] bg-[#FFFBEB] px-3.5 py-2 text-xs font-bold text-[#92400E] transition-colors hover:bg-[#FEF3C7] sm:min-h-0 sm:px-3 sm:py-1"
-              >
-                <Coins className="h-3.5 w-3.5 text-[#D97706]" aria-hidden="true" />
-                <span>
-                  Saldo:{" "}
-                  <span className="tnum-strict">
-                    {typeof creditBalance === "number" ? creditBalance : "..."}
-                  </span>{" "}
-                  Kredit
-                </span>
-              </Link>
-              <span className="truncate text-xs font-medium text-[#5B6779]">{userEmail}</span>
-            </div>
-            <h1 className="mt-2.5 text-2xl font-extrabold tracking-tight text-[#111827] sm:text-3xl">
-              AI CV Review
-            </h1>
-            <p className="mt-1.5 max-w-[680px] text-sm leading-relaxed text-[#5B6779]">
-              Unggah file CV berformat PDF (maks. 3 MB). Skor lengkap 4 bagian, saran perbaikan
-              kalimat, dan 30 lowongan paling cocok langsung terbuka.
-            </p>
-          </div>
-
-          <div className="flex shrink-0 flex-col items-stretch gap-2 md:items-end">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-              <Link
-                href={cv ? "/cv/builder?from=active-cv" : "/cv/builder"}
-                prefetch={false}
-                className={buttonVariants({
-                  variant: "secondary",
-                  size: "lg",
-                  className: "min-h-[44px] w-full sm:w-auto",
-                })}
-              >
-                <FilePenLine className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
-                <span>{cv ? "Rapikan di CV Builder" : "Buat CV ATS dengan AI"}</span>
-              </Link>
-
-              {cv ? (
-                <Link
-                  href="/cv/share"
-                  className={buttonVariants({
-                    variant: "soft",
-                    size: "lg",
-                    className: "min-h-[44px] w-full sm:w-auto",
-                  })}
-                >
-                  <Share2 className="h-4 w-4" aria-hidden="true" />
-                  <span>Kartu Skor Sosmed</span>
-                </Link>
-              ) : (
-                <Button
-                  variant="secondary"
-                  size="lg"
-                  disabled
-                  className="min-h-[44px] w-full sm:w-auto"
-                >
-                  <Share2 className="h-4 w-4" aria-hidden="true" />
-                  <span>Kartu Skor Sosmed</span>
-                </Button>
-              )}
-            </div>
-            {!cv ? (
-              <span className="text-[11px] text-[#5B6779]">
-                Siapkan CV dulu untuk mengunduh kartu skor
-              </span>
-            ) : null}
-          </div>
-        </div>
-      </section>
-
-      {/* 3-Step Pipeline Strip */}
-      <section
-        aria-label="Tahapan analisis CV"
-        className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3"
-      >
-        {pipelineSteps.map((item) => {
-          const isCompleted = !isAnalyzing && Boolean(cv);
-          const isRunningDone = isAnalyzing && analyzeStep > item.step;
-          const isRunningActive = isAnalyzing && analyzeStep === item.step;
-          const isIdleFirst = !isAnalyzing && !cv && item.step === 1;
-
-          return (
-            <div
-              key={item.step}
-              className={cn(
-                "flex items-center gap-3 rounded-xl border px-4 py-3 transition-colors shadow-card",
-                isCompleted || isRunningDone
-                  ? "border-[#86EFAC] bg-[#DCFCE7]/50"
-                  : isRunningActive || isIdleFirst
-                    ? "border-[#99F6E4] bg-[#F0FDFA]"
-                    : "border-[#E5E7EB] bg-white",
-              )}
-            >
-              <div
-                className={cn(
-                  "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-extrabold",
-                  isCompleted || isRunningDone
-                    ? "bg-[#15803D] text-white"
-                    : isRunningActive || isIdleFirst
-                      ? "bg-[#0F766E] text-white"
-                      : "bg-[#EEF2F6] text-[#5B6779]",
-                )}
-              >
-                {isCompleted || isRunningDone ? (
-                  <Check className="h-4 w-4" aria-hidden="true" />
-                ) : (
-                  <span className="tnum-strict">{item.step}</span>
-                )}
-              </div>
-              <div className="min-w-0 flex-1">
-                <p
-                  className={cn(
-                    "truncate text-xs font-bold sm:text-[13px]",
-                    isCompleted || isRunningDone
-                      ? "text-[#14532D]"
-                      : isRunningActive || isIdleFirst
-                        ? "text-[#0F766E]"
-                        : "text-[#334155]",
-                  )}
-                >
-                  {item.label}
-                </p>
-                <p className="truncate text-[11px] text-[#5B6779]">
-                  {isRunningActive ? "Sedang diproses..." : isCompleted ? "Selesai" : item.hint}
-                </p>
-              </div>
-            </div>
-          );
-        })}
-      </section>
+    <div className="mx-auto w-full max-w-[1640px] overflow-x-clip px-4 py-5 tablet:px-6 desktop:py-6">
+      {/* Shared Crimson/Obsidian Studio Hero Bar */}
+      <CvStudioHeroBar
+        mode="review"
+        title="AI CV Review"
+        description="Evaluasi kesiapan CV PDF dalam 4 pilar HRD, saran perbaikan kalimat nyata & 30 loker paling cocok."
+        creditCost={liveCvReviewCost}
+        creditCostLabel="ANALISIS"
+        creditBalance={creditBalance}
+        showShareButton={Boolean(cv)}
+        steps={heroSteps}
+      />
 
       {/* Main 2-Column Workspace */}
-      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Left Column: PDF File Intake + Active File + Privacy */}
-        <div className="min-w-0 space-y-4 lg:col-span-5">
-          <section className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-card sm:p-6">
-            <h2 className="text-base font-bold text-[#111827]">1. Unggah File CV (PDF)</h2>
-            <p className="mt-1 text-xs leading-relaxed text-[#5B6779]">
-              Unggah file CV PDF kamu (mendukung PDF teks maupun ekspor Canva/pindai) agar{" "}
-              <span className="font-semibold text-[#111827]">AI CV Review</span> dapat menilai
-              kelayakan dan kecocokan lowongan.
-            </p>
+      <div className="mt-6 grid grid-cols-1 gap-6 desktop:grid-cols-12">
+        {/* Left Column: Clean Studio Upload Dock + Builder Cross-Entry + Active File + Privacy */}
+        <div className="min-w-0 space-y-4 desktop:col-span-5">
+          <section className="overflow-hidden rounded-[22px] border border-border bg-surface shadow-card">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline bg-canvas/70 px-5 py-3.5">
+              <div className="flex items-center gap-2 text-[11px] font-extrabold tracking-[0.06em] text-ink uppercase">
+                <span className="h-2 w-2 rounded-full bg-crimson" aria-hidden="true" />
+                <span>UNGGAH CV PDF &middot; MAKS 3 MB</span>
+              </div>
+              <span className="rounded-full border border-crimson-border bg-crimson-soft px-2.5 py-0.5 text-[11px] font-bold text-crimson">
+                <span className="tnum-strict">{liveCvReviewCost}</span> Kredit / Analisis
+              </span>
+            </div>
 
-            <form onSubmit={handleAnalyzeSubmit} className="mt-4 space-y-4">
-              <section
-                aria-label="Area unggah file PDF CV"
-                onDragEnter={(e) => {
-                  e.preventDefault();
-                  setIsDragActive(true);
-                }}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setIsDragActive(true);
-                }}
-                onDragLeave={(e) => {
-                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-                    setIsDragActive(false);
-                  }
-                }}
-                onDrop={handleDrop}
-                className={cn(
-                  "rounded-xl border-2 border-dashed transition-colors",
-                  selectedFile ? "p-3.5 text-left sm:p-4" : "p-5 text-center",
-                  isDragActive
-                    ? "border-[#0F766E] bg-[#F0FDFA]"
-                    : selectedFile
-                      ? preFlightPdfError
-                        ? "border-[#FECDD3] bg-[#FFF1F2]/60"
-                        : "border-[#86EFAC] bg-[#DCFCE7]/25"
-                      : "border-[#CBD5E1] bg-[#F9FAFB] focus-within:border-[#0F766E] hover:border-[#0F766E]/60",
-                )}
-              >
-                <input
-                  ref={fileInputRef}
-                  id="cv-pdf-input"
-                  type="file"
-                  accept="application/pdf,.pdf"
-                  className="sr-only"
-                  onChange={(e) => {
-                    const picked = e.target.files?.[0] ?? null;
-                    e.currentTarget.value = "";
-                    void handleFilePicked(picked);
+            <div className="p-5 tablet:p-6">
+              <p className="text-xs leading-relaxed text-ink-secondary">
+                Unggah file CV PDF kamu (mendukung PDF teks maupun ekspor Canva/pindai) agar{" "}
+                <span className="font-bold text-ink">AI CV Review</span> dapat menilai kelayakan dan
+                kecocokan lowongan.
+              </p>
+
+              <form onSubmit={handleAnalyzeSubmit} className="mt-4 space-y-4">
+                <section
+                  aria-label="Area unggah file PDF CV"
+                  onDragEnter={(e) => {
+                    e.preventDefault();
+                    setIsDragActive(true);
                   }}
-                />
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setIsDragActive(true);
+                  }}
+                  onDragLeave={(e) => {
+                    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                      setIsDragActive(false);
+                    }
+                  }}
+                  onDrop={handleDrop}
+                  className={cn(
+                    "rounded-2xl border-2 border-dashed transition-colors",
+                    selectedFile ? "p-3.5 text-left tablet:p-4" : "p-5 text-center",
+                    isDragActive
+                      ? "border-crimson bg-crimson-soft"
+                      : selectedFile
+                        ? preFlightPdfError
+                          ? "border-danger-border bg-danger-soft/70"
+                          : "border-match-border bg-match-soft/35"
+                        : "border-input-border bg-canvas/70 focus-within:border-crimson hover:border-crimson/60",
+                  )}
+                >
+                  <input
+                    ref={fileInputRef}
+                    id="cv-pdf-input"
+                    type="file"
+                    accept="application/pdf,.pdf"
+                    className="sr-only"
+                    onChange={(e) => {
+                      const picked = e.target.files?.[0] ?? null;
+                      e.currentTarget.value = "";
+                      void handleFilePicked(picked);
+                    }}
+                  />
 
-                {selectedFile ? (
-                  <div className="space-y-3">
-                    <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-                      <div className="flex min-w-0 items-center gap-2.5">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F0FDFA] text-[#0F766E]">
-                          <FileText className="h-4 w-4" aria-hidden="true" />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-bold text-[#111827]">
-                            {selectedFile.name}
-                          </p>
-                          {selectedFileSize ? (
-                            <p
-                              className={cn(
-                                "text-xs font-medium",
-                                preFlightPdfError ? "text-[#BE123C]" : "text-[#15803D]",
-                              )}
-                            >
-                              {preFlightPdfError ? "Periksa dokumen PDF" : "Siap dianalisis"} ·{" "}
-                              <span className="tnum-strict">{selectedFileSize.value}</span>{" "}
-                              {selectedFileSize.unit}
+                  {selectedFile ? (
+                    <div className="space-y-3">
+                      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-crimson-soft text-crimson">
+                            <FileText className="h-4 w-4" aria-hidden="true" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-bold text-ink">
+                              {selectedFile.name}
                             </p>
-                          ) : null}
+                            {selectedFileSize ? (
+                              <p
+                                className={cn(
+                                  "text-xs font-medium",
+                                  preFlightPdfError ? "text-danger" : "text-match",
+                                )}
+                              >
+                                {preFlightPdfError ? "Periksa dokumen PDF" : "Siap dianalisis"} ·{" "}
+                                <span className="tnum-strict">{selectedFileSize.value}</span>{" "}
+                                {selectedFileSize.unit}
+                              </p>
+                            ) : null}
+                          </div>
+                        </div>
+
+                        <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                          <label
+                            htmlFor="cv-pdf-input"
+                            className={buttonVariants({
+                              variant: "secondary",
+                              size: "sm",
+                              className: "min-h-[44px] cursor-pointer sm:min-h-[36px]",
+                            })}
+                          >
+                            <span>Ganti PDF</span>
+                          </label>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="min-h-[44px] sm:min-h-[36px]"
+                            onClick={() => {
+                              fileSelectionSeqRef.current += 1;
+                              setSelectedFile(null);
+                              setPreFlightPdfError(null);
+                              setUploadError(null);
+                              setInsufficientCreditsError(false);
+                              setUploadNotice(null);
+                              if (fileInputRef.current) {
+                                fileInputRef.current.value = "";
+                              }
+                            }}
+                          >
+                            <X className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Batal</span>
+                          </Button>
                         </div>
                       </div>
 
-                      <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-                        <label
-                          htmlFor="cv-pdf-input"
+                      <PdfDocumentPreview
+                        source={{ kind: "file", file: selectedFile }}
+                        variant="compact"
+                        onInspectionResult={handlePdfInspectionResult}
+                        onExpand={() => setPdfModalMode("selected")}
+                      />
+                    </div>
+                  ) : (
+                    <label
+                      htmlFor="cv-pdf-input"
+                      className="flex cursor-pointer flex-col items-center justify-center py-2"
+                    >
+                      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-crimson-soft text-crimson">
+                        <FileUp className="h-5 w-5" aria-hidden="true" />
+                      </div>
+
+                      <div className="mt-3 space-y-1">
+                        <p className="text-sm font-bold text-ink">
+                          Tarik file PDF ke sini, tempel, atau klik untuk memilih
+                        </p>
+                        <p className="text-xs text-ink-muted">
+                          Format .pdf · Maks. 3 MB &amp; 15 halaman · Mendukung PDF Canva &amp;
+                          hasil pindai.
+                        </p>
+                      </div>
+
+                      <span
+                        className={buttonVariants({
+                          variant: "soft",
+                          size: "sm",
+                          className: "mt-4 min-h-[44px] sm:min-h-[38px]",
+                        })}
+                      >
+                        Pilih File PDF
+                      </span>
+                    </label>
+                  )}
+                </section>
+
+                {/* Optional Target Role + Quick Pills */}
+                <div>
+                  <label
+                    htmlFor="target-role-input"
+                    className="block text-xs font-bold text-ink"
+                  >
+                    Target Pekerjaan yang Dilamar{" "}
+                    <span className="font-normal text-ink-muted">(Opsional)</span>
+                  </label>
+                  <input
+                    id="target-role-input"
+                    type="text"
+                    maxLength={120}
+                    value={targetRoleInput}
+                    onChange={(e) => setTargetRoleInput(e.target.value)}
+                    placeholder="Contoh: Backend Engineer, Data Analyst, Product Manager..."
+                    className="mt-1.5 h-11 min-h-[44px] w-full rounded-xl border border-input-border bg-surface px-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-crimson focus:outline-none sm:h-10 sm:min-h-[40px]"
+                  />
+
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    {quickTargetRoles.map((role) => {
+                      const isAuto = role === "Otomatis";
+                      const isSelected = isAuto
+                        ? targetRoleInput.trim() === ""
+                        : targetRoleInput.trim().toLowerCase() === role.toLowerCase();
+
+                      return (
+                        <button
+                          key={role}
+                          type="button"
+                          onClick={() => setTargetRoleInput(isAuto ? "" : role)}
+                          className={cn(
+                            "inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-full border px-3 py-1 text-[11px] font-bold transition-colors sm:min-h-[32px] sm:min-w-0 sm:px-3",
+                            isSelected
+                              ? "border-obsidian bg-obsidian text-cream"
+                              : "border-border bg-canvas text-ink-secondary hover:border-ink-muted hover:text-ink",
+                          )}
+                        >
+                          {role}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {uploadError ? (
+                  <div
+                    role="alert"
+                    className="space-y-2.5 rounded-xl border border-danger-border bg-danger-soft p-3 text-xs font-medium text-danger"
+                  >
+                    <div className="flex items-start gap-2">
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span className="min-w-0 break-words">{uploadError}</span>
+                    </div>
+                    {insufficientCreditsError ? (
+                      <div className="flex flex-wrap gap-2 pt-0.5">
+                        <Link
+                          href="/credits#misi"
                           className={buttonVariants({
                             variant: "secondary",
                             size: "sm",
-                            className: "min-h-[44px] cursor-pointer sm:min-h-[36px]",
+                            className: "min-h-[44px] sm:min-h-[38px]",
                           })}
                         >
-                          <span>Ganti PDF</span>
-                        </label>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="min-h-[44px] sm:min-h-[36px]"
-                          onClick={() => {
-                            fileSelectionSeqRef.current += 1;
-                            setSelectedFile(null);
-                            setPreFlightPdfError(null);
-                            setUploadError(null);
-                            setInsufficientCreditsError(false);
-                            setUploadNotice(null);
-                            if (fileInputRef.current) {
-                              fileInputRef.current.value = "";
-                            }
-                          }}
+                          <Gift className="h-3.5 w-3.5 text-crimson" aria-hidden="true" />
+                          <span>Klaim Misi Gratis</span>
+                        </Link>
+                        <Link
+                          href="/credits#topup"
+                          className={buttonVariants({
+                            variant: "primary",
+                            size: "sm",
+                            className: "min-h-[44px] sm:min-h-[38px]",
+                          })}
                         >
-                          <X className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Batal</span>
-                        </Button>
+                          <span>Top Up Kredit</span>
+                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </Link>
                       </div>
-                    </div>
-
-                    <PdfDocumentPreview
-                      source={{ kind: "file", file: selectedFile }}
-                      variant="compact"
-                      onInspectionResult={handlePdfInspectionResult}
-                      onExpand={() => setPdfModalMode("selected")}
-                    />
+                    ) : null}
                   </div>
-                ) : (
-                  <label
-                    htmlFor="cv-pdf-input"
-                    className="flex cursor-pointer flex-col items-center justify-center py-1"
+                ) : null}
+
+                {uploadNotice ? (
+                  <div className="flex items-start gap-2 rounded-xl border border-match-border bg-match-soft p-3 text-xs font-medium text-match">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span className="min-w-0 break-words">{uploadNotice}</span>
+                  </div>
+                ) : null}
+
+                {preFlightPdfError && !uploadError ? (
+                  <div
+                    role="status"
+                    className="flex items-start gap-2 rounded-xl border border-danger-border bg-danger-soft p-3 text-xs font-medium text-danger"
                   >
-                    <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-[#F0FDFA] text-[#0F766E]">
-                      <FileUp className="h-5 w-5" aria-hidden="true" />
-                    </div>
-
-                    <div className="mt-3 space-y-1">
-                      <p className="text-sm font-semibold text-[#111827]">
-                        Tarik file PDF ke sini, tempel, atau klik untuk memilih
-                      </p>
-                      <p className="text-xs text-[#5B6779]">
-                        Format .pdf · Maks. 3 MB &amp; 15 halaman · Mendukung PDF Canva &amp; hasil
-                        pindai.
-                      </p>
-                    </div>
-
-                    <span
-                      className={buttonVariants({
-                        variant: "soft",
-                        size: "sm",
-                        className: "mt-4 min-h-[44px] sm:min-h-[38px]",
-                      })}
-                    >
-                      Pilih File PDF
-                    </span>
-                  </label>
-                )}
-              </section>
-
-              {/* Optional Target Role + Quick Pills */}
-              <div>
-                <label
-                  htmlFor="target-role-input"
-                  className="block text-xs font-semibold text-[#111827]"
-                >
-                  Target Pekerjaan yang Dilamar{" "}
-                  <span className="font-normal text-[#5B6779]">(Opsional)</span>
-                </label>
-                <input
-                  id="target-role-input"
-                  type="text"
-                  maxLength={120}
-                  value={targetRoleInput}
-                  onChange={(e) => setTargetRoleInput(e.target.value)}
-                  placeholder="Contoh: Backend Engineer, Data Analyst, Product Manager..."
-                  className="mt-1.5 h-11 min-h-[44px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-[#111827] placeholder:text-[#94A3B8] focus:border-[#0F766E] focus:outline-none sm:h-10 sm:min-h-[40px]"
-                />
-
-                <div className="mt-2.5 flex flex-wrap gap-1.5">
-                  {quickTargetRoles.map((role) => {
-                    const isAuto = role === "Otomatis";
-                    const isSelected = isAuto
-                      ? targetRoleInput.trim() === ""
-                      : targetRoleInput.trim().toLowerCase() === role.toLowerCase();
-
-                    return (
-                      <button
-                        key={role}
-                        type="button"
-                        onClick={() => setTargetRoleInput(isAuto ? "" : role)}
-                        className={cn(
-                          "inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors sm:min-h-[32px] sm:min-w-0 sm:px-2.5",
-                          isSelected
-                            ? "border-[#0F766E] bg-[#F0FDFA] text-[#0F766E]"
-                            : "border-[#E5E7EB] bg-[#F9FAFB] text-[#334155] hover:border-[#CBD5E1]",
-                        )}
-                      >
-                        {role}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {uploadError ? (
-                <div
-                  role="alert"
-                  className="space-y-2.5 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] p-3 text-xs font-medium text-[#BE123C]"
-                >
-                  <div className="flex items-start gap-2">
                     <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span className="min-w-0 break-words">{uploadError}</span>
+                    <span>
+                      File PDF belum dapat diproses AI. Perbaiki atau ganti file PDF di atas untuk
+                      melanjutkan.
+                    </span>
                   </div>
-                  {insufficientCreditsError ? (
-                    <div className="flex flex-wrap gap-2 pt-0.5">
-                      <Link
-                        href="/credits#misi"
-                        className={buttonVariants({
-                          variant: "secondary",
-                          size: "sm",
-                          className: "min-h-[44px] sm:min-h-[38px]",
-                        })}
-                      >
-                        <Gift className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
-                        <span>Klaim Misi Gratis</span>
-                      </Link>
-                      <Link
-                        href="/credits#topup"
-                        className={buttonVariants({
-                          variant: "primary",
-                          size: "sm",
-                          className: "min-h-[44px] sm:min-h-[38px]",
-                        })}
-                      >
-                        <span>Top Up Kredit</span>
-                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      </Link>
-                    </div>
-                  ) : null}
-                </div>
-              ) : null}
+                ) : null}
 
-              {uploadNotice ? (
-                <div className="flex items-start gap-2 rounded-xl border border-[#86EFAC] bg-[#DCFCE7] p-3 text-xs font-medium text-[#15803D]">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span className="min-w-0 break-words">{uploadNotice}</span>
-                </div>
-              ) : null}
+                {liveAiDisabledMessage ? (
+                  <div
+                    role="status"
+                    className="flex items-start gap-2 rounded-xl border border-accent-gap-border bg-accent-gap-soft p-3 text-xs font-medium text-accent-gap"
+                  >
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{liveAiDisabledMessage}</span>
+                  </div>
+                ) : null}
 
-              {preFlightPdfError && !uploadError ? (
-                <div
-                  role="status"
-                  className="flex items-start gap-2 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] p-3 text-xs font-medium text-[#BE123C]"
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="lg"
+                  disabled={
+                    isAnalyzing ||
+                    isCheckingDuplicate ||
+                    !selectedFile ||
+                    Boolean(preFlightPdfError) ||
+                    Boolean(liveAiDisabledMessage)
+                  }
+                  className="min-h-[46px] w-full"
                 >
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  <Sparkles className="h-4 w-4" aria-hidden="true" />
                   <span>
-                    File PDF belum dapat diproses AI. Perbaiki atau ganti file PDF di atas untuk
-                    melanjutkan.
+                    {isCheckingDuplicate
+                      ? "Memeriksa Riwayat PDF..."
+                      : isAnalyzing
+                        ? "Sedang Menganalisis CV..."
+                        : liveCvReviewCost > 0
+                          ? `Mulai AI CV Review (-${liveCvReviewCost} Kredit)`
+                          : "Mulai AI CV Review (Gratis)"}
                   </span>
-                </div>
-              ) : null}
-
-              {liveAiDisabledMessage ? (
-                <div
-                  role="status"
-                  className="flex items-start gap-2 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] p-3 text-xs font-medium text-[#B45309]"
-                >
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{liveAiDisabledMessage}</span>
-                </div>
-              ) : null}
-
-              <Button
-                type="submit"
-                variant="primary"
-                size="lg"
-                disabled={
-                  isAnalyzing ||
-                  isCheckingDuplicate ||
-                  !selectedFile ||
-                  Boolean(preFlightPdfError) ||
-                  Boolean(liveAiDisabledMessage)
-                }
-                className="min-h-[44px] w-full"
-              >
-                <Sparkles className="h-4 w-4" aria-hidden="true" />
-                <span>
-                  {isCheckingDuplicate
-                    ? "Memeriksa Riwayat PDF..."
-                    : isAnalyzing
-                      ? "Sedang Menganalisis CV..."
-                      : liveCvReviewCost > 0
-                        ? `Mulai AI CV Review (-${liveCvReviewCost} Kredit)`
-                        : "Mulai AI CV Review (Gratis)"}
-                </span>
-              </Button>
-            </form>
+                </Button>
+              </form>
+            </div>
           </section>
 
           {/* AI CV Builder Cross-Entry */}
-          <section className="rounded-2xl border border-[#CBD5E1] bg-white p-5 shadow-card">
+          <section className="rounded-[22px] border border-border bg-surface p-5 shadow-card">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-bold uppercase tracking-wide text-[#0F766E]">
+                <p className="text-[11px] font-extrabold uppercase tracking-wide text-crimson">
                   Belum Punya File PDF ATS?
                 </p>
-                <h2 className="mt-1 text-sm font-bold text-[#111827]">
+                <h2 className="mt-1 text-sm font-extrabold text-ink">
                   {cv
                     ? "Rapikan Profil ke Format CV ATS 1-Kolom"
                     : "Susun CV ATS Standar Rekruter dengan AI"}
                 </h2>
-                <p className="mt-1 text-xs leading-relaxed text-[#5B6779]">
+                <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
                   {cv
                     ? "Gunakan data CV aktifmu untuk langsung menghasilkan PDF ATS 1-kolom (3 pilihan template, dukung Bahasa Indonesia & Inggris). Edit manual & ganti template selalu gratis."
                     : "Isi poin ringkas dari pengalaman atau proyekmu—AI merapikannya tanpa mengarang fakta. Unduh PDF ATS instan & gratis untuk edit ulang."}
                 </p>
               </div>
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F0FDFA] text-[#0F766E]">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-crimson-soft text-crimson">
                 <FilePenLine className="h-4 w-4" aria-hidden="true" />
               </span>
             </div>
@@ -1609,7 +1498,7 @@ export function CvReviewStudio({
 
           {/* Active File Card */}
           {cv ? (
-            <section className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-card">
+            <section className="rounded-[22px] border border-border bg-surface p-5 shadow-card">
               <div className="flex items-start gap-3.5">
                 {activeRemotePdfSource ? (
                   <PdfDocumentPreview
@@ -1620,10 +1509,10 @@ export function CvReviewStudio({
                 ) : null}
 
                 <div className="min-w-0 flex-1">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-[#5B6779]">
+                  <p className="text-[11px] font-bold uppercase tracking-wide text-ink-muted">
                     CV Aktif Saat Ini
                   </p>
-                  <p className="mt-0.5 truncate text-sm font-bold text-[#111827]">
+                  <p className="mt-0.5 truncate text-sm font-extrabold text-ink">
                     {cv.sourceType === "builder" ? cv.label : (cv.fileName ?? "Profil_CV.pdf")}
                   </p>
                   <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
@@ -1633,7 +1522,7 @@ export function CvReviewStudio({
                         <span>{activeFileSize.unit}</span>
                       </Chip>
                     ) : null}
-                    <Chip variant="teal">
+                    <Chip variant="crimson">
                       <span>{cv.sourceType === "builder" ? "CV Builder ATS" : "PDF"}</span>
                     </Chip>
                     <Chip variant="match">
@@ -1673,6 +1562,7 @@ export function CvReviewStudio({
                     variant="secondary"
                     size="sm"
                     onClick={() => {
+                      setResultTab("profile");
                       setExtractTab("raw");
                       document
                         .getElementById("cv-extracted-profile")
@@ -1716,21 +1606,21 @@ export function CvReviewStudio({
               </div>
 
               {confirmDeleteOpen ? (
-                <div className="mt-3 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] p-3.5">
-                  <p className="text-xs font-semibold text-[#BE123C]">
+                <div className="mt-3 rounded-xl border border-danger-border bg-danger-soft p-3.5">
+                  <p className="text-xs font-semibold text-danger">
                     Hapus permanen file PDF, hasil review, dan semua riwayat kecocokan lowongan dari
                     akunmu?
                   </p>
                   {deleteError ? (
-                    <p className="mt-1.5 text-xs text-[#BE123C]">{deleteError}</p>
+                    <p className="mt-1.5 text-xs text-danger">{deleteError}</p>
                   ) : null}
                   <div className="mt-3 flex flex-wrap gap-2">
                     <Button
-                      variant="danger"
+                      variant="primary"
                       size="sm"
                       disabled={isDeleting}
                       onClick={handleDeleteAllCvData}
-                      className="min-h-[44px] bg-[#BE123C] text-white hover:bg-[#9F1239] sm:min-h-[36px]"
+                      className="min-h-[44px] sm:min-h-[36px]"
                     >
                       <span>{isDeleting ? "Menghapus..." : "Ya, Hapus Semua"}</span>
                     </Button>
@@ -1750,29 +1640,29 @@ export function CvReviewStudio({
           ) : null}
 
           {/* Privacy Note Card */}
-          <aside className="rounded-2xl border border-[#99F6E4] bg-[#F0FDFA] p-4">
+          <aside className="rounded-[22px] border border-crimson-border bg-crimson-soft p-4">
             <div className="flex items-start gap-3">
-              <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#0F766E] shadow-xs">
+              <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-surface text-crimson shadow-card">
                 <ShieldCheck className="h-4 w-4" aria-hidden="true" />
               </div>
-              <p className="text-xs leading-relaxed text-[#115E59]">
-                Semua data hasil ekstrak bersifat opsional dan dapat diedit. Hindari mencantumkan
-                NIK/KTP pada CV.
+              <p className="text-xs leading-relaxed text-ink-secondary">
+                Data CV bersifat privat untuk akun <strong className="text-ink">{userEmail}</strong>
+                , semua hasil ekstrak dapat diedit, dan dapat dihapus 1-klik kapan saja. Hindari
+                mencantumkan NIK/KTP pada CV.
               </p>
             </div>
           </aside>
         </div>
-
         {/* Right / Main Column */}
-        <div className="min-w-0 space-y-6 lg:col-span-7">
-          {/* Analyzing Live Skeleton */}
+        <div className="min-w-0 space-y-6 desktop:col-span-7">
+          {/* Analyzing Live Scanner Console */}
           {isAnalyzing ? (
             <section
               aria-live="polite"
-              className="space-y-4 rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-card sm:p-6"
+              className="space-y-4 rounded-[22px] border border-border bg-surface p-5 shadow-card tablet:p-6"
             >
-              <div className="bg-midnight-petrol rounded-2xl border border-[#134E4A] p-5 text-white">
-                <div className="flex items-center gap-2 text-xs font-semibold text-[#5EEAD4]">
+              <div className="bg-obsidian-surface rounded-2xl border border-obsidian-700 p-5 text-white">
+                <div className="flex items-center gap-2 text-xs font-bold text-crimson-border">
                   <Sparkles className="h-4 w-4 motion-safe:animate-pulse" aria-hidden="true" />
                   <span>
                     {analyzeStep === 1
@@ -1783,12 +1673,12 @@ export function CvReviewStudio({
                   </span>
                 </div>
                 <div className="mt-4 flex items-center gap-5">
-                  <div className="h-24 w-24 shrink-0 rounded-full bg-[#134E4A]/80 motion-safe:animate-pulse" />
+                  <div className="h-24 w-24 shrink-0 rounded-full bg-obsidian-800/90 motion-safe:animate-pulse" />
                   <div className="min-w-0 flex-1 space-y-2.5">
-                    <div className="h-4 w-44 rounded bg-[#134E4A]/80 motion-safe:animate-pulse" />
-                    <div className="h-2.5 w-full rounded-full bg-[#134E4A]/70 motion-safe:animate-pulse" />
-                    <div className="h-2.5 w-5/6 rounded-full bg-[#134E4A]/70 motion-safe:animate-pulse" />
-                    <div className="h-2.5 w-4/5 rounded-full bg-[#134E4A]/70 motion-safe:animate-pulse" />
+                    <div className="h-4 w-44 rounded bg-obsidian-800/90 motion-safe:animate-pulse" />
+                    <div className="h-2.5 w-full rounded-full bg-obsidian-800/75 motion-safe:animate-pulse" />
+                    <div className="h-2.5 w-5/6 rounded-full bg-obsidian-800/75 motion-safe:animate-pulse" />
+                    <div className="h-2.5 w-4/5 rounded-full bg-obsidian-800/75 motion-safe:animate-pulse" />
                   </div>
                 </div>
               </div>
@@ -1802,22 +1692,22 @@ export function CvReviewStudio({
 
           {/* Empty State When No CV Yet */}
           {!isAnalyzing && !cv ? (
-            <section className="rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-card sm:p-8">
-              <div className="bg-midnight-petrol rounded-2xl border border-[#134E4A] p-5 text-white sm:p-6">
-                <Chip variant="teal" className="border-[#2DD4BF]/40 bg-[#0F766E]/50 text-[#CCFBF1]">
+            <section className="rounded-[22px] border border-border bg-surface p-5 shadow-card tablet:p-7">
+              <div className="bg-obsidian-surface relative overflow-hidden rounded-2xl border border-obsidian-700 p-5 text-white tablet:p-6">
+                <Chip variant="glass">
                   <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Belum Ada CV yang Diulas</span>
                 </Chip>
-                <h2 className="mt-3 text-xl font-bold tracking-tight text-white sm:text-2xl">
+                <h2 className="mt-3 text-xl font-extrabold tracking-tight text-white tablet:text-2xl">
                   Cek Skor Kesiapan CV-mu dalam Hitungan Detik
                 </h2>
-                <p className="mt-1.5 text-sm leading-relaxed text-[#CCFBF1]">
+                <p className="mt-1.5 text-sm leading-relaxed text-cream/80">
                   AI akan mengekstrak profilmu dari file PDF CV, menilai 4 pilar utama di bawah ini,
                   lalu mencocokkannya dengan lowongan kerja aktif.
                 </p>
                 <div className="mt-5 flex flex-wrap gap-2.5">
                   <Button
-                    variant="soft"
+                    variant="primary"
                     size="lg"
                     onClick={() => fileInputRef.current?.click()}
                     className="min-h-[44px]"
@@ -1829,7 +1719,7 @@ export function CvReviewStudio({
               </div>
 
               <div className="mt-6">
-                <h3 className="text-sm font-bold text-[#111827]">4 Pilar Penilaian AI CV Review</h3>
+                <h3 className="text-sm font-extrabold text-ink">4 Pilar Penilaian AI CV Review</h3>
                 <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {[
                     {
@@ -1855,15 +1745,17 @@ export function CvReviewStudio({
                   ].map((pillar) => (
                     <div
                       key={pillar.title}
-                      className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4"
+                      className="rounded-xl border border-hairline bg-canvas/70 p-4"
                     >
                       <div className="flex items-center gap-2.5">
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F0FDFA] text-[#0F766E]">
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-crimson-soft text-crimson">
                           {pillar.icon}
                         </div>
-                        <p className="text-sm font-bold text-[#111827]">{pillar.title}</p>
+                        <p className="text-sm font-bold text-ink">{pillar.title}</p>
                       </div>
-                      <p className="mt-2 text-xs leading-relaxed text-[#5B6779]">{pillar.desc}</p>
+                      <p className="mt-2 text-xs leading-relaxed text-ink-secondary">
+                        {pillar.desc}
+                      </p>
                     </div>
                   ))}
                 </div>
@@ -1874,9 +1766,9 @@ export function CvReviewStudio({
           {/* Populated CV Results */}
           {!isAnalyzing && cv ? (
             <>
-              {/* Midnight Petrol Score Card */}
-              <section className="bg-midnight-petrol rounded-2xl border border-[#134E4A] p-5 text-white shadow-proof sm:p-6">
-                <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+              {/* Obsidian Score Card */}
+              <section className="bg-obsidian-surface relative overflow-hidden rounded-[22px] border border-obsidian-700 p-5 text-white shadow-proof tablet:p-6">
+                <div className="relative z-10 flex flex-col gap-5 sm:flex-row sm:items-center">
                   {/* Score Ring */}
                   <div className="flex items-center gap-4">
                     <div className="relative flex h-28 w-28 shrink-0 items-center justify-center">
@@ -1902,8 +1794,8 @@ export function CvReviewStudio({
                             overallScoreRounded >= 75
                               ? "#4ADE80"
                               : overallScoreRounded >= 55
-                                ? "#2DD4BF"
-                                : "#FBBF24"
+                                ? "#FBBF24"
+                                : "#E70000"
                           }
                           strokeWidth="8"
                           strokeLinecap="round"
@@ -1915,7 +1807,7 @@ export function CvReviewStudio({
                         <span className="tnum-strict text-3xl font-extrabold leading-none text-white">
                           {overallScoreRounded}
                         </span>
-                        <span className="mt-1 text-[11px] font-semibold text-[#99F6E4]">
+                        <span className="mt-1 text-[11px] font-semibold text-cream/75">
                           dari 100
                         </span>
                       </div>
@@ -1925,7 +1817,7 @@ export function CvReviewStudio({
                       <Chip variant={getReadinessChipVariant(cv.readinessLabel)}>
                         <span>{cv.readinessLabel}</span>
                       </Chip>
-                      <p className="mt-2 break-words text-xs font-medium text-[#CCFBF1]">
+                      <p className="mt-2 break-words text-xs font-medium text-cream/85">
                         Target: {cv.targetRole ?? "Otomatis"}
                       </p>
                     </div>
@@ -1937,7 +1829,7 @@ export function CvReviewStudio({
                       <Chip variant={getReadinessChipVariant(cv.readinessLabel)}>
                         <span>{cv.readinessLabel}</span>
                       </Chip>
-                      <span className="text-xs font-semibold text-[#99F6E4]">
+                      <span className="text-xs font-semibold text-cream/85">
                         Target: {cv.targetRole ?? "Otomatis"}
                       </span>
                     </div>
@@ -1948,15 +1840,13 @@ export function CvReviewStudio({
                         return (
                           <div key={bar.label}>
                             <div className="flex items-center justify-between gap-2 text-xs">
-                              <span className="truncate font-medium text-[#F8FAFC]">
-                                {bar.label}
-                              </span>
-                              <span className="shrink-0 font-bold text-[#99F6E4]">
+                              <span className="truncate font-medium text-cream">{bar.label}</span>
+                              <span className="shrink-0 font-bold text-cream/90">
                                 <span className="tnum-strict">{val}</span>
                                 <span>%</span>
                               </span>
                             </div>
-                            <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-white/15">
+                            <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-white/14">
                               <div
                                 className={cn("h-full rounded-full", getScoreBarFillClass(val))}
                                 style={{ width: `${val}%` }}
@@ -1970,18 +1860,18 @@ export function CvReviewStudio({
                 </div>
 
                 {/* General Review Bullets */}
-                <div className="mt-5 border-t border-[#134E4A] pt-4">
+                <div className="relative z-10 mt-5 border-t border-white/14 pt-4">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-bold uppercase tracking-wide text-[#5EEAD4]">
+                      <p className="text-xs font-extrabold uppercase tracking-wide text-crimson-border">
                         Review General AI
                       </p>
-                      <ul className="mt-2 space-y-1.5 text-sm leading-relaxed text-[#ECFEFF]">
+                      <ul className="mt-2 space-y-1.5 text-sm leading-relaxed text-cream/90">
                         {cv.generalReview.map((point) => (
                           <li key={point} className="flex items-start gap-2">
                             <span
                               aria-hidden="true"
-                              className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#2DD4BF]"
+                              className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-crimson-bright"
                             />
                             <span className="min-w-0 break-words">{point}</span>
                           </li>
@@ -1992,7 +1882,7 @@ export function CvReviewStudio({
                     <Link
                       href="/cv/share"
                       className={buttonVariants({
-                        variant: "soft",
+                        variant: "glass",
                         size: "md",
                         className: "min-h-[44px] shrink-0 sm:min-h-[42px]",
                       })}
@@ -2004,695 +1894,821 @@ export function CvReviewStudio({
                 </div>
               </section>
 
-              {/* 2. Informasi Terekstrak dari CV */}
+              {/* Unified Result Sheet: 4 Tabs via SmartScrollRail + Seamless Body */}
               <section
                 id="cv-extracted-profile"
-                className="scroll-mt-20 rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-card sm:p-6"
+                className="scroll-mt-20 overflow-hidden rounded-[22px] border border-border bg-surface shadow-card"
               >
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <h2 className="text-base font-bold text-[#111827]">
-                    2. Informasi Terekstrak dari CV
-                  </h2>
-
-                  <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+                <div className="border-b border-hairline bg-canvas/55 px-3 py-2.5 tablet:px-5">
+                  <SmartScrollRail
+                    surface="surface"
+                    ariaLabel="Kategori hasil analisis CV"
+                    trackClassName="gap-1.5"
+                  >
                     <div
                       role="tablist"
-                      aria-label="Mode tampilan data CV"
-                      className="grid w-full grid-cols-3 rounded-lg border border-[#E5E7EB] bg-[#F1F5F9] p-1 sm:inline-flex sm:w-auto"
+                      aria-label="Kategori hasil analisis CV"
+                      className="inline-flex items-center gap-1.5"
                     >
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={extractTab === "structured"}
-                        onClick={() => setExtractTab("structured")}
-                        className={cn(
-                          "inline-flex min-h-[44px] min-w-0 cursor-pointer items-center justify-center rounded-md px-1.5 py-1.5 text-center text-[11px] font-semibold leading-tight transition-colors sm:min-h-[36px] sm:whitespace-nowrap sm:px-3 sm:text-xs",
-                          extractTab === "structured"
-                            ? "bg-white text-[#0F766E] shadow-xs"
-                            : "text-[#5B6779] hover:text-[#111827]",
-                        )}
-                      >
-                        Profil Terstruktur
-                      </button>
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={extractTab === "pdf"}
-                        onClick={() => setExtractTab("pdf")}
-                        className={cn(
-                          "inline-flex min-h-[44px] min-w-0 cursor-pointer items-center justify-center rounded-md px-1.5 py-1.5 text-center text-[11px] font-semibold leading-tight transition-colors sm:min-h-[36px] sm:whitespace-nowrap sm:px-3 sm:text-xs",
-                          extractTab === "pdf"
-                            ? "bg-white text-[#0F766E] shadow-xs"
-                            : "text-[#5B6779] hover:text-[#111827]",
-                        )}
-                      >
-                        Dokumen PDF
-                      </button>
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={extractTab === "raw"}
-                        onClick={() => setExtractTab("raw")}
-                        className={cn(
-                          "inline-flex min-h-[44px] min-w-0 cursor-pointer items-center justify-center rounded-md px-1.5 py-1.5 text-center text-[11px] font-semibold leading-tight transition-colors sm:min-h-[36px] sm:whitespace-nowrap sm:px-3 sm:text-xs",
-                          extractTab === "raw"
-                            ? "bg-white text-[#0F766E] shadow-xs"
-                            : "text-[#5B6779] hover:text-[#111827]",
-                        )}
-                      >
-                        Teks Mentah
-                      </button>
+                      {(
+                        [
+                          { id: "pillars", label: "Ringkasan Skor", badge: "4 Pilar" },
+                          {
+                            id: "rewrite",
+                            label: "Saran Kalimat AI",
+                            badge: cv.rewrites.length > 0 ? String(cv.rewrites.length) : null,
+                          },
+                          { id: "profile", label: "Profil Terekstrak", badge: null },
+                          {
+                            id: "jobs",
+                            label: "Loker Cocok",
+                            badge: matches.length > 0 ? String(matches.length) : "30",
+                          },
+                        ] as const
+                      ).map((tab) => {
+                        const active = resultTab === tab.id;
+                        return (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={active}
+                            onClick={() => setResultTab(tab.id)}
+                            className={cn(
+                              "inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold whitespace-nowrap transition-all",
+                              active
+                                ? "border-obsidian bg-obsidian text-cream shadow-card"
+                                : "border-transparent bg-surface text-ink-secondary hover:border-border hover:text-ink",
+                            )}
+                          >
+                            <span>{tab.label}</span>
+                            {tab.badge ? (
+                              <span
+                                className={cn(
+                                  "rounded-full px-1.5 py-0.5 text-[10px] font-extrabold",
+                                  active
+                                    ? "bg-white/15 text-cream"
+                                    : "bg-canvas text-ink-muted",
+                                )}
+                              >
+                                {tab.badge}
+                              </span>
+                            ) : null}
+                          </button>
+                        );
+                      })}
                     </div>
-
-                    {extractTab === "structured" ? (
-                      <Button
-                        variant={isEditingProfile ? "secondary" : "soft"}
-                        size="sm"
-                        onClick={() => {
-                          setIsEditingProfile((prev) => !prev);
-                          setProfileSaveError(null);
-                          setProfileSaveSuccess(null);
-                          setProfileSaveWarning(null);
-                        }}
-                        className="min-h-[44px] w-full sm:min-h-[36px] sm:w-auto"
-                      >
-                        <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>{isEditingProfile ? "Tutup Editor" : "Edit Profil"}</span>
-                      </Button>
-                    ) : null}
-                  </div>
+                  </SmartScrollRail>
                 </div>
 
-                {profileSaveSuccess ? (
-                  <div className="mt-4 flex items-start gap-2 rounded-xl border border-[#86EFAC] bg-[#DCFCE7] p-3 text-xs font-medium text-[#15803D]">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>{profileSaveSuccess}</span>
-                  </div>
-                ) : null}
+                <div className="p-5 tablet:p-6">
+                  {/* TAB 1: Ringkasan Skor (4 Pillars) */}
+                  {resultTab === "pillars" ? (
+                    <div role="tabpanel" aria-label="Ringkasan Skor 4 Pilar" className="space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <h2 className="text-base font-extrabold text-ink">
+                            Evaluasi 4 Pilar HRD
+                          </h2>
+                          <p className="mt-0.5 text-xs text-ink-secondary">
+                            Rincian kekuatan utama dan saran perbaikan untuk setiap bagian CV.
+                          </p>
+                        </div>
+                        <Chip variant="match">
+                          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Semua Terbuka</span>
+                        </Chip>
+                      </div>
 
-                {profileSaveWarning ? (
-                  <div
-                    role="status"
-                    className="mt-4 flex items-start gap-2 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] p-3 text-xs font-medium text-[#B45309]"
-                  >
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>{profileSaveWarning}</span>
-                  </div>
-                ) : null}
-
-                {extractTab === "pdf" && activeRemotePdfSource ? (
-                  <PdfDocumentPreview
-                    source={activeRemotePdfSource}
-                    variant="panel"
-                    openTabUrl={
-                      cv.hasStoredFile !== false
-                        ? `/api/cv/${encodeURIComponent(cv.id)}/file`
-                        : null
-                    }
-                    downloadUrl={
-                      cv.hasStoredFile !== false
-                        ? `/api/cv/${encodeURIComponent(cv.id)}/file?download=1`
-                        : null
-                    }
-                    onExpand={() => setPdfModalMode("active")}
-                    onSwitchToRawText={() => setExtractTab("raw")}
-                    className="mt-4"
-                  />
-                ) : extractTab === "raw" ? (
-                  <div className="mt-4">
-                    <div className="mb-2 flex items-center justify-between text-xs text-[#5B6779]">
-                      <span>Hasil konversi teks PDF</span>
-                      <span>
-                        <span className="tnum-strict font-semibold text-[#111827]">
-                          {cv.rawText.length}
-                        </span>{" "}
-                        karakter
-                      </span>
-                    </div>
-                    <div className="max-h-[380px] overflow-y-auto rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4">
-                      <pre className="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-[#334155]">
-                        {cv.rawText || "Teks mentah tidak tersedia."}
-                      </pre>
-                    </div>
-                  </div>
-                ) : isEditingProfile ? (
-                  <form onSubmit={handleSaveProfileEdit} className="mt-4 space-y-4">
-                    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                      <div>
-                        <label
-                          htmlFor="edit-full-name"
-                          className="block text-xs font-semibold text-[#111827]"
-                        >
-                          Nama Lengkap (Opsional)
-                        </label>
-                        <input
-                          id="edit-full-name"
-                          type="text"
-                          maxLength={160}
-                          value={editFullName}
-                          onChange={(e) => setEditFullName(e.target.value)}
-                          placeholder="Contoh: Nadia Larasati"
-                          className="mt-1 h-11 min-h-[44px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-[#111827] focus:border-[#0F766E] focus:outline-none sm:h-10 sm:min-h-[40px]"
+                      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                        <SectionReviewCard
+                          title="Profil & Kontak"
+                          icon={<User className="h-4 w-4" aria-hidden="true" />}
+                          section={cv.sections?.profile_contact ?? cv.profileContactSection}
                         />
-                      </div>
-
-                      <div>
-                        <label
-                          htmlFor="edit-location"
-                          className="block text-xs font-semibold text-[#111827]"
-                        >
-                          Lokasi / Kota (Opsional)
-                        </label>
-                        <input
-                          id="edit-location"
-                          type="text"
-                          maxLength={160}
-                          value={editLocation}
-                          onChange={(e) => setEditLocation(e.target.value)}
-                          placeholder="Contoh: Jakarta Selatan"
-                          className="mt-1 h-11 min-h-[44px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-[#111827] focus:border-[#0F766E] focus:outline-none sm:h-10 sm:min-h-[40px]"
-                        />
-                      </div>
-
-                      <div>
-                        <label
-                          htmlFor="edit-yoe"
-                          className="block text-xs font-semibold text-[#111827]"
-                        >
-                          Pengalaman Kerja (Tahun)
-                        </label>
-                        <input
-                          id="edit-yoe"
-                          type="text"
-                          inputMode="decimal"
-                          value={editYearsExp}
-                          onChange={(e) => setEditYearsExp(e.target.value)}
-                          placeholder="Contoh: 1.5"
-                          className="mt-1 h-11 min-h-[44px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-[#111827] focus:border-[#0F766E] focus:outline-none sm:h-10 sm:min-h-[40px]"
-                        />
-                      </div>
-
-                      <div>
-                        <label
-                          htmlFor="edit-target-role"
-                          className="block text-xs font-semibold text-[#111827]"
-                        >
-                          Target Pekerjaan
-                        </label>
-                        <input
-                          id="edit-target-role"
-                          type="text"
-                          maxLength={120}
-                          value={editTargetRole}
-                          onChange={(e) => setEditTargetRole(e.target.value)}
-                          placeholder="Kosongkan untuk deteksi otomatis"
-                          className="mt-1 h-11 min-h-[44px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-[#111827] focus:border-[#0F766E] focus:outline-none sm:h-10 sm:min-h-[40px]"
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="edit-skills"
-                        className="block text-xs font-semibold text-[#111827]"
-                      >
-                        Daftar Skill (pisahkan dengan koma)
-                      </label>
-                      <textarea
-                        id="edit-skills"
-                        rows={3}
-                        value={editSkillsText}
-                        onChange={(e) => setEditSkillsText(e.target.value)}
-                        placeholder="Contoh: TypeScript, React, PostgreSQL, Figma"
-                        className="mt-1 w-full rounded-lg border border-[#CBD5E1] bg-white p-3 text-sm text-[#111827] focus:border-[#0F766E] focus:outline-none"
-                      />
-                    </div>
-
-                    {profileSaveError ? (
-                      <div
-                        role="alert"
-                        className="rounded-xl border border-[#FECDD3] bg-[#FFF1F2] p-3 text-xs font-medium text-[#BE123C]"
-                      >
-                        {profileSaveError}
-                      </div>
-                    ) : null}
-
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <Button
-                        type="submit"
-                        variant="primary"
-                        size="md"
-                        disabled={isSavingProfile}
-                        className="min-h-[44px] sm:min-h-[40px]"
-                      >
-                        <span>{isSavingProfile ? "Menyimpan..." : "Simpan Perubahan"}</span>
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        size="md"
-                        disabled={isSavingProfile}
-                        onClick={() => setIsEditingProfile(false)}
-                        className="min-h-[44px] sm:min-h-[40px]"
-                      >
-                        <span>Batal</span>
-                      </Button>
-                    </div>
-                  </form>
-                ) : (
-                  <div className="mt-4 space-y-5">
-                    {/* Optional Identity + YoE + Industry */}
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3.5">
-                        <p className="text-[11px] font-semibold uppercase tracking-wide text-[#5B6779]">
-                          Identitas Opsional
-                        </p>
-                        <p className="mt-1 text-sm font-bold text-[#111827]">
-                          {cv.parsedProfile.identity?.full_name?.trim() || "Tidak dicantumkan"}
-                        </p>
-                        <div className="mt-1.5 space-y-1 text-xs text-[#334155]">
-                          {cv.parsedProfile.identity?.email ? (
-                            <p className="flex items-center gap-1.5 truncate">
-                              <Mail
-                                className="h-3.5 w-3.5 shrink-0 text-[#5B6779]"
-                                aria-hidden="true"
-                              />
-                              <span className="truncate">{cv.parsedProfile.identity.email}</span>
-                            </p>
-                          ) : null}
-                          {cv.parsedProfile.identity?.phone ? (
-                            <p className="flex items-center gap-1.5">
-                              <Phone
-                                className="h-3.5 w-3.5 shrink-0 text-[#5B6779]"
-                                aria-hidden="true"
-                              />
-                              <span>{cv.parsedProfile.identity.phone}</span>
-                            </p>
-                          ) : null}
-                          <p className="flex items-center gap-1.5">
-                            <MapPin
-                              className="h-3.5 w-3.5 shrink-0 text-[#5B6779]"
-                              aria-hidden="true"
-                            />
-                            <span>
-                              {cv.parsedProfile.identity?.location?.trim() || "Lokasi belum diisi"}
-                            </span>
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3.5">
-                        <p className="text-[11px] font-semibold uppercase tracking-wide text-[#5B6779]">
-                          Ringkasan Karier
-                        </p>
-                        <div className="mt-1.5 space-y-1.5 text-xs text-[#334155]">
-                          <p className="flex items-center gap-2">
-                            <Briefcase
-                              className="h-3.5 w-3.5 shrink-0 text-[#0F766E]"
-                              aria-hidden="true"
-                            />
-                            <span>
-                              Pengalaman:{" "}
-                              {typeof cv.parsedProfile.years_of_experience === "number" ? (
-                                <strong className="text-[#111827]">
-                                  <span className="tnum-strict">
-                                    {cv.parsedProfile.years_of_experience}
-                                  </span>{" "}
-                                  tahun
-                                </strong>
-                              ) : (
-                                <span className="text-[#5B6779]">Belum terdeteksi</span>
-                              )}
-                            </span>
-                          </p>
-                          <p className="flex items-center gap-2">
-                            <Compass
-                              className="h-3.5 w-3.5 shrink-0 text-[#0F766E]"
-                              aria-hidden="true"
-                            />
-                            <span>
-                              Industri:{" "}
-                              <strong className="text-[#111827]">
-                                {cv.parsedProfile.primary_industry?.trim() ||
-                                  "Umum / Lintas Bidang"}
-                              </strong>
-                            </span>
-                          </p>
-                          <p className="flex items-center gap-2">
-                            <Layers
-                              className="h-3.5 w-3.5 shrink-0 text-[#0F766E]"
-                              aria-hidden="true"
-                            />
-                            <span>
-                              Target:{" "}
-                              <strong className="text-[#111827]">
-                                {cv.targetRole ?? "Otomatis"}
-                              </strong>
-                            </span>
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Skills */}
-                    <div>
-                      <p className="text-xs font-bold uppercase tracking-wide text-[#5B6779]">
-                        Skill Terekstrak (
-                        <span className="tnum-strict">{cv.parsedProfile.skills.length}</span>)
-                      </p>
-                      {cv.parsedProfile.skills.length > 0 ? (
-                        <div className="mt-2 flex flex-wrap gap-1.5">
-                          {cv.parsedProfile.skills.map((skill) => (
-                            <Chip key={skill} variant="teal">
-                              {skill}
-                            </Chip>
-                          ))}
-                        </div>
-                      ) : (
-                        <p className="mt-1.5 text-xs text-[#5B6779]">
-                          Belum ada skill spesifik terdeteksi. Klik Edit Profil untuk menambahkan.
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Work Experiences */}
-                    <div>
-                      <p className="text-xs font-bold uppercase tracking-wide text-[#5B6779]">
-                        Pengalaman Kerja &amp; Proyek
-                      </p>
-                      {(cv.parsedProfile.work_experiences?.length ?? 0) > 0 ? (
-                        <div className="mt-2 space-y-2.5">
-                          {cv.parsedProfile.work_experiences?.map((exp) => (
-                            <div
-                              key={`${exp.company ?? "exp"}-${exp.role ?? "role"}-${exp.start_date ?? "start"}-${exp.end_date ?? "end"}`}
-                              className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3.5"
-                            >
-                              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                                <p className="text-sm font-bold text-[#111827]">
-                                  {exp.role || "Peran / Proyek"}
-                                  {exp.company ? ` · ${exp.company}` : ""}
-                                </p>
-                                {exp.start_date || exp.end_date ? (
-                                  <span className="text-xs font-medium text-[#5B6779]">
-                                    {[exp.start_date, exp.end_date].filter(Boolean).join(" – ")}
-                                  </span>
-                                ) : null}
-                              </div>
-                              {exp.description ? (
-                                <p className="mt-1.5 text-xs leading-relaxed text-[#334155]">
-                                  {exp.description}
-                                </p>
-                              ) : null}
-                            </div>
-                          ))}
-                        </div>
-                      ) : (
-                        <p className="mt-1.5 text-xs text-[#5B6779]">
-                          Belum ada pengalaman kerja terstruktur yang terdeteksi dari PDF.
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Educations */}
-                    <div>
-                      <p className="text-xs font-bold uppercase tracking-wide text-[#5B6779]">
-                        Pendidikan
-                      </p>
-                      {(cv.parsedProfile.educations?.length ?? 0) > 0 ? (
-                        <div className="mt-2 space-y-2">
-                          {cv.parsedProfile.educations?.map((edu) => (
-                            <div
-                              key={`${edu.institution ?? "edu"}-${edu.degree_major ?? "deg"}-${edu.start_year ?? "start"}-${edu.end_year ?? "end"}`}
-                              className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3.5"
-                            >
-                              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                                <p className="text-sm font-bold text-[#111827]">
-                                  {edu.institution || "Institusi Pendidikan"}
-                                </p>
-                                {edu.start_year || edu.end_year ? (
-                                  <span className="text-xs font-medium text-[#5B6779]">
-                                    {[edu.start_year, edu.end_year].filter(Boolean).join(" – ")}
-                                  </span>
-                                ) : null}
-                              </div>
-                              {edu.degree_major ? (
-                                <p className="mt-0.5 text-xs font-medium text-[#334155]">
-                                  {edu.degree_major}
-                                </p>
-                              ) : null}
-                              {edu.achievements ? (
-                                <p className="mt-1 text-xs text-[#5B6779]">{edu.achievements}</p>
-                              ) : null}
-                            </div>
-                          ))}
-                        </div>
-                      ) : (
-                        <p className="mt-1.5 text-xs text-[#5B6779]">
-                          Belum ada riwayat pendidikan terstruktur yang terdeteksi.
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </section>
-
-              {/* 3. Review per Bagian & Loker Cocok */}
-              <section className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-base font-bold text-[#111827]">
-                    3. Review per Bagian &amp; Loker Cocok
-                  </h2>
-                  <Chip variant="match">
-                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Semua Terbuka</span>
-                  </Chip>
-                </div>
-
-                {/* All 4 Detailed Section Reviews */}
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <SectionReviewCard
-                    title="Profil & Kontak"
-                    icon={<User className="h-4 w-4" aria-hidden="true" />}
-                    section={cv.sections?.profile_contact ?? cv.profileContactSection}
-                  />
-                  {cv.sections?.work_experience ? (
-                    <SectionReviewCard
-                      title="Pengalaman Kerja & Proyek"
-                      icon={<Briefcase className="h-4 w-4" aria-hidden="true" />}
-                      section={cv.sections.work_experience}
-                    />
-                  ) : null}
-                  {cv.sections?.education_achievements ? (
-                    <SectionReviewCard
-                      title="Pendidikan & Prestasi"
-                      icon={<GraduationCap className="h-4 w-4" aria-hidden="true" />}
-                      section={cv.sections.education_achievements}
-                    />
-                  ) : null}
-                  {cv.sections?.skills_target_fit ? (
-                    <SectionReviewCard
-                      title="Skill & Kesesuaian Target"
-                      icon={<Wrench className="h-4 w-4" aria-hidden="true" />}
-                      section={cv.sections.skills_target_fit}
-                    />
-                  ) : null}
-                </div>
-
-                {/* Unlocked: Saran Ubah Kalimat CV (Rewrites) */}
-                {cv.rewrites.length > 0 ? (
-                  <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-card sm:p-6">
-                    <h3 className="text-base font-bold text-[#111827]">Saran Ubah Kalimat CV</h3>
-                    <p className="mt-1 text-xs text-[#5B6779]">
-                      Perbandingan kalimat awal dan usulan revisi agar pencapaian lebih terbaca
-                      rekruter.
-                    </p>
-
-                    <div className="mt-4 space-y-4">
-                      {cv.rewrites.map((rw) => (
-                        <div
-                          key={`${rw.section}-${rw.before}-${rw.after}`}
-                          className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4"
-                        >
-                          <p className="text-[11px] font-bold uppercase tracking-wide text-[#0F766E]">
-                            {rw.section}
-                          </p>
-
-                          <div className="mt-2.5 grid grid-cols-1 gap-3 md:grid-cols-2">
-                            <div className="rounded-lg border border-[#FECDD3] bg-[#FFF1F2] p-3">
-                              <p className="text-[11px] font-bold uppercase tracking-wide text-[#BE123C]">
-                                Sebelum
-                              </p>
-                              <p className="mt-1 text-xs leading-relaxed text-[#881337]">
-                                {rw.before}
-                              </p>
-                            </div>
-
-                            <div className="rounded-lg border border-[#86EFAC] bg-[#DCFCE7] p-3">
-                              <p className="text-[11px] font-bold uppercase tracking-wide text-[#15803D]">
-                                Sesudah
-                              </p>
-                              <p className="mt-1 text-xs leading-relaxed text-[#14532D]">
-                                {rw.after}
-                              </p>
-                            </div>
-                          </div>
-
-                          {rw.rationale ? (
-                            <p className="mt-2.5 text-xs leading-relaxed text-[#5B6779]">
-                              <strong className="text-[#334155]">Alasan:</strong> {rw.rationale}
-                            </p>
-                          ) : null}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ) : null}
-
-                {/* Unlocked: Rekomendasi Loker Cocok */}
-                <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-card sm:p-6">
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                      <h3 className="text-base font-bold text-[#111827]">
-                        Rekomendasi Loker Cocok
-                      </h3>
-                      <p className="mt-0.5 text-xs text-[#5B6779]">
-                        Pembobotan skor: <span className="tnum-strict font-semibold">45</span>%
-                        Semantik · <span className="tnum-strict font-semibold">35</span>% Skill ·{" "}
-                        <span className="tnum-strict font-semibold">20</span>% Profil &amp; Level.
-                      </p>
-                    </div>
-
-                    <Button
-                      variant="soft"
-                      size="sm"
-                      disabled={isLoadingMatches || isRefreshingMatches}
-                      onClick={() => void fetchMatches(true)}
-                      className="min-h-[44px] shrink-0 sm:min-h-[38px]"
-                    >
-                      <RefreshCw
-                        className={cn(
-                          "h-3.5 w-3.5",
-                          isRefreshingMatches ? "motion-safe:animate-spin" : "",
-                        )}
-                        aria-hidden="true"
-                      />
-                      <span>{isRefreshingMatches ? "Menyegarkan..." : "Segarkan Skor"}</span>
-                    </Button>
-                  </div>
-
-                  {isLoadingMatches ? (
-                    <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-                      <JobCardSkeleton />
-                      <JobCardSkeleton />
-                      <JobCardSkeleton />
-                      <JobCardSkeleton />
-                    </div>
-                  ) : matchesError ? (
-                    <div
-                      role="alert"
-                      className="mt-4 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] p-4"
-                    >
-                      <p className="text-sm font-semibold text-[#BE123C]">{matchesError}</p>
-                      <div className="mt-3">
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          onClick={() => void fetchMatches(true)}
-                          className="min-h-[44px] sm:min-h-[36px]"
-                        >
-                          <span>Coba Lagi</span>
-                        </Button>
-                      </div>
-                    </div>
-                  ) : matches.length === 0 ? (
-                    <div className="mt-4 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-6 text-center">
-                      <p className="text-sm font-bold text-[#111827]">
-                        Belum ada rekomendasi loker yang tersimpan
-                      </p>
-                      <p className="mt-1 text-xs text-[#5B6779]">
-                        Tekan tombol Segarkan Skor untuk mencocokkan CV aktif dengan lowongan
-                        terbaru di katalog.
-                      </p>
-                      <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-                        <Button
-                          variant="primary"
-                          size="sm"
-                          onClick={() => void fetchMatches(true)}
-                          className="min-h-[44px] sm:min-h-[36px]"
-                        >
-                          <span>Hitung Kecocokan Sekarang</span>
-                        </Button>
-                        <Link
-                          href="/jobs"
-                          className={buttonVariants({
-                            variant: "secondary",
-                            size: "sm",
-                            className: "min-h-[44px] sm:min-h-[36px]",
-                          })}
-                        >
-                          <span>Jelajahi Katalog</span>
-                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                        </Link>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-                      {matches.map((job) => (
-                        <div key={job.id} className="flex flex-col">
-                          <MonogramJobCard
-                            job={job}
-                            canBookmark
-                            savedApplication={savedJobMap[job.id] ?? null}
-                            preferredSalaryMin={preferredSalaryMin}
-                            onSavedChange={(jobId, next) => {
-                              setSavedJobMap((prev) => {
-                                const copy = { ...prev };
-                                if (next) {
-                                  copy[jobId] = next;
-                                } else {
-                                  delete copy[jobId];
-                                }
-                                return copy;
-                              });
-                            }}
-                            className="flex-1 rounded-b-none border-b-0"
+                        {cv.sections?.work_experience ? (
+                          <SectionReviewCard
+                            title="Pengalaman Kerja & Proyek"
+                            icon={<Briefcase className="h-4 w-4" aria-hidden="true" />}
+                            section={cv.sections.work_experience}
                           />
-                          <div className="flex flex-wrap items-center justify-between gap-2 rounded-b-[12px] border border-[#E5E7EB] bg-[#F9FAFB] px-4 py-2 text-[11px] text-[#334155]">
-                            <span className="font-semibold text-[#0F766E]">
-                              Rincian Skor (<span className="tnum-strict">45</span>/
-                              <span className="tnum-strict">35</span>/
-                              <span className="tnum-strict">20</span>)
-                            </span>
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span>
-                                Semantik{" "}
-                                <strong className="tnum-strict text-[#111827]">
-                                  {Math.round(job.vectorScore)}
-                                </strong>
-                                %
-                              </span>
-                              <span>·</span>
-                              <span>
-                                Skill{" "}
-                                <strong className="tnum-strict text-[#111827]">
-                                  {Math.round(job.skillScore)}
-                                </strong>
-                                %
-                              </span>
-                              <span>·</span>
-                              <span>
-                                Profil{" "}
-                                <strong className="tnum-strict text-[#111827]">
-                                  {Math.round(job.fitScore)}
-                                </strong>
-                                %
-                              </span>
+                        ) : null}
+                        {cv.sections?.education_achievements ? (
+                          <SectionReviewCard
+                            title="Pendidikan & Prestasi"
+                            icon={<GraduationCap className="h-4 w-4" aria-hidden="true" />}
+                            section={cv.sections.education_achievements}
+                          />
+                        ) : null}
+                        {cv.sections?.skills_target_fit ? (
+                          <SectionReviewCard
+                            title="Skill & Kesesuaian Target"
+                            icon={<Wrench className="h-4 w-4" aria-hidden="true" />}
+                            section={cv.sections.skills_target_fit}
+                          />
+                        ) : null}
+                      </div>
+                    </div>
+                  ) : null}
+
+                  {/* TAB 2: Saran Kalimat AI (Before / After) */}
+                  {resultTab === "rewrite" ? (
+                    <div role="tabpanel" aria-label="Saran Kalimat AI" className="space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <h2 className="text-base font-extrabold text-ink">
+                            Saran Ubah Kalimat Bergaya Rekruter
+                          </h2>
+                          <p className="mt-0.5 text-xs text-ink-secondary">
+                            Perbandingan kalimat awal dan usulan revisi agar pencapaian lebih
+                            terbaca rekruter.
+                          </p>
+                        </div>
+                        <Chip variant="crimson">Berbasis Isi CV</Chip>
+                      </div>
+
+                      {cv.rewrites.length > 0 ? (
+                        <div className="space-y-4">
+                          {cv.rewrites.map((rw, idx) => (
+                            <div
+                              key={`${rw.section}-${rw.before}-${rw.after}`}
+                              className="rounded-2xl border border-hairline bg-canvas/60 p-4"
+                            >
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <p className="text-[11px] font-extrabold uppercase tracking-wide text-crimson">
+                                  {rw.section}
+                                </p>
+                                <button
+                                  type="button"
+                                  onClick={() => void handleCopyRewrite(rw.after, idx)}
+                                  className="inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded-full border border-border bg-surface px-2.5 text-[11px] font-bold text-ink-secondary transition-colors hover:border-ink hover:text-ink"
+                                >
+                                  {copiedRewriteIdx === idx ? (
+                                    <>
+                                      <Check className="h-3 w-3 text-match" aria-hidden="true" />
+                                      <span className="text-match">Tersalin</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Copy className="h-3 w-3" aria-hidden="true" />
+                                      <span>Salin Saran</span>
+                                    </>
+                                  )}
+                                </button>
+                              </div>
+
+                              <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
+                                <div className="rounded-xl border border-danger-border bg-danger-soft p-3.5">
+                                  <p className="text-[11px] font-extrabold uppercase tracking-wide text-danger">
+                                    Sebelum
+                                  </p>
+                                  <p className="mt-1 text-xs leading-relaxed text-ink">
+                                    {rw.before}
+                                  </p>
+                                </div>
+
+                                <div className="rounded-xl border border-match-border bg-match-soft p-3.5">
+                                  <p className="text-[11px] font-extrabold uppercase tracking-wide text-match">
+                                    Sesudah (Saran AI)
+                                  </p>
+                                  <p className="mt-1 text-xs leading-relaxed text-ink">
+                                    {rw.after}
+                                  </p>
+                                </div>
+                              </div>
+
+                              {rw.rationale ? (
+                                <p className="mt-2.5 text-xs leading-relaxed text-ink-secondary">
+                                  <strong className="text-ink">Alasan:</strong> {rw.rationale}
+                                </p>
+                              ) : null}
                             </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="rounded-xl border border-hairline bg-canvas/60 p-6 text-center">
+                          <p className="text-sm font-bold text-ink">
+                            Belum ada saran ubah kalimat tambahan
+                          </p>
+                          <p className="mt-1 text-xs text-ink-secondary">
+                            Kalimat di CV-mu sudah cukup ringkas atau coba analisis ulang dengan
+                            target posisi spesifik.
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  ) : null}
+
+                  {/* TAB 3: Profil Terekstrak (Profil Terstruktur / Dokumen PDF / Teks Mentah + Edit) */}
+                  {resultTab === "profile" ? (
+                    <div role="tabpanel" aria-label="Profil Terekstrak">
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <h2 className="text-base font-extrabold text-ink">
+                          Informasi Terekstrak dari CV
+                        </h2>
+
+                        <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+                          <div
+                            role="tablist"
+                            aria-label="Mode tampilan data CV"
+                            className="grid w-full grid-cols-3 rounded-full border border-hairline bg-canvas p-1 sm:inline-flex sm:w-auto"
+                          >
+                            <button
+                              type="button"
+                              role="tab"
+                              aria-selected={extractTab === "structured"}
+                              onClick={() => setExtractTab("structured")}
+                              className={cn(
+                                "inline-flex min-h-[40px] min-w-0 cursor-pointer items-center justify-center rounded-full px-2 py-1 text-center text-[11px] font-bold leading-tight transition-colors sm:min-h-[34px] sm:whitespace-nowrap sm:px-3 sm:text-xs",
+                                extractTab === "structured"
+                                  ? "bg-surface text-crimson shadow-card"
+                                  : "text-ink-muted hover:text-ink",
+                              )}
+                            >
+                              Profil Terstruktur
+                            </button>
+                            <button
+                              type="button"
+                              role="tab"
+                              aria-selected={extractTab === "pdf"}
+                              onClick={() => setExtractTab("pdf")}
+                              className={cn(
+                                "inline-flex min-h-[40px] min-w-0 cursor-pointer items-center justify-center rounded-full px-2 py-1 text-center text-[11px] font-bold leading-tight transition-colors sm:min-h-[34px] sm:whitespace-nowrap sm:px-3 sm:text-xs",
+                                extractTab === "pdf"
+                                  ? "bg-surface text-crimson shadow-card"
+                                  : "text-ink-muted hover:text-ink",
+                              )}
+                            >
+                              Dokumen PDF
+                            </button>
+                            <button
+                              type="button"
+                              role="tab"
+                              aria-selected={extractTab === "raw"}
+                              onClick={() => setExtractTab("raw")}
+                              className={cn(
+                                "inline-flex min-h-[40px] min-w-0 cursor-pointer items-center justify-center rounded-full px-2 py-1 text-center text-[11px] font-bold leading-tight transition-colors sm:min-h-[34px] sm:whitespace-nowrap sm:px-3 sm:text-xs",
+                                extractTab === "raw"
+                                  ? "bg-surface text-crimson shadow-card"
+                                  : "text-ink-muted hover:text-ink",
+                              )}
+                            >
+                              Teks Mentah
+                            </button>
+                          </div>
+
+                          {extractTab === "structured" ? (
+                            <Button
+                              variant={isEditingProfile ? "secondary" : "soft"}
+                              size="sm"
+                              onClick={() => {
+                                setIsEditingProfile((prev) => !prev);
+                                setProfileSaveError(null);
+                                setProfileSaveSuccess(null);
+                                setProfileSaveWarning(null);
+                              }}
+                              className="min-h-[44px] w-full sm:min-h-[36px] sm:w-auto"
+                            >
+                              <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>{isEditingProfile ? "Tutup Editor" : "Edit Profil"}</span>
+                            </Button>
+                          ) : null}
+                        </div>
+                      </div>
+
+                      {profileSaveSuccess ? (
+                        <div className="mt-4 flex items-start gap-2 rounded-xl border border-match-border bg-match-soft p-3 text-xs font-medium text-match">
+                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                          <span>{profileSaveSuccess}</span>
+                        </div>
+                      ) : null}
+
+                      {profileSaveWarning ? (
+                        <div
+                          role="status"
+                          className="mt-4 flex items-start gap-2 rounded-xl border border-accent-gap-border bg-accent-gap-soft p-3 text-xs font-medium text-accent-gap"
+                        >
+                          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                          <span>{profileSaveWarning}</span>
+                        </div>
+                      ) : null}
+
+                      {extractTab === "pdf" && activeRemotePdfSource ? (
+                        <PdfDocumentPreview
+                          source={activeRemotePdfSource}
+                          variant="panel"
+                          openTabUrl={
+                            cv.hasStoredFile !== false
+                              ? `/api/cv/${encodeURIComponent(cv.id)}/file`
+                              : null
+                          }
+                          downloadUrl={
+                            cv.hasStoredFile !== false
+                              ? `/api/cv/${encodeURIComponent(cv.id)}/file?download=1`
+                              : null
+                          }
+                          onExpand={() => setPdfModalMode("active")}
+                          onSwitchToRawText={() => setExtractTab("raw")}
+                          className="mt-4"
+                        />
+                      ) : extractTab === "raw" ? (
+                        <div className="mt-4">
+                          <div className="mb-2 flex items-center justify-between text-xs text-ink-secondary">
+                            <span>Hasil konversi teks PDF</span>
+                            <span>
+                              <span className="tnum-strict font-semibold text-ink">
+                                {cv.rawText.length}
+                              </span>{" "}
+                              karakter
+                            </span>
+                          </div>
+                          <div className="max-h-[380px] overflow-y-auto rounded-xl border border-hairline bg-canvas p-4">
+                            <pre className="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-ink-secondary">
+                              {cv.rawText || "Teks mentah tidak tersedia."}
+                            </pre>
                           </div>
                         </div>
-                      ))}
+                      ) : isEditingProfile ? (
+                        <form onSubmit={handleSaveProfileEdit} className="mt-4 space-y-4">
+                          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                            <div>
+                              <label
+                                htmlFor="edit-full-name"
+                                className="block text-xs font-bold text-ink"
+                              >
+                                Nama Lengkap (Opsional)
+                              </label>
+                              <input
+                                id="edit-full-name"
+                                type="text"
+                                maxLength={160}
+                                value={editFullName}
+                                onChange={(e) => setEditFullName(e.target.value)}
+                                placeholder="Contoh: Nadia Larasati"
+                                className="mt-1 h-11 min-h-[44px] w-full rounded-xl border border-input-border bg-surface px-3 text-sm text-ink focus:border-crimson focus:outline-none sm:h-10 sm:min-h-[40px]"
+                              />
+                            </div>
+
+                            <div>
+                              <label
+                                htmlFor="edit-location"
+                                className="block text-xs font-bold text-ink"
+                              >
+                                Lokasi / Kota (Opsional)
+                              </label>
+                              <input
+                                id="edit-location"
+                                type="text"
+                                maxLength={160}
+                                value={editLocation}
+                                onChange={(e) => setEditLocation(e.target.value)}
+                                placeholder="Contoh: Jakarta Selatan"
+                                className="mt-1 h-11 min-h-[44px] w-full rounded-xl border border-input-border bg-surface px-3 text-sm text-ink focus:border-crimson focus:outline-none sm:h-10 sm:min-h-[40px]"
+                              />
+                            </div>
+
+                            <div>
+                              <label
+                                htmlFor="edit-yoe"
+                                className="block text-xs font-bold text-ink"
+                              >
+                                Pengalaman Kerja (Tahun)
+                              </label>
+                              <input
+                                id="edit-yoe"
+                                type="text"
+                                inputMode="decimal"
+                                value={editYearsExp}
+                                onChange={(e) => setEditYearsExp(e.target.value)}
+                                placeholder="Contoh: 1.5"
+                                className="mt-1 h-11 min-h-[44px] w-full rounded-xl border border-input-border bg-surface px-3 text-sm text-ink focus:border-crimson focus:outline-none sm:h-10 sm:min-h-[40px]"
+                              />
+                            </div>
+
+                            <div>
+                              <label
+                                htmlFor="edit-target-role"
+                                className="block text-xs font-bold text-ink"
+                              >
+                                Target Pekerjaan
+                              </label>
+                              <input
+                                id="edit-target-role"
+                                type="text"
+                                maxLength={120}
+                                value={editTargetRole}
+                                onChange={(e) => setEditTargetRole(e.target.value)}
+                                placeholder="Kosongkan untuk deteksi otomatis"
+                                className="mt-1 h-11 min-h-[44px] w-full rounded-xl border border-input-border bg-surface px-3 text-sm text-ink focus:border-crimson focus:outline-none sm:h-10 sm:min-h-[40px]"
+                              />
+                            </div>
+                          </div>
+
+                          <div>
+                            <label
+                              htmlFor="edit-skills"
+                              className="block text-xs font-bold text-ink"
+                            >
+                              Daftar Skill (pisahkan dengan koma)
+                            </label>
+                            <textarea
+                              id="edit-skills"
+                              rows={3}
+                              value={editSkillsText}
+                              onChange={(e) => setEditSkillsText(e.target.value)}
+                              placeholder="Contoh: TypeScript, React, PostgreSQL, Figma"
+                              className="mt-1 w-full rounded-xl border border-input-border bg-surface p-3 text-sm text-ink focus:border-crimson focus:outline-none"
+                            />
+                          </div>
+
+                          {profileSaveError ? (
+                            <div
+                              role="alert"
+                              className="rounded-xl border border-danger-border bg-danger-soft p-3 text-xs font-medium text-danger"
+                            >
+                              {profileSaveError}
+                            </div>
+                          ) : null}
+
+                          <div className="flex flex-wrap items-center gap-2.5">
+                            <Button
+                              type="submit"
+                              variant="primary"
+                              size="md"
+                              disabled={isSavingProfile}
+                              className="min-h-[44px] sm:min-h-[40px]"
+                            >
+                              <span>{isSavingProfile ? "Menyimpan..." : "Simpan Perubahan"}</span>
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="secondary"
+                              size="md"
+                              disabled={isSavingProfile}
+                              onClick={() => setIsEditingProfile(false)}
+                              className="min-h-[44px] sm:min-h-[40px]"
+                            >
+                              <span>Batal</span>
+                            </Button>
+                          </div>
+                        </form>
+                      ) : (
+                        <div className="mt-4 space-y-5">
+                          {/* Optional Identity + YoE + Industry */}
+                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <div className="rounded-xl border border-hairline bg-canvas/70 p-3.5">
+                              <p className="text-[11px] font-bold uppercase tracking-wide text-ink-muted">
+                                Identitas Opsional
+                              </p>
+                              <p className="mt-1 text-sm font-extrabold text-ink">
+                                {cv.parsedProfile.identity?.full_name?.trim() || "Tidak dicantumkan"}
+                              </p>
+                              <div className="mt-1.5 space-y-1 text-xs text-ink-secondary">
+                                {cv.parsedProfile.identity?.email ? (
+                                  <p className="flex items-center gap-1.5 truncate">
+                                    <Mail
+                                      className="h-3.5 w-3.5 shrink-0 text-ink-muted"
+                                      aria-hidden="true"
+                                    />
+                                    <span className="truncate">
+                                      {cv.parsedProfile.identity.email}
+                                    </span>
+                                  </p>
+                                ) : null}
+                                {cv.parsedProfile.identity?.phone ? (
+                                  <p className="flex items-center gap-1.5">
+                                    <Phone
+                                      className="h-3.5 w-3.5 shrink-0 text-ink-muted"
+                                      aria-hidden="true"
+                                    />
+                                    <span>{cv.parsedProfile.identity.phone}</span>
+                                  </p>
+                                ) : null}
+                                <p className="flex items-center gap-1.5">
+                                  <MapPin
+                                    className="h-3.5 w-3.5 shrink-0 text-ink-muted"
+                                    aria-hidden="true"
+                                  />
+                                  <span>
+                                    {cv.parsedProfile.identity?.location?.trim() ||
+                                      "Lokasi belum diisi"}
+                                  </span>
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="rounded-xl border border-hairline bg-canvas/70 p-3.5">
+                              <p className="text-[11px] font-bold uppercase tracking-wide text-ink-muted">
+                                Ringkasan Karier
+                              </p>
+                              <div className="mt-1.5 space-y-1.5 text-xs text-ink-secondary">
+                                <p className="flex items-center gap-2">
+                                  <Briefcase
+                                    className="h-3.5 w-3.5 shrink-0 text-crimson"
+                                    aria-hidden="true"
+                                  />
+                                  <span>
+                                    Pengalaman:{" "}
+                                    {typeof cv.parsedProfile.years_of_experience === "number" ? (
+                                      <strong className="text-ink">
+                                        <span className="tnum-strict">
+                                          {cv.parsedProfile.years_of_experience}
+                                        </span>{" "}
+                                        tahun
+                                      </strong>
+                                    ) : (
+                                      <span className="text-ink-muted">Belum terdeteksi</span>
+                                    )}
+                                  </span>
+                                </p>
+                                <p className="flex items-center gap-2">
+                                  <Compass
+                                    className="h-3.5 w-3.5 shrink-0 text-crimson"
+                                    aria-hidden="true"
+                                  />
+                                  <span>
+                                    Industri:{" "}
+                                    <strong className="text-ink">
+                                      {cv.parsedProfile.primary_industry?.trim() ||
+                                        "Umum / Lintas Bidang"}
+                                    </strong>
+                                  </span>
+                                </p>
+                                <p className="flex items-center gap-2">
+                                  <Layers
+                                    className="h-3.5 w-3.5 shrink-0 text-crimson"
+                                    aria-hidden="true"
+                                  />
+                                  <span>
+                                    Target:{" "}
+                                    <strong className="text-ink">
+                                      {cv.targetRole ?? "Otomatis"}
+                                    </strong>
+                                  </span>
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Skills */}
+                          <div>
+                            <p className="text-xs font-bold uppercase tracking-wide text-ink-muted">
+                              Skill Terekstrak (
+                              <span className="tnum-strict">{cv.parsedProfile.skills.length}</span>)
+                            </p>
+                            {cv.parsedProfile.skills.length > 0 ? (
+                              <div className="mt-2 flex flex-wrap gap-1.5">
+                                {cv.parsedProfile.skills.map((skill) => (
+                                  <Chip key={skill} variant="crimson">
+                                    {skill}
+                                  </Chip>
+                                ))}
+                              </div>
+                            ) : (
+                              <p className="mt-1.5 text-xs text-ink-secondary">
+                                Belum ada skill spesifik terdeteksi. Klik Edit Profil untuk
+                                menambahkan.
+                              </p>
+                            )}
+                          </div>
+
+                          {/* Work Experiences */}
+                          <div>
+                            <p className="text-xs font-bold uppercase tracking-wide text-ink-muted">
+                              Pengalaman Kerja &amp; Proyek
+                            </p>
+                            {(cv.parsedProfile.work_experiences?.length ?? 0) > 0 ? (
+                              <div className="mt-2 space-y-2.5">
+                                {cv.parsedProfile.work_experiences?.map((exp) => (
+                                  <div
+                                    key={`${exp.company ?? "exp"}-${exp.role ?? "role"}-${exp.start_date ?? "start"}-${exp.end_date ?? "end"}`}
+                                    className="rounded-xl border border-hairline bg-canvas/70 p-3.5"
+                                  >
+                                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                                      <p className="text-sm font-bold text-ink">
+                                        {exp.role || "Peran / Proyek"}
+                                        {exp.company ? ` · ${exp.company}` : ""}
+                                      </p>
+                                      {exp.start_date || exp.end_date ? (
+                                        <span className="text-xs font-medium text-ink-muted">
+                                          {[exp.start_date, exp.end_date]
+                                            .filter(Boolean)
+                                            .join(" – ")}
+                                        </span>
+                                      ) : null}
+                                    </div>
+                                    {exp.description ? (
+                                      <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
+                                        {exp.description}
+                                      </p>
+                                    ) : null}
+                                  </div>
+                                ))}
+                              </div>
+                            ) : (
+                              <p className="mt-1.5 text-xs text-ink-secondary">
+                                Belum ada pengalaman kerja terstruktur yang terdeteksi dari PDF.
+                              </p>
+                            )}
+                          </div>
+
+                          {/* Educations */}
+                          <div>
+                            <p className="text-xs font-bold uppercase tracking-wide text-ink-muted">
+                              Pendidikan
+                            </p>
+                            {(cv.parsedProfile.educations?.length ?? 0) > 0 ? (
+                              <div className="mt-2 space-y-2">
+                                {cv.parsedProfile.educations?.map((edu) => (
+                                  <div
+                                    key={`${edu.institution ?? "edu"}-${edu.degree_major ?? "deg"}-${edu.start_year ?? "start"}-${edu.end_year ?? "end"}`}
+                                    className="rounded-xl border border-hairline bg-canvas/70 p-3.5"
+                                  >
+                                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                                      <p className="text-sm font-bold text-ink">
+                                        {edu.institution || "Institusi Pendidikan"}
+                                      </p>
+                                      {edu.start_year || edu.end_year ? (
+                                        <span className="text-xs font-medium text-ink-muted">
+                                          {[edu.start_year, edu.end_year]
+                                            .filter(Boolean)
+                                            .join(" – ")}
+                                        </span>
+                                      ) : null}
+                                    </div>
+                                    {edu.degree_major ? (
+                                      <p className="mt-0.5 text-xs font-medium text-ink-secondary">
+                                        {edu.degree_major}
+                                      </p>
+                                    ) : null}
+                                    {edu.achievements ? (
+                                      <p className="mt-1 text-xs text-ink-muted">
+                                        {edu.achievements}
+                                      </p>
+                                    ) : null}
+                                  </div>
+                                ))}
+                              </div>
+                            ) : (
+                              <p className="mt-1.5 text-xs text-ink-secondary">
+                                Belum ada riwayat pendidikan terstruktur yang terdeteksi.
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      )}
                     </div>
-                  )}
+                  ) : null}
+
+                  {/* TAB 4: Loker Cocok */}
+                  {resultTab === "jobs" ? (
+                    <div role="tabpanel" aria-label="Rekomendasi Loker Cocok">
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                          <h2 className="text-base font-extrabold text-ink">
+                            Rekomendasi Loker Cocok
+                          </h2>
+                          <p className="mt-0.5 text-xs text-ink-secondary">
+                            Pembobotan skor: <span className="tnum-strict font-semibold">45</span>%
+                            Semantik · <span className="tnum-strict font-semibold">35</span>% Skill
+                            · <span className="tnum-strict font-semibold">20</span>% Profil &amp;
+                            Level.
+                          </p>
+                        </div>
+
+                        <Button
+                          variant="soft"
+                          size="sm"
+                          disabled={isLoadingMatches || isRefreshingMatches}
+                          onClick={() => void fetchMatches(true)}
+                          className="min-h-[44px] shrink-0 sm:min-h-[38px]"
+                        >
+                          <RefreshCw
+                            className={cn(
+                              "h-3.5 w-3.5",
+                              isRefreshingMatches ? "motion-safe:animate-spin" : "",
+                            )}
+                            aria-hidden="true"
+                          />
+                          <span>{isRefreshingMatches ? "Menyegarkan..." : "Segarkan Skor"}</span>
+                        </Button>
+                      </div>
+
+                      {isLoadingMatches ? (
+                        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+                          <JobCardSkeleton />
+                          <JobCardSkeleton />
+                          <JobCardSkeleton />
+                          <JobCardSkeleton />
+                        </div>
+                      ) : matchesError ? (
+                        <div
+                          role="alert"
+                          className="mt-4 rounded-xl border border-danger-border bg-danger-soft p-4"
+                        >
+                          <p className="text-sm font-semibold text-danger">{matchesError}</p>
+                          <div className="mt-3">
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              onClick={() => void fetchMatches(true)}
+                              className="min-h-[44px] sm:min-h-[36px]"
+                            >
+                              <span>Coba Lagi</span>
+                            </Button>
+                          </div>
+                        </div>
+                      ) : matches.length === 0 ? (
+                        <div className="mt-4 rounded-xl border border-hairline bg-canvas/70 p-6 text-center">
+                          <p className="text-sm font-bold text-ink">
+                            Belum ada rekomendasi loker yang tersimpan
+                          </p>
+                          <p className="mt-1 text-xs text-ink-secondary">
+                            Tekan tombol Segarkan Skor untuk mencocokkan CV aktif dengan lowongan
+                            terbaru di katalog.
+                          </p>
+                          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                            <Button
+                              variant="primary"
+                              size="sm"
+                              onClick={() => void fetchMatches(true)}
+                              className="min-h-[44px] sm:min-h-[36px]"
+                            >
+                              <span>Hitung Kecocokan Sekarang</span>
+                            </Button>
+                            <Link
+                              href="/jobs"
+                              className={buttonVariants({
+                                variant: "secondary",
+                                size: "sm",
+                                className: "min-h-[44px] sm:min-h-[36px]",
+                              })}
+                            >
+                              <span>Jelajahi Katalog</span>
+                              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                            </Link>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+                          {matches.map((job) => (
+                            <div key={job.id} className="flex flex-col">
+                              <MonogramJobCard
+                                job={job}
+                                canBookmark
+                                savedApplication={savedJobMap[job.id] ?? null}
+                                preferredSalaryMin={preferredSalaryMin}
+                                onSavedChange={(jobId, next) => {
+                                  setSavedJobMap((prev) => {
+                                    const copy = { ...prev };
+                                    if (next) {
+                                      copy[jobId] = next;
+                                    } else {
+                                      delete copy[jobId];
+                                    }
+                                    return copy;
+                                  });
+                                }}
+                                className="flex-1 rounded-b-none border-b-0"
+                              />
+                              <div className="flex flex-wrap items-center justify-between gap-2 rounded-b-[14px] border border-border bg-canvas px-4 py-2 text-[11px] text-ink-secondary">
+                                <span className="font-bold text-crimson">
+                                  Rincian Skor (<span className="tnum-strict">45</span>/
+                                  <span className="tnum-strict">35</span>/
+                                  <span className="tnum-strict">20</span>)
+                                </span>
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span>
+                                    Semantik{" "}
+                                    <strong className="tnum-strict text-ink">
+                                      {Math.round(job.vectorScore)}
+                                    </strong>
+                                    %
+                                  </span>
+                                  <span>·</span>
+                                  <span>
+                                    Skill{" "}
+                                    <strong className="tnum-strict text-ink">
+                                      {Math.round(job.skillScore)}
+                                    </strong>
+                                    %
+                                  </span>
+                                  <span>·</span>
+                                  <span>
+                                    Profil{" "}
+                                    <strong className="tnum-strict text-ink">
+                                      {Math.round(job.fitScore)}
+                                    </strong>
+                                    %
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ) : null}
                 </div>
               </section>
             </>
@@ -2725,19 +2741,19 @@ export function CvReviewStudio({
           role="dialog"
           aria-modal="true"
           aria-labelledby="cv-duplicate-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#042F2E]/50 p-4 backdrop-blur-[1px]"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-obsidian/55 p-4 backdrop-blur-[2px]"
         >
-          <div className="w-full max-w-md rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-proof sm:p-6">
+          <div className="w-full max-w-md rounded-[22px] border border-border bg-surface p-5 shadow-proof tablet:p-6">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F0FDFA] text-[#0F766E]">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-crimson-soft text-crimson">
                   <FileText className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div>
-                  <h2 id="cv-duplicate-modal-title" className="text-base font-bold text-[#111827]">
+                  <h2 id="cv-duplicate-modal-title" className="text-base font-extrabold text-ink">
                     File PDF Ini Pernah Kamu Analisis
                   </h2>
-                  <p className="text-xs font-medium text-[#0F766E]">
+                  <p className="text-xs font-semibold text-crimson">
                     Hemat kredit dengan memuat hasil yang sudah tersimpan
                   </p>
                 </div>
@@ -2748,19 +2764,19 @@ export function CvReviewStudio({
                 disabled={isActivatingExisting || isAnalyzing}
                 onClick={() => setDuplicateDialogState(null)}
                 aria-label="Tutup dialog CV duplikat"
-                className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[#5B6779] hover:bg-[#F1F5F9] hover:text-[#111827] sm:h-10 sm:w-10"
+                className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink-muted hover:bg-canvas hover:text-ink sm:h-10 sm:w-10"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
-            <div className="mt-4 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3.5 text-xs text-[#334155]">
-              <p className="font-semibold text-[#111827]">
+            <div className="mt-4 rounded-xl border border-hairline bg-canvas p-3.5 text-xs text-ink-secondary">
+              <p className="font-bold text-ink">
                 {duplicateDialogState.existingCv.fileName ?? duplicateDialogState.file.name}
               </p>
               <p className="mt-1">
                 Skor tersimpan:{" "}
-                <strong className="tnum-strict text-[#0F766E]">
+                <strong className="tnum-strict text-crimson">
                   {Math.round(duplicateDialogState.existingCv.overallScore)}/100
                 </strong>
                 {duplicateDialogState.existingCv.targetRole
@@ -2768,7 +2784,7 @@ export function CvReviewStudio({
                   : ""}
               </p>
               {!duplicateDialogState.sameTargetRole ? (
-                <p className="mt-1.5 text-[11px] text-[#B45309]">
+                <p className="mt-1.5 text-[11px] text-accent-gap">
                   Target pekerjaan yang kamu ketik saat ini berbeda. Kamu tetap bisa membuka hasil
                   lama secara gratis, atau menjalankan analisis ulang untuk target baru (-
                   <span className="tnum-strict">{liveCvReviewCost}</span> kredit).
@@ -2817,7 +2833,7 @@ export function CvReviewStudio({
               </Button>
 
               {typeof creditBalance === "number" && creditBalance < liveCvReviewCost ? (
-                <p className="text-center text-[11px] text-[#B45309]">
+                <p className="text-center text-[11px] text-accent-gap">
                   Saldo kreditmu (<span className="tnum-strict">{creditBalance}</span>) belum cukup
                   untuk analisis ulang berbayar.{" "}
                   <Link

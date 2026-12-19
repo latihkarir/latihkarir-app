@@ -1,12 +1,26 @@
 "use client";
 
-import { ChevronRight, Coins, Menu, ShieldCheck, Sparkles, X } from "lucide-react";
+import {
+  Briefcase,
+  Coins,
+  Compass,
+  FileCheck2,
+  FilePlus2,
+  Kanban,
+  Menu,
+  MessageSquareHeart,
+  ShieldCheck,
+  Sparkles,
+  Tag,
+  UserCircle2,
+  Video,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { AuthSessionContext } from "@/lib/auth";
 import { CREDITS_UPDATED_EVENT } from "@/lib/credits/client";
-import { BrandLogo } from "./BrandLogo";
+import { BottomSheet } from "./BottomSheet";
 import { buttonVariants } from "./Button";
 import { cn } from "./cn";
 import { Monogram } from "./Monogram";
@@ -15,16 +29,19 @@ import { SignOutButton } from "./SignOutButton";
 export interface NavItem {
   label: string;
   href: string;
+  badge?: string;
   matchHome?: boolean;
   matchPrefixes?: readonly string[];
+  verifiedOnly?: boolean;
 }
 
 export const PRIMARY_NAV_ITEMS: readonly NavItem[] = [
-  { label: "Lowongan", href: "/jobs", matchPrefixes: ["/ai-search"] },
-  { label: "Cek CV", href: "/cv" },
+  { label: "Loker", href: "/jobs", matchHome: true, matchPrefixes: ["/ai-search"] },
+  { label: "Cek CV", href: "/cv", badge: "AI" },
+  { label: "Wawancara", href: "/wawancara", badge: "AI" },
   { label: "Tracker", href: "/tracker" },
-  { label: "Cara Kerja", href: "/cara-kerja" },
-  { label: "Status", href: "/status" },
+  { label: "Panduan", href: "/cara-kerja" },
+  { label: "Harga", href: "/harga" },
 ] as const;
 
 export function isNavItemActive(pathname: string, item: NavItem): boolean {
@@ -50,17 +67,79 @@ export function getDisplayName(session: AuthSessionContext): string {
   return session.email;
 }
 
-export interface MobileNavProps {
-  session: AuthSessionContext | null;
-  creditBalance?: number | null;
-  onDrawerOpen?: () => void;
+interface HubTile {
+  label: string;
+  subtitle: string;
+  href: string;
+  icon: typeof Briefcase;
+  badge?: string;
+  prefetch?: boolean;
 }
 
-export function MobileNav({ session, creditBalance = null, onDrawerOpen }: MobileNavProps) {
+const HUB_TILES: readonly HubTile[] = [
+  { label: "Semua Loker", subtitle: "Katalog 9 portal", href: "/jobs", icon: Briefcase },
+  {
+    label: "Cek CV AI",
+    subtitle: "Skor & saran PDF",
+    href: "/cv",
+    icon: FileCheck2,
+    badge: "AI",
+    prefetch: false,
+  },
+  {
+    label: "Buat CV ATS",
+    subtitle: "Editor A4 siap HRD",
+    href: "/cv/builder",
+    icon: FilePlus2,
+    badge: "ATS",
+    prefetch: false,
+  },
+  {
+    label: "Wawancara AI",
+    subtitle: "Simulasi video HRD",
+    href: "/wawancara",
+    icon: Video,
+    badge: "AI",
+  },
+  {
+    label: "Tracker",
+    subtitle: "Kanban 0 Kredit",
+    href: "/tracker",
+    icon: Kanban,
+    prefetch: false,
+  },
+  {
+    label: "Dompet Kredit",
+    subtitle: "Check-in & misi",
+    href: "/credits",
+    icon: Coins,
+    prefetch: false,
+  },
+  { label: "Panduan", subtitle: "Cara kerja & STAR", href: "/cara-kerja", icon: Compass },
+  { label: "Harga & Tarif", subtitle: "Kalkulator kredit", href: "/harga", icon: Tag },
+  {
+    label: "Beri Masukan",
+    subtitle: "Bantu kami tumbuh",
+    href: "/feedback",
+    icon: MessageSquareHeart,
+  },
+];
+
+export interface EditorialHubSheetProps {
+  open: boolean;
+  onClose: () => void;
+  session: AuthSessionContext | null;
+  creditBalance?: number | null;
+}
+
+export function EditorialHubSheet({
+  open,
+  onClose,
+  session,
+  creditBalance = null,
+}: EditorialHubSheetProps) {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
   const [liveCreditBalance, setLiveCreditBalance] = useState<number | null>(creditBalance);
-  const prevPathRef = useRef(pathname);
 
   useEffect(() => {
     setLiveCreditBalance(creditBalance);
@@ -73,264 +152,216 @@ export function MobileNav({ session, creditBalance = null, onDrawerOpen }: Mobil
         setLiveCreditBalance(custom.detail.balance);
       }
     }
-
     window.addEventListener(CREDITS_UPDATED_EVENT, handleCreditsUpdated);
     return () => window.removeEventListener(CREDITS_UPDATED_EVENT, handleCreditsUpdated);
   }, []);
 
-  useEffect(() => {
-    if (prevPathRef.current !== pathname) {
-      prevPathRef.current = pathname;
-      setOpen(false);
-    }
-  }, [pathname]);
-
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setOpen(false);
-      }
-    }
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open]);
+  const displayName = session ? getDisplayName(session) : "";
 
   return (
-    <div className="shrink-0 lg:hidden">
+    <BottomSheet
+      id="mobile-nav-drawer"
+      open={open}
+      onClose={onClose}
+      title="Menu Latih Karir"
+      subtitle="Semua workspace karier dalam satu akses cepat"
+      desktopMode="drawer"
+      footer={
+        session ? (
+          <div className="flex items-center justify-between gap-2">
+            <Link
+              href="/profile"
+              prefetch={false}
+              onClick={onClose}
+              className={buttonVariants({
+                variant: "secondary",
+                size: "sm",
+                className: "flex-1 min-h-[42px]",
+              })}
+            >
+              <UserCircle2 className="h-4 w-4" aria-hidden="true" />
+              <span>Profil & Preferensi</span>
+            </Link>
+            <SignOutButton className="min-h-[42px] rounded-full px-4" />
+          </div>
+        ) : (
+          <div className="flex items-center gap-2.5">
+            <Link
+              href="/login"
+              onClick={onClose}
+              className={buttonVariants({
+                variant: "secondary",
+                size: "md",
+                className: "flex-1 min-h-[44px]",
+              })}
+            >
+              Masuk
+            </Link>
+            <Link
+              href="/register"
+              onClick={onClose}
+              className={buttonVariants({
+                variant: "primary",
+                size: "md",
+                className: "flex-1 min-h-[44px]",
+              })}
+            >
+              <Sparkles className="h-4 w-4" aria-hidden="true" />
+              <span>Mulai Gratis</span>
+            </Link>
+          </div>
+        )
+      }
+    >
+      {/* User / Promo Banner Card */}
+      {session ? (
+        <div className="mb-4 flex items-center justify-between gap-3 rounded-[16px] bg-obsidian p-4 text-cream">
+          <div className="flex min-w-0 items-center gap-3">
+            <Monogram
+              name={displayName}
+              size="sm"
+              className="border-white/15 bg-crimson text-white"
+            />
+            <div className="min-w-0">
+              <p className="truncate text-sm font-bold text-white">{displayName}</p>
+              <p className="truncate text-xs text-cream/70">{session.email}</p>
+            </div>
+          </div>
+          {session.isVerified ? (
+            <Link
+              href="/credits"
+              prefetch={false}
+              onClick={onClose}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/12 px-3 py-1.5 text-xs font-extrabold text-white transition-colors hover:bg-white/20"
+            >
+              <Coins className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
+              <span className="tnum-strict">{liveCreditBalance ?? 0}</span>
+              <span className="font-semibold text-white/80">Kredit</span>
+            </Link>
+          ) : (
+            <Link
+              href="/verify-email"
+              onClick={onClose}
+              className="shrink-0 rounded-full bg-amber-400 px-3 py-1 text-[11px] font-extrabold text-obsidian"
+            >
+              Verifikasi
+            </Link>
+          )}
+        </div>
+      ) : (
+        <div className="mb-4 rounded-[16px] bg-obsidian p-4 text-cream">
+          <div className="flex items-center justify-between gap-2">
+            <span className="rounded-full bg-crimson px-2.5 py-0.5 text-[10px] font-extrabold tracking-wider text-white uppercase">
+              Bonus Akun Baru
+            </span>
+            <span className="text-xs font-bold text-amber-300">+20 Kredit Awal</span>
+          </div>
+          <p className="mt-2 text-xs leading-relaxed text-cream/85">
+            Daftar gratis dengan Google untuk memakai AI CV Review, Pencarian Pintar AI, dan
+            menyimpan progres lamaranmu.
+          </p>
+        </div>
+      )}
+
+      {/* 2-Column Workspace Tile Grid */}
+      <div className="grid grid-cols-2 gap-2.5">
+        {HUB_TILES.map((tile) => {
+          const Icon = tile.icon;
+          const active =
+            pathname === tile.href || (tile.href !== "/" && pathname.startsWith(`${tile.href}/`));
+          return (
+            <Link
+              key={tile.href}
+              href={tile.href}
+              prefetch={tile.prefetch}
+              onClick={onClose}
+              className={cn(
+                "flex items-start gap-2.5 rounded-[14px] border p-3 transition-colors",
+                active
+                  ? "border-crimson-border bg-crimson-soft text-crimson"
+                  : "border-hairline bg-surface text-ink hover:border-border-strong hover:bg-canvas",
+              )}
+            >
+              <span
+                className={cn(
+                  "flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px]",
+                  active ? "bg-crimson text-white" : "bg-canvas text-ink-secondary",
+                )}
+              >
+                <Icon className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-1.5 text-xs font-bold leading-tight">
+                  <span className="truncate">{tile.label}</span>
+                  {tile.badge ? (
+                    <span className="rounded bg-crimson px-1 py-0.5 text-[9px] font-extrabold leading-none text-white">
+                      {tile.badge}
+                    </span>
+                  ) : null}
+                </span>
+                <span className="mt-0.5 block truncate text-[11px] text-ink-muted">
+                  {tile.subtitle}
+                </span>
+              </span>
+            </Link>
+          );
+        })}
+      </div>
+
+      {/* Admin Control Center Shortcut */}
+      {session?.role === "admin" ? (
+        <Link
+          href="/admin"
+          prefetch={false}
+          onClick={onClose}
+          className="mt-3 flex items-center justify-between rounded-[14px] border border-obsidian-700 bg-obsidian px-4 py-3 text-xs font-bold text-white transition-colors hover:bg-obsidian-800"
+        >
+          <span className="inline-flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4 text-crimson-border" aria-hidden="true" />
+            <span>Executive Control Center Admin</span>
+          </span>
+          <span className="rounded-full bg-crimson px-2 py-0.5 text-[10px] font-extrabold">
+            ADMIN
+          </span>
+        </Link>
+      ) : null}
+    </BottomSheet>
+  );
+}
+
+export interface MobileNavProps {
+  session: AuthSessionContext | null;
+  creditBalance?: number | null;
+  onDrawerOpen?: () => void;
+}
+
+export function MobileNav({ session, creditBalance = null, onDrawerOpen }: MobileNavProps) {
+  const [open, setOpen] = useState(false);
+
+  const handleOpen = () => {
+    setOpen(true);
+    onDrawerOpen?.();
+  };
+
+  return (
+    <div className="desktop:hidden">
       <button
         type="button"
-        onClick={() => {
-          setOpen((prev) => {
-            const next = !prev;
-            if (next) {
-              onDrawerOpen?.();
-            }
-            return next;
-          });
-        }}
+        onClick={handleOpen}
         aria-expanded={open}
         aria-controls="mobile-nav-drawer"
-        aria-label={open ? "Tutup menu navigasi" : "Buka menu navigasi"}
-        className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#334155] transition-colors hover:bg-[#F1F5F9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]"
+        aria-label="Buka menu navigasi"
+        className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 min-[375px]:h-10 min-[375px]:w-10"
       >
-        {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        <Menu className="h-4.5 w-4.5 min-[375px]:h-5 min-[375px]:w-5" aria-hidden="true" />
       </button>
 
-      {open ? (
-        <div className="fixed inset-0 z-50 flex justify-end lg:hidden">
-          <button
-            type="button"
-            tabIndex={-1}
-            aria-label="Tutup menu navigasi"
-            onClick={() => setOpen(false)}
-            className="fixed inset-0 bg-[#042F2E]/40 backdrop-blur-[1px]"
-          />
-
-          <nav
-            id="mobile-nav-drawer"
-            aria-label="Navigasi seluler"
-            className="relative z-10 flex h-full w-full max-w-[320px] flex-col bg-white shadow-proof"
-          >
-            <div className="flex h-16 items-center justify-between border-b border-[#E5E7EB] px-4">
-              <Link
-                href="/"
-                prefetch={false}
-                onClick={() => setOpen(false)}
-                className="flex min-h-[44px] items-center rounded-lg"
-              >
-                <BrandLogo markSize={36} wordmarkSize="sm" showBadge />
-              </Link>
-
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                aria-label="Tutup menu navigasi"
-                className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#334155] hover:bg-[#F1F5F9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <div className="flex-1 overflow-y-auto px-3 py-4">
-              <ul className="space-y-1">
-                {PRIMARY_NAV_ITEMS.map((item) => {
-                  const active = isNavItemActive(pathname, item);
-                  return (
-                    <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        prefetch={false}
-                        onClick={() => setOpen(false)}
-                        className={cn(
-                          "flex min-h-[44px] items-center justify-between rounded-lg px-3.5 py-2.5 text-sm transition-colors",
-                          active
-                            ? "bg-[#F0FDFA] font-semibold text-[#0F766E]"
-                            : "font-medium text-[#334155] hover:bg-[#F1F5F9] hover:text-[#111827]",
-                        )}
-                      >
-                        <span>{item.label}</span>
-                        {active ? <span className="h-2 w-2 rounded-full bg-[#0F766E]" /> : null}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-
-            <div className="border-t border-[#E5E7EB] bg-[#F9FAFB] p-4">
-              {!session ? (
-                <div className="flex flex-col gap-2.5">
-                  <Link
-                    href="/cv"
-                    prefetch={false}
-                    onClick={() => setOpen(false)}
-                    className={buttonVariants({
-                      variant: "primary",
-                      size: "lg",
-                      className: "min-h-[44px] w-full",
-                    })}
-                  >
-                    <Sparkles className="h-4 w-4" aria-hidden="true" />
-                    <span>AI CV Review</span>
-                  </Link>
-                  <Link
-                    href="/login"
-                    prefetch={false}
-                    onClick={() => setOpen(false)}
-                    className={buttonVariants({
-                      variant: "secondary",
-                      size: "lg",
-                      className: "min-h-[44px] w-full",
-                    })}
-                  >
-                    Masuk
-                  </Link>
-                </div>
-              ) : !session.isVerified ? (
-                <div className="space-y-2.5">
-                  <div className="rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-3 py-2 text-xs text-[#B45309]">
-                    Akun <span className="break-all font-semibold">{session.email}</span> belum
-                    terverifikasi.
-                  </div>
-                  <Link
-                    href="/verify-email"
-                    prefetch={false}
-                    onClick={() => setOpen(false)}
-                    className={buttonVariants({
-                      variant: "primary",
-                      size: "lg",
-                      className: "min-h-[44px] w-full bg-[#B45309] hover:bg-[#92400E]",
-                    })}
-                  >
-                    Verifikasi Email
-                  </Link>
-                  <SignOutButton
-                    variant="secondary"
-                    size="lg"
-                    iconClassName="h-4 w-4"
-                    className="min-h-[44px] w-full"
-                    onAfterSignOut={() => setOpen(false)}
-                  />
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  {(() => {
-                    const isProfileRoute =
-                      pathname === "/profile" || pathname.startsWith("/profile/");
-                    return (
-                      <Link
-                        href="/profile"
-                        prefetch={false}
-                        onClick={() => setOpen(false)}
-                        aria-current={isProfileRoute ? "page" : undefined}
-                        className={cn(
-                          "flex min-h-[44px] items-center gap-3 rounded-lg border p-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]",
-                          isProfileRoute
-                            ? "border-[#99F6E4] bg-[#F0FDFA]"
-                            : "border-[#E5E7EB] bg-white hover:bg-[#F9FAFB]",
-                        )}
-                      >
-                        <Monogram name={getDisplayName(session)} size="sm" />
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-semibold text-[#111827]">
-                            {getDisplayName(session)}
-                          </p>
-                          <p className="truncate text-xs text-[#5B6779]">
-                            Profil &amp; Pengaturan Akun
-                          </p>
-                        </div>
-                        <ChevronRight
-                          className={cn(
-                            "h-4 w-4 shrink-0",
-                            isProfileRoute ? "text-[#0F766E]" : "text-[#5B6779]",
-                          )}
-                          aria-hidden="true"
-                        />
-                      </Link>
-                    );
-                  })()}
-
-                  <Link
-                    href="/credits"
-                    prefetch={false}
-                    onClick={() => setOpen(false)}
-                    className={cn(
-                      "flex min-h-[44px] items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-sm font-semibold transition-colors",
-                      pathname.startsWith("/credits")
-                        ? "border-[#0F766E] bg-[#0F766E] text-white"
-                        : "border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E]",
-                    )}
-                  >
-                    <span className="flex items-center gap-2">
-                      <Coins className="h-4 w-4" aria-hidden="true" />
-                      <span>Dompet Kredit &amp; Misi</span>
-                    </span>
-                    <span className="tnum-strict font-extrabold">
-                      {liveCreditBalance !== null ? `${liveCreditBalance} cr` : "Buka"}
-                    </span>
-                  </Link>
-
-                  {session.role === "admin" ? (
-                    <Link
-                      href="/admin"
-                      prefetch={false}
-                      onClick={() => setOpen(false)}
-                      aria-current={pathname.startsWith("/admin") ? "page" : undefined}
-                      className={buttonVariants({
-                        variant: pathname.startsWith("/admin") ? "primary" : "soft",
-                        size: "lg",
-                        className: "min-h-[44px] w-full",
-                      })}
-                    >
-                      <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                      <span>Panel Admin</span>
-                    </Link>
-                  ) : null}
-
-                  <SignOutButton
-                    variant="secondary"
-                    size="lg"
-                    iconClassName="h-4 w-4"
-                    className="min-h-[44px] w-full"
-                    onAfterSignOut={() => setOpen(false)}
-                  />
-                </div>
-              )}
-            </div>
-          </nav>
-        </div>
-      ) : null}
+      <EditorialHubSheet
+        open={open}
+        onClose={() => setOpen(false)}
+        session={session}
+        creditBalance={creditBalance}
+      />
     </div>
   );
 }

@@ -309,18 +309,18 @@ export function CoverLetterCard({
       id={embedded ? undefined : "cover-letter"}
       className={cn(
         embedded
-          ? "rounded-xl border border-[#E5E7EB] bg-white p-4"
-          : "scroll-mt-24 rounded-[14px] border border-[#E5E7EB] bg-white p-5 shadow-card sm:p-6",
+          ? "rounded-xl border border-hairline bg-white p-4"
+          : "scroll-mt-24 rounded-[14px] border border-hairline bg-white p-5 shadow-card sm:p-6",
         className,
       )}
     >
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E]">
+          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-crimson-border bg-crimson-soft text-crimson">
             <FileText className="h-4 w-4" aria-hidden="true" />
           </span>
-          <h2 className="text-base font-bold leading-snug text-[#111827]">
+          <h2 className="text-base font-bold leading-snug text-ink">
             Draf Surat Lamaran (Cover Letter)
           </h2>
         </div>
@@ -330,7 +330,7 @@ export function CoverLetterCard({
       {/* Controls: Language & Tone Pills */}
       <div className="mt-4 space-y-3">
         <fieldset className="border-0 p-0">
-          <legend className="mb-1.5 text-[11px] font-semibold tracking-wide text-[#5B6779] uppercase">
+          <legend className="mb-1.5 text-[11px] font-semibold tracking-wide text-ink-muted uppercase">
             Bahasa Surat
           </legend>
           <div className="flex flex-wrap gap-2">
@@ -344,10 +344,10 @@ export function CoverLetterCard({
                   disabled={isGenerating}
                   onClick={() => handleLanguageSelect(option.value)}
                   className={cn(
-                    "inline-flex min-h-[44px] items-center justify-center rounded-lg border px-3.5 text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] disabled:opacity-60 sm:min-h-[38px]",
+                    "inline-flex min-h-[44px] items-center justify-center rounded-lg border px-3.5 text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson disabled:opacity-60 sm:min-h-[38px]",
                     isSelected
-                      ? "border-[#0F766E] bg-[#0F766E] text-white"
-                      : "border-[#D1D5DB] bg-white text-[#334155] hover:bg-[#F9FAFB]",
+                      ? "border-crimson bg-crimson text-white"
+                      : "border-border-strong bg-white text-ink-secondary hover:bg-surface-input",
                   )}
                 >
                   {option.label}
@@ -358,7 +358,7 @@ export function CoverLetterCard({
         </fieldset>
 
         <fieldset className="border-0 p-0">
-          <legend className="mb-1.5 text-[11px] font-semibold tracking-wide text-[#5B6779] uppercase">
+          <legend className="mb-1.5 text-[11px] font-semibold tracking-wide text-ink-muted uppercase">
             Gaya Bahasa
           </legend>
           <div className="flex flex-wrap gap-2">
@@ -372,10 +372,10 @@ export function CoverLetterCard({
                   disabled={isGenerating}
                   onClick={() => handleToneSelect(option.value)}
                   className={cn(
-                    "inline-flex min-h-[44px] items-center justify-center rounded-lg border px-3 text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] disabled:opacity-60 sm:min-h-[38px]",
+                    "inline-flex min-h-[44px] items-center justify-center rounded-lg border px-3 text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson disabled:opacity-60 sm:min-h-[38px]",
                     isSelected
-                      ? "border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E]"
-                      : "border-[#E5E7EB] bg-[#F9FAFB] text-[#334155] hover:bg-[#F1F5F9]",
+                      ? "border-crimson-border bg-crimson-soft text-crimson"
+                      : "border-hairline bg-surface-input text-ink-secondary hover:bg-canvas",
                   )}
                 >
                   {option.label}
@@ -390,7 +390,7 @@ export function CoverLetterCard({
       {errorMessage ? (
         <div
           role="alert"
-          className="mt-3.5 flex items-start gap-2 rounded-lg border border-[#FECDD3] bg-[#FFF1F2] px-3 py-2.5 text-xs text-[#BE123C]"
+          className="mt-3.5 flex items-start gap-2 rounded-lg border border-danger-border bg-danger-soft px-3 py-2.5 text-xs text-danger"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{errorMessage}</span>
@@ -400,19 +400,19 @@ export function CoverLetterCard({
       {/* Preview Box */}
       {hasDraft ? (
         <div className="mt-4 space-y-3">
-          <div className="rounded-[10px] border border-[#E5E7EB] bg-[#F9FAFB] p-4">
-            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] pb-2">
-              <span className="text-[11px] font-semibold text-[#5B6779]">
+          <div className="rounded-[10px] border border-hairline bg-surface-input p-4">
+            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-2">
+              <span className="text-[11px] font-semibold text-ink-muted">
                 Variasi {variantIndex + 1} dari {totalVariants}
               </span>
               {usedSkills.length > 0 ? (
-                <span className="text-[11px] font-medium text-[#0F766E]">
+                <span className="text-[11px] font-medium text-crimson">
                   Menonjolkan {usedSkills.length} skill relevan
                 </span>
               ) : null}
             </div>
 
-            <div className="max-h-[320px] overflow-y-auto pr-1 text-[13px] leading-relaxed whitespace-pre-line text-[#111827]">
+            <div className="max-h-[320px] overflow-y-auto pr-1 text-[13px] leading-relaxed whitespace-pre-line text-ink">
               {content}
             </div>
           </div>
@@ -466,8 +466,8 @@ export function CoverLetterCard({
           </div>
         </div>
       ) : (
-        <div className="mt-4 rounded-[10px] border border-dashed border-[#CBD5E1] bg-[#F9FAFB] p-4">
-          <p className="text-xs leading-relaxed text-[#5B6779]">
+        <div className="mt-4 rounded-[10px] border border-dashed border-input-border bg-surface-input p-4">
+          <p className="text-xs leading-relaxed text-ink-muted">
             {canGenerate
               ? "Susun draf surat lamaran rapi dalam Bahasa Indonesia atau English yang otomatis menyesuaikan latar belakang CV-mu dengan kebutuhan lowongan ini — tanpa memakai kuota AI."
               : "Masuk dan verifikasi email akunmu untuk menyusun draf surat lamaran instan dalam Bahasa Indonesia maupun English."}

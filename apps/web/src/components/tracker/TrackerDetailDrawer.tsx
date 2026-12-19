@@ -361,13 +361,13 @@ export function TrackerDetailDrawer({
     : null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-end sm:items-stretch">
+    <div className="fixed inset-0 z-50 flex items-end justify-end tablet:items-stretch">
       <button
         type="button"
         tabIndex={-1}
         aria-label="Tutup latar panel detail lamaran"
         onClick={onClose}
-        className="fixed inset-0 bg-[#042F2E]/45 backdrop-blur-[1px] transition-opacity"
+        className="fixed inset-0 bg-obsidian/55 backdrop-blur-[2px] transition-opacity"
       />
 
       <aside
@@ -375,13 +375,13 @@ export function TrackerDetailDrawer({
         role="dialog"
         aria-modal="true"
         aria-labelledby="tracker-drawer-title"
-        className="relative z-10 flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl border-t border-[#E5E7EB] bg-[#F5F7FA] shadow-2xl sm:h-full sm:max-h-none sm:max-w-[560px] sm:rounded-none sm:border-t-0 sm:border-l"
+        className="relative z-10 flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[24px] border-t border-hairline bg-canvas shadow-elevated tablet:h-full tablet:max-h-none tablet:max-w-[560px] tablet:rounded-none tablet:rounded-l-[24px] tablet:border-t-0 tablet:border-l"
       >
         {/* Top Accent Bar */}
         <div className={cn("h-1 w-full shrink-0", colMeta.topStripClass)} aria-hidden="true" />
 
         {/* Drawer Header */}
-        <div className="border-b border-[#E5E7EB] bg-white px-4 py-4 sm:px-6">
+        <div className="border-b border-hairline bg-surface px-4 py-4 tablet:px-6">
           <div className="flex items-start justify-between gap-3">
             <div className="flex min-w-0 flex-1 items-start gap-3">
               <Monogram name={item.companyName} size="md" />
@@ -405,11 +405,11 @@ export function TrackerDetailDrawer({
                 </div>
                 <h2
                   id="tracker-drawer-title"
-                  className="mt-1.5 text-base font-extrabold leading-snug text-[#111827] sm:text-lg"
+                  className="mt-1.5 text-base font-extrabold leading-snug text-ink tablet:text-lg"
                 >
                   {item.jobTitle}
                 </h2>
-                <p className="mt-0.5 text-xs font-semibold text-[#334155]">
+                <p className="mt-0.5 text-xs font-semibold text-ink-secondary">
                   {item.companyName} · {getPortalDisplayLabel(item.sourcePortal)}
                 </p>
               </div>
@@ -417,19 +417,19 @@ export function TrackerDetailDrawer({
 
             <div className="flex shrink-0 items-center gap-1">
               {onNavigate ? (
-                <div className="mr-0.5 inline-flex items-center gap-0.5 rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] p-0.5">
+                <div className="mr-0.5 inline-flex items-center gap-0.5 rounded-full border border-hairline bg-canvas p-0.5">
                   <button
                     type="button"
                     disabled={!hasPrev}
                     onClick={() => onNavigate("prev")}
                     aria-label="Lamaran sebelumnya"
                     title="Lamaran sebelumnya"
-                    className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-md text-[#475569] transition-colors hover:bg-white hover:text-[#111827] disabled:cursor-not-allowed disabled:opacity-35 sm:h-7 sm:w-7 sm:min-h-[28px] sm:min-w-[28px]"
+                    className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-full text-ink-secondary transition-colors hover:bg-surface hover:text-ink disabled:cursor-not-allowed disabled:opacity-35 tablet:h-7 tablet:w-7 tablet:min-h-[28px] tablet:min-w-[28px]"
                   >
                     <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                   {positionLabel ? (
-                    <span className="tnum-strict px-1 text-[11px] font-semibold text-[#5B6779]">
+                    <span className="tnum-strict px-1 text-[11px] font-semibold text-ink-muted">
                       {positionLabel}
                     </span>
                   ) : null}
@@ -439,7 +439,7 @@ export function TrackerDetailDrawer({
                     onClick={() => onNavigate("next")}
                     aria-label="Lamaran berikutnya"
                     title="Lamaran berikutnya"
-                    className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-md text-[#475569] transition-colors hover:bg-white hover:text-[#111827] disabled:cursor-not-allowed disabled:opacity-35 sm:h-7 sm:w-7 sm:min-h-[28px] sm:min-w-[28px]"
+                    className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-full text-ink-secondary transition-colors hover:bg-surface hover:text-ink disabled:cursor-not-allowed disabled:opacity-35 tablet:h-7 tablet:w-7 tablet:min-h-[28px] tablet:min-w-[28px]"
                   >
                     <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -451,7 +451,7 @@ export function TrackerDetailDrawer({
                 type="button"
                 onClick={onClose}
                 aria-label="Tutup panel detail lamaran"
-                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] text-[#334155] transition-colors hover:bg-[#F1F5F9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] sm:min-h-[36px] sm:min-w-[36px]"
+                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-hairline bg-canvas text-ink-secondary transition-colors hover:bg-mist hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson tablet:min-h-[36px] tablet:min-w-[36px]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -459,7 +459,7 @@ export function TrackerDetailDrawer({
           </div>
 
           {/* 1-Tap Stage Rail */}
-          <fieldset className="mt-3.5 flex items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <fieldset className="no-scrollbar mt-3.5 flex items-center gap-1.5 overflow-x-auto pb-0.5">
             <legend className="sr-only">Pindah tahap lamaran cepat</legend>
             {TRACKER_COLUMNS.map((stage) => {
               const isCurrent = item.status === stage.status;
@@ -471,10 +471,10 @@ export function TrackerDetailDrawer({
                   aria-pressed={isCurrent}
                   onClick={() => onStatusChange(item.id, stage.status)}
                   className={cn(
-                    "inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[11.5px] font-semibold whitespace-nowrap transition-colors disabled:cursor-default sm:min-h-[30px] sm:px-2.5",
+                    "inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[11.5px] font-semibold whitespace-nowrap transition-colors disabled:cursor-default tablet:min-h-[30px] tablet:px-2.5",
                     isCurrent
-                      ? "border-[#0F766E] bg-[#F0FDFA] text-[#0F766E]"
-                      : "border-[#E5E7EB] bg-white text-[#475569] hover:border-[#99F6E4] hover:bg-[#F8FAFC] hover:text-[#111827] disabled:opacity-50",
+                      ? "border-crimson bg-crimson-soft text-crimson"
+                      : "border-hairline bg-surface text-ink-secondary hover:border-crimson-border hover:bg-canvas hover:text-ink disabled:opacity-50",
                   )}
                 >
                   <span
@@ -497,7 +497,7 @@ export function TrackerDetailDrawer({
                 className={buttonVariants({
                   variant: "primary",
                   size: "sm",
-                  className: "min-h-[44px] flex-1 sm:min-h-[36px] sm:flex-initial",
+                  className: "min-h-[44px] flex-1 tablet:min-h-[36px] tablet:flex-initial",
                 })}
               >
                 <span>Buka Portal</span>
@@ -510,7 +510,7 @@ export function TrackerDetailDrawer({
               className={buttonVariants({
                 variant: "secondary",
                 size: "sm",
-                className: "min-h-[44px] flex-1 sm:min-h-[36px] sm:flex-initial",
+                className: "min-h-[44px] flex-1 tablet:min-h-[36px] tablet:flex-initial",
               })}
             >
               <span>Detail Lowongan</span>
@@ -522,7 +522,7 @@ export function TrackerDetailDrawer({
           <div
             role="tablist"
             aria-label="Menu detail lamaran"
-            className="mt-4 grid grid-cols-2 gap-1.5 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] p-1"
+            className="mt-4 grid grid-cols-2 gap-1.5 rounded-full border border-hairline bg-canvas p-1"
           >
             <button
               type="button"
@@ -547,10 +547,10 @@ export function TrackerDetailDrawer({
                 }
               }}
               className={cn(
-                "inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors sm:min-h-[36px]",
+                "inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 text-xs font-bold transition-colors tablet:min-h-[36px]",
                 activeTab === "notes"
-                  ? "bg-white text-[#0F766E] shadow-xs"
-                  : "text-[#5B6779] hover:text-[#111827]",
+                  ? "bg-surface text-crimson shadow-xs"
+                  : "text-ink-secondary hover:text-ink",
               )}
             >
               <StickyNote className="h-3.5 w-3.5" aria-hidden="true" />
@@ -580,25 +580,25 @@ export function TrackerDetailDrawer({
                 }
               }}
               className={cn(
-                "inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors sm:min-h-[36px]",
+                "inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 text-xs font-bold transition-colors tablet:min-h-[36px]",
                 activeTab === "cover-letter"
-                  ? "bg-white text-[#0F766E] shadow-xs"
-                  : "text-[#5B6779] hover:text-[#111827]",
+                  ? "bg-surface text-crimson shadow-xs"
+                  : "text-ink-secondary hover:text-ink",
               )}
             >
               <FileText className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Surat Lamaran</span>
               {item.hasCoverLetter ? (
-                <span className="h-2 w-2 rounded-full bg-[#15803D]" aria-hidden="true" />
+                <span className="h-2 w-2 rounded-full bg-match" aria-hidden="true" />
               ) : null}
             </button>
           </div>
         </div>
 
         {/* Scrollable Drawer Body */}
-        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-6">
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 tablet:px-6">
           {item.jobStatus === "archived" ? (
-            <div className="flex items-start gap-2.5 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] px-3.5 py-3 text-xs font-medium text-[#B45309]">
+            <div className="flex items-start gap-2.5 rounded-[14px] border border-accent-gap-border bg-accent-gap-soft px-3.5 py-3 text-xs font-medium text-accent-gap">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>
                 Lowongan ini telah diarsipkan dari katalog aktif. Cek status terbarunya langsung di
@@ -610,36 +610,36 @@ export function TrackerDetailDrawer({
           {activeTab === "notes" ? (
             <>
               {/* Fact Grid */}
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-                <div className="rounded-xl border border-[#E5E7EB] bg-white p-3">
-                  <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#5B6779]">
-                    <MapPin className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
+              <div className="grid grid-cols-1 gap-2.5 tablet:grid-cols-3">
+                <div className="rounded-[14px] border border-hairline bg-surface p-3 shadow-card">
+                  <div className="flex items-center gap-1.5 text-[11px] font-semibold text-ink-muted">
+                    <MapPin className="h-3.5 w-3.5 text-crimson" aria-hidden="true" />
                     <span>Lokasi &amp; Sistem</span>
                   </div>
-                  <p className="mt-1 text-xs font-bold text-[#111827]">
+                  <p className="mt-1 text-xs font-bold text-ink">
                     {workModeLabel} · {locationLabel}
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-[#E5E7EB] bg-white p-3">
-                  <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#5B6779]">
-                    <Briefcase className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
+                <div className="rounded-[14px] border border-hairline bg-surface p-3 shadow-card">
+                  <div className="flex items-center gap-1.5 text-[11px] font-semibold text-ink-muted">
+                    <Briefcase className="h-3.5 w-3.5 text-crimson" aria-hidden="true" />
                     <span>Tipe &amp; Bidang</span>
                   </div>
-                  <p className="mt-1 text-xs font-bold text-[#111827]">
+                  <p className="mt-1 text-xs font-bold text-ink">
                     {employmentText} · {clusterMeta?.label ?? item.categoryCluster}
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-[#E5E7EB] bg-white p-3">
-                  <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#5B6779]">
-                    <Wallet className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
+                <div className="rounded-[14px] border border-hairline bg-surface p-3 shadow-card">
+                  <div className="flex items-center gap-1.5 text-[11px] font-semibold text-ink-muted">
+                    <Wallet className="h-3.5 w-3.5 text-crimson" aria-hidden="true" />
                     <span>Estimasi Gaji</span>
                   </div>
                   <p
                     className={cn(
                       "mt-1 text-xs font-bold",
-                      salaryDisplay?.hasExplicitSalary ? "text-[#0F766E]" : "text-[#5B6779]",
+                      salaryDisplay?.hasExplicitSalary ? "text-crimson" : "text-ink-muted",
                     )}
                   >
                     {isLoadingJob
@@ -650,43 +650,43 @@ export function TrackerDetailDrawer({
               </div>
 
               {/* Timeline Dates & Role Summary */}
-              <div className="rounded-xl border border-[#E5E7EB] bg-white p-4">
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#5B6779]">
+              <div className="rounded-[16px] border border-hairline bg-surface p-4 shadow-card">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-muted">
                   {createdLabel ? (
                     <span>
                       Disimpan:{" "}
-                      <strong className="font-semibold text-[#111827]">{createdLabel}</strong>
+                      <strong className="font-semibold text-ink">{createdLabel}</strong>
                     </span>
                   ) : null}
                   {appliedLabel ? (
                     <span>
                       Dilamar:{" "}
-                      <strong className="font-semibold text-[#0F766E]">{appliedLabel}</strong>
+                      <strong className="font-semibold text-crimson">{appliedLabel}</strong>
                     </span>
                   ) : null}
                 </div>
 
                 {summaryText ? (
-                  <p className="mt-2.5 border-t border-[#F1F5F9] pt-2.5 text-xs leading-relaxed text-[#334155]">
+                  <p className="mt-2.5 border-t border-hairline pt-2.5 text-xs leading-relaxed text-ink-secondary">
                     {summaryText}
                   </p>
                 ) : isLoadingJob ? (
-                  <p className="mt-2.5 flex items-center gap-1.5 border-t border-[#F1F5F9] pt-2.5 text-xs text-[#64748B]">
-                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0F766E]" />
+                  <p className="mt-2.5 flex items-center gap-1.5 border-t border-hairline pt-2.5 text-xs text-ink-muted">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-crimson" />
                     <span>Memuat ringkasan peran dan kecocokan skill...</span>
                   </p>
                 ) : jobLoadError ? (
-                  <p className="mt-2.5 border-t border-[#F1F5F9] pt-2.5 text-xs text-[#B45309]">
+                  <p className="mt-2.5 border-t border-hairline pt-2.5 text-xs text-accent-gap">
                     {jobLoadError}
                   </p>
                 ) : null}
 
                 {enrichment &&
                 (enrichment.matchedSkills.length > 0 || enrichment.missingSkills.length > 0) ? (
-                  <div className="mt-3 space-y-2 border-t border-[#F1F5F9] pt-3">
+                  <div className="mt-3 space-y-2 border-t border-hairline pt-3">
                     {enrichment.matchedSkills.length > 0 ? (
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-[11px] font-semibold text-[#15803D]">
+                        <span className="text-[11px] font-semibold text-match">
                           Skill cocok:
                         </span>
                         {enrichment.matchedSkills.slice(0, 6).map((skill) => (
@@ -698,7 +698,7 @@ export function TrackerDetailDrawer({
                     ) : null}
                     {enrichment.missingSkills.length > 0 ? (
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-[11px] font-semibold text-[#B45309]">
+                        <span className="text-[11px] font-semibold text-accent-gap">
                           Perlu disiapkan:
                         </span>
                         {enrichment.missingSkills.slice(0, 4).map((skill) => (
@@ -713,32 +713,32 @@ export function TrackerDetailDrawer({
               </div>
 
               {/* Spacious Notes Editor */}
-              <div className="rounded-xl border border-[#E5E7EB] bg-white p-4">
+              <div className="rounded-[16px] border border-hairline bg-surface p-4 shadow-card">
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <label
                     htmlFor={`drawer-notes-${item.id}`}
-                    className="text-xs font-bold text-[#111827]"
+                    className="text-xs font-bold text-ink"
                   >
                     Catatan Progres &amp; Tindak Lanjut
                   </label>
 
                   <span className="inline-flex items-center gap-1 text-[11px] font-medium">
                     {noteSaveState === "saving" ? (
-                      <span className="inline-flex items-center gap-1 text-[#0F766E]">
+                      <span className="inline-flex items-center gap-1 text-crimson">
                         <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
                         <span>Menyimpan...</span>
                       </span>
                     ) : noteSaveState === "saved" ? (
-                      <span className="inline-flex items-center gap-1 text-[#15803D]">
+                      <span className="inline-flex items-center gap-1 text-match">
                         <Check className="h-3 w-3" aria-hidden="true" />
                         <span>Tersimpan</span>
                       </span>
                     ) : noteSaveState === "dirty" ? (
-                      <span className="text-[#64748B]">Menunggu ketikan...</span>
+                      <span className="text-ink-muted">Menunggu ketikan...</span>
                     ) : noteSaveState === "error" ? (
-                      <span className="text-[#BE123C]">Gagal menyimpan</span>
+                      <span className="text-danger">Gagal menyimpan</span>
                     ) : (
-                      <span className="text-[#64748B]">Simpan otomatis</span>
+                      <span className="text-ink-muted">Simpan otomatis</span>
                     )}
                   </span>
                 </div>
@@ -752,7 +752,7 @@ export function TrackerDetailDrawer({
                   onChange={(event) => onNotesChange(item.id, event.target.value)}
                   onBlur={() => onNotesBlur(item.id)}
                   placeholder="Catat kontak rekruter, jadwal wawancara, tautan tugas teknis, atau poin persiapan pertanyaan..."
-                  className="w-full resize-y rounded-lg border border-[#D1D5DB] bg-[#F9FAFB] px-3 py-2.5 text-xs leading-relaxed text-[#111827] placeholder:text-[#94A3B8] focus:border-[#0F766E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 sm:text-[13px]"
+                  className="w-full resize-y rounded-[12px] border border-input-border bg-surface-input px-3 py-2.5 text-xs leading-relaxed text-ink placeholder:text-ink-muted focus:border-crimson focus:bg-surface focus:outline-none focus:ring-2 focus:ring-crimson/20 tablet:text-[13px]"
                 />
 
                 <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
@@ -772,28 +772,28 @@ export function TrackerDetailDrawer({
                             }
                           });
                         }}
-                        className="inline-flex min-h-[44px] cursor-pointer items-center gap-1 rounded-md border border-[#CBD5E1] bg-[#F8FAFC] px-2.5 text-[11px] font-semibold text-[#334155] transition-colors hover:border-[#99F6E4] hover:bg-[#F0FDFA] hover:text-[#0F766E] sm:min-h-[28px]"
+                        className="inline-flex min-h-[44px] cursor-pointer items-center gap-1 rounded-full border border-border bg-canvas px-2.5 text-[11px] font-semibold text-ink-secondary transition-colors hover:border-crimson-border hover:bg-crimson-soft hover:text-crimson tablet:min-h-[28px]"
                       >
-                        <Sparkles className="h-3 w-3 text-[#0F766E]" aria-hidden="true" />
+                        <Sparkles className="h-3 w-3 text-crimson" aria-hidden="true" />
                         <span>+ {tpl.label}</span>
                       </button>
                     ))}
                   </div>
-                  <span className="tnum-strict text-[11px] text-[#64748B]">
+                  <span className="tnum-strict text-[11px] text-ink-muted">
                     {noteText.length}/2000
                   </span>
                 </div>
               </div>
             </>
           ) : isLoadingJob ? (
-            <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-[#E5E7EB] bg-white py-14 text-sm text-[#5B6779]">
-              <Loader2 className="h-5 w-5 animate-spin text-[#0F766E]" aria-hidden="true" />
+            <div className="flex flex-col items-center justify-center gap-2 rounded-[16px] border border-hairline bg-surface py-14 text-sm text-ink-muted shadow-card">
+              <Loader2 className="h-5 w-5 animate-spin text-crimson" aria-hidden="true" />
               <span>Memuat studio draf surat lamaran...</span>
             </div>
           ) : (
             <div className="space-y-3">
               {jobLoadError ? (
-                <div className="flex items-start gap-2 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] px-3.5 py-2.5 text-xs font-medium text-[#B45309]">
+                <div className="flex items-start gap-2 rounded-[14px] border border-accent-gap-border bg-accent-gap-soft px-3.5 py-2.5 text-xs font-medium text-accent-gap">
                   <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>
                     Riwayat draf sebelumnya belum dapat dimuat, tetapi kamu tetap bisa membuat draf
@@ -829,10 +829,10 @@ export function TrackerDetailDrawer({
         </div>
 
         {/* Drawer Footer */}
-        <div className="border-t border-[#E5E7EB] bg-white px-4 py-3 sm:px-6">
+        <div className="border-t border-hairline bg-surface px-4 py-3 tablet:px-6">
           {confirmingDelete ? (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#FECDD3] bg-[#FFF1F2] px-3 py-2">
-              <span className="text-xs font-semibold text-[#BE123C]">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-danger-border bg-danger-soft px-3 py-2">
+              <span className="text-xs font-semibold text-danger">
                 Hapus lamaran &amp; catatan dari pelacak?
               </span>
               <div className="flex items-center gap-2">
@@ -846,7 +846,7 @@ export function TrackerDetailDrawer({
                     onDeleteConfirm(item.id);
                     onClose();
                   }}
-                  className="min-h-[44px] sm:min-h-[34px]"
+                  className="min-h-[44px] tablet:min-h-[34px]"
                 >
                   {isDeletePending ? "Menghapus..." : "Ya, Hapus"}
                 </Button>
@@ -856,7 +856,7 @@ export function TrackerDetailDrawer({
                   size="sm"
                   disabled={isDeletePending}
                   onClick={() => setConfirmingDeleteForId(null)}
-                  className="min-h-[44px] sm:min-h-[34px]"
+                  className="min-h-[44px] tablet:min-h-[34px]"
                 >
                   Batal
                 </Button>
@@ -868,7 +868,7 @@ export function TrackerDetailDrawer({
                 type="button"
                 disabled={isDeletePending}
                 onClick={() => setConfirmingDeleteForId(item.id)}
-                className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-lg border border-[#FECDD3] bg-[#FFF1F2] px-3 text-xs font-semibold text-[#BE123C] transition-colors hover:bg-[#FFE4E6] disabled:opacity-50 sm:min-h-[36px]"
+                className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-danger-border bg-danger-soft px-3.5 text-xs font-bold text-danger transition-colors hover:bg-crimson-tint disabled:opacity-50 tablet:min-h-[36px]"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Hapus dari Pelacak</span>
@@ -879,7 +879,7 @@ export function TrackerDetailDrawer({
                 variant="secondary"
                 size="sm"
                 onClick={onClose}
-                className="min-h-[44px] sm:min-h-[36px]"
+                className="min-h-[44px] tablet:min-h-[36px]"
               >
                 Selesai
               </Button>

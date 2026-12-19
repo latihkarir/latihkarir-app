@@ -84,6 +84,8 @@ describe("performance & SEO optimizations", () => {
     expect(Array.isArray(config.rules)).toBe(true);
     const firstRule = Array.isArray(config.rules) ? config.rules[0] : config.rules;
     expect(firstRule?.allow).toContain("/jobs");
+    expect(firstRule?.allow).toContain("/harga");
+    expect(firstRule?.disallow).toContain("/status");
     expect(firstRule?.disallow).toContain("/admin");
     expect(firstRule?.disallow).toContain("/cv");
   });

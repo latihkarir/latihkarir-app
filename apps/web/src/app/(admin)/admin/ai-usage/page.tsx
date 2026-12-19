@@ -18,9 +18,9 @@ import { getAuthSessionContext } from "@/lib/auth";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "AI Control Center & Kuota — LamarIn",
+  title: "AI Control Center & Kuota — Latih Karir",
   description:
-    "Panel internal LamarIn untuk mengelola AI CV Review, AI Deep Review, AI Search Playground, Cache L2, log eksekusi AI, pool kunci Gemini, serta tarif dan konfigurasi fitur AI.",
+    "Panel internal Latih Karir untuk mengelola AI CV Review, AI Deep Review, AI Search Playground, Cache L2, log eksekusi AI, pool kunci Gemini, serta tarif dan konfigurasi fitur AI.",
   robots: {
     index: false,
     follow: false,

@@ -6,7 +6,11 @@ export function hasBrowserSupabasePublicEnv(): boolean {
 }
 
 export function isGoogleOAuthEnabled(): boolean {
-  return process.env.NEXT_PUBLIC_GOOGLE_LOGIN_ENABLED?.trim().toLowerCase() === "true";
+  const raw = process.env.NEXT_PUBLIC_GOOGLE_LOGIN_ENABLED?.trim().toLowerCase();
+  if (raw === "false" || raw === "0") {
+    return false;
+  }
+  return true;
 }
 
 export function getGoogleClientId(): string | null {

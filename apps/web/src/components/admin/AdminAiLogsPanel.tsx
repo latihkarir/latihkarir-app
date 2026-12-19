@@ -19,8 +19,8 @@ interface AiLogsListResponse {
 }
 
 const ACTION_BADGES: Readonly<Record<AiActionType, { label: string; variant: ChipVariant }>> = {
-  cv_review: { label: "AI CV Review", variant: "teal" },
-  cv_builder: { label: "AI CV Builder", variant: "teal" },
+  cv_review: { label: "AI CV Review", variant: "crimson" },
+  cv_builder: { label: "AI CV Builder", variant: "crimson" },
   deep_match: { label: "AI Deep Review", variant: "match" },
   nl_search: { label: "AI Search", variant: "neutral" },
 };
@@ -119,10 +119,10 @@ export function AdminAiLogsPanel() {
   }
 
   return (
-    <section className="rounded-[14px] border border-[#E5E7EB] bg-white p-5 shadow-card sm:p-6">
+    <section className="rounded-[20px] border border-hairline bg-white p-5 shadow-card sm:p-6">
       <div>
-        <h2 className="text-base font-bold text-[#111827]">Log Eksekusi AI per Request</h2>
-        <p className="mt-0.5 text-xs text-[#5B6779]">
+        <h2 className="text-base font-bold text-ink">Log Eksekusi AI per Request</h2>
+        <p className="mt-0.5 text-xs text-ink-muted">
           Telusuri setiap panggilan AI CV Review, Deep Review, dan AI Search beserta latensi dan
           metadata error/degraded.
         </p>
@@ -131,7 +131,7 @@ export function AdminAiLogsPanel() {
       <form onSubmit={handleSearchSubmit} className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="relative lg:col-span-2">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5B6779]"
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
             aria-hidden="true"
           />
           <input
@@ -140,7 +140,7 @@ export function AdminAiLogsPanel() {
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Cari email user, alasan error, pesan error, atau operation..."
             aria-label="Cari log eksekusi AI"
-            className="min-h-[42px] w-full rounded-lg border border-[#CBD5E1] bg-white pl-9 pr-3 text-sm text-[#111827]"
+            className="min-h-[42px] w-full rounded-lg border border-input-border bg-white pl-9 pr-3 text-sm text-ink"
           />
         </div>
 
@@ -148,7 +148,7 @@ export function AdminAiLogsPanel() {
           aria-label="Filter fitur AI"
           value={filters.actionType}
           onChange={(e) => setFilters((prev) => ({ ...prev, actionType: e.target.value, page: 1 }))}
-          className="min-h-[42px] rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-[#111827]"
+          className="min-h-[42px] rounded-lg border border-input-border bg-white px-3 text-sm text-ink"
         >
           <option value="all">Semua Fitur AI</option>
           <option value="cv_review">AI CV Review</option>
@@ -162,7 +162,7 @@ export function AdminAiLogsPanel() {
             aria-label="Filter status log AI"
             value={filters.status}
             onChange={(e) => setFilters((prev) => ({ ...prev, status: e.target.value, page: 1 }))}
-            className="min-h-[42px] flex-1 rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-[#111827]"
+            className="min-h-[42px] flex-1 rounded-lg border border-input-border bg-white px-3 text-sm text-ink"
           >
             <option value="all">Semua Status</option>
             <option value="success">Sukses</option>
@@ -179,7 +179,7 @@ export function AdminAiLogsPanel() {
       {errorMessage ? (
         <div
           role="alert"
-          className="mt-4 flex items-center gap-2 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] px-4 py-3 text-xs font-semibold text-[#BE123C]"
+          className="mt-4 flex items-center gap-2 rounded-xl border border-danger-border bg-danger-soft px-4 py-3 text-xs font-semibold text-danger"
         >
           <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{errorMessage}</span>
@@ -188,18 +188,18 @@ export function AdminAiLogsPanel() {
 
       <div className="mt-4 overflow-x-auto">
         {isLoading ? (
-          <div className="flex items-center gap-2 py-8 text-sm text-[#5B6779]">
-            <LoaderCircle className="h-4 w-4 animate-spin text-[#0F766E]" aria-hidden="true" />
+          <div className="flex items-center gap-2 py-8 text-sm text-ink-muted">
+            <LoaderCircle className="h-4 w-4 animate-spin text-crimson" aria-hidden="true" />
             <span>Memuat log eksekusi AI...</span>
           </div>
         ) : !data || data.items.length === 0 ? (
-          <div className="rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] p-6 text-center text-sm text-[#5B6779]">
+          <div className="rounded-xl border border-hairline bg-canvas p-6 text-center text-sm text-ink-muted">
             Belum ada log eksekusi AI yang sesuai filter.
           </div>
         ) : (
-          <table className="w-full min-w-[780px] border-collapse text-left text-sm">
+          <table className="w-full min-w-[780px] border-collapse text-left text-sm [&_thead_th:first-child]:sticky [&_thead_th:first-child]:left-0 [&_thead_th:first-child]:z-10 [&_thead_th:first-child]:bg-canvas [&_tbody_td:first-child]:sticky [&_tbody_td:first-child]:left-0 [&_tbody_td:first-child]:z-10 [&_tbody_td:first-child]:bg-surface">
             <thead>
-              <tr className="border-b border-[#E5E7EB] text-xs font-semibold uppercase tracking-wider text-[#5B6779]">
+              <tr className="border-b border-hairline text-xs font-semibold uppercase tracking-wider text-ink-muted">
                 <th className="py-2.5 pr-3">Waktu</th>
                 <th className="px-3 py-2.5">Pengguna</th>
                 <th className="px-3 py-2.5">Fitur</th>
@@ -208,7 +208,7 @@ export function AdminAiLogsPanel() {
                 <th className="pl-3 py-2.5">Metadata</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F1F5F9]">
+            <tbody className="divide-y divide-hairline">
               {data.items.map((item) => {
                 const actionMeta = ACTION_BADGES[item.actionType];
                 const statusMeta = STATUS_BADGES[item.status];
@@ -225,14 +225,14 @@ export function AdminAiLogsPanel() {
                     ? item.metadataJson.httpStatus
                     : null;
                 return (
-                  <tr key={item.id} className="align-top hover:bg-[#F9FAFB]">
-                    <td className="py-2.5 pr-3 text-xs text-[#5B6779]">
+                  <tr key={item.id} className="align-top hover:bg-canvas/70">
+                    <td className="py-2.5 pr-3 text-xs text-ink-muted">
                       {formatWibDateTime(item.createdAt)}
                     </td>
                     <td className="px-3 py-2.5 text-xs">
-                      <p className="font-semibold text-[#111827]">{item.userEmail}</p>
+                      <p className="font-semibold text-ink">{item.userEmail}</p>
                       {item.userFullName ? (
-                        <p className="text-[11px] text-[#5B6779]">{item.userFullName}</p>
+                        <p className="text-[11px] text-ink-muted">{item.userFullName}</p>
                       ) : null}
                     </td>
                     <td className="px-3 py-2.5">
@@ -241,18 +241,18 @@ export function AdminAiLogsPanel() {
                     <td className="px-3 py-2.5">
                       <Chip variant={statusMeta.variant}>{statusMeta.label}</Chip>
                     </td>
-                    <td className="tnum-strict px-3 py-2.5 text-right text-xs font-semibold text-[#111827]">
+                    <td className="tnum-strict px-3 py-2.5 text-right text-xs font-semibold text-ink">
                       {item.latencyMs !== null ? `${item.latencyMs} ms` : "—"}
                     </td>
                     <td className="pl-3 py-2.5">
                       {rawErrorMsg ? (
-                        <p className="mb-1.5 max-w-[360px] break-words rounded border border-[#FECDD3] bg-[#FFF1F2] px-2 py-1 text-[11px] font-medium text-[#BE123C]">
+                        <p className="mb-1.5 max-w-[360px] break-words rounded border border-danger-border bg-danger-soft px-2 py-1 text-[11px] font-medium text-danger">
                           {rawHttpStatus !== null ? `HTTP ${rawHttpStatus} · ` : ""}
                           {rawErrorMsg}
                           {rawCauseMsg ? ` (${rawCauseMsg})` : ""}
                         </p>
                       ) : null}
-                      <code className="block max-w-[360px] break-all rounded bg-[#F8FAFC] px-2 py-1 font-mono text-[11px] text-[#334155]">
+                      <code className="block max-w-[360px] break-all rounded bg-canvas px-2 py-1 font-mono text-[11px] text-ink-secondary">
                         {JSON.stringify(item.metadataJson)}
                       </code>
                     </td>
@@ -265,7 +265,7 @@ export function AdminAiLogsPanel() {
       </div>
 
       {data && data.totalPages > 1 ? (
-        <div className="mt-4 flex items-center justify-between border-t border-[#E5E7EB] pt-3 text-xs text-[#5B6779]">
+        <div className="mt-4 flex items-center justify-between border-t border-hairline pt-3 text-xs text-ink-muted">
           <span>
             Halaman <strong className="tnum-strict">{data.page}</strong> dari{" "}
             <strong className="tnum-strict">{data.totalPages}</strong> (

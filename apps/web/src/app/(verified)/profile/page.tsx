@@ -12,9 +12,9 @@ import { getProfileOverviewForSession } from "@/lib/profile/overview";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Profil & Pengaturan Akun | LamarIn",
+  title: "Profil & Pengaturan Akun | Latih Karir",
   description:
-    "Kelola informasi profil, alamat email, kata sandi, preferensi lowongan kerja, dan privasi data CV pada akun LamarIn kamu.",
+    "Kelola informasi profil, alamat email, kata sandi, preferensi lowongan kerja, dan privasi data CV pada akun Latih Karir kamu.",
   robots: { index: false, follow: false },
 };
 

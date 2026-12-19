@@ -10,9 +10,9 @@ import { getMidtransPublicConfig } from "@/lib/payments/midtrans";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Kredit AI, Misi Gratis & Top Up | LamarIn",
+  title: "Dompet Kredit AI, Misi Gratis & Top Up | Latih Karir",
   description:
-    "Kelola saldo kredit AI LamarIn, klaim misi harian dan referral gratis, unggah bukti video YouTube, atau top up instan melalui Midtrans.",
+    "Kelola saldo kredit AI Latih Karir, klaim misi harian dan referral gratis, unggah bukti video YouTube, atau top up instan melalui Midtrans.",
   robots: { index: false, follow: false },
 };
 

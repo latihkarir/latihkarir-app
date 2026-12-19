@@ -7,9 +7,9 @@ import { getAuthSessionContext } from "@/lib/auth";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Verifikasi Email | LamarIn",
+  title: "Verifikasi Email — Latih Karir",
   description:
-    "Konfirmasi alamat email kamu untuk mengaktifkan akses AI CV Review dan fitur pencari kerja LamarIn.",
+    "Konfirmasi alamat email kamu untuk mengaktifkan akses AI CV Review dan fitur pencari kerja Latih Karir.",
   robots: { index: false, follow: false },
 };
 
@@ -35,9 +35,5 @@ export default async function VerifyEmailPage({ searchParams }: VerifyEmailPageP
   const sent = params.sent === "1" || params.sent === "true";
   const cspNonce = headerStore.get("x-nonce") ?? null;
 
-  return (
-    <section className="min-h-[calc(100vh-144px)] bg-[#F5F7FA] px-4 py-10 sm:px-5 lg:px-6">
-      <VerifyEmailPanel email={email} sent={sent} cspNonce={cspNonce} />
-    </section>
-  );
+  return <VerifyEmailPanel email={email} sent={sent} cspNonce={cspNonce} />;
 }

@@ -1,84 +1,35 @@
-import { ArrowRight, Briefcase, CheckCircle2, FileSearch, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { CatalogSectionSkeleton } from "@/components/catalog/CatalogSkeletons";
+import { HomeEditorialModules } from "@/components/catalog/HomeEditorialModules";
 import { HomeFeaturedCatalogSection } from "@/components/catalog/HomeFeaturedCatalogSection";
 import { HomeHeroSearch } from "@/components/catalog/HomeHeroSearch";
-import { buttonVariants } from "@/components/ui/Button";
-import { Chip } from "@/components/ui/Chip";
-import { formatPortalNamesBullets, PORTAL_COUNT } from "@/lib/catalog/format";
-import { searchParamsRecordToUrlParams } from "@/lib/catalog/query";
+import { PORTAL_LOGO_MAP } from "@/components/ui/PortalBadge";
+import { PORTAL_COUNT } from "@/lib/catalog/format";
+import { getCachedCatalogFacets, searchParamsRecordToUrlParams } from "@/lib/catalog/query";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "LamarIn — Agregator Lowongan Kerja & AI CV Review Indonesia",
-  description: `Temukan lowongan kerja lintas jenjang dari ${PORTAL_COUNT} portal karier Indonesia, evaluasi CV berbasis AI, dan pantau lamaran dalam satu platform.`,
+  title: "Latih Karir — Cari Lowongan Kerja Resmi 9 Portal Indonesia",
+  description: `Temukan lowongan kerja resmi lintas jenjang dari ${PORTAL_COUNT} portal karier Indonesia, evaluasi CV berbasis AI, dan pantau lamaran dalam satu platform.`,
   alternates: { canonical: "/" },
   openGraph: {
-    title: "LamarIn — Cari Loker Lebih Cerdas. Mulai dari AI CV Review.",
-    description: `Katalog lowongan kerja lintas jenjang dari ${PORTAL_COUNT} portal Indonesia, evaluasi CV 4 bagian, dan pelacak lamaran pribadi.`,
+    title: "Latih Karir — Temukan Loker Resmi. Lebih Cepat, Tanpa Ribet.",
+    description: `Katalog lowongan kerja lintas jenjang dari ${PORTAL_COUNT} portal Indonesia, evaluasi CV AI 4 bagian, dan pelacak lamaran pribadi.`,
     url: "/",
   },
   twitter: {
     card: "summary_large_image",
-    title: "LamarIn — Cari Loker Lebih Cerdas. Mulai dari AI CV Review.",
-    description: `Katalog lowongan kerja dari ${PORTAL_COUNT} portal Indonesia, evaluasi CV berbasis AI, dan tracker lamaran.`,
+    title: "Latih Karir — Temukan Loker Resmi. Lebih Cepat, Tanpa Ribet.",
+    description: `Katalog lowongan kerja dari ${PORTAL_COUNT} portal Indonesia, AI CV Review, dan tracker lamaran.`,
   },
 };
 
-const SCORE_BREAKDOWN = [
-  {
-    label: "Profil & Kontak",
-    score: "92 / 100",
-    percent: "92%",
-    barClass: "bg-[#4ADE80]",
-  },
-  {
-    label: "Pengalaman Kerja & Proyek",
-    score: "74 / 100",
-    percent: "74%",
-    barClass: "bg-[#FBBF24]",
-  },
-  {
-    label: "Pendidikan & Prestasi",
-    score: "88 / 100",
-    percent: "88%",
-    barClass: "bg-[#2DD4BF]",
-  },
-  {
-    label: "Skill & Kesesuaian Target",
-    score: "85 / 100",
-    percent: "85%",
-    barClass: "bg-[#4ADE80]",
-  },
-] as const;
-
-const HOW_IT_WORKS_STEPS = [
-  {
-    step: "01",
-    title: "Unggah File PDF CV",
-    description:
-      "Unggah dokumen CV berformat PDF hingga 3 MB (mendukung hasil ekspor Canva maupun pindai). Sistem mengekstrak teks bersih secara aman.",
-    icon: FileSearch,
-  },
-  {
-    step: "02",
-    title: "Ekstraksi Profil Terstruktur",
-    description:
-      "Pendidikan, pengalaman kerja maupun proyek, dan daftar skill dirangkum rapi agar mudah kamu tinjau atau sunting sebelum melamar.",
-    icon: Briefcase,
-  },
-  {
-    step: "03",
-    title: "Skor Kesiapan & Loker Cocok",
-    description:
-      "Skor total 4 bagian CV lengkap dengan saran perbaikan kalimat dan rekomendasi lowongan paling relevan.",
-    icon: CheckCircle2,
-  },
-] as const;
+const MARQUEE_PORTALS = Object.entries(PORTAL_LOGO_MAP);
 
 export interface PublicLandingPageProps {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
@@ -101,165 +52,287 @@ export default async function PublicLandingPage({ searchParams }: PublicLandingP
         "has_salary",
         "posted_days",
         "sort",
-        "cursor",
       ].includes(k) ||
       (k === "tab" && urlParams.get("tab") === "ai"),
   );
+
   if (queryKeys.length > 0) {
-    redirect(`/jobs?${urlParams.toString()}`);
+    const qs = urlParams.toString();
+    redirect(qs ? `/jobs?${qs}` : "/jobs");
   }
 
+  const facets = await getCachedCatalogFacets().catch(() => null);
+  const totalActive = facets?.totalActive ?? 0;
+
   return (
-    <div className="bg-[#F5F7FA]">
-      {/* Hero Section */}
-      <section className="border-b border-[#E5E7EB] bg-gradient-to-b from-white via-white to-[#F8FAFC]">
-        <div className="mx-auto grid w-full max-w-[1640px] items-center gap-8 px-4 py-7 sm:px-5 sm:py-9 lg:grid-cols-12 lg:gap-10 lg:px-6 lg:py-10">
-          <div className="min-w-0 lg:col-span-6">
-            <Chip variant="teal" className="max-w-full py-1 leading-snug">
-              <span className="sm:hidden">{PORTAL_COUNT} Portal Karier Indonesia</span>
-              <span className="hidden sm:inline">
-                {PORTAL_COUNT} Portal Indonesia · {formatPortalNamesBullets()}
-              </span>
-            </Chip>
+    <div className="bg-canvas-alt">
+      {/* SECTION 1: CRIMSON EDITORIAL SPLIT-STAGE HERO */}
+      <section aria-label="Pencarian Lowongan Kerja" className="bg-canvas-alt pb-3">
+        <div className="relative overflow-hidden rounded-b-[28px] bg-[linear-gradient(155deg,#990000_0%,#D60000_42%,#E70000_76%,#AD0000_100%)] text-white shadow-[0_22px_46px_rgba(197,0,0,0.18)]">
+          {/* Subtle Radial Light + Dot Pattern Overlays */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(640px_320px_at_88%_12%,rgba(255,255,255,0.16),transparent_65%),radial-gradient(520px_280px_at_10%_92%,rgba(20,20,20,0.18),transparent_62%)]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.55)_1px,transparent_1px)] bg-[length:24px_24px] opacity-[0.12]"
+          />
 
-            <h1 className="mt-3.5 text-3xl font-extrabold leading-[1.15] tracking-tight text-[#111827] sm:text-4xl lg:text-[42px]">
-              Cari Loker Lebih Cerdas. Mulai dari{" "}
-              <span className="text-[#0F766E]">AI CV Review.</span>
-            </h1>
+          {/* Architectural Geometric SVG Backdrop */}
+          <svg
+            className="pointer-events-none absolute inset-0 h-full w-full opacity-95"
+            viewBox="0 0 1440 640"
+            preserveAspectRatio="xMidYMid slice"
+            aria-hidden="true"
+          >
+            <g stroke="rgba(255, 255, 255, 0.09)" strokeWidth="1" fill="none">
+              <line x1="-120" y1="640" x2="520" y2="0" />
+              <line x1="160" y1="640" x2="800" y2="0" />
+              <line x1="440" y1="640" x2="1080" y2="0" />
+              <line x1="720" y1="640" x2="1360" y2="0" />
+              <line x1="1000" y1="640" x2="1640" y2="0" />
+              <circle cx="1140" cy="270" r="160" />
+              <circle cx="1140" cy="270" r="250" />
+              <circle cx="1140" cy="270" r="350" />
+              <circle cx="1140" cy="270" r="460" />
+            </g>
+            <path d="M840 0L1440 0L1440 340L1060 640L640 640Z" fill="rgba(255, 255, 255, 0.055)" />
+            <path d="M0 440C280 390 480 510 780 640L0 640Z" fill="rgba(110, 0, 0, 0.18)" />
+          </svg>
 
-            <p className="mt-3.5 max-w-2xl text-sm leading-relaxed text-[#334155] sm:text-[16.5px]">
-              Himpun lowongan kerja terkurasi dari {PORTAL_COUNT} portal karier Indonesia dalam satu
-              tempat—mulai dari magang, fresh graduate, hingga profesional. Evaluasi kesiapan CV
-              kamu secara transparan dan temukan peluang paling pas.
-            </p>
-
-            {/* First-fold Quick Job Search (Mobile + Desktop) */}
-            <HomeHeroSearch />
-
-            <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:items-center">
-              <Link
-                href="/cv"
-                prefetch={false}
-                className={buttonVariants({
-                  variant: "primary",
-                  size: "lg",
-                  className: "min-h-[44px] w-full sm:w-auto",
-                })}
-              >
-                <Sparkles className="h-4 w-4" aria-hidden="true" />
-                <span>Mulai AI CV Review</span>
-              </Link>
-              <Link
-                href="/jobs"
-                className={buttonVariants({
-                  variant: "secondary",
-                  size: "lg",
-                  className: "min-h-[44px] w-full sm:w-auto",
-                })}
-              >
-                <span>Jelajahi Katalog Lengkap</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
-
-            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[#E5E7EB] pt-4 text-xs font-medium text-[#5B6779]">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-[#22C55E]" />
-                Katalog &amp; Tracker gratis selamanya (+20 kredit awal AI)
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-[#0F766E]" />
-                Tautan langsung ke portal resmi
-              </span>
-            </div>
-          </div>
-
-          {/* Right Showcase Card: Midnight Petrol AI CV Review */}
-          <div className="min-w-0 lg:col-span-6">
-            <div className="bg-midnight-petrol shadow-proof rounded-2xl border border-[#134E4A] p-6 text-white sm:p-7 lg:ml-auto lg:max-w-[640px]">
-              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/15 pb-5">
-                <div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#2DD4BF]/35 bg-[#2DD4BF]/10 px-2.5 py-0.5 text-xs font-semibold text-[#2DD4BF]">
-                    <Sparkles className="h-3 w-3" aria-hidden="true" />
-                    Contoh Evaluasi AI CV Review
+          <div className="relative z-10 mx-auto w-full max-w-[1440px] px-4 py-8 tablet:px-6 tablet:py-9 desktop:px-10 desktop:py-10">
+            <div className="grid grid-cols-1 items-center gap-8 desktop:grid-cols-[1.22fr_0.78fr] desktop:gap-9">
+              {/* Left Editorial & Sculptural Command Search Dock */}
+              <div className="min-w-0">
+                <div className="inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-full border border-white/30 bg-white/14 py-1 pr-3 pl-1.5 text-[11px] font-bold text-white shadow-[0_8px_20px_rgba(100,0,0,0.16)] backdrop-blur-sm min-[375px]:gap-2 min-[375px]:pr-3.5 min-[375px]:text-[12px] tablet:text-[12.5px]">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-0.5 text-[10px] font-extrabold tracking-wider text-crimson">
+                    <span
+                      className="h-[6px] w-[6px] rounded-full bg-crimson-bright shadow-[0_0_0_3px_rgba(231,0,0,0.2)]"
+                      aria-hidden="true"
+                    />
+                    <span>LIVE</span>
                   </span>
-                  <p className="mt-2.5 text-lg font-bold text-white">Target: Frontend Engineer</p>
-                  <p className="mt-0.5 text-xs text-white/75">
-                    Penilaian 4 bagian CV beserta rekomendasi loker cocok
-                  </p>
+                  <span className="font-bold text-white">
+                    {totalActive > 0 ? (
+                      <>
+                        <strong className="tnum-strict font-extrabold">
+                          {totalActive.toLocaleString("id-ID")}
+                        </strong>{" "}
+                        Loker Aktif di Seluruh Indonesia
+                      </>
+                    ) : (
+                      <>Agregasi {PORTAL_COUNT} Portal Karier Resmi Indonesia</>
+                    )}
+                  </span>
                 </div>
 
-                <div className="rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-right">
-                  <div className="flex items-baseline justify-end gap-1">
-                    <span className="tnum-strict text-3xl font-extrabold text-[#4ADE80]">84</span>
-                    <span className="text-xs font-semibold text-white/75">/ 100</span>
-                  </div>
-                  <p className="mt-0.5 text-[11px] font-bold text-[#4ADE80]">Siap Melamar</p>
-                </div>
+                <h1 className="mt-4 text-[28px] font-extrabold leading-[1.12] tracking-[-0.03em] text-white min-[375px]:mt-5 min-[375px]:text-[32px] tablet:text-[44px] desktop:text-[50px]">
+                  Temukan Loker Resmi.
+                  <span className="mt-1.5 block text-white/95">
+                    Lebih Cepat,{" "}
+                    <mark className="inline-block rounded-[14px_6px_14px_6px] bg-white px-3.5 pt-[1px] pb-[4px] text-crimson shadow-[0_10px_26px_rgba(100,0,0,0.22)]">
+                      Tanpa Ribet.
+                    </mark>
+                  </span>
+                </h1>
+
+                <p className="mt-4 max-w-[560px] text-sm leading-relaxed text-white/88 tablet:text-[15.5px]">
+                  Cari posisi impianmu dengan{" "}
+                  <strong className="font-bold text-white">filter presisi</strong> atau ketik{" "}
+                  <strong className="font-bold text-white">bahasa sehari-hari</strong> &mdash;
+                  langsung diarahkan ke halaman lamar resmi perusahaan.
+                </p>
+
+                <HomeHeroSearch />
               </div>
 
-              <div className="mt-5 space-y-3.5">
-                {SCORE_BREAKDOWN.map((item) => (
-                  <div key={item.label}>
-                    <div className="mb-1.5 flex items-center justify-between gap-3 text-xs">
-                      <span className="font-medium text-white/90">{item.label}</span>
-                      <span className="font-bold text-white">{item.score}</span>
+              {/* Right Editorial Layered Spotlight + Sculptural 9-Portal Folder-Tab Marquee Dock */}
+              <aside
+                aria-label="Sorotan Kandidat Latih Karir"
+                className="flex min-w-0 flex-col gap-4"
+              >
+                {/* Sculptural Asymmetric Beveled Photo Frame (Desktop & Tablet) */}
+                <div className="group relative hidden pt-1.5 desktop:block">
+                  {/* Subtle Dot Matrix Top-Left Accent */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -top-1.5 -left-1.5 z-0 h-[108px] w-[108px] bg-[radial-gradient(rgba(255,255,255,0.42)_1.5px,transparent_1.5px)] bg-[length:12px_12px] [mask-image:radial-gradient(circle_at_24%_24%,#000_0%,transparent_72%)]"
+                  />
+                  {/* Tilted Translucent Backing Card */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-[4px_2px_6px] z-0 rotate-[1.6deg] rounded-[32px_16px_32px_18px] border border-white/34 bg-gradient-to-br from-white/22 to-white/6 transition-transform duration-300 group-hover:rotate-[0.8deg]"
+                  />
+
+                  {/* Main Asymmetric Beveled Photo Frame */}
+                  <div className="relative z-10 overflow-hidden rounded-[32px_14px_32px_18px] border-2 border-white/35 bg-obsidian shadow-[0_28px_56px_rgba(60,0,0,0.34),0_0_0_1px_rgba(255,255,255,0.35)]">
+                    {/* biome-ignore lint/performance/noImgElement: static local hero editorial photo */}
+                    <img
+                      src="/images/genz-jobsearch.jpg"
+                      alt="Kandidat muda mencari lowongan kerja secara modern"
+                      className="aspect-[4/3.15] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                    />
+                    <div
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-obsidian/70 via-transparent to-obsidian/10"
+                      aria-hidden="true"
+                    />
+
+                    {/* Sculpted Top-Right White Corner Cutout with Dual Concave Fillets */}
+                    <div
+                      className="pointer-events-none absolute -top-[1px] -right-[1px] z-20"
+                      aria-hidden="true"
+                    >
+                      <svg
+                        className="absolute top-0 -left-[15px] block h-4 w-4"
+                        viewBox="0 0 18 18"
+                        fill="none"
+                        aria-hidden="true"
+                      >
+                        <path d="M18 0H0C9.94 0 18 8.06 18 18V0Z" fill="#FFFFFF" />
+                      </svg>
+                      <div className="inline-flex h-[30px] items-center gap-[7px] rounded-bl-[16px] bg-white pr-[13px] pl-[12px] text-[10.5px] font-extrabold tracking-[0.04em] text-crimson uppercase whitespace-nowrap">
+                        <span className="h-[7px] w-[7px] shrink-0 rounded-full bg-crimson-bright shadow-[0_0_0_3px_rgba(231,0,0,0.2)]" />
+                        <span>Kandidat Aktif</span>
+                      </div>
+                      <svg
+                        className="absolute right-0 -bottom-[15px] block h-4 w-4"
+                        viewBox="0 0 18 18"
+                        fill="none"
+                        aria-hidden="true"
+                      >
+                        <path d="M18 0H0C9.94 0 18 8.06 18 18V0Z" fill="#FFFFFF" />
+                      </svg>
                     </div>
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-white/15">
-                      <div
-                        className={`h-full rounded-full ${item.barClass}`}
-                        style={{ width: item.percent }}
+
+                    {/* Floating Candidate Proof Ticker */}
+                    <div className="absolute inset-x-3.5 bottom-3.5 z-20 flex items-center justify-between gap-3 rounded-[14px_14px_26px_12px] border border-white bg-white/96 p-2.5 text-ink shadow-elevated backdrop-blur-md">
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        {/* biome-ignore lint/performance/noImgElement: static local candidate avatar */}
+                        <img
+                          src="/images/user-avatar.jpg"
+                          alt="Avatar pencari kerja Rani"
+                          className="h-9 w-9 shrink-0 rounded-full object-cover ring-2 ring-crimson-bright/80"
+                        />
+                        <div className="min-w-0">
+                          <p className="truncate text-[12px] font-extrabold text-ink">
+                            Rani &middot; UI/UX Designer
+                          </p>
+                          <p className="truncate text-[11px] text-ink-muted">
+                            Dipanggil interview GoTo &middot; 12m lalu
+                          </p>
+                        </div>
+                      </div>
+                      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-match-border bg-match-soft px-2.5 py-1 text-[11px] font-extrabold text-match">
+                        <span
+                          className="h-1.5 w-1.5 rounded-full bg-match-bright"
+                          aria-hidden="true"
+                        />
+                        <span>Interview</span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Sculptural Folder-Tab 9-Portal Marquee Dock (Matches Prototype Right-Stage) */}
+                <section className="flex flex-col items-stretch" aria-label="Sumber 9 Portal Partner">
+                  <div className="relative z-10 -mb-[1px] flex items-end leading-none">
+                    <div className="inline-flex h-[28px] items-center gap-[7px] rounded-t-[11px] bg-[#EDEDED] pr-[13px] pl-[11px] text-[10.5px] font-extrabold tracking-[0.06em] text-crimson uppercase whitespace-nowrap">
+                      <span
+                        className="h-[7px] w-[7px] shrink-0 rounded-full bg-crimson-bright shadow-[0_0_0_3px_rgba(231,0,0,0.2)]"
+                        aria-hidden="true"
                       />
+                      <strong>{PORTAL_COUNT} Portal</strong>
+                      <svg
+                        width="12"
+                        height="12"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        className="shrink-0 text-crimson-bright"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9M19.1 4.9c3.9 3.9 3.9 10.3 0 14.2M8.5 15.5a5 5 0 0 1 0-7M15.5 8.5a5 5 0 0 1 0 7"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                        />
+                        <circle cx="12" cy="12" r="2" fill="currentColor" />
+                      </svg>
+                    </div>
+                    <svg
+                      className="-ml-[1px] block h-[14px] w-[14px] shrink-0"
+                      viewBox="0 0 18 18"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path d="M0 0V18H18C8.06 18 0 9.94 0 0Z" fill="#EDEDED" />
+                    </svg>
+                  </div>
+
+                  {/* Pure-White Dot-Grid Marquee Body with Right Crimson Vertical Accent Bar */}
+                  <div className="relative overflow-hidden rounded-[0_20px_20px_20px] border border-white bg-[radial-gradient(rgba(20,20,20,0.055)_1px,transparent_1px)] bg-[length:14px_14px] bg-white py-[11px] pr-[18px] pl-[10px] shadow-[0_20px_42px_rgba(60,0,0,0.24),inset_0_1px_0_#FFFFFF]">
+                    {/* Right Vertical Crimson Accent Indicator */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-[11px] right-[6px] bottom-[11px] z-10 w-[3.5px] rounded-full bg-gradient-to-b from-[#E70000] to-[#990000]"
+                    />
+                    <div className="overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_6%,black_94%,transparent)]">
+                      <div className="flex w-max animate-marquee items-center">
+                        {(["a", "b"] as const).flatMap((pass) =>
+                          MARQUEE_PORTALS.map(([key, portal]) => (
+                            <div
+                              key={`${key}-${pass}`}
+                              title={portal.label}
+                              className="group/tile relative inline-flex h-[36px] shrink-0 items-center justify-center rounded-[10px] px-[22px] transition-colors hover:bg-crimson-bright/6"
+                            >
+                              {/* biome-ignore lint/performance/noImgElement: static local portal logo */}
+                              <img
+                                src={portal.src}
+                                alt={`Logo ${portal.label}`}
+                                loading="eager"
+                                decoding="async"
+                                className="h-[21px] max-w-[96px] object-contain opacity-95 transition-transform duration-200 group-hover/tile:-translate-y-0.5 group-hover/tile:scale-105"
+                              />
+                              {/* Crimson Diamond Divider */}
+                              <span
+                                aria-hidden="true"
+                                className="pointer-events-none absolute top-1/2 -right-[2px] h-[4.5px] w-[4.5px] -translate-y-1/2 rotate-45 rounded-[1px] bg-crimson-bright/35"
+                              />
+                            </div>
+                          )),
+                        )}
+                      </div>
                     </div>
                   </div>
-                ))}
-              </div>
-
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-xs">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-[#22C55E]/20 px-2.5 py-0.5 font-medium text-[#4ADE80]">
-                    React
-                  </span>
-                  <span className="rounded-full bg-[#22C55E]/20 px-2.5 py-0.5 font-medium text-[#4ADE80]">
-                    TypeScript
-                  </span>
-                  <span className="rounded-full bg-[#F59E0B]/20 px-2.5 py-0.5 font-medium text-[#FBBF24]">
-                    Perlu Metrik Dampak
-                  </span>
-                </div>
-                <Link
-                  href="/cv"
-                  prefetch={false}
-                  className="inline-flex min-h-[44px] items-center gap-1 font-semibold text-[#2DD4BF] hover:underline sm:min-h-[32px]"
-                >
-                  <span>Cek CV Kamu</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
-              </div>
+                </section>
+              </aside>
             </div>
           </div>
         </div>
       </section>
-
-      {/* Curated Live Catalog Preview (Distinct from /jobs Full Explorer) */}
+      {/* SECTION 2: LOWONGAN KERJA TERKURASI */}
       <section
-        id="katalog-lowongan"
-        className="mx-auto w-full max-w-[1640px] px-4 py-8 sm:px-5 lg:px-6"
+        id="loker-terbaru"
+        aria-label="Lowongan Kerja Terkurasi"
+        className="mx-auto w-full max-w-[1440px] px-4 py-12 tablet:px-6 tablet:py-16 desktop:px-10"
       >
-        <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+        <div className="mb-6 flex flex-col justify-between gap-3 tablet:flex-row tablet:items-end">
           <div>
-            <Chip variant="neutral">Lowongan Terbaru Pilihan</Chip>
-            <h2 className="mt-2.5 text-2xl font-bold tracking-tight text-[#111827]">
+            <span className="inline-block text-[11px] font-extrabold tracking-[0.14em] text-crimson uppercase">
+              LOWONGAN TERBARU PILIHAN
+            </span>
+            <h2 className="mt-1.5 text-2xl font-extrabold tracking-[-0.025em] text-ink tablet:text-3xl">
               Lowongan Kerja Terkurasi
             </h2>
-            <p className="mt-1 text-sm text-[#5B6779]">
-              Pilih bidang karier atau telusuri seluruh filter lengkap di halaman katalog.
+            <p className="mt-1 text-sm text-ink-secondary">
+              Pilih bidang karier atau telusuri seluruh filter presisi di halaman katalog.
             </p>
           </div>
+
           <Link
             href="/jobs"
-            prefetch={false}
-            className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[#0F766E] hover:text-[#115E59] sm:min-h-[36px]"
+            className="inline-flex w-fit items-center gap-1.5 text-sm font-extrabold text-crimson transition-colors hover:text-crimson-dark"
           >
             <span>Buka Semua Filter di Katalog</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -271,47 +344,8 @@ export default async function PublicLandingPage({ searchParams }: PublicLandingP
         </Suspense>
       </section>
 
-      {/* Transparent 3-Step Summary */}
-      <section className="border-t border-[#E5E7EB] bg-white">
-        <div className="mx-auto w-full max-w-[1640px] px-4 py-10 sm:px-5 lg:px-6">
-          <div className="max-w-2xl">
-            <Chip variant="teal">Transparan &amp; Terstruktur</Chip>
-            <h2 className="mt-2.5 text-2xl font-bold tracking-tight text-[#111827]">
-              Cara Kerja Penilaian CV di LamarIn
-            </h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-[#5B6779]">
-              Setiap saran dibangun dari teks CV kamu secara transparan tanpa menebak-nebak atau
-              menambahkan klaim palsu.
-            </p>
-          </div>
-
-          <div className="mt-8 grid gap-5 md:grid-cols-3">
-            {HOW_IT_WORKS_STEPS.map((item) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.step}
-                  className="rounded-[12px] border border-[#E5E7EB] bg-[#F9FAFB] p-6"
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#0F766E] text-white">
-                      <Icon className="h-5 w-5" />
-                    </span>
-                    <span className="tnum-strict text-xs font-bold tracking-wider text-[#0F766E]">
-                      {item.step}
-                    </span>
-                  </div>
-
-                  <h3 className="mt-4 text-base font-bold text-[#111827]">{item.title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[#5B6779]">
-                    {item.description}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+      {/* SECTION 3: FEATURED COMPANIES, DARK OBSIDIAN TOOLKIT, & TABBED DIRECTORY */}
+      <HomeEditorialModules />
     </div>
   );
 }

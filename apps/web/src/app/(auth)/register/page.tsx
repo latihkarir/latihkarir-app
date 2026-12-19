@@ -8,9 +8,9 @@ import { safeRedirectPath } from "@/lib/security/url";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Daftar Akun (+20 Kredit Awal) | LamarIn",
+  title: "Daftar Akun (+20 Kredit Awal) — Latih Karir",
   description:
-    "Buat akun LamarIn gratis untuk pencari kerja Indonesia. Katalog & tracker gratis selamanya, plus +20 kredit awal untuk fitur AI.",
+    "Buat akun Latih Karir gratis untuk pencari kerja Indonesia. Katalog & tracker gratis selamanya, plus +20 kredit awal untuk fitur AI.",
   robots: { index: false, follow: false },
 };
 
@@ -38,13 +38,11 @@ export default async function RegisterPage({ searchParams }: RegisterPageProps) 
   const cspNonce = headerStore.get("x-nonce") ?? null;
 
   return (
-    <section className="min-h-[calc(100vh-144px)] bg-[#F5F7FA] px-4 py-10 sm:px-5 lg:px-6">
-      <AuthPanel
-        initialTab="register"
-        nextPath={nextPath}
-        initialReferralCode={initialReferralCode}
-        cspNonce={cspNonce}
-      />
-    </section>
+    <AuthPanel
+      initialTab="register"
+      nextPath={nextPath}
+      initialReferralCode={initialReferralCode}
+      cspNonce={cspNonce}
+    />
   );
 }

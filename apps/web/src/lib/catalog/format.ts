@@ -172,8 +172,8 @@ export const PORTAL_LABELS: Readonly<Record<string, string>> = {
   pintarnya: "Pintarnya",
   kitalulus: "KitaLulus",
   jobstreet: "JobStreet",
-  manual: "Kurasi LamarIn",
-  partner: "Partner LamarIn",
+  manual: "Kurasi Latih Karir",
+  partner: "Partner Latih Karir",
 };
 
 /**

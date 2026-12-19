@@ -1,5 +1,5 @@
 import { getJobDetailById, type JobDetailDto } from "@lamarin/db";
-import { ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
+import { ArrowRight, CheckCircle2, Sparkles, Video } from "lucide-react";
 import Link from "next/link";
 import { DeepAdviceClientCard } from "@/components/cv/DeepAdviceClientCard";
 import { CoverLetterCard } from "@/components/tracker/CoverLetterCard";
@@ -11,6 +11,7 @@ import {
   getCachedAiFeatureConfig,
   getCachedCreditBalanceForUser,
 } from "@/lib/server/request-cache";
+import { JobCopilotTabs } from "./JobCopilotTabs";
 
 export interface JobCopilotSidebarProps {
   job: JobDetailDto;
@@ -47,91 +48,245 @@ export async function JobCopilotSidebar({ job }: JobCopilotSidebarProps) {
 
   if (!session?.isVerified) {
     return (
-      <div className="bg-midnight-petrol rounded-[14px] border border-[#134E4A] p-6 text-white shadow-proof">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#2DD4BF]/30 bg-[#2DD4BF]/10 px-2.5 py-0.5 text-xs font-semibold text-[#2DD4BF]">
-          <Sparkles className="h-3 w-3" aria-hidden="true" />
+      <div className="bg-obsidian-surface rounded-[22px] border border-obsidian-700 p-6 text-white shadow-proof">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-crimson-border/35 bg-crimson/20 px-3 py-1 text-xs font-extrabold text-crimson-border">
+          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
           AI Copilot &amp; Pelacak Lamaran
         </span>
 
-        <h2 className="mt-3 text-lg font-bold leading-snug text-white">
+        <h2 className="mt-3.5 text-lg font-extrabold leading-snug text-white">
           Siapkan Lamaran Lebih Tepat untuk Posisi Ini
         </h2>
         <p className="mt-1.5 text-xs leading-relaxed text-white/80">
           Satu akun membuka pelacak lamaran &amp; draf surat gratis 100%, ditambah{" "}
-          <strong className="font-semibold text-white">+20 kredit awal AI</strong> untuk{" "}
-          <span className="font-semibold text-white">{job.title}</span> di {portalLabel}:
+          <strong className="font-bold text-white">+20 kredit awal AI</strong> untuk{" "}
+          <span className="font-bold text-white">{job.title}</span> di {portalLabel}:
         </p>
 
         {/* Visual Sample Breakdown Preview */}
-        <div className="mt-4 rounded-xl border border-white/10 bg-black/20 p-3.5 text-xs">
+        <div className="mt-4 rounded-[16px] border border-white/12 bg-black/30 p-3.5 text-xs">
           <div className="flex items-center justify-between text-white/85">
-            <span>Contoh Formula Kecocokan</span>
-            <span className="font-bold text-[#4ADE80]">
+            <span>Formula Kecocokan CV</span>
+            <span className="font-extrabold text-match-light">
               <span className="tnum-strict">45</span> / <span className="tnum-strict">35</span> /{" "}
               <span className="tnum-strict">20</span>
             </span>
           </div>
-          <div className="mt-2 flex h-2 overflow-hidden rounded-full bg-white/15">
-            <div className="h-full bg-[#2DD4BF]" style={{ width: "45%" }} />
-            <div className="h-full bg-[#4ADE80]" style={{ width: "35%" }} />
-            <div className="h-full bg-[#FBBF24]" style={{ width: "20%" }} />
+          <div className="mt-2.5 flex h-2 overflow-hidden rounded-full bg-white/15">
+            <div className="h-full bg-crimson-bright" style={{ width: "45%" }} />
+            <div className="h-full bg-match-light" style={{ width: "35%" }} />
+            <div className="h-full bg-accent-gap-light" style={{ width: "20%" }} />
           </div>
-          <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-white/75">
-            <span className="inline-flex items-center gap-1">
-              <span className="h-2 w-2 rounded-full bg-[#2DD4BF]" />
+          <div className="mt-2.5 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-white/75">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-crimson-bright" />
               Semantik 45%
             </span>
-            <span className="inline-flex items-center gap-1">
-              <span className="h-2 w-2 rounded-full bg-[#4ADE80]" />
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-match-light" />
               Skill 35%
             </span>
-            <span className="inline-flex items-center gap-1">
-              <span className="h-2 w-2 rounded-full bg-[#FBBF24]" />
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-accent-gap-light" />
               Profil 20%
             </span>
           </div>
         </div>
 
-        <ul className="mt-4 space-y-2 text-xs text-white/90">
+        <ul className="mt-4 space-y-2.5 text-xs text-white/90">
           <li className="flex items-start gap-2">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#2DD4BF]" aria-hidden="true" />
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-crimson-border" aria-hidden="true" />
             <span>
-              <strong className="font-semibold text-white">Simpan ke Pelacak 1-Klik:</strong> Pantau
-              progres &amp; catatan wawancara.
+              <strong className="font-bold text-white">Simpan ke Pelacak 1-Klik:</strong> Pantau
+              progres &amp; catatan wawancara di Tracker.
             </span>
           </li>
           <li className="flex items-start gap-2">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#4ADE80]" aria-hidden="true" />
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-match-light" aria-hidden="true" />
             <span>
-              <strong className="font-semibold text-white">Saran Taktis &amp; Draf Surat:</strong>{" "}
-              Deteksi celah skill, pertanyaan wawancara, dan draf surat instan ID/EN.
+              <strong className="font-bold text-white">Saran Taktis &amp; Draf Surat:</strong>{" "}
+              Deteksi celah skill, pertanyaan wawancara, dan surat lamaran ID/EN 0 kredit.
             </span>
           </li>
         </ul>
 
-        <Link
-          href={authActionHref}
-          prefetch={false}
-          className="mt-5 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#2DD4BF] px-4 text-sm font-bold text-[#042F2E] transition-colors hover:bg-[#5EEAD4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2DD4BF]"
-        >
-          <span>
-            {!session ? "Daftar / Masuk (+20 Kredit) →" : "Verifikasi Email & Aktifkan →"}
-          </span>
-        </Link>
+        <div className="mt-5 space-y-2">
+          <Link
+            href={authActionHref}
+            prefetch={false}
+            className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-crimson px-4 text-sm font-extrabold text-white shadow-crimson transition-colors hover:bg-crimson-bright"
+          >
+            <span>
+              {!session ? "Daftar / Masuk (+20 Kredit) →" : "Verifikasi Email & Aktifkan →"}
+            </span>
+          </Link>
+          <Link
+            href="/wawancara"
+            className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-full border border-white/20 bg-white/8 px-4 text-xs font-bold text-white/90 transition-colors hover:bg-white/16"
+          >
+            <Video className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Latihan Wawancara untuk Posisi Ini</span>
+          </Link>
+        </div>
       </div>
     );
   }
 
+  const matchPanel = matchReview ? (
+    <div className="text-white">
+      <div className="flex items-start justify-between gap-3 border-b border-white/12 pb-4">
+        <div>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-crimson-border/35 bg-crimson/20 px-2.5 py-0.5 text-[11px] font-extrabold text-crimson-border">
+            <Sparkles className="h-3 w-3" aria-hidden="true" />
+            Skor Kecocokan CV
+          </span>
+          <h2 className="mt-2 text-base font-extrabold text-white">Evaluasi Profil × Lowongan</h2>
+        </div>
+
+        <div className="rounded-[14px] border border-white/15 bg-white/10 px-3.5 py-2 text-right">
+          <span className="tnum-strict text-2xl font-extrabold text-white">
+            {Math.round(matchReview.overallScore)}%
+          </span>
+          <p className="text-[11px] font-bold text-match-light">Kecocokan</p>
+        </div>
+      </div>
+
+      <div className="mt-4 space-y-3 text-xs">
+        <div>
+          <div className="mb-1 flex justify-between text-white/85">
+            <span>Relevansi Pengalaman</span>
+            <span className="tnum-strict font-bold">{Math.round(matchReview.vectorScore)}%</span>
+          </div>
+          <div className="h-2 overflow-hidden rounded-full bg-white/15">
+            <div
+              className="h-full rounded-full bg-crimson-bright"
+              style={{
+                width: `${Math.max(0, Math.min(100, Math.round(matchReview.vectorScore)))}%`,
+              }}
+            />
+          </div>
+        </div>
+
+        <div>
+          <div className="mb-1 flex justify-between text-white/85">
+            <span>Kecocokan Skill</span>
+            <span className="tnum-strict font-bold">{Math.round(matchReview.skillScore)}%</span>
+          </div>
+          <div className="h-2 overflow-hidden rounded-full bg-white/15">
+            <div
+              className="h-full rounded-full bg-match-light"
+              style={{
+                width: `${Math.max(0, Math.min(100, Math.round(matchReview.skillScore)))}%`,
+              }}
+            />
+          </div>
+        </div>
+
+        <div>
+          <div className="mb-1 flex justify-between text-white/85">
+            <span>Kecocokan Lokasi &amp; Level</span>
+            <span className="tnum-strict font-bold">{Math.round(matchReview.fitScore)}%</span>
+          </div>
+          <div className="h-2 overflow-hidden rounded-full bg-white/15">
+            <div
+              className="h-full rounded-full bg-accent-gap-light"
+              style={{
+                width: `${Math.max(0, Math.min(100, Math.round(matchReview.fitScore)))}%`,
+              }}
+            />
+          </div>
+        </div>
+      </div>
+
+      {matchReview.matchedSkills.length > 0 || matchReview.missingSkills.length > 0 ? (
+        <div className="mt-4 flex flex-wrap gap-1.5 border-t border-white/12 pt-4">
+          {matchReview.matchedSkills.slice(0, 3).map((skill) => (
+            <span
+              key={`match-${skill}`}
+              className="rounded-full border border-match-border/40 bg-match-soft/15 px-2.5 py-0.5 text-[11px] font-bold text-match-light"
+            >
+              ✓ {skill}
+            </span>
+          ))}
+          {matchReview.missingSkills.slice(0, 2).map((skill) => {
+            const clean = skill.trim();
+            const label = /^perlu\s*:/i.test(clean) ? clean : `Perlu: ${clean}`;
+            return (
+              <span
+                key={`missing-${skill}`}
+                className="rounded-full border border-accent-gap-border/40 bg-accent-gap-soft/10 px-2.5 py-0.5 text-[11px] font-bold text-accent-gap-light"
+              >
+                {label}
+              </span>
+            );
+          })}
+        </div>
+      ) : null}
+
+      <div className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <Link
+          href="/cv"
+          prefetch={false}
+          className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full bg-crimson px-3.5 text-xs font-extrabold text-white transition-colors hover:bg-crimson-bright"
+        >
+          <span>Kelola CV</span>
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </Link>
+        <Link
+          href="/wawancara"
+          className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 text-xs font-bold text-white transition-colors hover:bg-white/20"
+        >
+          <Video className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Latihan Interview</span>
+        </Link>
+      </div>
+    </div>
+  ) : (
+    <div className="text-white">
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-crimson-border/35 bg-crimson/20 px-2.5 py-0.5 text-[11px] font-extrabold text-crimson-border">
+        <Sparkles className="h-3 w-3" aria-hidden="true" />
+        AI Match Copilot
+      </span>
+
+      <h2 className="mt-3 text-base font-extrabold leading-snug text-white">
+        Cek Kecocokan CV × Lowongan Ini
+      </h2>
+      <p className="mt-1.5 text-xs leading-relaxed text-white/80">
+        {activeCvRef
+          ? "Buka studio CV untuk menyegarkan peringkat kecocokan terhadap lowongan terbaru."
+          : "Unggah file PDF CV agar sistem langsung menghitung kecocokan untuk posisi ini."}
+      </p>
+
+      <Link
+        href="/cv"
+        prefetch={false}
+        className="mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-crimson px-4 text-xs font-extrabold text-white shadow-crimson transition-colors hover:bg-crimson-bright"
+      >
+        <span>
+          {activeCvRef ? "Segarkan Skor Kecocokan →" : "Cek Kecocokan dengan CV-mu →"}
+        </span>
+      </Link>
+
+      {!activeCvRef ? (
+        <Link
+          href="/cv/builder"
+          prefetch={false}
+          className="mt-2 inline-flex min-h-[40px] w-full items-center justify-center rounded-full border border-white/20 bg-white/8 px-3 text-xs font-bold text-white/90 transition-colors hover:bg-white/15"
+        >
+          <span>Belum punya CV PDF? Buat CV ATS dengan AI →</span>
+        </Link>
+      ) : null}
+    </div>
+  );
+
   return (
     <div className="space-y-4">
       {/* 1-Click Save to Tracker */}
-      <div className="rounded-[14px] border border-[#E5E7EB] bg-white p-4 shadow-card">
+      <div className="rounded-[20px] border border-hairline bg-surface p-4 shadow-card">
         <div className="mb-2.5 flex items-center justify-between gap-2">
-          <p className="text-xs font-bold tracking-wide text-[#111827] uppercase">
-            Pelacak Lamaran
-          </p>
-          <span className="text-[11px] font-medium text-[#5B6779]">
-            {savedApplication ? "Tersimpan" : "1-Klik Simpan"}
+          <p className="text-xs font-extrabold tracking-wide text-ink uppercase">Pelacak Lamaran</p>
+          <span className="text-[11px] font-semibold text-ink-muted">
+            {savedApplication ? "Tersimpan" : "1-Klik Simpan · 0 Kredit"}
           </span>
         </div>
         <SaveJobButton
@@ -144,175 +299,43 @@ export async function JobCopilotSidebar({ job }: JobCopilotSidebarProps) {
         />
       </div>
 
-      {matchReview ? (
-        <div className="bg-midnight-petrol rounded-[14px] border border-[#134E4A] p-6 text-white shadow-proof">
-          <div className="flex items-start justify-between gap-3 border-b border-white/15 pb-4">
-            <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#2DD4BF]/30 bg-[#2DD4BF]/10 px-2.5 py-0.5 text-xs font-semibold text-[#2DD4BF]">
-                <Sparkles className="h-3 w-3" aria-hidden="true" />
-                Skor Kecocokan CV
-              </span>
-              <h2 className="mt-2 text-base font-bold text-white">Evaluasi Profil × Lowongan</h2>
-            </div>
-
-            <div className="rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-right">
-              <span className="tnum-strict text-2xl font-extrabold text-[#2DD4BF]">
-                {Math.round(matchReview.overallScore)}%
-              </span>
-              <p className="text-[11px] font-semibold text-[#4ADE80]">Kecocokan</p>
-            </div>
-          </div>
-
-          <div className="mt-4 space-y-3 text-xs">
-            <div>
-              <div className="mb-1 flex justify-between text-white/85">
-                <span>Relevansi Pengalaman</span>
-                <span className="tnum-strict font-bold">
-                  {Math.round(matchReview.vectorScore)}%
-                </span>
-              </div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-white/15">
-                <div
-                  className="h-full rounded-full bg-[#2DD4BF]"
-                  style={{
-                    width: `${Math.max(0, Math.min(100, Math.round(matchReview.vectorScore)))}%`,
-                  }}
-                />
-              </div>
-            </div>
-
-            <div>
-              <div className="mb-1 flex justify-between text-white/85">
-                <span>Kecocokan Skill</span>
-                <span className="tnum-strict font-bold">{Math.round(matchReview.skillScore)}%</span>
-              </div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-white/15">
-                <div
-                  className="h-full rounded-full bg-[#4ADE80]"
-                  style={{
-                    width: `${Math.max(0, Math.min(100, Math.round(matchReview.skillScore)))}%`,
-                  }}
-                />
-              </div>
-            </div>
-
-            <div>
-              <div className="mb-1 flex justify-between text-white/85">
-                <span>Kecocokan Lokasi &amp; Level</span>
-                <span className="tnum-strict font-bold">{Math.round(matchReview.fitScore)}%</span>
-              </div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-white/15">
-                <div
-                  className="h-full rounded-full bg-[#FBBF24]"
-                  style={{
-                    width: `${Math.max(0, Math.min(100, Math.round(matchReview.fitScore)))}%`,
-                  }}
-                />
-              </div>
-            </div>
-          </div>
-
-          {matchReview.matchedSkills.length > 0 || matchReview.missingSkills.length > 0 ? (
-            <div className="mt-4 flex flex-wrap gap-1.5 border-t border-white/15 pt-4">
-              {matchReview.matchedSkills.slice(0, 3).map((skill) => (
-                <span
-                  key={`match-${skill}`}
-                  className="rounded-full border border-[#86EFAC]/40 bg-[#DCFCE7]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#4ADE80]"
-                >
-                  ✓ {skill}
-                </span>
-              ))}
-              {matchReview.missingSkills.slice(0, 2).map((skill) => {
-                const clean = skill.trim();
-                const label = /^perlu\s*:/i.test(clean) ? clean : `Perlu: ${clean}`;
-                return (
-                  <span
-                    key={`missing-${skill}`}
-                    className="rounded-full border border-[#FDE68A]/40 bg-[#FFFBEB]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#FBBF24]"
-                  >
-                    {label}
-                  </span>
-                );
-              })}
-            </div>
-          ) : null}
-
-          <Link
-            href="/cv"
-            prefetch={false}
-            className="mt-5 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg bg-[#0F766E] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#115E59]"
-          >
-            <span>Kelola CV &amp; Analisis</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </div>
-      ) : (
-        <div className="bg-midnight-petrol rounded-[14px] border border-[#134E4A] p-6 text-white shadow-proof">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#2DD4BF]/30 bg-[#2DD4BF]/10 px-2.5 py-0.5 text-xs font-semibold text-[#2DD4BF]">
-            <Sparkles className="h-3 w-3" aria-hidden="true" />
-            AI Match Copilot
-          </span>
-
-          <h2 className="mt-3 text-lg font-bold leading-snug text-white">
-            Cek Kecocokan CV × Lowongan Ini
-          </h2>
-          <p className="mt-1.5 text-xs leading-relaxed text-white/80">
-            {activeCvRef
-              ? "Buka studio CV untuk menyegarkan peringkat kecocokan terhadap lowongan terbaru."
-              : "Unggah file PDF CV agar sistem langsung menghitung kecocokan untuk posisi ini."}
-          </p>
-
-          <Link
-            href="/cv"
-            prefetch={false}
-            className="mt-5 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#2DD4BF] px-4 text-sm font-bold text-[#042F2E] transition-colors hover:bg-[#5EEAD4]"
-          >
-            <span>
-              {activeCvRef ? "Segarkan Skor Kecocokan →" : "Cek Kecocokan dengan CV-mu →"}
-            </span>
-          </Link>
-
-          {!activeCvRef ? (
-            <Link
-              href="/cv/builder"
-              prefetch={false}
-              className="mt-2.5 inline-flex min-h-[40px] w-full items-center justify-center rounded-lg border border-white/20 bg-white/5 px-3 text-xs font-semibold text-white/90 transition-colors hover:bg-white/15"
-            >
-              <span>Belum punya CV PDF? Buat CV ATS dengan AI →</span>
-            </Link>
-          ) : null}
-        </div>
-      )}
-
-      <DeepAdviceClientCard
-        jobId={job.id}
-        initialAdvice={deepAdvice}
-        hasCv={Boolean(activeCvRef)}
-        isShareUnlocked
-        initialCreditBalance={initialCreditBalance}
-        deepMatchCost={deepConfig?.creditCost}
-        aiDisabledMessage={
-          deepConfig && !deepConfig.isEnabled
-            ? (deepConfig.maintenanceMessage ??
-              "Layanan Saran Taktis AI sedang dalam pemeliharaan sementara.")
-            : null
+      {/* Obsidian 3-Tab Copilot Dock */}
+      <JobCopilotTabs
+        matchPanel={matchPanel}
+        adviceBadge={deepConfig?.creditCost ? `${deepConfig.creditCost} Kr` : undefined}
+        advicePanel={
+          <DeepAdviceClientCard
+            jobId={job.id}
+            initialAdvice={deepAdvice}
+            hasCv={Boolean(activeCvRef)}
+            isShareUnlocked
+            initialCreditBalance={initialCreditBalance}
+            deepMatchCost={deepConfig?.creditCost}
+            aiDisabledMessage={
+              deepConfig && !deepConfig.isEnabled
+                ? (deepConfig.maintenanceMessage ??
+                  "Layanan Saran Taktis AI sedang dalam pemeliharaan sementara.")
+                : null
+            }
+            loginHref={authActionHref}
+          />
         }
-        loginHref={authActionHref}
-      />
-
-      <CoverLetterCard
-        jobId={job.id}
-        initialDraft={
-          latestCoverLetter
-            ? {
-                content: latestCoverLetter.content,
-                language: latestCoverLetter.language,
-                tone: latestCoverLetter.tone,
-              }
-            : null
+        coverLetterPanel={
+          <CoverLetterCard
+            jobId={job.id}
+            initialDraft={
+              latestCoverLetter
+                ? {
+                    content: latestCoverLetter.content,
+                    language: latestCoverLetter.language,
+                    tone: latestCoverLetter.tone,
+                  }
+                : null
+            }
+            canGenerate
+            loginHref={authActionHref}
+          />
         }
-        canGenerate
-        loginHref={authActionHref}
       />
     </div>
   );

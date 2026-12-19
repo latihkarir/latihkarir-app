@@ -136,85 +136,87 @@ export function CatalogEmptyState({
   const hasCityFilter = query.city.trim().length > 0;
 
   return (
-    <div className="rounded-[14px] border border-[#E5E7EB] bg-white px-5 py-10 text-center shadow-card sm:px-8 sm:py-12">
-      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E]">
-        <Search className="h-6 w-6" aria-hidden="true" />
-      </div>
-
-      <h3 className="mt-4 text-lg font-bold tracking-tight text-[#111827]">
-        {isPreferenceActive
-          ? "Belum ada lowongan yang pas dengan preferensi kamu"
-          : "Belum ada lowongan yang pas dengan filter ini"}
-      </h3>
-      <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-[#5B6779]">
-        {isPreferenceActive
-          ? "Matikan filter preferensi sementara untuk melihat semua lowongan aktif, atau lepas beberapa filter di bawah."
-          : "Klik ikon × pada filter di bawah untuk melonggarkan pencarian, atau gunakan AI CV Review untuk mencocokkan profilmu langsung dengan lowongan aktif."}
-      </p>
-
-      {activeChips.length > 0 ? (
-        <div className="mx-auto mt-4 flex max-w-xl flex-wrap items-center justify-center gap-2">
-          {activeChips.map((chip) => (
-            <button
-              key={chip.id}
-              type="button"
-              onClick={() => onRemoveFilter(chip.removal)}
-              aria-label={`Hapus filter ${chip.label}`}
-              className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 text-xs font-semibold text-[#334155] transition-colors hover:border-[#0F766E] hover:bg-[#F0FDFA] hover:text-[#0F766E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] lg:min-h-[36px] lg:px-3"
-            >
-              <span>{chip.label}</span>
-              <X className="h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
-            </button>
-          ))}
+    <div className="rounded-[24px] bg-surface px-6 py-10 shadow-[0_12px_32px_rgba(20,20,20,0.05)] ring-1 ring-hairline sm:px-8 sm:py-12">
+      <div className="mx-auto max-w-lg text-center">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[15px] bg-gradient-to-br from-[#E70000] to-[#C50000] text-white shadow-[0_8px_18px_rgba(197,0,0,0.22)]">
+          <Search className="h-5 w-5" aria-hidden="true" />
         </div>
-      ) : null}
 
-      <div className="mt-6 flex flex-col items-center justify-center gap-2.5 sm:flex-row sm:flex-wrap">
-        {isPreferenceActive && onDisablePreferences ? (
-          <Button
-            variant="primary"
-            size="lg"
-            onClick={onDisablePreferences}
-            className="min-h-[44px] w-full sm:w-auto"
-          >
-            Matikan Preferensi &amp; Lihat Semua Loker
-          </Button>
+        <h3 className="mt-4 text-lg font-extrabold tracking-[-0.02em] text-ink">
+          {isPreferenceActive
+            ? "Belum ada lowongan yang pas dengan preferensi kamu"
+            : "Belum ada lowongan untuk kombinasi filter ini"}
+        </h3>
+        <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
+          {isPreferenceActive
+            ? "Nonaktifkan preferensi sementara atau lepas sebagian filter di bawah untuk membuka semua lowongan aktif."
+            : "Lepas salah satu filter di bawah untuk memperluas hasil pencarian."}
+        </p>
+
+        {activeChips.length > 0 ? (
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5">
+            {activeChips.map((chip) => (
+              <button
+                key={chip.id}
+                type="button"
+                onClick={() => onRemoveFilter(chip.removal)}
+                aria-label={`Hapus filter ${chip.label}`}
+                className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-[10px] border border-crimson-border bg-crimson-soft px-3 text-xs font-bold text-crimson transition-colors hover:bg-crimson hover:text-white"
+              >
+                <span>{chip.label}</span>
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            ))}
+          </div>
         ) : null}
 
-        {hasCityFilter ? (
+        <div className="mt-6 flex flex-col items-center justify-center gap-2.5 sm:flex-row sm:flex-wrap">
+          {isPreferenceActive && onDisablePreferences ? (
+            <Button
+              variant="primary"
+              size="md"
+              onClick={onDisablePreferences}
+              className="min-h-[42px] w-full sm:w-auto"
+            >
+              Matikan Preferensi &amp; Lihat Semua Loker
+            </Button>
+          ) : null}
+
+          {hasCityFilter ? (
+            <Button
+              variant={isPreferenceActive && onDisablePreferences ? "secondary" : "primary"}
+              size="md"
+              onClick={onClearCity}
+              className="min-h-[42px] w-full sm:w-auto"
+            >
+              Semua Kota
+            </Button>
+          ) : null}
+
           <Button
-            variant={isPreferenceActive && onDisablePreferences ? "secondary" : "primary"}
-            size="lg"
-            onClick={onClearCity}
-            className="min-h-[44px] w-full sm:w-auto"
+            variant={
+              (isPreferenceActive && onDisablePreferences) || hasCityFilter ? "secondary" : "primary"
+            }
+            size="md"
+            onClick={onResetAll}
+            className="min-h-[42px] w-full sm:w-auto"
           >
-            Perluas ke Semua Kota
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Reset Filter</span>
           </Button>
-        ) : null}
 
-        <Button
-          variant={
-            (isPreferenceActive && onDisablePreferences) || hasCityFilter ? "secondary" : "primary"
-          }
-          size="lg"
-          onClick={onResetAll}
-          className="min-h-[44px] w-full sm:w-auto"
-        >
-          <RotateCcw className="h-4 w-4" aria-hidden="true" />
-          <span>Atur Ulang Semua Filter</span>
-        </Button>
-
-        <Link
-          href="/cv"
-          className={buttonVariants({
-            variant: "soft",
-            size: "lg",
-            className: "min-h-[44px] w-full sm:w-auto",
-          })}
-        >
-          <Sparkles className="h-4 w-4" aria-hidden="true" />
-          <span>Coba AI CV Review →</span>
-        </Link>
+          <Link
+            href="/cv"
+            className={buttonVariants({
+              variant: "secondary",
+              size: "md",
+              className: "min-h-[42px] w-full sm:w-auto",
+            })}
+          >
+            <Sparkles className="h-3.5 w-3.5 text-crimson" aria-hidden="true" />
+            <span>Cek Kecocokan CV</span>
+          </Link>
+        </div>
       </div>
     </div>
   );

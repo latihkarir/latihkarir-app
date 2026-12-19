@@ -253,27 +253,27 @@ export function AdminAiDeepReviewsPanel() {
     <div className="space-y-5">
       {/* KPI Strip */}
       <div className="grid gap-3 sm:grid-cols-3">
-        <div className="rounded-[14px] border border-[#E5E7EB] bg-white p-4 shadow-card">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#5B6779]">
+        <div className="rounded-[20px] border border-hairline bg-white p-4 shadow-card">
+          <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
             Total Skor Kecocokan Tersimpan
           </p>
-          <p className="tnum-strict mt-1.5 text-2xl font-extrabold text-[#111827]">
+          <p className="tnum-strict mt-1.5 text-2xl font-extrabold text-ink">
             {data?.summary.totalMatchRows ?? "—"}
           </p>
         </div>
-        <div className="rounded-[14px] border border-[#E5E7EB] bg-white p-4 shadow-card">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#5B6779]">
+        <div className="rounded-[20px] border border-hairline bg-white p-4 shadow-card">
+          <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
             Cache Saran Taktis AI Aktif
           </p>
-          <p className="tnum-strict mt-1.5 text-2xl font-extrabold text-[#0F766E]">
+          <p className="tnum-strict mt-1.5 text-2xl font-extrabold text-crimson">
             {data?.summary.withDeepAdviceCount ?? "—"}
           </p>
         </div>
-        <div className="rounded-[14px] border border-[#E5E7EB] bg-white p-4 shadow-card">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#5B6779]">
+        <div className="rounded-[20px] border border-hairline bg-white p-4 shadow-card">
+          <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
             Rata-rata Skor Match
           </p>
-          <p className="tnum-strict mt-1.5 text-2xl font-extrabold text-[#15803D]">
+          <p className="tnum-strict mt-1.5 text-2xl font-extrabold text-match">
             {data ? `${data.summary.avgOverallScore}%` : "—"}
           </p>
         </div>
@@ -282,7 +282,7 @@ export function AdminAiDeepReviewsPanel() {
       {noticeMessage ? (
         <div
           role="status"
-          className="flex items-center gap-2 rounded-xl border border-[#86EFAC] bg-[#DCFCE7] px-4 py-3 text-xs font-semibold text-[#15803D]"
+          className="flex items-center gap-2 rounded-xl border border-match-border bg-match-soft px-4 py-3 text-xs font-semibold text-match"
         >
           <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{noticeMessage}</span>
@@ -292,14 +292,14 @@ export function AdminAiDeepReviewsPanel() {
       {errorMessage ? (
         <div
           role="alert"
-          className="flex items-center gap-2 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] px-4 py-3 text-xs font-semibold text-[#BE123C]"
+          className="flex items-center gap-2 rounded-xl border border-danger-border bg-danger-soft px-4 py-3 text-xs font-semibold text-danger"
         >
           <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{errorMessage}</span>
         </div>
       ) : null}
 
-      <section className="rounded-[14px] border border-[#E5E7EB] bg-white p-4 shadow-card sm:p-5">
+      <section className="rounded-[20px] border border-hairline bg-white p-4 shadow-card sm:p-5">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <form
             onSubmit={handleSearchSubmit}
@@ -307,7 +307,7 @@ export function AdminAiDeepReviewsPanel() {
           >
             <div className="relative min-w-[220px] flex-1">
               <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5B6779]"
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
                 aria-hidden="true"
               />
               <input
@@ -316,11 +316,11 @@ export function AdminAiDeepReviewsPanel() {
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Cari email user, judul lowongan, atau perusahaan..."
                 aria-label="Cari hasil AI Deep Review"
-                className="min-h-[42px] w-full rounded-lg border border-[#CBD5E1] bg-white pl-9 pr-3 text-sm text-[#111827]"
+                className="min-h-[42px] w-full rounded-lg border border-input-border bg-white pl-9 pr-3 text-sm text-ink"
               />
             </div>
 
-            <label className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] px-3 text-xs font-semibold text-[#334155]">
+            <label className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg border border-hairline bg-canvas px-3 text-xs font-semibold text-ink-secondary">
               <input
                 type="checkbox"
                 checked={filters.onlyWithAdvice}
@@ -331,7 +331,7 @@ export function AdminAiDeepReviewsPanel() {
                     page: 1,
                   }))
                 }
-                className="h-4 w-4 accent-[#0F766E]"
+                className="h-4 w-4 accent-crimson"
               />
               <span>Hanya yang Punya Deep Advice</span>
             </label>
@@ -383,18 +383,18 @@ export function AdminAiDeepReviewsPanel() {
 
         <div className="mt-4 overflow-x-auto">
           {isLoading ? (
-            <div className="flex items-center gap-2 py-8 text-sm text-[#5B6779]">
-              <LoaderCircle className="h-4 w-4 animate-spin text-[#0F766E]" aria-hidden="true" />
+            <div className="flex items-center gap-2 py-8 text-sm text-ink-muted">
+              <LoaderCircle className="h-4 w-4 animate-spin text-crimson" aria-hidden="true" />
               <span>Memuat data AI Deep Review...</span>
             </div>
           ) : !data || data.items.length === 0 ? (
-            <div className="rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] p-6 text-center text-sm text-[#5B6779]">
+            <div className="rounded-xl border border-hairline bg-canvas p-6 text-center text-sm text-ink-muted">
               Belum ada cache AI Deep Review yang sesuai filter.
             </div>
           ) : (
-            <table className="w-full min-w-[820px] border-collapse text-left text-sm">
+            <table className="w-full min-w-[820px] border-collapse text-left text-sm [&_thead_th:first-child]:sticky [&_thead_th:first-child]:left-0 [&_thead_th:first-child]:z-10 [&_thead_th:first-child]:bg-canvas [&_tbody_td:first-child]:sticky [&_tbody_td:first-child]:left-0 [&_tbody_td:first-child]:z-10 [&_tbody_td:first-child]:bg-surface">
               <thead>
-                <tr className="border-b border-[#E5E7EB] text-xs font-semibold uppercase tracking-wider text-[#5B6779]">
+                <tr className="border-b border-hairline text-xs font-semibold uppercase tracking-wider text-ink-muted">
                   <th className="py-2.5 pr-3">Pengguna &amp; CV</th>
                   <th className="px-3 py-2.5">Lowongan</th>
                   <th className="px-3 py-2.5 text-center">Skor Match (V/S/F)</th>
@@ -403,22 +403,22 @@ export function AdminAiDeepReviewsPanel() {
                   <th className="pl-3 py-2.5 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F1F5F9]">
+              <tbody className="divide-y divide-hairline">
                 {data.items.map((item) => (
-                  <tr key={item.id} className="hover:bg-[#F9FAFB]">
+                  <tr key={item.id} className="hover:bg-canvas/70">
                     <td className="py-3 pr-3">
-                      <p className="font-semibold text-[#111827]">{item.userEmail}</p>
-                      <p className="text-xs text-[#5B6779]">{item.cvLabel}</p>
+                      <p className="font-semibold text-ink">{item.userEmail}</p>
+                      <p className="text-xs text-ink-muted">{item.cvLabel}</p>
                     </td>
                     <td className="px-3 py-3">
-                      <p className="font-semibold text-[#111827]">{item.jobTitle}</p>
-                      <p className="text-xs text-[#5B6779]">
+                      <p className="font-semibold text-ink">{item.jobTitle}</p>
+                      <p className="text-xs text-ink-muted">
                         {item.companyName} · {getPortalDisplayLabel(item.sourcePortal)}
                       </p>
                     </td>
                     <td className="tnum-strict px-3 py-3 text-center">
-                      <p className="font-extrabold text-[#0F766E]">{item.overallScore}%</p>
-                      <p className="text-[11px] text-[#5B6779]">
+                      <p className="font-extrabold text-crimson">{item.overallScore}%</p>
+                      <p className="text-[11px] text-ink-muted">
                         {item.vectorScore} / {item.skillScore} / {item.fitScore}
                       </p>
                     </td>
@@ -427,7 +427,7 @@ export function AdminAiDeepReviewsPanel() {
                         {item.hasDeepAdvice ? "Saran Tersimpan" : "Skor Saja"}
                       </Chip>
                     </td>
-                    <td className="px-3 py-3 text-xs text-[#5B6779]">
+                    <td className="px-3 py-3 text-xs text-ink-muted">
                       {formatWibDateTime(item.createdAt)}
                     </td>
                     <td className="pl-3 py-3 text-right">
@@ -464,7 +464,7 @@ export function AdminAiDeepReviewsPanel() {
         </div>
 
         {data && data.totalPages > 1 ? (
-          <div className="mt-4 flex items-center justify-between border-t border-[#E5E7EB] pt-3 text-xs text-[#5B6779]">
+          <div className="mt-4 flex items-center justify-between border-t border-hairline pt-3 text-xs text-ink-muted">
             <span>
               Halaman <strong className="tnum-strict">{data.page}</strong> dari{" "}
               <strong className="tnum-strict">{data.totalPages}</strong> (
@@ -506,7 +506,7 @@ export function AdminAiDeepReviewsPanel() {
           role="dialog"
           aria-modal="true"
           aria-label="Detail AI Deep Review"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#042F2E]/50 p-4 backdrop-blur-[1px]"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-obsidian/55 p-4 backdrop-blur-[1px]"
         >
           {(() => {
             const modalHeader = selectedDetail ?? selectedPreview;
@@ -514,16 +514,16 @@ export function AdminAiDeepReviewsPanel() {
               return null;
             }
             return (
-              <div className="flex max-h-[90vh] w-full max-w-3xl flex-col rounded-2xl border border-[#E5E7EB] bg-white shadow-proof">
-                <div className="flex items-center justify-between border-b border-[#E5E7EB] px-5 py-4">
+              <div className="flex max-h-[90vh] w-full max-w-3xl flex-col rounded-2xl border border-hairline bg-white shadow-proof">
+                <div className="flex items-center justify-between border-b border-hairline px-5 py-4">
                   <div className="min-w-0">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#0F766E]">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-crimson">
                       Inspeksi AI Deep Review
                     </p>
-                    <h3 className="truncate text-base font-extrabold text-[#111827]">
+                    <h3 className="truncate text-base font-extrabold text-ink">
                       {modalHeader.jobTitle} · {modalHeader.companyName}
                     </h3>
-                    <p className="text-xs text-[#5B6779]">
+                    <p className="text-xs text-ink-muted">
                       Kandidat: {modalHeader.userEmail} ({modalHeader.cvLabel})
                     </p>
                   </div>
@@ -531,7 +531,7 @@ export function AdminAiDeepReviewsPanel() {
                     type="button"
                     onClick={closeDetailModal}
                     aria-label="Tutup modal detail Deep Review"
-                    className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-[#5B6779] hover:bg-[#F1F5F9]"
+                    className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-ink-muted hover:bg-canvas"
                   >
                     <X className="h-5 w-5" aria-hidden="true" />
                   </button>
@@ -539,27 +539,27 @@ export function AdminAiDeepReviewsPanel() {
 
                 <div className="flex-1 space-y-4 overflow-y-auto p-5 text-sm">
                   <div className="grid grid-cols-4 gap-2.5">
-                    <div className="rounded-xl border border-[#E5E7EB] bg-[#F0FDFA] p-3 text-center">
-                      <span className="text-[11px] text-[#0F766E]">Total</span>
-                      <p className="tnum-strict text-lg font-extrabold text-[#0F766E]">
+                    <div className="rounded-xl border border-hairline bg-crimson-soft p-3 text-center">
+                      <span className="text-[11px] text-crimson">Total</span>
+                      <p className="tnum-strict text-lg font-extrabold text-crimson">
                         {modalHeader.overallScore}%
                       </p>
                     </div>
-                    <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3 text-center">
-                      <span className="text-[11px] text-[#5B6779]">Semantik</span>
-                      <p className="tnum-strict text-lg font-extrabold text-[#111827]">
+                    <div className="rounded-xl border border-hairline bg-canvas/70 p-3 text-center">
+                      <span className="text-[11px] text-ink-muted">Semantik</span>
+                      <p className="tnum-strict text-lg font-extrabold text-ink">
                         {modalHeader.vectorScore}
                       </p>
                     </div>
-                    <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3 text-center">
-                      <span className="text-[11px] text-[#5B6779]">Skill</span>
-                      <p className="tnum-strict text-lg font-extrabold text-[#111827]">
+                    <div className="rounded-xl border border-hairline bg-canvas/70 p-3 text-center">
+                      <span className="text-[11px] text-ink-muted">Skill</span>
+                      <p className="tnum-strict text-lg font-extrabold text-ink">
                         {modalHeader.skillScore}
                       </p>
                     </div>
-                    <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3 text-center">
-                      <span className="text-[11px] text-[#5B6779]">Fit Profil</span>
-                      <p className="tnum-strict text-lg font-extrabold text-[#111827]">
+                    <div className="rounded-xl border border-hairline bg-canvas/70 p-3 text-center">
+                      <span className="text-[11px] text-ink-muted">Fit Profil</span>
+                      <p className="tnum-strict text-lg font-extrabold text-ink">
                         {modalHeader.fitScore}
                       </p>
                     </div>
@@ -567,44 +567,44 @@ export function AdminAiDeepReviewsPanel() {
 
                   {isLoadingDetail || !selectedDetail ? (
                     <div className="space-y-3 py-2">
-                      <div className="flex items-center gap-2 text-xs font-medium text-[#5B6779]">
+                      <div className="flex items-center gap-2 text-xs font-medium text-ink-muted">
                         <LoaderCircle
-                          className="h-4 w-4 animate-spin text-[#0F766E]"
+                          className="h-4 w-4 animate-spin text-crimson"
                           aria-hidden="true"
                         />
                         <span>Memuat detail saran taktis &amp; celah skill...</span>
                       </div>
-                      <div className="h-20 animate-pulse rounded-xl bg-[#F1F5F9]" />
-                      <div className="h-16 animate-pulse rounded-xl bg-[#F1F5F9]" />
-                      <div className="h-20 animate-pulse rounded-xl bg-[#F1F5F9]" />
+                      <div className="h-20 animate-pulse rounded-xl bg-canvas" />
+                      <div className="h-16 animate-pulse rounded-xl bg-canvas" />
+                      <div className="h-20 animate-pulse rounded-xl bg-canvas" />
                     </div>
                   ) : selectedDetail.deepAdviceJson ? (
                     <div className="space-y-3 text-xs">
-                      <div className="rounded-xl border border-[#86EFAC] bg-[#DCFCE7]/40 p-3.5">
-                        <p className="font-bold uppercase text-[#15803D]">Kenapa Cocok</p>
-                        <ul className="mt-1.5 space-y-1 text-[#111827]">
+                      <div className="rounded-xl border border-match-border bg-match-soft/40 p-3.5">
+                        <p className="font-bold uppercase text-match">Kenapa Cocok</p>
+                        <ul className="mt-1.5 space-y-1 text-ink">
                           {selectedDetail.deepAdviceJson.why_fit.map((line) => (
                             <li key={line}>• {line}</li>
                           ))}
                         </ul>
                       </div>
-                      <div className="rounded-xl border border-[#FDE68A] bg-[#FFFBEB] p-3.5">
-                        <p className="font-bold uppercase text-[#B45309]">Celah Utama</p>
-                        <p className="mt-1 text-[#334155]">
+                      <div className="rounded-xl border border-accent-gap-border bg-accent-gap-soft p-3.5">
+                        <p className="font-bold uppercase text-accent-gap">Celah Utama</p>
+                        <p className="mt-1 text-ink-secondary">
                           {selectedDetail.deepAdviceJson.biggest_gap}
                         </p>
                       </div>
-                      <div className="rounded-xl border border-[#99F6E4] bg-[#F0FDFA] p-3.5">
-                        <p className="font-bold uppercase text-[#0F766E]">Poin CV</p>
-                        <ul className="mt-1.5 space-y-1 text-[#111827]">
+                      <div className="rounded-xl border border-crimson-border bg-crimson-soft p-3.5">
+                        <p className="font-bold uppercase text-crimson">Poin CV</p>
+                        <ul className="mt-1.5 space-y-1 text-ink">
                           {selectedDetail.deepAdviceJson.cv_highlights.map((line) => (
                             <li key={line}>• {line}</li>
                           ))}
                         </ul>
                       </div>
-                      <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3.5">
-                        <p className="font-bold uppercase text-[#334155]">Prediksi Wawancara</p>
-                        <ol className="mt-1.5 list-decimal space-y-1 pl-4 text-[#111827]">
+                      <div className="rounded-xl border border-hairline bg-canvas/70 p-3.5">
+                        <p className="font-bold uppercase text-ink-secondary">Prediksi Wawancara</p>
+                        <ol className="mt-1.5 list-decimal space-y-1 pl-4 text-ink">
                           {selectedDetail.deepAdviceJson.interview_questions.map((q) => (
                             <li key={q}>{q}</li>
                           ))}
@@ -612,8 +612,8 @@ export function AdminAiDeepReviewsPanel() {
                       </div>
                     </div>
                   ) : (
-                    <div className="flex items-center gap-2 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] p-4 text-xs text-[#5B6779]">
-                      <Sparkles className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
+                    <div className="flex items-center gap-2 rounded-xl border border-hairline bg-canvas p-4 text-xs text-ink-muted">
+                      <Sparkles className="h-4 w-4 text-crimson" aria-hidden="true" />
                       <span>
                         Belum ada saran taktis (cache sudah direset atau belum di-generate).
                       </span>
@@ -622,7 +622,7 @@ export function AdminAiDeepReviewsPanel() {
                 </div>
 
                 {selectedDetail?.hasDeepAdvice ? (
-                  <div className="flex justify-end border-t border-[#E5E7EB] px-5 py-3">
+                  <div className="flex justify-end border-t border-hairline px-5 py-3">
                     <Button
                       type="button"
                       variant="danger"
