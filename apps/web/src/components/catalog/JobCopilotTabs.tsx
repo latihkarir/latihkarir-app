@@ -30,12 +30,12 @@ export function JobCopilotTabs({
   ];
 
   return (
-    <div className="overflow-hidden rounded-[22px] border border-obsidian-700 bg-obsidian-surface shadow-proof">
+    <div className="overflow-hidden rounded-[24px] border border-obsidian-700 bg-obsidian-surface shadow-[0_22px_48px_rgba(20,20,20,0.18)]">
       {/* Obsidian 3-Tab Switcher Header */}
       <div
         role="tablist"
         aria-label="Asisten Lamaran AI Copilot"
-        className="grid grid-cols-3 gap-1 border-b border-white/12 bg-obsidian/80 p-1.5"
+        className="grid grid-cols-3 gap-1.5 border-b border-white/10 bg-obsidian px-2.5 pt-2.5 pb-2"
       >
         {tabs.map((tab) => {
           const Icon = tab.icon;
@@ -48,10 +48,10 @@ export function JobCopilotTabs({
               aria-selected={active}
               onClick={() => setActiveTab(tab.id)}
               className={cn(
-                "flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-[14px] px-2 text-xs font-extrabold transition-all",
+                "flex min-h-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-[11px] px-2 text-xs transition-all",
                 active
-                  ? "bg-crimson text-white shadow-crimson"
-                  : "text-white/75 hover:bg-white/10 hover:text-white",
+                  ? "bg-gradient-to-br from-crimson-bright to-crimson font-extrabold text-white shadow-[0_6px_16px_rgba(197,0,0,0.35)]"
+                  : "font-bold text-white/70 hover:bg-white/10 hover:text-white",
               )}
             >
               <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

@@ -961,8 +961,8 @@ export function CreditsWorkspace({
     CREDIT_MISSIONS.DAILY_CHECKIN_STREAK_BONUS;
 
   return (
-    <div className="min-h-[calc(100vh-144px)] bg-canvas pb-16">
-      <div className="mx-auto w-full max-w-[1440px] space-y-6 px-4 pt-5 tablet:px-6">
+    <div className="min-h-[calc(100vh-144px)] bg-canvas-alt pb-16">
+      <div className="mx-auto w-full max-w-[1440px] space-y-6 px-4 pt-5 tablet:px-6 desktop:px-10">
         {/* 2-Surface Bento Hero: Left Obsidian-Crimson Kredit Vault + Right Crisp White 7-Day Check-In Pass */}
         <section
           aria-label="Ringkasan Saldo Dompet Kredit dan Check-In Harian"
@@ -1166,17 +1166,17 @@ export function CreditsWorkspace({
           {/* Right: Crisp White 7-Day WIB Check-In Streak Pass */}
           <aside
             aria-label="Check-In Harian WIB"
-            className="flex flex-col justify-between overflow-hidden rounded-[24px] border border-hairline bg-surface shadow-card desktop:col-span-5"
+            className="flex flex-col justify-between overflow-hidden rounded-[26px] border border-hairline bg-surface shadow-[0_14px_34px_rgba(20,20,20,0.06)] desktop:col-span-5"
           >
-            {/* Top Cap */}
-            <div className="border-b border-hairline bg-cream/70 p-5">
+            {/* Top Cap (.ki-checkin-cap) */}
+            <div className="border-b border-[#F1F2F6] bg-[linear-gradient(135deg,#FFF5F5_0%,#FFFFFF_100%)] px-[22px] pt-[18px] pb-4">
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold tracking-[0.08em] text-crimson uppercase">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold tracking-[0.06em] text-crimson uppercase">
                   <Flame className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>CHECK-IN HARIAN (WIB)</span>
                 </span>
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-accent-gap-border bg-accent-gap-soft px-2.5 py-0.5 text-xs font-extrabold text-accent-gap">
-                  <span>{completedDaysInCycle} / 7 hari</span>
+                <span className="tnum-strict inline-flex shrink-0 items-center rounded-full bg-obsidian px-2.5 py-0.5 text-[11px] font-extrabold text-white">
+                  {completedDaysInCycle} / 7 hari
                 </span>
               </div>
 
@@ -1348,8 +1348,8 @@ export function CreditsWorkspace({
         </section>
 
         {/* 4 Segmented Wallet Tabs inside SmartScrollRail */}
-        <div className="sticky top-[68px] z-30 -mx-4 bg-canvas/95 px-4 py-2 backdrop-blur-sm tablet:-mx-6 tablet:px-6">
-          <SmartScrollRail surface="canvas" ariaLabel="Menu Dompet Kredit">
+        <div className="sticky top-[68px] z-30 -mx-4 bg-canvas-alt/95 px-4 py-2 backdrop-blur-sm tablet:-mx-6 tablet:px-6">
+          <SmartScrollRail surface="canvas-alt" ariaLabel="Menu Dompet Kredit">
             <div
               role="tablist"
               aria-label="Menu Dompet Kredit"

@@ -163,75 +163,72 @@ export function MonogramJobCard({
   return (
     <article
       className={cn(
-        "group flex h-full min-w-0 flex-col justify-between rounded-[18px] border border-hairline bg-surface p-4 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-crimson-border hover:shadow-elevated sm:p-5",
+        "group flex h-full min-w-0 flex-col justify-between rounded-[18px] border border-[#E6E4DC] bg-surface px-5 pt-5 pb-0 shadow-[0_2px_8px_rgba(20,20,20,0.025)] transition-all duration-200 hover:-translate-y-[3px] hover:border-[#D2CFC5] hover:shadow-[0_18px_34px_rgba(20,20,20,0.075)] sm:px-[22px]",
         className,
       )}
     >
       <div className="min-w-0">
-        {/* Line 1: Monogram + Portal/Age/Featured/Company + Match Badge & Quick Bookmark */}
-        <div className="flex items-start justify-between gap-2.5">
-          <div className="flex min-w-0 flex-1 items-start gap-3">
-            <Monogram name={job.companyName} size="md" />
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-1.5 text-[11.5px] font-medium text-ink-muted">
-                <PortalBadge
-                  portal={job.sourcePortal}
-                  label={portalLabel}
-                  size="xs"
-                  className="border-hairline bg-canvas-alt px-2 py-0 text-[11px] leading-4 text-ink-secondary"
-                />
-                <span className="truncate">&middot; {relativeAge}</span>
-                {extraPortalCount > 0 ? (
-                  <Chip
-                    variant="crimson"
-                    title={`Tersedia di ${portalLinks.map((item) => item.label).join(", ")}`}
-                    className="px-2 py-0 text-[11px] leading-4"
-                  >
-                    +{extraPortalCount} portal
-                  </Chip>
-                ) : null}
-                {job.isFeatured ? (
-                  <Chip variant="amber" className="px-2 py-0 text-[11px] leading-4">
-                    Unggulan
-                  </Chip>
-                ) : null}
-                {freshness.isExpiringSoon && freshness.daysUntilExpiry !== null ? (
-                  <Chip
-                    variant="amber"
-                    title={
-                      freshness.expiresDateLabel
-                        ? `Batas lamaran ${freshness.expiresDateLabel}`
-                        : undefined
-                    }
-                    className="px-2 py-0 text-[11px] leading-4"
-                  >
-                    {freshness.daysUntilExpiry <= 1
-                      ? "Tutup segera"
-                      : `Tutup ${freshness.daysUntilExpiry} hr lagi`}
-                  </Chip>
-                ) : freshness.isStaleUnseen ? (
-                  <span
-                    title={`Terakhir terkonfirmasi ${formatRelativeAgeId(job.lastSeenAt, nowMs)} di ${portalLabel}`}
-                    className="text-[11px] font-semibold text-accent-gap"
-                  >
-                    &middot; Cek status portal
-                  </span>
-                ) : null}
-              </div>
-              <p
-                title={job.companyName}
-                className="mt-1 line-clamp-2 text-[12.5px] font-bold text-ink-secondary"
+        {/* Top Meta Hairline (.ki-card-top) */}
+        <div className="mb-3.5 flex items-center justify-between gap-2.5">
+          <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-[11.5px] font-semibold text-[#6E6E75]">
+            <PortalBadge
+              portal={job.sourcePortal}
+              label={portalLabel}
+              size="xs"
+              className="border-[#E6E4DC] bg-[#FAF9F4] px-2 py-0 text-[11px] leading-4 font-extrabold text-ink"
+            />
+            <span aria-hidden="true" className="text-[#C2BFB6]">
+              &middot;
+            </span>
+            <span className="truncate">{relativeAge}</span>
+            {extraPortalCount > 0 ? (
+              <Chip
+                variant="crimson"
+                title={`Tersedia di ${portalLinks.map((item) => item.label).join(", ")}`}
+                className="px-2 py-0 text-[11px] leading-4"
               >
-                {job.companyName}
-              </p>
-            </div>
+                +{extraPortalCount} portal
+              </Chip>
+            ) : null}
+            {job.isFeatured ? (
+              <Chip variant="amber" className="px-2 py-0 text-[11px] leading-4">
+                Unggulan
+              </Chip>
+            ) : null}
+            {freshness.isExpiringSoon && freshness.daysUntilExpiry !== null ? (
+              <span
+                title={
+                  freshness.expiresDateLabel
+                    ? `Batas lamaran ${freshness.expiresDateLabel}`
+                    : undefined
+                }
+                className="inline-flex items-center gap-1.5 text-[11px] font-bold whitespace-nowrap text-crimson"
+              >
+                <span
+                  aria-hidden="true"
+                  className="h-1.5 w-1.5 rounded-full bg-crimson-bright shadow-[0_0_0_3px_rgba(231,0,0,0.16)]"
+                />
+                <span>
+                  {freshness.daysUntilExpiry <= 1
+                    ? "Tutup segera"
+                    : `Tutup ${freshness.daysUntilExpiry} hr lagi`}
+                </span>
+              </span>
+            ) : freshness.isStaleUnseen ? (
+              <span
+                title={`Terakhir terkonfirmasi ${formatRelativeAgeId(job.lastSeenAt, nowMs)} di ${portalLabel}`}
+                className="text-[11px] font-semibold text-accent-gap"
+              >
+                &middot; Cek status portal
+              </span>
+            ) : null}
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5">
             {matchScore !== null ? (
               <div
                 className={cn(
-                  "inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-bold",
+                  "inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11.5px] font-bold",
                   matchScore >= 70
                     ? "border-match-border bg-match-soft text-match"
                     : "border-accent-gap-border bg-accent-gap-soft text-accent-gap",
@@ -254,34 +251,71 @@ export function MonogramJobCard({
           </div>
         </div>
 
-        {/* Line 2: 2-line clamped Title */}
-        <h3 className="mt-2.5 min-w-0">
-          <Link
-            href={`/jobs/${job.id}`}
-            prefetch={false}
-            title={job.title}
-            className="flex min-h-[44px] items-center rounded text-[15.5px] font-extrabold leading-snug tracking-[-0.015em] text-ink transition-colors group-hover:text-crimson focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson"
-          >
-            <span className="line-clamp-2">{job.title}</span>
-          </Link>
-        </h3>
+        {/* Disciplined Monogram Tile & Bold Typography Lockup (.ki-card-head) */}
+        <div className="mb-3.5 flex items-start gap-[13px]">
+          <Monogram name={job.companyName} size="md" />
+          <div className="min-w-0 flex-1">
+            <h3 className="min-w-0">
+              <Link
+                href={`/jobs/${job.id}`}
+                prefetch={false}
+                title={job.title}
+                className="block rounded text-[16.5px] leading-[1.28] font-extrabold tracking-[-0.025em] text-ink transition-colors group-hover:text-crimson focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson"
+              >
+                <span className="line-clamp-2">{job.title}</span>
+              </Link>
+            </h3>
+            <p
+              title={job.companyName}
+              className="mt-1 line-clamp-1 text-[13px] font-semibold text-[#525259]"
+            >
+              {job.companyName}
+            </p>
+          </div>
+        </div>
 
-        {/* Line 3: Icon-led Quick-Scan Metadata */}
-        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12.5px] text-ink-secondary">
+        {/* Clean Unboxed Spec Strip (.ki-card-specs) */}
+        <div className="mb-3 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 border-y border-[#F0EEE7] py-2.5 text-[12px] font-semibold text-[#4A4A50]">
           <span className="inline-flex min-w-0 items-center gap-1.5">
-            <MapPin className="h-3.5 w-3.5 shrink-0 text-crimson" aria-hidden="true" />
+            <MapPin className="h-[13px] w-[13px] shrink-0 text-[#8A8A92]" aria-hidden="true" />
             <span className="truncate">{locationFact}</span>
           </span>
 
           <span className="inline-flex min-w-0 items-center gap-1.5">
-            <Briefcase className="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
+            <Briefcase className="h-[13px] w-[13px] shrink-0 text-[#8A8A92]" aria-hidden="true" />
             <span className="truncate">{employmentExperienceText}</span>
           </span>
 
+          <span className="inline-flex min-w-0 items-center gap-1.5 text-[#6E6E75]">
+            <span className="truncate">{clusterLabel}</span>
+          </span>
+        </div>
+
+        {/* Skill Pills (max 2) */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          {skillBadges.map((badge) => (
+            <Chip
+              key={`${badge.variant}-${badge.label}`}
+              variant={badge.variant}
+              title={badge.label}
+              className="max-w-[152px] truncate text-[11.5px]"
+            >
+              <span className="truncate">{badge.label}</span>
+            </Chip>
+          ))}
+        </div>
+      </div>
+
+      {/* Anchored Compensation & Detail Footer (.ki-card-foot) */}
+      <div className="mt-4 flex flex-wrap items-end justify-between gap-3 border-t border-[#ECEAE2] pt-3.5 pb-[18px]">
+        <div className="min-w-0 flex-1">
+          <span className="mb-0.5 block text-[10px] font-bold tracking-[0.06em] text-[#7E7E86] uppercase">
+            {job.matchSummary ? "Kecocokan & Estimasi Gaji" : "Estimasi Gaji"}
+          </span>
           <span
             className={cn(
-              "inline-flex min-w-0 items-center gap-1.5",
-              hasExplicitSalary ? "font-bold text-ink" : "font-medium text-ink-muted",
+              "inline-flex max-w-full items-center gap-1.5 truncate text-[14.5px] font-extrabold tracking-[-0.015em]",
+              hasExplicitSalary ? "text-crimson" : "text-ink-secondary",
             )}
           >
             <Wallet
@@ -302,45 +336,11 @@ export function MonogramJobCard({
           </span>
         </div>
 
-        {/* Line 4: Skill Pills (max 2) */}
-        <div className="mt-3 flex flex-wrap items-center gap-1.5">
-          {skillBadges.map((badge) => (
-            <Chip
-              key={`${badge.variant}-${badge.label}`}
-              variant={badge.variant}
-              title={badge.label}
-              className="max-w-[152px] truncate text-[11.5px]"
-            >
-              <span className="truncate">{badge.label}</span>
-            </Chip>
-          ))}
-        </div>
-      </div>
-
-      {/* Line 5: Clean Footer Row */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-hairline pt-3.5">
-        <span
-          className={cn(
-            "min-w-0 truncate text-xs",
-            job.matchSummary ? "font-bold text-match" : "font-semibold text-ink-muted",
-          )}
-        >
-          {job.matchSummary
-            ? "Cocok dengan profilmu"
-            : job.requiredSkills.length > 0
-              ? clusterLabel
-              : "Detail kualifikasi"}
-        </span>
-
         <div className="flex shrink-0 items-center gap-1.5">
           <Link
             href={`/jobs/${job.id}`}
             prefetch={false}
-            className={buttonVariants({
-              variant: "secondary",
-              size: "sm",
-              className: "min-h-[38px] px-3 text-xs",
-            })}
+            className="inline-flex min-h-[36px] items-center justify-center rounded-[10px] border border-[#E5E3DC] bg-[#FAF9F4] px-3 py-1.5 text-[12.5px] font-bold text-ink transition-colors group-hover:border-obsidian group-hover:bg-obsidian group-hover:text-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson"
           >
             Cek Detail
           </Link>
@@ -353,7 +353,7 @@ export function MonogramJobCard({
               className={buttonVariants({
                 variant: "soft",
                 size: "sm",
-                className: "min-h-[38px] px-3 text-xs",
+                className: "min-h-[36px] rounded-[10px] px-3 text-[12.5px]",
               })}
             >
               Lamar &#8599;
@@ -365,7 +365,7 @@ export function MonogramJobCard({
               className={buttonVariants({
                 variant: "soft",
                 size: "sm",
-                className: "min-h-[38px] px-3 text-xs",
+                className: "min-h-[36px] rounded-[10px] px-3 text-[12.5px]",
               })}
             >
               Lihat Info

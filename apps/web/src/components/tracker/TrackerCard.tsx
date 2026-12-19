@@ -164,14 +164,14 @@ export function TrackerCard({
       onDragEnd={onDragEndCard}
       aria-roledescription={mode === "kanban" ? "Kartu lamaran dapat diseret" : undefined}
       className={cn(
-        "group min-w-0 rounded-[16px] border bg-surface transition-all duration-150",
-        mode === "kanban" ? "p-3" : "p-4 tablet:p-5",
+        "group min-w-0 rounded-[18px] border bg-surface transition-all duration-150",
+        mode === "kanban" ? "p-3.5" : "p-4 tablet:p-5",
         canDrag && "cursor-grab active:cursor-grabbing",
         isDragging
           ? "scale-[0.98] border-dashed border-crimson bg-crimson-soft/65 opacity-40 shadow-none"
           : isJustMoved
             ? "border-crimson bg-crimson-soft/40 ring-2 ring-crimson/25 shadow-crimson"
-            : "border-hairline shadow-card hover:-translate-y-[1px] hover:border-crimson-border hover:shadow-elevated",
+            : "border-obsidian/[0.07] shadow-[0_2px_6px_rgba(20,20,20,0.03),0_10px_22px_rgba(20,20,20,0.045)] hover:-translate-y-0.5 hover:border-crimson/28 hover:bg-[radial-gradient(200px_100px_at_96%_4%,rgba(231,0,0,0.045),transparent_72%),#FFFFFF] hover:shadow-[0_14px_28px_rgba(20,20,20,0.09)]",
       )}
     >
       <div

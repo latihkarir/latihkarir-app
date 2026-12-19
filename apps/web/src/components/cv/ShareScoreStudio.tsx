@@ -38,11 +38,22 @@ export interface ShareScoreStudioProps {
 }
 
 type CardFormat = "square" | "story";
+type CardTheme = "obsidian" | "crimson" | "editorial";
 
 interface SectionBarItem {
   label: string;
   score: number;
 }
+
+const SHARE_THEME_OPTIONS: ReadonlyArray<{
+  id: CardTheme;
+  label: string;
+  swatchClass: string;
+}> = [
+  { id: "obsidian", label: "Obsidian", swatchClass: "bg-obsidian border-white/50" },
+  { id: "crimson", label: "Crimson", swatchClass: "bg-crimson border-white/50" },
+  { id: "editorial", label: "Editorial", swatchClass: "bg-cream border-hairline" },
+];
 
 function drawRoundedRect(
   ctx: CanvasRenderingContext2D,
@@ -138,6 +149,7 @@ function renderShareCardCanvas(
   canvas: HTMLCanvasElement,
   cv: CvProfileClientDto,
   format: CardFormat,
+  theme: CardTheme,
   hideIdentity: boolean,
   appHost = "latihkarir.id",
 ) {
@@ -154,24 +166,84 @@ function renderShareCardCanvas(
   const fontStack =
     '"Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
 
-  // Obsidian Editorial background gradient
+  const isEditorial = theme === "editorial";
+  const isCrimson = theme === "crimson";
+
+  const palette = isEditorial
+    ? {
+        bgStops: ["#FFFDEF", "#FAF7EA", "#F3EFE0"] as const,
+        topGlow: "rgba(197, 0, 0, 0.09)",
+        bottomGlow: "rgba(20, 20, 20, 0.05)",
+        titleText: "#141414",
+        subText: "#52525B",
+        accentText: "#C50000",
+        pillBg: "#FFFFFF",
+        pillBorder: "#E4E6EB",
+        pillText: "#141414",
+        scoreBoxBg: "#FFFFFF",
+        scoreBoxBorder: "#E4E6EB",
+        ringTrack: "rgba(20, 20, 20, 0.1)",
+        barTrack: "rgba(20, 20, 20, 0.08)",
+        highlightBg: "#FFFFFF",
+        highlightBorder: "#E4E6EB",
+        footerLine: "rgba(20, 20, 20, 0.14)",
+      }
+    : isCrimson
+      ? {
+          bgStops: ["#8B0000", "#C50000", "#E70000"] as const,
+          topGlow: "rgba(255, 255, 255, 0.16)",
+          bottomGlow: "rgba(20, 20, 20, 0.25)",
+          titleText: "#FFFFFF",
+          subText: "rgba(255, 253, 239, 0.86)",
+          accentText: "#FEE2E2",
+          pillBg: "rgba(255, 255, 255, 0.14)",
+          pillBorder: "rgba(255, 255, 255, 0.28)",
+          pillText: "#FFFFFF",
+          scoreBoxBg: "rgba(20, 20, 20, 0.34)",
+          scoreBoxBorder: "rgba(255, 255, 255, 0.22)",
+          ringTrack: "rgba(255, 255, 255, 0.22)",
+          barTrack: "rgba(255, 255, 255, 0.22)",
+          highlightBg: "rgba(20, 20, 20, 0.24)",
+          highlightBorder: "rgba(255, 255, 255, 0.22)",
+          footerLine: "rgba(255, 255, 255, 0.24)",
+        }
+      : {
+          bgStops: ["#141414", "#1C1C1E", "#261414"] as const,
+          topGlow: "rgba(197, 0, 0, 0.26)",
+          bottomGlow: "rgba(255, 253, 239, 0.08)",
+          titleText: "#FFFFFF",
+          subText: "rgba(255, 253, 239, 0.82)",
+          accentText: "#FCA5A5",
+          pillBg: "rgba(255, 253, 239, 0.08)",
+          pillBorder: "rgba(255, 253, 239, 0.22)",
+          pillText: "#FFFDEF",
+          scoreBoxBg: "rgba(20, 20, 20, 0.72)",
+          scoreBoxBorder: "rgba(252, 165, 165, 0.28)",
+          ringTrack: "rgba(255, 255, 255, 0.14)",
+          barTrack: "rgba(255, 255, 255, 0.12)",
+          highlightBg: "rgba(255, 255, 255, 0.06)",
+          highlightBorder: "rgba(255, 253, 239, 0.18)",
+          footerLine: "rgba(255, 253, 239, 0.18)",
+        };
+
+  // Theme background gradient
   const bgGradient = ctx.createLinearGradient(0, 0, width, height);
-  bgGradient.addColorStop(0, "#141414");
-  bgGradient.addColorStop(0.58, "#1C1C1E");
-  bgGradient.addColorStop(1, "#261414");
+  bgGradient.addColorStop(0, palette.bgStops[0]);
+  bgGradient.addColorStop(0.58, palette.bgStops[1]);
+  bgGradient.addColorStop(1, palette.bgStops[2]);
   ctx.fillStyle = bgGradient;
   ctx.fillRect(0, 0, width, height);
 
-  // Subtle decorative Crimson & warm Cream glow rings
+  // Subtle decorative glow rings
   const topGlow = ctx.createRadialGradient(width - 120, 140, 20, width - 120, 140, 440);
-  topGlow.addColorStop(0, "rgba(197, 0, 0, 0.26)");
-  topGlow.addColorStop(1, "rgba(197, 0, 0, 0)");
+  topGlow.addColorStop(0, palette.topGlow);
+  topGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
   ctx.fillStyle = topGlow;
   ctx.fillRect(0, 0, width, height);
 
   const bottomGlow = ctx.createRadialGradient(140, height - 160, 20, 140, height - 160, 460);
-  bottomGlow.addColorStop(0, "rgba(255, 253, 239, 0.08)");
-  bottomGlow.addColorStop(1, "rgba(255, 253, 239, 0)");
+  bottomGlow.addColorStop(0, palette.bottomGlow);
+  bottomGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
   ctx.fillStyle = bottomGlow;
   ctx.fillRect(0, 0, width, height);
 
@@ -223,13 +295,13 @@ function renderShareCardCanvas(
   ctx.textAlign = "left";
   ctx.font = `800 26px ${fontStack}`;
   const latihText = "Latih ";
-  ctx.fillStyle = "#FFFFFF";
+  ctx.fillStyle = palette.titleText;
   ctx.fillText(latihText, padX + 74, topOffset + 20);
   const latihWidth = ctx.measureText(latihText).width;
-  ctx.fillStyle = "#FCA5A5";
+  ctx.fillStyle = palette.accentText;
   ctx.fillText("Karir", padX + 74 + latihWidth, topOffset + 20);
   ctx.font = `500 18px ${fontStack}`;
-  ctx.fillStyle = "rgba(255, 253, 239, 0.78)";
+  ctx.fillStyle = palette.subText;
   ctx.fillText("AI CV Review", padX + 74, topOffset + 46);
 
   // Privacy / Verified chip on top right
@@ -239,12 +311,12 @@ function renderShareCardCanvas(
   const pillW = pillTextWidth + 44;
   const pillH = 42;
   drawRoundedRect(ctx, width - padX - pillW, topOffset + 7, pillW, pillH, 21);
-  ctx.fillStyle = "rgba(255, 253, 239, 0.08)";
+  ctx.fillStyle = palette.pillBg;
   ctx.fill();
-  ctx.strokeStyle = "rgba(255, 253, 239, 0.22)";
+  ctx.strokeStyle = palette.pillBorder;
   ctx.lineWidth = 1.5;
   ctx.stroke();
-  ctx.fillStyle = "#FFFDEF";
+  ctx.fillStyle = palette.pillText;
   ctx.textAlign = "center";
   ctx.fillText(rightPillText, width - padX - pillW / 2, topOffset + 29);
 
@@ -257,7 +329,7 @@ function renderShareCardCanvas(
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
   ctx.font = `700 ${isStory ? 44 : 38}px ${fontStack}`;
-  ctx.fillStyle = "#FFFFFF";
+  ctx.fillStyle = palette.titleText;
   const nameLines = wrapTextLines(ctx, displayName, contentWidth, 1);
   ctx.fillText(nameLines[0] ?? "Kandidat Latih Karir", padX, identityY);
 
@@ -270,7 +342,7 @@ function renderShareCardCanvas(
     ].filter((part): part is string => Boolean(part));
     if (contactParts.length > 0) {
       ctx.font = `500 20px ${fontStack}`;
-      ctx.fillStyle = "rgba(255, 253, 239, 0.78)";
+      ctx.fillStyle = palette.subText;
       const contactLine = wrapTextLines(ctx, contactParts.join(" · "), contentWidth, 1);
       ctx.fillText(contactLine[0] ?? "", padX, metaY);
       metaY += 36;
@@ -278,16 +350,16 @@ function renderShareCardCanvas(
   }
 
   ctx.font = `600 22px ${fontStack}`;
-  ctx.fillStyle = "#FCA5A5";
+  ctx.fillStyle = palette.accentText;
   const targetLines = wrapTextLines(ctx, `Target Peran: ${targetLabel}`, contentWidth, 1);
   ctx.fillText(targetLines[0] ?? `Target Peran: ${targetLabel}`, padX, metaY);
   // Hero Score Panel
   const scoreBoxY = metaY + (isStory ? 54 : 36);
   const scoreBoxH = isStory ? 280 : 228;
   drawRoundedRect(ctx, padX, scoreBoxY, contentWidth, scoreBoxH, 28);
-  ctx.fillStyle = "rgba(20, 20, 20, 0.72)";
+  ctx.fillStyle = palette.scoreBoxBg;
   ctx.fill();
-  ctx.strokeStyle = "rgba(252, 165, 165, 0.28)";
+  ctx.strokeStyle = palette.scoreBoxBorder;
   ctx.lineWidth = 2;
   ctx.stroke();
 
@@ -299,7 +371,7 @@ function renderShareCardCanvas(
   // Score circular ring
   ctx.beginPath();
   ctx.arc(scoreCenterX, scoreCenterY, ringRadius, 0, Math.PI * 2);
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+  ctx.strokeStyle = palette.ringTrack;
   ctx.lineWidth = 14;
   ctx.stroke();
 
@@ -315,10 +387,10 @@ function renderShareCardCanvas(
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.font = `800 ${isStory ? 56 : 48}px ${fontStack}`;
-  ctx.fillStyle = "#FFFFFF";
+  ctx.fillStyle = palette.titleText;
   ctx.fillText(String(scoreValue), scoreCenterX, scoreCenterY - 8);
   ctx.font = `600 18px ${fontStack}`;
-  ctx.fillStyle = "rgba(255, 253, 239, 0.75)";
+  ctx.fillStyle = palette.subText;
   ctx.fillText("dari 100", scoreCenterX, scoreCenterY + 28);
 
   // Readiness badge + summary beside score ring
@@ -346,11 +418,11 @@ function renderShareCardCanvas(
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
   ctx.font = `700 24px ${fontStack}`;
-  ctx.fillStyle = "#FFFFFF";
+  ctx.fillStyle = palette.titleText;
   ctx.fillText("Skor Kesiapan CV", infoX, badgeY + 86);
 
   ctx.font = `500 20px ${fontStack}`;
-  ctx.fillStyle = "rgba(255, 253, 239, 0.85)";
+  ctx.fillStyle = palette.subText;
   const subTakeaway =
     cv.generalReview[0]?.trim() ||
     "Struktur, dampak pencapaian, dan kesesuaian skill telah dievaluasi.";
@@ -362,7 +434,7 @@ function renderShareCardCanvas(
   // 4 Section Progress Bars
   const barsY = scoreBoxY + scoreBoxH + (isStory ? 64 : 42);
   ctx.font = `700 22px ${fontStack}`;
-  ctx.fillStyle = "#FCA5A5";
+  ctx.fillStyle = palette.accentText;
   ctx.fillText("RINGKASAN SKOR PER BAGIAN", padX, barsY);
 
   const sections: SectionBarItem[] = [
@@ -379,7 +451,7 @@ function renderShareCardCanvas(
 
     ctx.textAlign = "left";
     ctx.font = `600 22px ${fontStack}`;
-    ctx.fillStyle = "#FFFDEF";
+    ctx.fillStyle = palette.titleText;
     ctx.fillText(section.label, padX, rowY);
 
     ctx.textAlign = "right";
@@ -390,7 +462,7 @@ function renderShareCardCanvas(
     const trackY = rowY + 16;
     const trackH = isStory ? 18 : 14;
     drawRoundedRect(ctx, padX, trackY, contentWidth, trackH, trackH / 2);
-    ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
+    ctx.fillStyle = palette.barTrack;
     ctx.fill();
 
     const fillW = Math.max(trackH, Math.round((contentWidth * clampedScore) / 100));
@@ -404,15 +476,15 @@ function renderShareCardCanvas(
     const highlightBoxY = barsY + 42 + sections.length * rowGap + 44;
     const highlightBoxH = 260;
     drawRoundedRect(ctx, padX, highlightBoxY, contentWidth, highlightBoxH, 24);
-    ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
+    ctx.fillStyle = palette.highlightBg;
     ctx.fill();
-    ctx.strokeStyle = "rgba(255, 253, 239, 0.18)";
+    ctx.strokeStyle = palette.highlightBorder;
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
     ctx.textAlign = "left";
     ctx.font = `700 20px ${fontStack}`;
-    ctx.fillStyle = "#FCA5A5";
+    ctx.fillStyle = palette.accentText;
     ctx.fillText("SOROTAN UTAMA AI", padX + 32, highlightBoxY + 48);
 
     const highlightText =
@@ -422,7 +494,7 @@ function renderShareCardCanvas(
       "Pertajam pencapaian terukur pada pengalaman terbaru agar lebih menonjol di seleksi awal.";
 
     ctx.font = `500 24px ${fontStack}`;
-    ctx.fillStyle = "#FFFFFF";
+    ctx.fillStyle = palette.titleText;
     const highlightLines = wrapTextLines(ctx, highlightText, contentWidth - 64, 4);
     highlightLines.forEach((line, idx) => {
       ctx.fillText(line, padX + 32, highlightBoxY + 96 + idx * 38);
@@ -431,7 +503,7 @@ function renderShareCardCanvas(
 
   // Footer
   const footerY = height - (isStory ? 96 : 64);
-  ctx.strokeStyle = "rgba(255, 253, 239, 0.18)";
+  ctx.strokeStyle = palette.footerLine;
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.moveTo(padX, footerY - 38);
@@ -441,12 +513,12 @@ function renderShareCardCanvas(
   const footerHost = appHost.trim() || "latihkarir.id";
   ctx.textAlign = "left";
   ctx.font = `700 22px ${fontStack}`;
-  ctx.fillStyle = "#FCA5A5";
+  ctx.fillStyle = palette.accentText;
   ctx.fillText(footerHost, padX, footerY);
 
   ctx.textAlign = "right";
   ctx.font = `500 20px ${fontStack}`;
-  ctx.fillStyle = "#FFFDEF";
+  ctx.fillStyle = palette.subText;
   ctx.fillText("AI CV Review & Katalog Loker Indonesia", width - padX, footerY);
 }
 
@@ -494,6 +566,7 @@ export function ShareScoreStudio({ cv }: ShareScoreStudioProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const [format, setFormat] = useState<CardFormat>("square");
+  const [theme, setTheme] = useState<CardTheme>("obsidian");
   const [hideIdentity, setHideIdentity] = useState(true);
   const [isUnlocked, setIsUnlocked] = useState(cv.isShareUnlocked);
   const [unlockedChannel, setUnlockedChannel] = useState<ShareChannel | null>(cv.shareChannel);
@@ -525,14 +598,14 @@ export function ShareScoreStudio({ cv }: ShareScoreStudioProps) {
     if (!canvas) {
       return;
     }
-    renderShareCardCanvas(canvas, cv, format, hideIdentity, appHost);
+    renderShareCardCanvas(canvas, cv, format, theme, hideIdentity, appHost);
 
     let cancelled = false;
     if (typeof document !== "undefined" && document.fonts?.ready) {
       void document.fonts.ready
         .then(() => {
           if (!cancelled && canvasRef.current) {
-            renderShareCardCanvas(canvasRef.current, cv, format, hideIdentity, appHost);
+            renderShareCardCanvas(canvasRef.current, cv, format, theme, hideIdentity, appHost);
           }
         })
         .catch(() => undefined);
@@ -541,7 +614,7 @@ export function ShareScoreStudio({ cv }: ShareScoreStudioProps) {
     return () => {
       cancelled = true;
     };
-  }, [appHost, cv, format, hideIdentity]);
+  }, [appHost, cv, format, hideIdentity, theme]);
 
   const recordUnlock = useCallback(
     async (channel: ShareChannel) => {
@@ -599,7 +672,7 @@ export function ShareScoreStudio({ cv }: ShareScoreStudioProps) {
     if (typeof document !== "undefined" && document.fonts?.ready) {
       await document.fonts.ready.catch(() => undefined);
     }
-    renderShareCardCanvas(canvas, cv, format, hideIdentity, appHost);
+    renderShareCardCanvas(canvas, cv, format, theme, hideIdentity, appHost);
     const dataUrl = canvas.toDataURL("image/png");
     const link = document.createElement("a");
     link.download = `latihkarir-skor-cv-${format === "square" ? "1x1" : "9x16"}.png`;
@@ -631,7 +704,7 @@ export function ShareScoreStudio({ cv }: ShareScoreStudioProps) {
         if (typeof document !== "undefined" && document.fonts?.ready) {
           await document.fonts.ready.catch(() => undefined);
         }
-        renderShareCardCanvas(canvas, cv, format, hideIdentity, appHost);
+        renderShareCardCanvas(canvas, cv, format, theme, hideIdentity, appHost);
         const pngBlob = await new Promise<Blob | null>((resolve) => {
           canvas.toBlob((blob) => resolve(blob), "image/png");
         });
@@ -809,76 +882,127 @@ export function ShareScoreStudio({ cv }: ShareScoreStudioProps) {
         </div>
       ) : null}
 
-      {/* Main 2-Column Workspace */}
-      <div className="mt-6 grid grid-cols-1 gap-6 desktop:grid-cols-12">
-        {/* Left: Live Canvas Preview */}
-        <div className="rounded-[22px] border border-border bg-surface p-5 shadow-card desktop:col-span-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="text-base font-extrabold text-ink">Pratinjau Kartu PNG</h2>
-              <p className="text-xs text-ink-secondary">
-                Resolusi tinggi <span className="tnum-strict">1080</span>×
-                <span className="tnum-strict">{format === "square" ? "1080" : "1920"}</span> px
-              </p>
+      {/* Main 2-Column Workspace (.ki-share-grid) */}
+      <div className="mt-6 grid grid-cols-1 items-start gap-[22px] desktop:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)]">
+        {/* Left: Live Canvas Preview (.ki-share-preview-box) */}
+        <div className="rounded-[20px] border border-hairline bg-canvas-alt p-4">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <strong className="text-[11px] font-extrabold tracking-[0.06em] text-ink-secondary uppercase">
+              PRATINJAU KARTU PNG
+            </strong>
+            <div className="flex items-center gap-2">
+              <span className="tnum-strict rounded-full border border-hairline bg-surface px-2.5 py-0.5 text-[11px] font-extrabold text-ink">
+                1080&times;{format === "square" ? "1080" : "1920"} px
+              </span>
+              <Chip variant="neutral">
+                Skor <span className="tnum-strict font-bold text-ink">{roundedScore}</span>
+                /100
+              </Chip>
             </div>
-            <Chip variant="neutral">
-              Skor <span className="tnum-strict font-bold text-ink">{roundedScore}</span>
-              /100
-            </Chip>
           </div>
 
-          <div className="mt-4 flex items-center justify-center rounded-xl border border-hairline bg-canvas p-4">
+          <div className="flex items-center justify-center rounded-2xl bg-surface/60 p-3">
             <canvas
               ref={canvasRef}
               aria-label={`Pratinjau kartu skor AI CV Review ${roundedScore} dari 100`}
               className={cn(
                 "h-auto w-full rounded-2xl shadow-proof transition-all",
-                format === "square" ? "max-w-[440px] aspect-square" : "max-w-[280px] aspect-[9/16]",
+                format === "square" ? "max-w-[460px] aspect-square" : "max-w-[280px] aspect-[9/16]",
               )}
             />
           </div>
         </div>
 
-        {/* Right: Format, Privacy & 4 Share Actions */}
-        <div className="space-y-5 desktop:col-span-6">
-          {/* Format & Privacy Controls */}
-          <div className="rounded-[22px] border border-border bg-surface p-5 shadow-card tablet:p-6">
-            <h2 className="text-base font-extrabold text-ink">1. Sesuaikan Format &amp; Privasi</h2>
-            <p className="mt-1 text-xs text-ink-secondary">
-              Atur dimensi kartu sesuai media sosial pilihanmu sebelum mengunduh atau membagikan.
-            </p>
+        {/* Right: Format, Theme, Privacy & Share Actions (.ki-share-controls) */}
+        <div className="space-y-4">
+          {/* Format, Theme & Privacy Controls */}
+          <div className="space-y-4 rounded-[22px] border border-hairline bg-surface p-5 shadow-card tablet:p-6">
+            <div>
+              <h2 className="text-xs font-extrabold tracking-[0.04em] text-ink-secondary uppercase">
+                1. Format Rasio
+              </h2>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setFormat("square")}
+                  aria-pressed={format === "square"}
+                  className={cn(
+                    "cursor-pointer rounded-[13px] border px-3 py-2.5 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson",
+                    format === "square"
+                      ? "border-crimson bg-surface shadow-[0_4px_12px_rgba(197,0,0,0.08)]"
+                      : "border-hairline bg-surface-input hover:bg-surface",
+                  )}
+                >
+                  <strong
+                    className={cn(
+                      "block text-[12.5px] font-extrabold",
+                      format === "square" ? "text-crimson" : "text-ink",
+                    )}
+                  >
+                    1:1 Feed &amp; WA
+                  </strong>
+                  <span className="tnum-strict mt-0.5 block text-[11px] text-ink-muted">
+                    1080&times;1080 px
+                  </span>
+                </button>
 
-            {/* Format Switcher */}
-            <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              <button
-                type="button"
-                onClick={() => setFormat("square")}
-                aria-pressed={format === "square"}
-                className={cn(
-                  "flex min-h-[52px] cursor-pointer flex-col items-start justify-center rounded-xl border px-4 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson",
-                  format === "square"
-                    ? "border-crimson bg-crimson-soft text-crimson"
-                    : "border-border bg-surface text-ink-secondary hover:bg-canvas",
-                )}
-              >
-                <span className="text-sm font-bold">1:1 Square (1080×1080)</span>
-                <span className="text-xs text-ink-muted">Ideal untuk LinkedIn &amp; Feed</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => setFormat("story")}
+                  aria-pressed={format === "story"}
+                  className={cn(
+                    "cursor-pointer rounded-[13px] border px-3 py-2.5 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson",
+                    format === "story"
+                      ? "border-crimson bg-surface shadow-[0_4px_12px_rgba(197,0,0,0.08)]"
+                      : "border-hairline bg-surface-input hover:bg-surface",
+                  )}
+                >
+                  <strong
+                    className={cn(
+                      "block text-[12.5px] font-extrabold",
+                      format === "story" ? "text-crimson" : "text-ink",
+                    )}
+                  >
+                    9:16 IG Story
+                  </strong>
+                  <span className="tnum-strict mt-0.5 block text-[11px] text-ink-muted">
+                    1080&times;1920 px
+                  </span>
+                </button>
+              </div>
+            </div>
 
-              <button
-                type="button"
-                onClick={() => setFormat("story")}
-                aria-pressed={format === "story"}
-                className={cn(
-                  "flex min-h-[52px] cursor-pointer flex-col items-start justify-center rounded-xl border px-4 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson",
-                  format === "story"
-                    ? "border-crimson bg-crimson-soft text-crimson"
-                    : "border-border bg-surface text-ink-secondary hover:bg-canvas",
-                )}
-              >
-                <span className="text-sm font-bold">9:16 Story (1080×1920)</span>
-                <span className="text-xs text-ink-muted">Ideal untuk IG Story &amp; Status WA</span>
-              </button>
+            {/* Theme Selector (.ki-share-themes) */}
+            <div>
+              <h2 className="text-xs font-extrabold tracking-[0.04em] text-ink-secondary uppercase">
+                2. Gaya Kartu Sosmed
+              </h2>
+              <fieldset className="mt-2 grid grid-cols-3 gap-2">
+                <legend className="sr-only">Pilih tema kartu skor</legend>
+                {SHARE_THEME_OPTIONS.map((opt) => {
+                  const active = theme === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setTheme(opt.id)}
+                      className={cn(
+                        "inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-2 rounded-[12px] border px-2.5 py-2 text-xs font-extrabold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson",
+                        active
+                          ? "border-obsidian bg-obsidian text-white"
+                          : "border-hairline bg-surface-input text-ink hover:bg-surface",
+                      )}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={cn("h-3.5 w-3.5 shrink-0 rounded-full border", opt.swatchClass)}
+                      />
+                      <span>{opt.label}</span>
+                    </button>
+                  );
+                })}
+              </fieldset>
             </div>
 
             {/* Privacy Toggle */}

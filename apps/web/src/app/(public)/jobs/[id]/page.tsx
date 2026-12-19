@@ -217,7 +217,7 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
         </div>
 
         {/* TOP EXECUTIVE JOB BRIEF HERO CARD */}
-        <div className="relative overflow-hidden rounded-[24px] border border-hairline bg-surface p-5 shadow-card tablet:p-7">
+        <div className="relative overflow-hidden rounded-[24px] border border-hairline bg-surface shadow-[0_20px_46px_rgba(20,20,20,0.06)]">
           <svg
             className="pointer-events-none absolute inset-0 h-full w-full"
             viewBox="0 0 1120 260"
@@ -231,7 +231,7 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
             </g>
           </svg>
 
-          <div className="relative z-10">
+          <div className="relative z-10 p-5 tablet:px-7 tablet:pt-[26px] tablet:pb-[22px]">
             {job.status === "archived" ? (
               <div className="mb-5 flex items-start gap-2.5 rounded-[14px] border border-accent-gap-border bg-accent-gap-soft px-4 py-3 text-xs font-semibold text-accent-gap">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -343,73 +343,71 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
                 ))}
               </div>
             ) : null}
+          </div>
 
-            {/* 3-Column Hairline Key Facts Strip */}
-            <div className="mt-6 grid grid-cols-1 gap-3 border-t border-hairline pt-5 sm:grid-cols-3">
-              <div className="flex items-start gap-3 rounded-[14px] border border-hairline bg-canvas-alt p-3.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-crimson-soft text-crimson">
-                  <MapPin className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[10.5px] font-extrabold tracking-wider text-ink-muted uppercase">
-                    Lokasi &amp; Sistem Kerja
-                  </p>
-                  <p className="mt-0.5 text-sm font-extrabold text-ink">
-                    {workModeLabel} &middot; {locationDisplay}
-                  </p>
-                </div>
+          {/* 3-Column Flush Hairline Key Facts Strip (.ki-kd-facts) */}
+          <div className="relative z-10 grid grid-cols-1 divide-y divide-[#ECEEF2] border-t border-[#ECEEF2] bg-[#FAFAFB] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            <div className="flex min-w-0 items-center gap-3 px-5 py-4 tablet:px-6">
+              <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] border border-hairline bg-surface text-ink">
+                <MapPin className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <p className="mb-0.5 text-[10px] font-extrabold tracking-[0.06em] text-ink-muted uppercase">
+                  Lokasi &amp; Sistem Kerja
+                </p>
+                <p className="truncate text-[13.5px] font-extrabold text-ink">
+                  {workModeLabel} &middot; {locationDisplay}
+                </p>
               </div>
+            </div>
 
-              <div className="flex items-start gap-3 rounded-[14px] border border-hairline bg-canvas-alt p-3.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-crimson-soft text-crimson">
-                  <Briefcase className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[10.5px] font-extrabold tracking-wider text-ink-muted uppercase">
-                    Tipe &amp; Level Pengalaman
-                  </p>
-                  <p className="mt-0.5 text-sm font-extrabold text-ink">
-                    {employmentExperienceText}
-                  </p>
-                </div>
+            <div className="flex min-w-0 items-center gap-3 px-5 py-4 tablet:px-6">
+              <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] border border-hairline bg-surface text-ink">
+                <Briefcase className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <p className="mb-0.5 text-[10px] font-extrabold tracking-[0.06em] text-ink-muted uppercase">
+                  Tipe &amp; Level Pengalaman
+                </p>
+                <p className="truncate text-[13.5px] font-extrabold text-ink">
+                  {employmentExperienceText}
+                </p>
               </div>
+            </div>
 
-              <div className="flex items-start gap-3 rounded-[14px] border border-hairline bg-canvas-alt p-3.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-crimson-soft text-crimson">
-                  <Wallet className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[10.5px] font-extrabold tracking-wider text-ink-muted uppercase">
-                    Estimasi Gaji
+            <div className="flex min-w-0 items-center gap-3 px-5 py-4 tablet:px-6">
+              <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] border border-[#FECACA] bg-[#FEF2F2] text-crimson">
+                <Wallet className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <p className="mb-0.5 text-[10px] font-extrabold tracking-[0.06em] text-ink-muted uppercase">
+                  Estimasi Gaji Bulanan
+                </p>
+                <p
+                  className={
+                    hasExplicitSalary
+                      ? "truncate text-[13.5px] font-extrabold text-crimson"
+                      : "truncate text-[13.5px] font-bold text-ink-muted"
+                  }
+                >
+                  {salaryText}
+                </p>
+                {salaryAlignment === "meets" ? (
+                  <p className="mt-0.5 text-[11px] font-bold text-match">Sesuai target gaji kamu</p>
+                ) : salaryAlignment === "below" ? (
+                  <p className="mt-0.5 text-[11px] font-semibold text-accent-gap">
+                    Di bawah target gaji kamu
                   </p>
-                  <p
-                    className={
-                      hasExplicitSalary
-                        ? "mt-0.5 text-sm font-extrabold text-crimson"
-                        : "mt-0.5 text-sm font-bold text-ink-muted"
-                    }
-                  >
-                    {salaryText}
-                  </p>
-                  {salaryAlignment === "meets" ? (
-                    <p className="mt-0.5 text-[11px] font-bold text-match">
-                      Sesuai target gaji kamu
-                    </p>
-                  ) : salaryAlignment === "below" ? (
-                    <p className="mt-0.5 text-[11px] font-semibold text-accent-gap">
-                      Di bawah target gaji kamu
-                    </p>
-                  ) : null}
-                </div>
+                ) : null}
               </div>
             </div>
           </div>
         </div>
 
         {/* 2-COLUMN ASYMMETRIC WORKSPACE */}
-        <div className="mt-6 grid gap-6 desktop:grid-cols-[minmax(0,1fr)_400px] desktop:items-start">
+        <div className="mt-[22px] grid gap-[22px] desktop:grid-cols-[minmax(0,1.22fr)_minmax(340px,0.78fr)] desktop:items-start">
           {/* Left Numbered Executive Job Brief */}
-          <article className="min-w-0 rounded-[24px] border border-hairline bg-surface p-5 shadow-card tablet:p-7">
+          <article className="min-w-0 rounded-[24px] border border-hairline bg-surface p-5 shadow-[0_14px_34px_rgba(20,20,20,0.04)] tablet:px-7 tablet:py-[26px]">
             {/* 01 Ringkasan Peran */}
             <section>
               <div className="flex items-center gap-2.5">

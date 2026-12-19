@@ -161,7 +161,7 @@ export function CvStudioHeroBar({
           </div>
         </div>
 
-        {/* Integrated 3-Step Pipeline Rail */}
+        {/* Integrated 3-Step Connected Progress Rail */}
         {steps.length > 0 ? (
           <section
             aria-label="Alur Studio CV"
@@ -170,41 +170,62 @@ export function CvStudioHeroBar({
               hideStepsOnMobile ? "hidden tablet:block" : "block",
             )}
           >
-            <ol className="grid grid-cols-1 gap-2.5 tablet:grid-cols-3 tablet:gap-4">
+            <ol className="flex flex-col gap-2.5 tablet:flex-row tablet:items-center tablet:gap-3">
               {steps.map((step, index) => {
                 const isDone = step.state === "done";
                 const isActive = step.state === "active";
+                const hasNext = index < steps.length - 1;
                 return (
                   <li
                     key={step.num}
                     className={cn(
-                      "flex items-center gap-2.5 rounded-xl border px-3 py-2 text-xs transition-colors",
-                      isDone
-                        ? "border-white/30 bg-white/16 text-white"
-                        : isActive
-                          ? "border-white/45 bg-obsidian/35 text-white"
-                          : "border-white/12 bg-white/6 text-white/75",
+                      "flex items-center gap-2.5 text-[12.5px]",
+                      hasNext ? "tablet:flex-1" : "tablet:shrink-0",
                     )}
                   >
-                    <span
+                    <div
                       className={cn(
-                        "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold",
-                        isDone
-                          ? "bg-match-bright text-obsidian"
-                          : isActive
-                            ? "bg-surface text-crimson"
-                            : "bg-white/15 text-white/85",
+                        "inline-flex min-w-0 shrink-0 items-center gap-2 transition-colors",
+                        isDone || isActive ? "text-white" : "text-white/70",
                       )}
                     >
-                      {isDone ? (
-                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                      ) : (
-                        <span className="tnum-strict">{step.num}</span>
-                      )}
-                    </span>
-                    <span className="min-w-0 truncate font-semibold">{step.label}</span>
-                    {index < steps.length - 1 ? (
-                      <span className="sr-only">lanjut ke tahap berikutnya</span>
+                      <span
+                        className={cn(
+                          "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold transition-colors",
+                          isDone
+                            ? "bg-match-bright text-obsidian"
+                            : isActive
+                              ? "bg-surface text-crimson shadow-sm"
+                              : "bg-white/15 text-white/85",
+                        )}
+                      >
+                        {isDone ? (
+                          <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                        ) : (
+                          <span className="tnum-strict">{step.num}</span>
+                        )}
+                      </span>
+                      <span
+                        className={cn(
+                          "truncate",
+                          isDone || isActive ? "font-extrabold" : "font-bold",
+                        )}
+                      >
+                        {step.label}
+                      </span>
+                    </div>
+
+                    {hasNext ? (
+                      <>
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            "hidden h-[2px] flex-1 rounded-full transition-colors tablet:block",
+                            isDone ? "bg-white/70" : "bg-white/20",
+                          )}
+                        />
+                        <span className="sr-only">lanjut ke tahap berikutnya</span>
+                      </>
                     ) : null}
                   </li>
                 );

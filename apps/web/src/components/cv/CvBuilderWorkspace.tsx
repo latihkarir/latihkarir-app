@@ -1198,32 +1198,34 @@ export function CvBuilderWorkspace({
         aria-label="Studio Buat CV ATS"
         className="mt-5 overflow-hidden rounded-[22px] border border-border bg-surface shadow-card"
       >
-        {/* Unified Top Studio Bar */}
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline bg-surface px-4 py-3 tablet:px-5">
+        {/* Unified Obsidian Top Studio Bar (.ki-canva-topbar) */}
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] bg-obsidian px-[18px] py-3 text-white">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center rounded-full border border-hairline bg-canvas px-2.5 py-1 text-[11px] font-bold text-ink">
+            <span className="inline-flex items-center rounded-full border border-white/15 bg-white/[0.08] px-2.5 py-1 text-[11px] font-bold text-white/90">
               A4 &middot; 210&times;297 mm
             </span>
-            <span className="inline-flex items-center rounded-full border border-crimson-border bg-crimson-soft px-2.5 py-1 text-[11px] font-bold text-crimson">
+            <span className="inline-flex items-center rounded-full border border-[#FCA5A5]/30 bg-crimson/25 px-2.5 py-1 text-[11px] font-extrabold text-[#FCA5A5]">
               {activeTemplateLabel}
             </span>
             {localSavedLabel || savedCv ? (
-              <span className="text-[11px] font-medium text-ink-muted">
-                {savedCv && !hasUnsavedServerChanges
-                  ? "Tersimpan di profil Latih Karir"
-                  : (localSavedLabel ?? "Draf lokal")}
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-200">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+                <span>
+                  {savedCv && !hasUnsavedServerChanges
+                    ? "Tersimpan di profil Latih Karir"
+                    : (localSavedLabel ?? "Draf lokal")}
+                </span>
               </span>
             ) : null}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             {savedCv || doc.identity.fullName.trim().length >= 2 ? (
-              <Button
-                variant="secondary"
-                size="sm"
+              <button
+                type="button"
                 disabled={isSavingManual || isGeneratingAi}
                 onClick={() => void handleSaveManual()}
-                className="min-h-[40px]"
+                className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border border-white/18 bg-white/[0.07] px-3.5 text-xs font-bold text-white transition-colors hover:border-white/32 hover:bg-white/[0.14] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isSavingManual ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -1231,15 +1233,14 @@ export function CvBuilderWorkspace({
                   <Save className="h-3.5 w-3.5" aria-hidden="true" />
                 )}
                 <span>{savedCv ? "Simpan Edit (0 cr)" : "Simpan Draf (0 cr)"}</span>
-              </Button>
+              </button>
             ) : null}
 
-            <Button
-              variant="dark"
-              size="sm"
+            <button
+              type="button"
               disabled={isDownloadingPdf}
               onClick={() => void handleDownloadPdf()}
-              className="min-h-[40px]"
+              className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full bg-gradient-to-br from-crimson-bright to-crimson px-4 text-xs font-extrabold text-white shadow-[0_6px_16px_rgba(197,0,0,0.35)] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isDownloadingPdf ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -1247,7 +1248,7 @@ export function CvBuilderWorkspace({
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
               )}
               <span>Unduh PDF A4 (0 Kredit)</span>
-            </Button>
+            </button>
           </div>
         </header>
 

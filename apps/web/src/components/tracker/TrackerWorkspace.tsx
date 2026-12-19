@@ -1234,6 +1234,7 @@ export function TrackerWorkspace({
     sub: string;
     count: number;
     dotClass: string;
+    barClass: string;
     activeClasses: string;
   }> = [
     {
@@ -1242,8 +1243,9 @@ export function TrackerWorkspace({
       name: "Disimpan",
       sub: "Siap dikirim",
       count: statusCounts.saved,
-      dotClass: "bg-ink-muted",
-      activeClasses: "border-ink bg-canvas ring-2 ring-ink/15",
+      dotClass: "bg-[#64748B]",
+      barClass: "bg-[#64748B]",
+      activeClasses: "border-crimson bg-surface shadow-[0_8px_20px_rgba(197,0,0,0.12)]",
     },
     {
       index: "02",
@@ -1252,7 +1254,8 @@ export function TrackerWorkspace({
       sub: "Menunggu HRD",
       count: statusCounts.applied,
       dotClass: "bg-crimson",
-      activeClasses: "border-crimson bg-crimson-soft ring-2 ring-crimson/20",
+      barClass: "bg-crimson",
+      activeClasses: "border-crimson bg-surface shadow-[0_8px_20px_rgba(197,0,0,0.12)]",
     },
     {
       index: "03",
@@ -1260,8 +1263,9 @@ export function TrackerWorkspace({
       name: "Wawancara",
       sub: "Tes & interview",
       count: statusCounts.interview,
-      dotClass: "bg-accent-gap",
-      activeClasses: "border-accent-gap bg-accent-gap-soft ring-2 ring-accent-gap/20",
+      dotClass: "bg-[#D97706]",
+      barClass: "bg-[#D97706]",
+      activeClasses: "border-crimson bg-surface shadow-[0_8px_20px_rgba(197,0,0,0.12)]",
     },
     {
       index: "04",
@@ -1269,24 +1273,25 @@ export function TrackerWorkspace({
       name: "Penawaran",
       sub: "Offering masuk",
       count: statusCounts.offer,
-      dotClass: "bg-match",
-      activeClasses: "border-match bg-match-soft ring-2 ring-match/20",
+      dotClass: "bg-[#059669]",
+      barClass: "bg-[#059669]",
+      activeClasses: "border-crimson bg-surface shadow-[0_8px_20px_rgba(197,0,0,0.12)]",
     },
   ];
 
   return (
-    <div className="min-h-[calc(100vh-144px)] bg-canvas">
+    <div className="min-h-[calc(100vh-144px)] bg-canvas-alt">
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {liveAnnouncement}
       </div>
 
-      <section className="mx-auto w-full max-w-[1440px] space-y-4 px-4 py-5 tablet:px-6">
-        {/* Unified 2-Column Workspace Hero */}
+      <section className="mx-auto w-full max-w-[1440px] space-y-[18px] px-4 py-5 tablet:px-6 desktop:px-10">
+        {/* Unified 2-Column Workspace Hero (White Pipeline Card + Obsidian Focus Card) */}
         <section
           aria-label="Ringkasan dan Target Pelacak Lamaran"
-          className="rounded-[24px] border border-hairline bg-surface p-5 shadow-card tablet:p-6 desktop:grid desktop:grid-cols-[minmax(0,1fr)_340px] desktop:gap-6"
+          className="grid grid-cols-1 items-stretch gap-[18px] desktop:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]"
         >
-          <div className="flex min-w-0 flex-col justify-between gap-5">
+          <div className="flex min-w-0 flex-col justify-between gap-[18px] rounded-[20px] border border-hairline bg-surface p-5 shadow-[0_10px_26px_rgba(20,20,20,0.04)] tablet:px-6 tablet:py-[22px]">
             <div className="flex flex-col justify-between gap-3 tablet:flex-row tablet:items-start">
               <div className="min-w-0 max-w-2xl">
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold tracking-[0.08em] text-crimson uppercase">
@@ -1387,13 +1392,17 @@ export function TrackerWorkspace({
                         aria-pressed={isSelected}
                         onClick={() => handleStatusFilterChange(isSelected ? "all" : step.status)}
                         className={cn(
-                          "flex w-[156px] shrink-0 snap-start cursor-pointer flex-col rounded-[16px] border p-3.5 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson",
+                          "relative flex w-[156px] shrink-0 snap-start cursor-pointer flex-col overflow-hidden rounded-[14px] border px-3.5 py-3 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson",
                           isSelected
                             ? step.activeClasses
-                            : "border-hairline bg-canvas/55 hover:border-border-strong hover:bg-surface",
+                            : "border-hairline bg-surface-input hover:border-crimson/40 hover:bg-surface",
                         )}
                       >
-                        <div className="flex w-full items-center justify-between gap-2">
+                        <span
+                          aria-hidden="true"
+                          className={cn("absolute inset-x-0 top-0 h-[3px]", step.barClass)}
+                        />
+                        <div className="mt-0.5 flex w-full items-baseline justify-between gap-1.5">
                           <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-ink-muted">
                             <span
                               aria-hidden="true"
@@ -1401,11 +1410,23 @@ export function TrackerWorkspace({
                             />
                             <span className="tnum-strict">{step.index}</span>
                           </span>
-                          <strong className="tnum-strict text-xl font-extrabold text-ink">
+                          <strong
+                            className={cn(
+                              "tnum-strict text-xl leading-[1.1] font-extrabold",
+                              isSelected ? "text-crimson" : "text-ink",
+                            )}
+                          >
                             {step.count}
                           </strong>
                         </div>
-                        <span className="mt-2 text-xs font-extrabold text-ink">{step.name}</span>
+                        <span
+                          className={cn(
+                            "mt-2 text-xs font-extrabold",
+                            isSelected ? "text-crimson" : "text-ink",
+                          )}
+                        >
+                          {step.name}
+                        </span>
                         <small className="mt-0.5 text-[11px] text-ink-muted">{step.sub}</small>
                       </button>
                     );
@@ -1424,13 +1445,17 @@ export function TrackerWorkspace({
                       aria-pressed={isSelected}
                       onClick={() => handleStatusFilterChange(isSelected ? "all" : step.status)}
                       className={cn(
-                        "group flex cursor-pointer flex-col rounded-[16px] border p-3.5 text-left transition-all hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson",
+                        "group relative flex cursor-pointer flex-col overflow-hidden rounded-[14px] border px-[13px] py-3 text-left transition-all hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson",
                         isSelected
                           ? step.activeClasses
-                          : "border-hairline bg-canvas/55 hover:border-crimson-border hover:bg-surface",
+                          : "border-hairline bg-surface-input hover:border-crimson/40 hover:bg-surface",
                       )}
                     >
-                      <div className="flex w-full items-center justify-between gap-2">
+                      <span
+                        aria-hidden="true"
+                        className={cn("absolute inset-x-0 top-0 h-[3px]", step.barClass)}
+                      />
+                      <div className="mt-0.5 flex w-full items-baseline justify-between gap-1.5">
                         <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-ink-muted">
                           <span
                             aria-hidden="true"
@@ -1438,12 +1463,24 @@ export function TrackerWorkspace({
                           />
                           <span className="tnum-strict">{step.index}</span>
                         </span>
-                        <strong className="tnum-strict text-2xl font-extrabold text-ink">
+                        <strong
+                          className={cn(
+                            "tnum-strict text-[20px] leading-[1.1] font-extrabold",
+                            isSelected ? "text-crimson" : "text-ink",
+                          )}
+                        >
                           {step.count}
                         </strong>
                       </div>
-                      <span className="mt-2 text-xs font-extrabold text-ink">{step.name}</span>
-                      <small className="mt-0.5 text-[11px] text-ink-muted">{step.sub}</small>
+                      <span
+                        className={cn(
+                          "mt-2 text-xs font-extrabold",
+                          isSelected ? "text-crimson" : "text-ink",
+                        )}
+                      >
+                        {step.name}
+                      </span>
+                      <small className="mt-[3px] text-[11px] text-ink-muted">{step.sub}</small>
                     </button>
                   );
                 })}
@@ -1451,66 +1488,62 @@ export function TrackerWorkspace({
             </div>
           </div>
 
-          {/* Right Aside: Weekly Focus Card */}
+          {/* Right Aside: Obsidian Focus & Weekly Goal Card */}
           <aside
             aria-label="Target Mingguan dan Saran Aksi"
-            className="mt-4 flex flex-col justify-between gap-4 rounded-[20px] border border-border bg-cream/75 p-4 tablet:p-5 desktop:mt-0"
+            className="flex flex-col justify-between gap-3 rounded-[20px] bg-[radial-gradient(260px_150px_at_90%_8%,rgba(231,0,0,0.24),transparent_72%),#141414] p-5 text-white shadow-[0_18px_36px_rgba(20,20,20,0.14)] tablet:px-[22px] tablet:py-5"
           >
             <div>
-              <div className="flex items-start justify-between gap-2">
+              <div className="flex items-start justify-between gap-2.5">
                 <div>
-                  <span className="text-[10.5px] font-extrabold tracking-[0.08em] text-crimson uppercase">
+                  <span className="mb-[3px] block text-[10.5px] font-extrabold tracking-[0.08em] text-[#FCA5A5] uppercase">
                     FOKUS MINGGU INI
                   </span>
-                  <p className="mt-1 text-base font-extrabold text-ink">
+                  <strong className="text-[17px] font-extrabold text-white">
                     <span className="tnum-strict">{weeklyActiveCount}</span> /{" "}
                     <span className="tnum-strict">{weeklyGoalTarget}</span> lamaran aktif
-                  </p>
+                  </strong>
                 </div>
-                <span className="tnum-strict inline-flex items-center rounded-full border border-crimson-border bg-crimson-soft px-2.5 py-0.5 text-xs font-extrabold text-crimson">
+                <span className="tnum-strict inline-flex items-center rounded-full border border-white/18 bg-white/10 px-2.5 py-1 text-xs font-extrabold text-white">
                   {weeklyGoalPct}%
                 </span>
               </div>
 
-              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-mist">
+              <div className="mt-3 h-[7px] w-full overflow-hidden rounded-full bg-white/14">
                 <div
-                  className="h-full rounded-full bg-crimson transition-all duration-300"
+                  className="h-full rounded-full bg-gradient-to-r from-crimson-bright to-[#FF6B6B] transition-all duration-300"
                   style={{ width: `${weeklyGoalPct}%` }}
                 />
               </div>
 
-              <p className="mt-2 text-xs text-ink-secondary">
+              <p className="mt-2.5 text-xs text-white/78">
                 {weeklyGoalRemaining === 0
                   ? "Target minggu ini tercapai! Pertahankan momentum follow-up HRD."
                   : `${weeklyGoalRemaining} lagi untuk capai target minggu ini!`}
               </p>
             </div>
 
-            <div className="rounded-[14px] border border-hairline bg-surface p-3.5 shadow-card">
-              <span className="text-[10px] font-extrabold tracking-[0.08em] text-ink-muted uppercase">
+            <div className="rounded-[14px] border border-white/12 bg-white/[0.07] px-3.5 py-[13px]">
+              <span className="mb-1 block text-[10px] font-extrabold tracking-[0.08em] text-[#FCA5A5] uppercase">
                 SARAN AKSI HARI INI
               </span>
-              <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
+              <p className="mb-3 text-[12.5px] leading-[1.48] text-white/90">
                 {statusCounts.interview > 0
                   ? "Siapkan poin jawaban & catatan pertanyaan untuk jadwal wawancara terdekatmu."
                   : statusCounts.saved > 0
                     ? "Kamu punya lowongan tersimpan yang siap dikirim — lengkapi draf surat lamaranmu sekarang."
                     : "Jelajahi katalog lowongan resmi dan simpan posisi incaranmu ke Tracker."}
               </p>
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <Link
                   href="/jobs"
-                  className="text-xs font-bold text-crimson transition-colors hover:text-crimson-dark"
+                  className="text-xs font-extrabold text-[#FCA5A5] transition-colors hover:text-white"
                 >
                   Jelajahi Loker &rarr;
                 </Link>
                 <Link
                   href="/jobs"
-                  className={buttonVariants({
-                    variant: "dark",
-                    size: "sm",
-                    className: "h-8 px-3 text-[11px]",
-                  })}
+                  className="inline-flex items-center rounded-full bg-crimson px-3 py-1.5 text-[11.5px] font-extrabold text-white transition-colors hover:bg-crimson-bright"
                 >
                   + Tambah Loker
                 </Link>
@@ -1989,7 +2022,7 @@ export function TrackerWorkspace({
                 {/* Mobile (<768px) Active-Stage Tab Selector inside SmartScrollRail */}
                 <div className="tablet:hidden">
                   <SmartScrollRail
-                    surface="canvas"
+                    surface="canvas-alt"
                     ariaLabel="Pilih tahap lamaran di tampilan seluler"
                   >
                     {statusFilter !== "all" ? (
