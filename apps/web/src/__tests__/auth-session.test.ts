@@ -1,11 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { createServerSupabaseClientMock, hasSupabasePublicEnvMock, getUserProfileRoleMock } =
-  vi.hoisted(() => ({
-    createServerSupabaseClientMock: vi.fn(),
-    hasSupabasePublicEnvMock: vi.fn(() => true),
-    getUserProfileRoleMock: vi.fn(),
-  }));
+const {
+  createServerSupabaseClientMock,
+  hasSupabasePublicEnvMock,
+  getUserProfileRoleMock,
+  cookiesMock,
+} = vi.hoisted(() => ({
+  createServerSupabaseClientMock: vi.fn(),
+  hasSupabasePublicEnvMock: vi.fn(() => true),
+  getUserProfileRoleMock: vi.fn(),
+  cookiesMock: vi.fn(async () => {
+    throw new Error("cookies() called outside request context");
+  }),
+}));
+
+vi.mock("next/headers", () => ({
+  cookies: cookiesMock,
+}));
 
 vi.mock("@/lib/supabase/server", () => ({
   createServerSupabaseClient: createServerSupabaseClientMock,
@@ -32,10 +43,14 @@ describe("getAuthSessionContext JWKS fast path & ban checks", () => {
     vi.clearAllMocks();
     resetCachedSupabaseJwksForTests();
     hasSupabasePublicEnvMock.mockReturnValue(true);
+    cookiesMock.mockImplementation(async () => {
+      throw new Error("cookies() called outside request context");
+    });
   });
 
   afterEach(() => {
     vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
   });
 
   it("uses local auth.getClaims() fast path without calling auth.getUser() when sub claim is valid", async () => {
@@ -179,5 +194,46 @@ describe("getAuthSessionContext JWKS fast path & ban checks", () => {
     const mockFetch = vi.fn(async () => new Response(JSON.stringify(sampleJwks), { status: 200 }));
     const fetched = await fetchSupabaseJwksFromOrigin("https://proj.supabase.co", mockFetch);
     expect(fetched).toEqual(sampleJwks);
+  });
+
+  it("skips Supabase client creation when request cookies contain no sb-* cookie", async () => {
+    cookiesMock.mockResolvedValue({
+      getAll: () => [{ name: "theme", value: "light" }],
+    } as never);
+
+    const session = await getAuthSessionContext();
+    expect(session).toBeNull();
+    expect(createServerSupabaseClientMock).not.toHaveBeenCalled();
+  });
+
+  it("negative-caches empty JWKS responses and transient fetch errors", async () => {
+    const fetchMock = vi.fn(
+      async () => new Response(JSON.stringify({ keys: [] }), { status: 200 }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const firstEmpty = await getCachedSupabaseJwks("https://empty.supabase.co", {
+      allowNetworkInTest: true,
+    });
+    const secondEmpty = await getCachedSupabaseJwks("https://empty.supabase.co", {
+      allowNetworkInTest: true,
+    });
+    expect(firstEmpty).toBeUndefined();
+    expect(secondEmpty).toBeUndefined();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    resetCachedSupabaseJwksForTests();
+    const failingFetch = vi.fn(async () => new Response("upstream down", { status: 502 }));
+    vi.stubGlobal("fetch", failingFetch);
+
+    const firstErr = await getCachedSupabaseJwks("https://err.supabase.co", {
+      allowNetworkInTest: true,
+    });
+    const secondErr = await getCachedSupabaseJwks("https://err.supabase.co", {
+      allowNetworkInTest: true,
+    });
+    expect(firstErr).toBeUndefined();
+    expect(secondErr).toBeUndefined();
+    expect(failingFetch).toHaveBeenCalledTimes(1);
   });
 });
