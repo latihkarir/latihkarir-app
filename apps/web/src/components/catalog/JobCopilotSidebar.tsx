@@ -95,7 +95,10 @@ export async function JobCopilotSidebar({ job }: JobCopilotSidebarProps) {
 
         <ul className="mt-4 space-y-2.5 text-xs text-white/90">
           <li className="flex items-start gap-2">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-crimson-border" aria-hidden="true" />
+            <CheckCircle2
+              className="mt-0.5 h-4 w-4 shrink-0 text-crimson-border"
+              aria-hidden="true"
+            />
             <span>
               <strong className="font-bold text-white">Simpan ke Pelacak 1-Klik:</strong> Pantau
               progres &amp; catatan wawancara di Tracker.
@@ -262,9 +265,7 @@ export async function JobCopilotSidebar({ job }: JobCopilotSidebarProps) {
         prefetch={false}
         className="mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-crimson px-4 text-xs font-extrabold text-white shadow-crimson transition-colors hover:bg-crimson-bright"
       >
-        <span>
-          {activeCvRef ? "Segarkan Skor Kecocokan →" : "Cek Kecocokan dengan CV-mu →"}
-        </span>
+        <span>{activeCvRef ? "Segarkan Skor Kecocokan →" : "Cek Kecocokan dengan CV-mu →"}</span>
       </Link>
 
       {!activeCvRef ? (

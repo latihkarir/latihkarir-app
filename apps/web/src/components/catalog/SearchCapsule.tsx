@@ -54,7 +54,6 @@ const QUICK_SEARCH_PRESETS: readonly QuickSearchPreset[] = [
   },
 ] as const;
 
-
 export interface SearchCapsuleProps {
   activeTab: JobsSearchTab;
   onTabChange: (tab: JobsSearchTab) => void;
@@ -273,7 +272,10 @@ export function SearchCapsule({
 
           {!isAiTab && isCatalogLoading ? (
             <span className="mb-1.5 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold text-crimson shadow-xs">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-crimson" aria-hidden="true" />
+              <span
+                className="h-1.5 w-1.5 animate-pulse rounded-full bg-crimson"
+                aria-hidden="true"
+              />
               Memperbarui hasil…
             </span>
           ) : null}
@@ -528,7 +530,6 @@ export function SearchCapsule({
               ))}
             </div>
           ) : null}
-
         </div>
       </div>
 

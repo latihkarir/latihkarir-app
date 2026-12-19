@@ -512,8 +512,7 @@ export function InterviewStudioClient() {
       };
     }
 
-    const avgLen =
-      answeredList.reduce((sum, text) => sum + text.trim().length, 0) / answeredCount;
+    const avgLen = answeredList.reduce((sum, text) => sum + text.trim().length, 0) / answeredCount;
     const hasNumbersCount = answeredList.filter((t) => /\d+/.test(t)).length;
 
     const starScore = Math.min(
@@ -587,10 +586,7 @@ export function InterviewStudioClient() {
               <circle cx="340" cy="300" r="145" />
               <circle cx="340" cy="300" r="235" />
             </g>
-            <path
-              d="M880 0L1440 0L1440 360L1060 600L680 600Z"
-              fill="rgba(255, 255, 255, 0.045)"
-            />
+            <path d="M880 0L1440 0L1440 360L1060 600L680 600Z" fill="rgba(255, 255, 255, 0.045)" />
           </svg>
 
           <div className="relative grid grid-cols-1 items-center gap-6 desktop:grid-cols-12 desktop:gap-8">
@@ -837,7 +833,9 @@ export function InterviewStudioClient() {
                         onClick={() => setLang(code)}
                         className={cn(
                           "cursor-pointer rounded-full px-2.5 py-0.5 text-[11px] font-extrabold uppercase transition-colors",
-                          lang === code ? "bg-white text-crimson" : "text-white/80 hover:text-white",
+                          lang === code
+                            ? "bg-white text-crimson"
+                            : "text-white/80 hover:text-white",
                         )}
                       >
                         {code}
@@ -910,10 +908,7 @@ export function InterviewStudioClient() {
 
           <div className="mt-4 grid grid-cols-1 gap-3.5 tablet:grid-cols-3">
             {questionBank.slice(0, 3).map((q, idx) => (
-              <div
-                key={q.id}
-                className="rounded-[16px] border border-hairline bg-canvas-alt p-4"
-              >
+              <div key={q.id} className="rounded-[16px] border border-hairline bg-canvas-alt p-4">
                 <span className="tnum-strict inline-flex h-7 w-7 items-center justify-center rounded-full bg-crimson-soft text-xs font-extrabold text-crimson">
                   0{idx + 1}
                 </span>
@@ -1169,7 +1164,9 @@ export function InterviewStudioClient() {
                 onClick={toggleVoiceSim}
                 className={cn(
                   "inline-flex h-10 cursor-pointer items-center gap-2 rounded-full px-4 text-xs font-extrabold text-white shadow-crimson transition-all",
-                  isVoiceRecording ? "animate-pulse bg-obsidian" : "bg-crimson hover:bg-crimson-bright",
+                  isVoiceRecording
+                    ? "animate-pulse bg-obsidian"
+                    : "bg-crimson hover:bg-crimson-bright",
                 )}
               >
                 <Mic className="h-4 w-4" aria-hidden="true" />
@@ -1201,7 +1198,10 @@ export function InterviewStudioClient() {
             aria-label="Transkrip dan Panduan STAR"
             className="flex flex-col overflow-hidden rounded-[22px] border border-hairline bg-surface shadow-card desktop:col-span-5"
           >
-            <div className="grid grid-cols-2 border-b border-hairline bg-canvas-alt p-1.5" role="tablist">
+            <div
+              className="grid grid-cols-2 border-b border-hairline bg-canvas-alt p-1.5"
+              role="tablist"
+            >
               <button
                 type="button"
                 role="tab"
@@ -1415,8 +1415,18 @@ export function InterviewStudioClient() {
             </span>
 
             <div className="mt-5 flex flex-col items-start gap-5 sm:flex-row sm:items-center">
-              <div className="relative h-[120px] w-[120px] shrink-0" role="img" aria-label="Skor kesiapan wawancara">
-                <svg viewBox="0 0 120 120" width="120" height="120" className="-rotate-90" aria-hidden="true">
+              <div
+                className="relative h-[120px] w-[120px] shrink-0"
+                role="img"
+                aria-label="Skor kesiapan wawancara"
+              >
+                <svg
+                  viewBox="0 0 120 120"
+                  width="120"
+                  height="120"
+                  className="-rotate-90"
+                  aria-hidden="true"
+                >
                   <circle
                     cx="60"
                     cy="60"
@@ -1623,9 +1633,7 @@ export function InterviewStudioClient() {
 
           <div className="grid grid-cols-1 gap-3.5 tablet:grid-cols-2">
             <div className="rounded-[14px] border border-hairline bg-surface p-4">
-              <span className="text-[11px] font-extrabold text-ink-muted uppercase">
-                Jawabanmu
-              </span>
+              <span className="text-[11px] font-extrabold text-ink-muted uppercase">Jawabanmu</span>
               <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
                 {reviewUserAnswer ?? "Pertanyaan ini belum sempat dijawab pada sesi tadi."}
               </p>

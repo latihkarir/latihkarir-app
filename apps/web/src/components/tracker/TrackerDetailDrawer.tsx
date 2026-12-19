@@ -654,8 +654,7 @@ export function TrackerDetailDrawer({
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-muted">
                   {createdLabel ? (
                     <span>
-                      Disimpan:{" "}
-                      <strong className="font-semibold text-ink">{createdLabel}</strong>
+                      Disimpan: <strong className="font-semibold text-ink">{createdLabel}</strong>
                     </span>
                   ) : null}
                   {appliedLabel ? (
@@ -686,9 +685,7 @@ export function TrackerDetailDrawer({
                   <div className="mt-3 space-y-2 border-t border-hairline pt-3">
                     {enrichment.matchedSkills.length > 0 ? (
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-[11px] font-semibold text-match">
-                          Skill cocok:
-                        </span>
+                        <span className="text-[11px] font-semibold text-match">Skill cocok:</span>
                         {enrichment.matchedSkills.slice(0, 6).map((skill) => (
                           <Chip key={skill} variant="match">
                             {skill}
@@ -715,10 +712,7 @@ export function TrackerDetailDrawer({
               {/* Spacious Notes Editor */}
               <div className="rounded-[16px] border border-hairline bg-surface p-4 shadow-card">
                 <div className="mb-2 flex items-center justify-between gap-2">
-                  <label
-                    htmlFor={`drawer-notes-${item.id}`}
-                    className="text-xs font-bold text-ink"
-                  >
+                  <label htmlFor={`drawer-notes-${item.id}`} className="text-xs font-bold text-ink">
                     Catatan Progres &amp; Tindak Lanjut
                   </label>
 

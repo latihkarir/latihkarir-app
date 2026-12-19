@@ -505,15 +505,16 @@ export function AdminScraperWorkspace({
             </div>
           </div>
 
-
           {triggerNotice ? (
             <div
               role="status"
               aria-live="polite"
               className={cn(
                 "mt-5 flex items-start gap-2.5 rounded-xl border px-4 py-3 text-sm",
-                triggerNotice.tone === "success" && "border-crimson-border bg-crimson-soft text-crimson-dark",
-                triggerNotice.tone === "warning" && "border-accent-gap-border bg-accent-gap-soft text-accent-gap",
+                triggerNotice.tone === "success" &&
+                  "border-crimson-border bg-crimson-soft text-crimson-dark",
+                triggerNotice.tone === "warning" &&
+                  "border-accent-gap-border bg-accent-gap-soft text-accent-gap",
                 triggerNotice.tone === "error" && "border-danger-border bg-danger-soft text-danger",
               )}
             >
@@ -803,9 +804,7 @@ export function AdminScraperWorkspace({
                       <div className="mt-3 grid grid-cols-3 gap-2 text-xs">
                         <div className="rounded-lg border border-hairline bg-white px-2.5 py-2">
                           <span className="block text-[11px] text-ink-muted">Ditemukan</span>
-                          <span className="tnum-strict font-bold text-ink">
-                            {run.jobsFound}
-                          </span>
+                          <span className="tnum-strict font-bold text-ink">{run.jobsFound}</span>
                         </div>
                         <div className="rounded-lg border border-hairline bg-white px-2.5 py-2">
                           <span className="block text-[11px] text-ink-muted">Baru</span>

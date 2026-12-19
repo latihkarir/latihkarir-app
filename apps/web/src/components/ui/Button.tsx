@@ -17,7 +17,8 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   dark: "bg-obsidian text-cream border border-transparent hover:bg-obsidian-800 active:scale-[0.98]",
   secondary:
     "bg-surface text-ink border border-border hover:bg-canvas active:bg-mist active:scale-[0.98]",
-  ghost: "bg-transparent text-ink-secondary border border-transparent hover:bg-canvas hover:text-ink",
+  ghost:
+    "bg-transparent text-ink-secondary border border-transparent hover:bg-canvas hover:text-ink",
   soft: "bg-crimson-soft text-crimson border border-crimson-border hover:bg-crimson-tint",
   danger: "bg-danger-soft text-danger border border-danger-border hover:bg-crimson-tint",
   glass:

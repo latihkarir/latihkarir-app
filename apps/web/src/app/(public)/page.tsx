@@ -235,7 +235,10 @@ export default async function PublicLandingPage({ searchParams }: PublicLandingP
                 </div>
 
                 {/* Sculptural Folder-Tab 9-Portal Marquee Dock (Matches Prototype Right-Stage) */}
-                <section className="flex flex-col items-stretch" aria-label="Sumber 9 Portal Partner">
+                <section
+                  className="flex flex-col items-stretch"
+                  aria-label="Sumber 9 Portal Partner"
+                >
                   <div className="relative z-10 -mb-[1px] flex items-end leading-none">
                     <div className="inline-flex h-[28px] items-center gap-[7px] rounded-t-[11px] bg-[#EDEDED] pr-[13px] pl-[11px] text-[10.5px] font-extrabold tracking-[0.06em] text-crimson uppercase whitespace-nowrap">
                       <span

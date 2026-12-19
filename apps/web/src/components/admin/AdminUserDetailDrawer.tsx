@@ -1091,9 +1091,7 @@ export function AdminUserDetailDrawer({
                   >
                     <div className="flex items-center justify-between">
                       <div>
-                        <h4 className="text-sm font-bold text-ink">
-                          Manajemen Peran Akun (Role)
-                        </h4>
+                        <h4 className="text-sm font-bold text-ink">Manajemen Peran Akun (Role)</h4>
                         <p className="text-xs text-ink-muted">
                           Promosikan pengguna terverifikasi menjadi admin atau turunkan kembali ke
                           user biasa.

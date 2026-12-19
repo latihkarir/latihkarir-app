@@ -23,15 +23,13 @@ export const metadata: Metadata = {
   alternates: { canonical: "/tim" },
   openGraph: {
     title: "Tim Pembuat & Arsitektur — Latih Karir",
-    description:
-      "Kenali tim pembuat, prinsip privasi, dan arsitektur katalog & AI Latih Karir.",
+    description: "Kenali tim pembuat, prinsip privasi, dan arsitektur katalog & AI Latih Karir.",
     url: "/tim",
   },
   twitter: {
     card: "summary_large_image",
     title: "Tim Pembuat & Arsitektur — Latih Karir",
-    description:
-      "Misi sosial dan arsitektur transparan Latih Karir untuk pencari kerja Indonesia.",
+    description: "Misi sosial dan arsitektur transparan Latih Karir untuk pencari kerja Indonesia.",
   },
 };
 
@@ -150,9 +148,9 @@ export default function TimPage() {
                   Dibangun untuk Mempermudah Langkah Awal Karier Talenta Indonesia
                 </h1>
                 <p className="mt-3 text-sm leading-relaxed text-white/78 sm:text-base">
-                  Latih Karir lahir dari kebutuhan nyata pencari kerja muda agar tidak lagi
-                  terpecah di banyak portal, tahu kekuatan CV-nya secara jujur, dan melamar dengan
-                  strategi terarah.
+                  Latih Karir lahir dari kebutuhan nyata pencari kerja muda agar tidak lagi terpecah
+                  di banyak portal, tahu kekuatan CV-nya secara jujur, dan melamar dengan strategi
+                  terarah.
                 </p>
               </div>
 
@@ -164,10 +162,7 @@ export default function TimPage() {
                   <span>Pelajari Cara Kerja</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
-                <Link
-                  href="/feedback"
-                  className={buttonVariants({ variant: "glass", size: "md" })}
-                >
+                <Link href="/feedback" className={buttonVariants({ variant: "glass", size: "md" })}>
                   Beri Masukan
                 </Link>
               </div>
@@ -306,7 +301,9 @@ export default function TimPage() {
                 <HeartHandshake className="h-5 w-5 text-white" aria-hidden="true" />
               </span>
               <div>
-                <h3 className="text-lg font-extrabold">Ingin Berkontribusi atau Memberi Masukan?</h3>
+                <h3 className="text-lg font-extrabold">
+                  Ingin Berkontribusi atau Memberi Masukan?
+                </h3>
                 <p className="mt-1 text-sm text-white/85">
                   Setiap saran dari mahasiswa, lulusan baru, maupun praktisi HR langsung kami baca.
                 </p>

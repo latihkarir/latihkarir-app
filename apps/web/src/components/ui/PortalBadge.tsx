@@ -33,7 +33,10 @@ export function PortalBadge({
   showLabel = true,
   className,
 }: PortalBadgeProps) {
-  const key = portal.trim().toLowerCase().replace(/[^a-z]/g, "");
+  const key = portal
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z]/g, "");
   const entry = PORTAL_LOGO_MAP[key];
   const displayLabel = label ?? entry?.label ?? portal;
 

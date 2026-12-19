@@ -195,7 +195,9 @@ export function CatalogEmptyState({
 
           <Button
             variant={
-              (isPreferenceActive && onDisablePreferences) || hasCityFilter ? "secondary" : "primary"
+              (isPreferenceActive && onDisablePreferences) || hasCityFilter
+                ? "secondary"
+                : "primary"
             }
             size="md"
             onClick={onResetAll}

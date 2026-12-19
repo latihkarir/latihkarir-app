@@ -8,8 +8,8 @@ import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { getTurnstileSiteKey } from "@/lib/auth/client-config";
 import { isValidEmail } from "@/lib/validation/auth";
-import { useCooldown } from "./useCooldown";
 import { AuthSplitShell } from "./AuthSplitShell";
+import { useCooldown } from "./useCooldown";
 
 export interface ForgotPasswordFormProps {
   cspNonce?: string | null;

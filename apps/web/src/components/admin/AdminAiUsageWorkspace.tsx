@@ -408,7 +408,6 @@ export function AdminAiUsageWorkspace({
             </div>
           </div>
 
-
           {/* Internal AI Control Center Tabs */}
           <div
             role="tablist"
@@ -495,8 +494,8 @@ export function AdminAiUsageWorkspace({
                         </Chip>
                       </div>
                       <p className="tnum-strict mt-1 text-xs text-ink-muted">
-                        Tarif: <strong className="text-crimson">{cfg.creditCost} kr</strong> ·
-                        Burst {cfg.burstLimitPerMin}/mnt
+                        Tarif: <strong className="text-crimson">{cfg.creditCost} kr</strong> · Burst{" "}
+                        {cfg.burstLimitPerMin}/mnt
                         {cfg.geminiModel ? ` · ${cfg.geminiModel}` : ""}
                       </p>
                     </div>
@@ -869,8 +868,8 @@ export function AdminAiUsageWorkspace({
                   Alasan Fallback &amp; Error Teratas (7 Hari)
                 </h2>
                 <p className="mt-0.5 text-xs text-ink-muted">
-                  Dirangkum dari <code className="rounded bg-canvas px-1">metadata_json</code>{" "}
-                  pada <code className="rounded bg-canvas px-1">ai_usage_logs</code>.
+                  Dirangkum dari <code className="rounded bg-canvas px-1">metadata_json</code> pada{" "}
+                  <code className="rounded bg-canvas px-1">ai_usage_logs</code>.
                 </p>
 
                 {summary.topFailureReasons7d.length === 0 ? (
@@ -885,9 +884,7 @@ export function AdminAiUsageWorkspace({
                         className="flex items-start justify-between gap-3 rounded-xl border border-hairline bg-canvas/70 px-3.5 py-2.5"
                       >
                         <div className="min-w-0">
-                          <p className="break-words text-sm font-medium text-ink">
-                            {item.reason}
-                          </p>
+                          <p className="break-words text-sm font-medium text-ink">{item.reason}</p>
                           <div className="mt-1">
                             <Chip variant={item.status === "error" ? "rose" : "amber"}>
                               {item.status}

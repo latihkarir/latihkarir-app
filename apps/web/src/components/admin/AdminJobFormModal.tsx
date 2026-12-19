@@ -277,7 +277,10 @@ export function AdminJobFormModal({
             </div>
 
             <div>
-              <label htmlFor="job-form-url" className="block text-xs font-semibold text-ink-secondary">
+              <label
+                htmlFor="job-form-url"
+                className="block text-xs font-semibold text-ink-secondary"
+              >
                 URL Lamaran Eksternal{" "}
                 <span className="font-normal text-ink-muted">
                   {sourcePortal === "manual" || sourcePortal === "partner"
@@ -336,7 +339,10 @@ export function AdminJobFormModal({
             </div>
 
             <div>
-              <label htmlFor="job-form-city" className="block text-xs font-semibold text-ink-secondary">
+              <label
+                htmlFor="job-form-city"
+                className="block text-xs font-semibold text-ink-secondary"
+              >
                 Kota Utama
               </label>
               <input
@@ -351,7 +357,10 @@ export function AdminJobFormModal({
             </div>
 
             <div>
-              <label htmlFor="job-form-loc" className="block text-xs font-semibold text-ink-secondary">
+              <label
+                htmlFor="job-form-loc"
+                className="block text-xs font-semibold text-ink-secondary"
+              >
                 Lokasi Lengkap
               </label>
               <input
@@ -429,7 +438,10 @@ export function AdminJobFormModal({
             </div>
 
             <div>
-              <label htmlFor="job-form-exp" className="block text-xs font-semibold text-ink-secondary">
+              <label
+                htmlFor="job-form-exp"
+                className="block text-xs font-semibold text-ink-secondary"
+              >
                 Level Pengalaman *
               </label>
               <select
@@ -447,7 +459,10 @@ export function AdminJobFormModal({
             </div>
 
             <div>
-              <label htmlFor="job-form-logo" className="block text-xs font-semibold text-ink-secondary">
+              <label
+                htmlFor="job-form-logo"
+                className="block text-xs font-semibold text-ink-secondary"
+              >
                 URL Logo Perusahaan <span className="font-normal text-ink-muted">(opsional)</span>
               </label>
               <input
@@ -577,7 +592,10 @@ export function AdminJobFormModal({
             </div>
 
             <div>
-              <label htmlFor="job-form-desc" className="block text-xs font-semibold text-ink-secondary">
+              <label
+                htmlFor="job-form-desc"
+                className="block text-xs font-semibold text-ink-secondary"
+              >
                 Deskripsi Lengkap Pekerjaan *
               </label>
               <textarea

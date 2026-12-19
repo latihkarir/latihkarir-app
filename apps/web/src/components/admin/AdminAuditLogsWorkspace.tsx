@@ -238,7 +238,6 @@ export function AdminAuditLogsWorkspace({
             </Button>
           </div>
 
-
           {data.tableMissing ? (
             <div
               role="status"
@@ -401,9 +400,7 @@ export function AdminAuditLogsWorkspace({
                       </span>
                     </div>
 
-                    <p className="mt-2 [overflow-wrap:anywhere] text-sm text-ink">
-                      {log.summary}
-                    </p>
+                    <p className="mt-2 [overflow-wrap:anywhere] text-sm text-ink">{log.summary}</p>
 
                     <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-muted">
                       <span className="min-w-0 [overflow-wrap:anywhere]">

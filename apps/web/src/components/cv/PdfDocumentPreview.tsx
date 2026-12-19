@@ -542,10 +542,7 @@ export function PdfDocumentPreview({
     if (isLoading) {
       return (
         <SkeletonBox
-          className={cn(
-            "h-[104px] w-[76px] shrink-0 rounded-lg border border-border",
-            className,
-          )}
+          className={cn("h-[104px] w-[76px] shrink-0 rounded-lg border border-border", className)}
         />
       );
     }
@@ -963,9 +960,7 @@ export function PdfDocumentPreview({
           ) : loadError && !doc ? (
             <div className="mx-auto max-w-md rounded-xl border border-border bg-surface p-6 text-center">
               <AlertCircle className="mx-auto h-7 w-7 text-accent-gap" aria-hidden="true" />
-              <p className="mt-2.5 text-sm font-bold text-ink">
-                Pratinjau PDF Tidak Tersedia
-              </p>
+              <p className="mt-2.5 text-sm font-bold text-ink">Pratinjau PDF Tidak Tersedia</p>
               <p className="mt-1 text-xs leading-relaxed text-ink-secondary">{loadError}</p>
               {onSwitchToRawText ? (
                 <div className="mt-4">
@@ -998,8 +993,7 @@ export function PdfDocumentPreview({
                   />
                   {doc.numPages > 1 ? (
                     <div className="border-t border-hairline bg-canvas px-3 py-1.5 text-right text-[11px] font-medium text-ink-muted">
-                      Halaman{" "}
-                      <span className="tnum-strict font-semibold text-ink">{pageNum}</span>{" "}
+                      Halaman <span className="tnum-strict font-semibold text-ink">{pageNum}</span>{" "}
                       dari <span className="tnum-strict">{doc.numPages}</span>
                     </div>
                   ) : null}

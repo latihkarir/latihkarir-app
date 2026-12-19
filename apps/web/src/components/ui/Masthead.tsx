@@ -247,7 +247,12 @@ export function Masthead({ session, creditBalance = null }: MastheadProps) {
             aria-label="Latih Karir Beranda"
           >
             <span className="flex h-7 w-7 items-center justify-center rounded-[9px] bg-white shadow-sm min-[375px]:h-8 min-[375px]:w-8 min-[375px]:rounded-[10px] tablet:h-9 tablet:w-9">
-              <BrandMark size={20} variant="borderless" decorative className="tablet:h-[22px] tablet:w-[22px]" />
+              <BrandMark
+                size={20}
+                variant="borderless"
+                decorative
+                className="tablet:h-[22px] tablet:w-[22px]"
+              />
             </span>
             <span className="whitespace-nowrap text-[15px] font-extrabold tracking-[-0.025em] text-white min-[375px]:text-[16.5px] tablet:text-[18px]">
               Latih Karir
@@ -262,9 +267,7 @@ export function Masthead({ session, creditBalance = null }: MastheadProps) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  prefetch={
-                    item.href === "/cv" || item.href === "/tracker" ? false : undefined
-                  }
+                  prefetch={item.href === "/cv" || item.href === "/tracker" ? false : undefined}
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "relative inline-flex h-[66px] items-center gap-1 px-3 text-[13.5px] font-bold transition-colors",

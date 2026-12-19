@@ -224,7 +224,6 @@ export function AdminFeedbackWorkspace({
             </div>
           </div>
 
-
           {notice ? (
             <div
               role={notice.tone === "danger" ? "alert" : "status"}
@@ -305,9 +304,7 @@ export function AdminFeedbackWorkspace({
                   className="rounded-xl border border-hairline bg-canvas/70 p-4"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="truncate text-sm font-bold text-ink">
-                      {roleStat.role}
-                    </span>
+                    <span className="truncate text-sm font-bold text-ink">{roleStat.role}</span>
                     <Chip variant="neutral">
                       <span className="tnum-strict font-bold">{roleStat.count}</span>
                     </Chip>

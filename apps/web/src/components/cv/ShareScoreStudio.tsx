@@ -843,9 +843,7 @@ export function ShareScoreStudio({ cv }: ShareScoreStudioProps) {
         <div className="space-y-5 desktop:col-span-6">
           {/* Format & Privacy Controls */}
           <div className="rounded-[22px] border border-border bg-surface p-5 shadow-card tablet:p-6">
-            <h2 className="text-base font-extrabold text-ink">
-              1. Sesuaikan Format &amp; Privasi
-            </h2>
+            <h2 className="text-base font-extrabold text-ink">1. Sesuaikan Format &amp; Privasi</h2>
             <p className="mt-1 text-xs text-ink-secondary">
               Atur dimensi kartu sesuai media sosial pilihanmu sebelum mengunduh atau membagikan.
             </p>
@@ -894,9 +892,7 @@ export function ShareScoreStudio({ cv }: ShareScoreStudioProps) {
                   )}
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-ink">
-                    Sembunyikan Nama &amp; Kontak
-                  </p>
+                  <p className="text-sm font-semibold text-ink">Sembunyikan Nama &amp; Kontak</p>
                   <p className="mt-0.5 text-xs text-ink-secondary">
                     {hideIdentity
                       ? "Kartu menampilkan label anonim “Kandidat Latih Karir” demi keamanan privasi."
@@ -1093,9 +1089,7 @@ export function ShareScoreStudio({ cv }: ShareScoreStudioProps) {
 
               <span className="text-xs text-ink-secondary">
                 File: <strong className="text-ink">{cv.fileName ?? "cv.pdf"}</strong> ·{" "}
-                <span className="tnum-strict font-semibold text-ink">
-                  {cv.rawText.length}
-                </span>{" "}
+                <span className="tnum-strict font-semibold text-ink">{cv.rawText.length}</span>{" "}
                 karakter
               </span>
             </div>
@@ -1139,10 +1133,7 @@ export function ShareScoreStudio({ cv }: ShareScoreStudioProps) {
                         </span>
                       </p>
                       <p className="flex items-center gap-2">
-                        <MapPin
-                          className="h-3.5 w-3.5 shrink-0 text-crimson"
-                          aria-hidden="true"
-                        />
+                        <MapPin className="h-3.5 w-3.5 shrink-0 text-crimson" aria-hidden="true" />
                         <span>
                           {hideIdentity
                             ? "Disembunyikan di kartu bagikan"

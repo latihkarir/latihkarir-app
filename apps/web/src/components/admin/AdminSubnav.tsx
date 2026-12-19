@@ -207,7 +207,10 @@ export function AdminSubnav({ mode = "responsive" }: AdminSubnavProps) {
             )}
           >
             <Icon
-              className={cn("h-3.5 w-3.5 shrink-0", active ? "text-crimson-bright" : "text-ink-muted")}
+              className={cn(
+                "h-3.5 w-3.5 shrink-0",
+                active ? "text-crimson-bright" : "text-ink-muted",
+              )}
               aria-hidden="true"
             />
             <span>{item.label}</span>

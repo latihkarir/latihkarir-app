@@ -21,10 +21,7 @@ export function TrackerSkeleton() {
             </div>
             <div className="grid grid-cols-2 gap-2.5 tablet:grid-cols-4">
               {SKELETON_KPIS.map((key) => (
-                <div
-                  key={key}
-                  className="rounded-[16px] border border-hairline bg-canvas/60 p-3.5"
-                >
+                <div key={key} className="rounded-[16px] border border-hairline bg-canvas/60 p-3.5">
                   <div className="flex items-center justify-between gap-2">
                     <SkeletonBox className="h-3.5 w-10" />
                     <SkeletonBox className="h-6 w-8" />

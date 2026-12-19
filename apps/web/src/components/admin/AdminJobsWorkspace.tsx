@@ -603,7 +603,6 @@ export function AdminJobsWorkspace({
             </div>
           </div>
 
-
           {notice ? (
             <div
               role={notice.tone === "danger" ? "alert" : "status"}
@@ -611,7 +610,8 @@ export function AdminJobsWorkspace({
               className={cn(
                 "mt-5 flex items-start gap-2.5 rounded-xl border px-4 py-3 text-sm font-medium",
                 notice.tone === "match" && "border-match-border bg-match-soft text-match",
-                notice.tone === "amber" && "border-accent-gap-border bg-accent-gap-soft text-accent-gap",
+                notice.tone === "amber" &&
+                  "border-accent-gap-border bg-accent-gap-soft text-accent-gap",
                 notice.tone === "danger" && "border-danger-border bg-danger-soft text-danger",
               )}
             >
@@ -983,9 +983,8 @@ export function AdminJobsWorkspace({
               </label>
               <span className="text-xs text-ink-muted">
                 Menampilkan{" "}
-                <span className="tnum-strict font-bold text-ink">{data.items.length}</span>{" "}
-                dari <span className="tnum-strict font-bold text-ink">{data.totalCount}</span>{" "}
-                lowongan
+                <span className="tnum-strict font-bold text-ink">{data.items.length}</span> dari{" "}
+                <span className="tnum-strict font-bold text-ink">{data.totalCount}</span> lowongan
               </span>
             </div>
 
@@ -1102,9 +1101,7 @@ export function AdminJobsWorkspace({
                             <span
                               className={cn(
                                 "font-semibold",
-                                salaryDisplay.hasExplicitSalary
-                                  ? "text-ink"
-                                  : "text-ink-muted",
+                                salaryDisplay.hasExplicitSalary ? "text-ink" : "text-ink-muted",
                               )}
                             >
                               {salaryDisplay.text}
@@ -1345,8 +1342,7 @@ export function AdminJobsWorkspace({
               {data.totalPages > 1 ? (
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline px-4 py-3.5 sm:px-5">
                   <p className="text-xs text-ink-muted">
-                    Halaman{" "}
-                    <span className="tnum-strict font-bold text-ink">{data.page}</span> dari{" "}
+                    Halaman <span className="tnum-strict font-bold text-ink">{data.page}</span> dari{" "}
                     <span className="tnum-strict font-bold text-ink">{data.totalPages}</span>
                   </p>
                   <div className="flex items-center gap-2">

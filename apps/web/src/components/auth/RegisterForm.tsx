@@ -280,8 +280,7 @@ export function RegisterForm({
       {!hideReferralField ? (
         <div>
           <label htmlFor="auth-register-referral" className="block text-xs font-bold text-ink">
-            Kode Referral{" "}
-            <span className="font-normal text-ink-muted">(opsional · +5 kredit)</span>
+            Kode Referral <span className="font-normal text-ink-muted">(opsional · +5 kredit)</span>
           </label>
           <input
             id="auth-register-referral"

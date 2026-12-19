@@ -342,7 +342,11 @@ export function FeedbackForm() {
         <span className="block text-sm font-extrabold text-ink">
           Peran Pengunjung <span className="text-crimson">*</span>
         </span>
-        <div className="mt-2.5 flex flex-wrap gap-2" role="radiogroup" aria-label="Peran pengunjung">
+        <div
+          className="mt-2.5 flex flex-wrap gap-2"
+          role="radiogroup"
+          aria-label="Peran pengunjung"
+        >
           {VISITOR_ROLES.map((role) => {
             const isActive = visitorRole === role.value;
             return (
@@ -428,10 +432,7 @@ export function FeedbackForm() {
       {/* Turnstile Captcha */}
       {turnstileEnabled ? (
         <div className="pt-1">
-          <TurnstileWidget
-            onTokenChange={setCaptchaToken}
-            resetKey={turnstileResetKey}
-          />
+          <TurnstileWidget onTokenChange={setCaptchaToken} resetKey={turnstileResetKey} />
         </div>
       ) : null}
 
@@ -447,13 +448,7 @@ export function FeedbackForm() {
       ) : null}
 
       {/* Submit */}
-      <Button
-        type="submit"
-        variant="primary"
-        size="lg"
-        disabled={isSubmitting}
-        className="w-full"
-      >
+      <Button type="submit" variant="primary" size="lg" disabled={isSubmitting} className="w-full">
         {isSubmitting ? (
           <>
             <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />

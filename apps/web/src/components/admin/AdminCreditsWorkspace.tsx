@@ -532,7 +532,6 @@ export function AdminCreditsWorkspace({
               </Button>
             </div>
           </div>
-
         </div>
       </section>
 
@@ -1072,9 +1071,7 @@ export function AdminCreditsWorkspace({
                                 <div className="text-[11px] text-ink-muted">{order.userEmail}</div>
                               </td>
                               <td className="py-3 pr-4">
-                                <span className="font-semibold text-ink">
-                                  {order.packageName}
-                                </span>{" "}
+                                <span className="font-semibold text-ink">{order.packageName}</span>{" "}
                                 <span className="text-crimson">
                                   (+<span className="tnum-strict">{order.creditsAmount}</span> cr)
                                 </span>
@@ -1120,10 +1117,7 @@ export function AdminCreditsWorkspace({
                     <div className="flex items-center justify-between border-t border-hairline pt-3 text-xs text-ink-muted">
                       <span>
                         Halaman{" "}
-                        <span className="tnum-strict font-bold text-ink">
-                          {ordersData.page}
-                        </span>{" "}
-                        /{" "}
+                        <span className="tnum-strict font-bold text-ink">{ordersData.page}</span> /{" "}
                         <span className="tnum-strict font-bold text-ink">
                           {ordersData.totalPages}
                         </span>{" "}
@@ -1268,7 +1262,9 @@ export function AdminCreditsWorkspace({
                                 {CREDIT_TX_TYPE_LABELS[tx.txType] ?? tx.txType}
                               </Chip>
                             </td>
-                            <td className="max-w-xs py-3 pr-4 text-ink-secondary">{tx.description}</td>
+                            <td className="max-w-xs py-3 pr-4 text-ink-secondary">
+                              {tx.description}
+                            </td>
                             <td className="py-3 pr-4 text-right">
                               <span
                                 className={cn(
@@ -1292,11 +1288,8 @@ export function AdminCreditsWorkspace({
                     <div className="flex items-center justify-between border-t border-hairline pt-3 text-xs text-ink-muted">
                       <span>
                         Halaman{" "}
-                        <span className="tnum-strict font-bold text-ink">{txData.page}</span>{" "}
-                        /{" "}
-                        <span className="tnum-strict font-bold text-ink">
-                          {txData.totalPages}
-                        </span>
+                        <span className="tnum-strict font-bold text-ink">{txData.page}</span> /{" "}
+                        <span className="tnum-strict font-bold text-ink">{txData.totalPages}</span>
                       </span>
                       <div className="flex gap-2">
                         <Button
@@ -1335,9 +1328,7 @@ export function AdminCreditsWorkspace({
           {activeTab === "referrals" ? (
             <div className="space-y-5 p-5 sm:p-6">
               <div>
-                <h2 className="text-base font-bold text-ink">
-                  Audit Klaim Kode Referral Pengguna
-                </h2>
+                <h2 className="text-base font-bold text-ink">Audit Klaim Kode Referral Pengguna</h2>
                 <p className="mt-0.5 text-xs text-ink-muted">
                   Pantau undangan antar-pengguna, status pencairan reward, dan deteksi kanonik email
                   ganda.
@@ -1500,9 +1491,7 @@ export function AdminCreditsWorkspace({
                     <div className="flex items-center justify-between border-t border-hairline pt-3 text-xs text-ink-muted">
                       <span>
                         Halaman{" "}
-                        <span className="tnum-strict font-bold text-ink">
-                          {referralsData.page}
-                        </span>{" "}
+                        <span className="tnum-strict font-bold text-ink">{referralsData.page}</span>{" "}
                         /{" "}
                         <span className="tnum-strict font-bold text-ink">
                           {referralsData.totalPages}

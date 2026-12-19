@@ -562,8 +562,8 @@ export function PricingCalculator({ tariffs }: PricingCalculatorProps) {
                 Pertanyaan Seputar Kredit &amp; Pembayaran
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-                Semua hal tentang saldo Kredit, pengembalian otomatis, pembayaran QRIS, dan
-                keamanan data CV pribadimu.
+                Semua hal tentang saldo Kredit, pengembalian otomatis, pembayaran QRIS, dan keamanan
+                data CV pribadimu.
               </p>
 
               <div className="mt-6 rounded-[20px] border border-hairline bg-surface p-5 shadow-card">

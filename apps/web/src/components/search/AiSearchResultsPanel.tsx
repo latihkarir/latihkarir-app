@@ -575,11 +575,9 @@ export function AiSearchResultsPanel({
             <p className="text-sm font-medium text-ink-secondary">
               {resolvedTotalAvailable > items.length ? (
                 <>
-                  Menampilkan{" "}
-                  <span className="tnum-strict font-bold text-ink">{items.length}</span> dari{" "}
-                  <span className="tnum-strict font-bold text-ink">
-                    {resolvedTotalAvailable}
-                  </span>{" "}
+                  Menampilkan <span className="tnum-strict font-bold text-ink">{items.length}</span>{" "}
+                  dari{" "}
+                  <span className="tnum-strict font-bold text-ink">{resolvedTotalAvailable}</span>{" "}
                   lowongan paling relevan untuk{" "}
                   <span className="font-semibold text-ink">
                     &ldquo;{searchResult?.query}&rdquo;
@@ -587,8 +585,7 @@ export function AiSearchResultsPanel({
                 </>
               ) : (
                 <>
-                  Menampilkan{" "}
-                  <span className="tnum-strict font-bold text-ink">{items.length}</span>{" "}
+                  Menampilkan <span className="tnum-strict font-bold text-ink">{items.length}</span>{" "}
                   lowongan paling relevan untuk{" "}
                   <span className="font-semibold text-ink">
                     &ldquo;{searchResult?.query}&rdquo;
@@ -654,11 +651,9 @@ export function AiSearchResultsPanel({
             <div className="flex flex-col gap-3 rounded-[16px] border border-hairline bg-white px-4 py-4 shadow-card sm:flex-row sm:items-center sm:justify-between">
               <div className="space-y-1">
                 <p className="text-xs font-medium text-ink-muted">
-                  Menampilkan{" "}
-                  <span className="tnum-strict font-bold text-ink">{items.length}</span> dari{" "}
-                  <span className="tnum-strict font-bold text-ink">
-                    {resolvedTotalAvailable}
-                  </span>{" "}
+                  Menampilkan <span className="tnum-strict font-bold text-ink">{items.length}</span>{" "}
+                  dari{" "}
+                  <span className="tnum-strict font-bold text-ink">{resolvedTotalAvailable}</span>{" "}
                   lowongan teratas
                 </p>
                 {loadMoreError ? (
@@ -763,8 +758,7 @@ export function AiSearchResultsPanel({
           ) : (
             <div className="flex flex-col items-center justify-between gap-3 rounded-[16px] border border-hairline bg-white px-4 py-4 shadow-card sm:flex-row">
               <p className="text-xs font-medium text-ink-muted">
-                Menampilkan{" "}
-                <span className="tnum-strict font-bold text-ink">{items.length}</span>{" "}
+                Menampilkan <span className="tnum-strict font-bold text-ink">{items.length}</span>{" "}
                 lowongan · Semua hasil teratas yang paling relevan sudah ditampilkan
               </p>
 

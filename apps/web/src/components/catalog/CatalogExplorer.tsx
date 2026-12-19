@@ -1561,9 +1561,7 @@ export function CatalogExplorer({
                   <div className="flex min-w-0 items-center gap-2 text-ink-secondary">
                     <Wallet className="h-4 w-4 shrink-0 text-crimson" aria-hidden="true" />
                     <p className="min-w-0">
-                      <span className="font-semibold text-ink">
-                        Target gaji ≥ {salaryLabel}
-                      </span>{" "}
+                      <span className="font-semibold text-ink">Target gaji ≥ {salaryLabel}</span>{" "}
                       <span className="text-ink-muted">
                         (ditandai di kartu) · Tambah posisi atau kota agar katalog otomatis
                         tersaring.
@@ -1917,10 +1915,7 @@ export function CatalogExplorer({
                       {knownFilteredTotal !== null ? (
                         <>
                           Menampilkan{" "}
-                          <span className="tnum-strict font-bold text-ink">
-                            {jobs.length}
-                          </span>{" "}
-                          dari{" "}
+                          <span className="tnum-strict font-bold text-ink">{jobs.length}</span> dari{" "}
                           <span className="tnum-strict font-bold text-ink">
                             {knownFilteredTotal}
                           </span>{" "}
@@ -1929,9 +1924,7 @@ export function CatalogExplorer({
                       ) : (
                         <>
                           Menampilkan{" "}
-                          <span className="tnum-strict font-bold text-ink">
-                            {jobs.length}
-                          </span>{" "}
+                          <span className="tnum-strict font-bold text-ink">{jobs.length}</span>{" "}
                           lowongan
                         </>
                       )}

@@ -1138,7 +1138,11 @@ export function ProfileWorkspace({
             aria-label="Navigasi pengaturan akun"
             className="hidden rounded-[22px] border border-hairline bg-surface p-2.5 shadow-card desktop:sticky desktop:top-24 desktop:col-span-4 desktop:col-start-1 desktop:row-start-1 desktop:block"
           >
-            <div role="tablist" aria-label="Bagian pengaturan akun" className="grid grid-cols-1 gap-1">
+            <div
+              role="tablist"
+              aria-label="Bagian pengaturan akun"
+              className="grid grid-cols-1 gap-1"
+            >
               {SECTION_TABS.map((tab) => {
                 const Icon = tab.icon;
                 const active = activeTab === tab.id;
@@ -1568,10 +1572,7 @@ export function ProfileWorkspace({
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <p className="flex items-center gap-1.5 text-xs font-bold text-ink">
-                          <GraduationCap
-                            className="h-3.5 w-3.5 text-crimson"
-                            aria-hidden="true"
-                          />
+                          <GraduationCap className="h-3.5 w-3.5 text-crimson" aria-hidden="true" />
                           <span>Level Pengalaman</span>
                         </p>
                         <p className="mt-1 text-xs text-ink-secondary">

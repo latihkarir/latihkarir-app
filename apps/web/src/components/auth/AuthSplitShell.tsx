@@ -35,10 +35,7 @@ export function AuthSplitShell({
       {/* Floating Split-Card Shell */}
       <div className="relative z-10 grid min-h-screen w-full max-w-[1120px] grid-cols-1 overflow-hidden bg-surface shadow-elevated tablet:min-h-[680px] tablet:rounded-[28px] desktop:grid-cols-[1.06fr_0.94fr]">
         {/* Left Clean Auth Pane */}
-        <section
-          aria-label={ariaLabel}
-          className="flex flex-col justify-between bg-surface"
-        >
+        <section aria-label={ariaLabel} className="flex flex-col justify-between bg-surface">
           {/* Mobile-Only Compact Crimson Banner */}
           <div className="flex items-center justify-between gap-3 bg-crimson-hero px-5 py-3.5 text-white desktop:hidden">
             <Link href="/" className="inline-flex items-center gap-2 font-extrabold tracking-tight">

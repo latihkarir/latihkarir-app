@@ -1282,10 +1282,7 @@ export function CvBuilderWorkspace({
                     {step.icon}
                     <span>{step.label}</span>
                     {step.done ? (
-                      <span
-                        aria-hidden="true"
-                        className="h-2 w-2 rounded-full bg-match-bright"
-                      />
+                      <span aria-hidden="true" className="h-2 w-2 rounded-full bg-match-bright" />
                     ) : null}
                   </button>
                 );

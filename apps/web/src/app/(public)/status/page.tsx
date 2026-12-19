@@ -3,7 +3,15 @@ import type {
   PublicPortalStatusSummaryDto,
   ScrapeRunStatus,
 } from "@lamarin/db";
-import { Activity, AlertTriangle, ArrowRight, Clock, Database, Layers, RefreshCw } from "lucide-react";
+import {
+  Activity,
+  AlertTriangle,
+  ArrowRight,
+  Clock,
+  Database,
+  Layers,
+  RefreshCw,
+} from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -164,7 +172,8 @@ export default async function PortalStatusPage() {
 
   const portalCards: PortalStatusCardItem[] = summary.portals.map((portal) => {
     const badge = getPortalBadgeMeta(portal);
-    const syncIso = portal.latestRun?.finishedAt ?? portal.latestRun?.startedAt ?? portal.lastJobSeenAt;
+    const syncIso =
+      portal.latestRun?.finishedAt ?? portal.latestRun?.startedAt ?? portal.lastJobSeenAt;
     const syncRelative = syncIso ? formatRelativeAgeId(syncIso, nowMs) : "menunggu jadwal";
     const isHealthy =
       portal.latestRun?.status === "success" || (!portal.latestRun && portal.activeJobsCount > 0);
@@ -317,7 +326,9 @@ export default async function PortalStatusPage() {
               {summary.clusters.map((item) => {
                 const meta = CLUSTER_META[item.cluster];
                 const pct =
-                  maxClusterCount > 0 ? Math.max(4, Math.round((item.count / maxClusterCount) * 100)) : 0;
+                  maxClusterCount > 0
+                    ? Math.max(4, Math.round((item.count / maxClusterCount) * 100))
+                    : 0;
 
                 return (
                   <div key={item.cluster}>

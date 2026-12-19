@@ -223,9 +223,7 @@ function SectionReviewCard({
 
       {positives.length > 0 ? (
         <div className="mt-4">
-          <p className="text-[11px] font-bold uppercase tracking-wide text-match">
-            Kekuatan Utama
-          </p>
+          <p className="text-[11px] font-bold uppercase tracking-wide text-match">Kekuatan Utama</p>
           <ul className="mt-1.5 space-y-1.5 text-xs leading-relaxed text-ink-secondary sm:text-[13px]">
             {positives.map((item) => (
               <li key={item} className="flex items-start gap-2">
@@ -1314,10 +1312,7 @@ export function CvReviewStudio({
 
                 {/* Optional Target Role + Quick Pills */}
                 <div>
-                  <label
-                    htmlFor="target-role-input"
-                    className="block text-xs font-bold text-ink"
-                  >
+                  <label htmlFor="target-role-input" className="block text-xs font-bold text-ink">
                     Target Pekerjaan yang Dilamar{" "}
                     <span className="font-normal text-ink-muted">(Opsional)</span>
                   </label>
@@ -1611,9 +1606,7 @@ export function CvReviewStudio({
                     Hapus permanen file PDF, hasil review, dan semua riwayat kecocokan lowongan dari
                     akunmu?
                   </p>
-                  {deleteError ? (
-                    <p className="mt-1.5 text-xs text-danger">{deleteError}</p>
-                  ) : null}
+                  {deleteError ? <p className="mt-1.5 text-xs text-danger">{deleteError}</p> : null}
                   <div className="mt-3 flex flex-wrap gap-2">
                     <Button
                       variant="primary"
@@ -1946,9 +1939,7 @@ export function CvReviewStudio({
                               <span
                                 className={cn(
                                   "rounded-full px-1.5 py-0.5 text-[10px] font-extrabold",
-                                  active
-                                    ? "bg-white/15 text-cream"
-                                    : "bg-canvas text-ink-muted",
+                                  active ? "bg-white/15 text-cream" : "bg-canvas text-ink-muted",
                                 )}
                               >
                                 {tab.badge}
@@ -2361,7 +2352,8 @@ export function CvReviewStudio({
                                 Identitas Opsional
                               </p>
                               <p className="mt-1 text-sm font-extrabold text-ink">
-                                {cv.parsedProfile.identity?.full_name?.trim() || "Tidak dicantumkan"}
+                                {cv.parsedProfile.identity?.full_name?.trim() ||
+                                  "Tidak dicantumkan"}
                               </p>
                               <div className="mt-1.5 space-y-1 text-xs text-ink-secondary">
                                 {cv.parsedProfile.identity?.email ? (

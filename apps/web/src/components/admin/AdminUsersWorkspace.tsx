@@ -251,7 +251,6 @@ export function AdminUsersWorkspace({
             </div>
           </div>
 
-
           {errorMessage ? (
             <div
               role="alert"
@@ -451,8 +450,7 @@ export function AdminUsersWorkspace({
             <span className="text-xs text-ink-muted">
               Menampilkan{" "}
               <span className="tnum-strict font-bold text-ink">{data.items.length}</span> dari{" "}
-              <span className="tnum-strict font-bold text-ink">{data.totalCount}</span>{" "}
-              pengguna
+              <span className="tnum-strict font-bold text-ink">{data.totalCount}</span> pengguna
             </span>
             <span className="text-xs text-ink-muted">
               Halaman <span className="tnum-strict font-bold text-ink">{data.page}</span> /{" "}
@@ -502,7 +500,9 @@ export function AdminUsersWorkspace({
                                 >
                                   {displayName}
                                 </button>
-                                <p className="truncate font-medium text-ink-secondary">{user.email}</p>
+                                <p className="truncate font-medium text-ink-secondary">
+                                  {user.email}
+                                </p>
                                 <p className="mt-0.5 text-[11px] text-ink-muted">Bergabung {age}</p>
                               </div>
                             </div>
@@ -543,9 +543,7 @@ export function AdminUsersWorkspace({
 
                           <td className="py-3.5 pr-4 align-top text-ink-secondary">
                             <div>
-                              <span className="tnum-strict font-bold text-ink">
-                                {user.cvCount}
-                              </span>{" "}
+                              <span className="tnum-strict font-bold text-ink">{user.cvCount}</span>{" "}
                               CV
                               {user.activeCvScore !== null ? (
                                 <span className="ml-1 font-bold text-match">
@@ -644,8 +642,7 @@ export function AdminUsersWorkspace({
               {data.totalPages > 1 ? (
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline px-4 py-3.5 sm:px-5">
                   <p className="text-xs text-ink-muted">
-                    Halaman{" "}
-                    <span className="tnum-strict font-bold text-ink">{data.page}</span> dari{" "}
+                    Halaman <span className="tnum-strict font-bold text-ink">{data.page}</span> dari{" "}
                     <span className="tnum-strict font-bold text-ink">{data.totalPages}</span>
                   </p>
                   <div className="flex items-center gap-2">

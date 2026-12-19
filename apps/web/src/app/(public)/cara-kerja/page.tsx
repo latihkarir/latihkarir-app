@@ -136,10 +136,7 @@ export default async function CaraKerjaPage() {
                 <circle cx="280" cy="260" r="140" />
                 <circle cx="280" cy="260" r="230" />
               </g>
-              <path
-                d="M880 0L1440 0L1440 310L1060 520L660 520Z"
-                fill="rgba(255, 255, 255, 0.05)"
-              />
+              <path d="M880 0L1440 0L1440 310L1060 520L660 520Z" fill="rgba(255, 255, 255, 0.05)" />
             </svg>
 
             <div className="relative grid grid-cols-1 items-center gap-8 desktop:grid-cols-12">

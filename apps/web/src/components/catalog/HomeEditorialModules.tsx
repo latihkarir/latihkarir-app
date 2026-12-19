@@ -157,8 +157,8 @@ export function HomeEditorialModules() {
                 Perusahaan Pilihan Minggu Ini
               </h2>
               <p className="mt-3 max-w-md text-sm leading-relaxed text-ink-secondary">
-                Klik nama perusahaan untuk langsung menyaring lowongan aktif mereka di katalog
-                resmi tanpa membuka tab berulang-ulang.
+                Klik nama perusahaan untuk langsung menyaring lowongan aktif mereka di katalog resmi
+                tanpa membuka tab berulang-ulang.
               </p>
             </div>
 

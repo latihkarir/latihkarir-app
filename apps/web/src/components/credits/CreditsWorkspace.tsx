@@ -983,10 +983,7 @@ export function CreditsWorkspace({
                 <circle cx="720" cy="60" r="96" />
                 <circle cx="720" cy="60" r="158" />
               </g>
-              <path
-                d="M520 0L820 0L820 260L620 380L380 380Z"
-                fill="rgba(197, 0, 0, 0.14)"
-              />
+              <path d="M520 0L820 0L820 260L620 380L380 380Z" fill="rgba(197, 0, 0, 0.14)" />
             </svg>
 
             <div className="relative space-y-5">
@@ -994,10 +991,7 @@ export function CreditsWorkspace({
               <div className="flex flex-wrap items-center justify-between gap-2.5">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-bold text-white">
-                    <span
-                      aria-hidden="true"
-                      className="h-2 w-2 rounded-full bg-crimson-bright"
-                    />
+                    <span aria-hidden="true" className="h-2 w-2 rounded-full bg-crimson-bright" />
                     <span>Dompet Kredit AI</span>
                   </span>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/5 px-3 py-1 text-[11px] font-medium text-white/80">
@@ -2206,7 +2200,11 @@ export function CreditsWorkspace({
 
         {/* TAB 3: REFERRAL */}
         {walletTab === "referral" ? (
-          <section id="referral" aria-labelledby="referral-heading" className="scroll-mt-32 space-y-5">
+          <section
+            id="referral"
+            aria-labelledby="referral-heading"
+            className="scroll-mt-32 space-y-5"
+          >
             <div className="grid grid-cols-1 gap-5 desktop:grid-cols-12">
               {/* Left: Obsidian-Crimson Referral Pass + Apply Referral Form */}
               <div className="space-y-4 desktop:col-span-6">
@@ -2234,9 +2232,10 @@ export function CreditsWorkspace({
                         Bagikan Kode, Dapat +{CREDIT_MISSIONS.REFERRAL_INVITER} Kredit per Teman
                       </h2>
                       <p className="mt-1.5 text-xs leading-relaxed text-white/75">
-                        Teman yang mendaftar memakai kodemu mendapat +{CREDIT_MISSIONS.REFERRAL_INVITEE}{" "}
-                        kredit, dan kamu menerima +{CREDIT_MISSIONS.REFERRAL_INVITER} kredit
-                        otomatis setelah review CV pertamanya.
+                        Teman yang mendaftar memakai kodemu mendapat +
+                        {CREDIT_MISSIONS.REFERRAL_INVITEE} kredit, dan kamu menerima +
+                        {CREDIT_MISSIONS.REFERRAL_INVITER} kredit otomatis setelah review CV
+                        pertamanya.
                       </p>
                     </div>
 
@@ -2294,7 +2293,9 @@ export function CreditsWorkspace({
                         ) : (
                           <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                         )}
-                        <span>{copiedKey === "link" ? "Link Disalin!" : "Salin Tautan Daftar"}</span>
+                        <span>
+                          {copiedKey === "link" ? "Link Disalin!" : "Salin Tautan Daftar"}
+                        </span>
                       </Button>
 
                       <a
@@ -2307,7 +2308,10 @@ export function CreditsWorkspace({
                           className: "min-h-[40px]",
                         })}
                       >
-                        <MessageCircle className="h-3.5 w-3.5 text-match-light" aria-hidden="true" />
+                        <MessageCircle
+                          className="h-3.5 w-3.5 text-match-light"
+                          aria-hidden="true"
+                        />
                         <span>WhatsApp</span>
                       </a>
                     </div>
@@ -2654,8 +2658,8 @@ export function CreditsWorkspace({
             <div className="mt-5 flex items-center gap-2 rounded-[14px] border border-crimson-border bg-crimson-soft p-3 text-xs text-crimson-dark">
               <ShieldCheck className="h-4 w-4 shrink-0 text-crimson" aria-hidden="true" />
               <span>
-                Pembayaran diproses aman lewat Midtrans. Jika saldo belum bertambah setelah membayar,
-                klik tombol <strong>Cek Status</strong> pada daftar pesanan di atas.
+                Pembayaran diproses aman lewat Midtrans. Jika saldo belum bertambah setelah
+                membayar, klik tombol <strong>Cek Status</strong> pada daftar pesanan di atas.
               </span>
             </div>
           </section>

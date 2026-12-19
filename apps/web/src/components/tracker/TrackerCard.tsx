@@ -177,7 +177,8 @@ export function TrackerCard({
       <div
         className={cn(
           "flex flex-col gap-2.5",
-          mode === "list" && "desktop:flex-row desktop:items-start desktop:justify-between desktop:gap-5",
+          mode === "list" &&
+            "desktop:flex-row desktop:items-start desktop:justify-between desktop:gap-5",
         )}
       >
         {/* Identity + Role Info */}

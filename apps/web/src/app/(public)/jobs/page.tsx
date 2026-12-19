@@ -69,10 +69,7 @@ export default function JobsCatalogPage({ searchParams }: JobsCatalogPageProps) 
           <div className="min-w-0">
             <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/12 py-0.5 pr-3 pl-1.5 text-[11px] font-bold text-white backdrop-blur-sm">
               <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[9.5px] font-extrabold tracking-wider text-crimson uppercase">
-                <span
-                  className="h-1.5 w-1.5 rounded-full bg-crimson-bright"
-                  aria-hidden="true"
-                />
+                <span className="h-1.5 w-1.5 rounded-full bg-crimson-bright" aria-hidden="true" />
                 LIVE
               </span>
               <span>{PORTAL_COUNT} Portal Resmi Indonesia</span>

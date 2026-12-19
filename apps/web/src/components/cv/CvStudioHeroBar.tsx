@@ -46,7 +46,9 @@ export function CvStudioHeroBar({
 
   return (
     <section
-      aria-label={mode === "review" ? "Ringkasan Studio AI CV Review" : "Ringkasan Studio CV Builder ATS"}
+      aria-label={
+        mode === "review" ? "Ringkasan Studio AI CV Review" : "Ringkasan Studio CV Builder ATS"
+      }
       className={cn(
         "bg-crimson-hero relative overflow-hidden rounded-[22px] text-white shadow-elevated",
         className,
@@ -59,8 +61,22 @@ export function CvStudioHeroBar({
         preserveAspectRatio="xMidYMid slice"
         className="pointer-events-none absolute inset-0 h-full w-full opacity-90"
       >
-        <circle cx="720" cy="36" r="140" stroke="rgba(255,255,255,0.12)" strokeWidth="1" fill="none" />
-        <circle cx="720" cy="36" r="210" stroke="rgba(255,255,255,0.07)" strokeWidth="1" fill="none" />
+        <circle
+          cx="720"
+          cy="36"
+          r="140"
+          stroke="rgba(255,255,255,0.12)"
+          strokeWidth="1"
+          fill="none"
+        />
+        <circle
+          cx="720"
+          cy="36"
+          r="210"
+          stroke="rgba(255,255,255,0.07)"
+          strokeWidth="1"
+          fill="none"
+        />
         <path d="M540 0H800V220H460L540 0Z" fill="rgba(20,20,20,0.14)" />
       </svg>
 

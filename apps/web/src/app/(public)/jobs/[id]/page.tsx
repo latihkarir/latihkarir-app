@@ -416,7 +416,9 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
                 <span className="tnum-strict inline-flex h-7 w-7 items-center justify-center rounded-full bg-crimson-soft text-xs font-extrabold text-crimson">
                   01
                 </span>
-                <h2 className="text-base font-extrabold tracking-tight text-ink">Ringkasan Peran</h2>
+                <h2 className="text-base font-extrabold tracking-tight text-ink">
+                  Ringkasan Peran
+                </h2>
               </div>
               <p className="mt-3 text-sm leading-relaxed text-ink-secondary">{summaryDisplay}</p>
             </section>
@@ -521,7 +523,10 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
           </article>
 
           {/* Right Sticky Obsidian 3-Tab Copilot Sidebar */}
-          <aside id="copilot-actions" className="scroll-mt-24 space-y-4 desktop:sticky desktop:top-24">
+          <aside
+            id="copilot-actions"
+            className="scroll-mt-24 space-y-4 desktop:sticky desktop:top-24"
+          >
             <Suspense fallback={<JobCopilotSidebarSkeleton />}>
               <JobCopilotSidebar job={job} />
             </Suspense>

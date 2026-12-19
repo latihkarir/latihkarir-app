@@ -1385,9 +1385,7 @@ export function TrackerWorkspace({
                         key={step.status}
                         type="button"
                         aria-pressed={isSelected}
-                        onClick={() =>
-                          handleStatusFilterChange(isSelected ? "all" : step.status)
-                        }
+                        onClick={() => handleStatusFilterChange(isSelected ? "all" : step.status)}
                         className={cn(
                           "flex w-[156px] shrink-0 snap-start cursor-pointer flex-col rounded-[16px] border p-3.5 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson",
                           isSelected
@@ -1763,8 +1761,7 @@ export function TrackerWorkspace({
                     )}
                   >
                     <span>
-                      Arsip Ditolak (
-                      <span className="tnum-strict">{statusCounts.rejected}</span>)
+                      Arsip Ditolak (<span className="tnum-strict">{statusCounts.rejected}</span>)
                     </span>
                   </button>
 
@@ -2364,8 +2361,7 @@ export function TrackerWorkspace({
                     lamaran dalam tampilan daftar.
                   </span>
                   <span className="hidden tablet:inline">
-                    Klik{" "}
-                    <strong className="font-semibold text-crimson">Detail &amp; Surat</strong>{" "}
+                    Klik <strong className="font-semibold text-crimson">Detail &amp; Surat</strong>{" "}
                     untuk catatan lengkap &amp; draf surat lamaran.
                   </span>
                 </div>

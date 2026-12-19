@@ -75,10 +75,7 @@ export default async function HargaPage() {
                 <circle cx="1280" cy="80" r="140" />
                 <circle cx="1280" cy="80" r="230" />
               </g>
-              <path
-                d="M980 0L1440 0L1440 240L1180 360L840 360Z"
-                fill="rgba(255, 255, 255, 0.05)"
-              />
+              <path d="M980 0L1440 0L1440 240L1180 360L840 360Z" fill="rgba(255, 255, 255, 0.05)" />
             </svg>
 
             <div className="relative grid grid-cols-1 items-center gap-6 desktop:grid-cols-12">
@@ -164,7 +161,10 @@ export default async function HargaPage() {
                     <strong className="tnum-strict font-extrabold text-[#141414]">1.0x</strong>
                   </div>
                   <div className="mt-[7px] h-[5px] overflow-hidden rounded-full bg-[#E4E6EB]">
-                    <span className="block h-full rounded-full bg-[#71717A]" style={{ width: "52%" }} />
+                    <span
+                      className="block h-full rounded-full bg-[#71717A]"
+                      style={{ width: "52%" }}
+                    />
                   </div>
                 </div>
 
@@ -174,7 +174,9 @@ export default async function HargaPage() {
                       <Check className="h-3 w-3 stroke-[2.6]" aria-hidden="true" />
                     </span>
                     <span>
-                      <strong className="font-extrabold text-[#141414]">1x Cek &amp; Bedah CV</strong>{" "}
+                      <strong className="font-extrabold text-[#141414]">
+                        1x Cek &amp; Bedah CV
+                      </strong>{" "}
                       Lengkap ({creditCosts.CV_REVIEW} Kredit)
                     </span>
                   </li>
@@ -262,7 +264,10 @@ export default async function HargaPage() {
                     <strong className="tnum-strict font-extrabold text-[#FCA5A5]">1.2x</strong>
                   </div>
                   <div className="mt-[7px] h-[5px] overflow-hidden rounded-full bg-white/14">
-                    <span className="block h-full rounded-full bg-[#E70000]" style={{ width: "76%" }} />
+                    <span
+                      className="block h-full rounded-full bg-[#E70000]"
+                      style={{ width: "76%" }}
+                    />
                   </div>
                 </div>
 
@@ -340,7 +345,10 @@ export default async function HargaPage() {
                     <strong className="tnum-strict font-extrabold text-[#C50000]">1.35x</strong>
                   </div>
                   <div className="mt-[7px] h-[5px] overflow-hidden rounded-full bg-[rgba(197,0,0,0.14)]">
-                    <span className="block h-full rounded-full bg-[#C50000]" style={{ width: "100%" }} />
+                    <span
+                      className="block h-full rounded-full bg-[#C50000]"
+                      style={{ width: "100%" }}
+                    />
                   </div>
                 </div>
 
@@ -361,7 +369,9 @@ export default async function HargaPage() {
                       <Check className="h-3 w-3 stroke-[2.6]" aria-hidden="true" />
                     </span>
                     <span>
-                      <strong className="font-extrabold text-[#141414]">2x Cek &amp; Bedah CV</strong>{" "}
+                      <strong className="font-extrabold text-[#141414]">
+                        2x Cek &amp; Bedah CV
+                      </strong>{" "}
                       Lengkap ({creditCosts.CV_REVIEW * 2} Kredit)
                     </span>
                   </li>

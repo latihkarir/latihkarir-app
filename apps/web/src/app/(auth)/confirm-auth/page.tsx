@@ -99,10 +99,9 @@ export default async function ConfirmAuthPage() {
             <div>
               <p className="font-bold">Sesi akun aktif terdeteksi</p>
               <p className="mt-0.5">
-                Kamu sedang masuk sebagai{" "}
-                <span className="font-bold">{activeSession.email}</span>. Hanya lanjutkan jika
-                tautan ini berasal dari emailmu sendiri — melanjutkan akan mengganti sesi aktif saat
-                ini.
+                Kamu sedang masuk sebagai <span className="font-bold">{activeSession.email}</span>.
+                Hanya lanjutkan jika tautan ini berasal dari emailmu sendiri — melanjutkan akan
+                mengganti sesi aktif saat ini.
               </p>
             </div>
           </div>

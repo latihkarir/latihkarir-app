@@ -379,9 +379,7 @@ export function AdminAiSearchPanel() {
                     className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-hairline bg-white px-3 py-2"
                   >
                     <div>
-                      <span className="tnum-strict mr-1.5 font-bold text-crimson">
-                        #{idx + 1}
-                      </span>
+                      <span className="tnum-strict mr-1.5 font-bold text-crimson">#{idx + 1}</span>
                       <span className="font-semibold text-ink">{job.title}</span>
                       <span className="text-ink-muted">
                         {" "}
@@ -409,9 +407,7 @@ export function AdminAiSearchPanel() {
           <div>
             <div className="flex items-center gap-2">
               <Database className="h-4 w-4 text-crimson" aria-hidden="true" />
-              <h2 className="text-base font-bold text-ink">
-                Manajemen Cache Query Embedding L2
-              </h2>
+              <h2 className="text-base font-bold text-ink">Manajemen Cache Query Embedding L2</h2>
             </div>
             <p className="mt-0.5 text-xs text-ink-muted">
               Total: <strong className="tnum-strict">{cacheData?.summary.totalEntries ?? 0}</strong>{" "}

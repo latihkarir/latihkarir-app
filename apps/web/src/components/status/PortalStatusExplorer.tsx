@@ -4,8 +4,8 @@ import { ArrowRight, Search } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Chip, type ChipVariant } from "@/components/ui/Chip";
-import { PORTAL_LOGO_MAP } from "@/components/ui/PortalBadge";
 import { cn } from "@/components/ui/cn";
+import { PORTAL_LOGO_MAP } from "@/components/ui/PortalBadge";
 
 export interface PortalStatusCardItem {
   portal: string;
@@ -56,7 +56,8 @@ export function PortalStatusExplorer({ portals, portalCount }: PortalStatusExplo
             Kesehatan {portalCount} Sumber Portal Resmi
           </h2>
           <p className="mt-1 text-sm text-ink-secondary">
-            Pantau jumlah lowongan aktif, hasil sinkronisasi terakhir, dan tautan filter langsung per portal.
+            Pantau jumlah lowongan aktif, hasil sinkronisasi terakhir, dan tautan filter langsung
+            per portal.
           </p>
         </div>
 
@@ -126,7 +127,10 @@ export function PortalStatusExplorer({ portals, portalCount }: PortalStatusExplo
       ) : (
         <div className="mt-5 grid grid-cols-1 gap-4 tablet:grid-cols-2 desktop:grid-cols-3">
           {filteredPortals.map((item) => {
-            const logoKey = item.portal.trim().toLowerCase().replace(/[^a-z]/g, "");
+            const logoKey = item.portal
+              .trim()
+              .toLowerCase()
+              .replace(/[^a-z]/g, "");
             const logoEntry = PORTAL_LOGO_MAP[logoKey];
 
             return (

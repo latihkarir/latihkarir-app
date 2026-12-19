@@ -169,9 +169,7 @@ export function DeepAdviceClientCard({
             <Sparkles className="h-5 w-5" aria-hidden="true" />
           </div>
           <div className="min-w-0 flex-1">
-            <h3 className="text-base font-bold text-ink">
-              Saran Taktis AI untuk Lowongan Ini
-            </h3>
+            <h3 className="text-base font-bold text-ink">Saran Taktis AI untuk Lowongan Ini</h3>
             <p className="mt-1 text-sm leading-relaxed text-ink-muted">
               {isAuthRedirect
                 ? "Masuk dengan akun terverifikasi lalu unggah file PDF CV untuk melihat alasan kecocokan, celah utama, dan prediksi wawancara."

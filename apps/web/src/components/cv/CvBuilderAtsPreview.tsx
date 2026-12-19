@@ -335,12 +335,7 @@ export function CvBuilderAtsPreview({
                     ) : null}
                   </div>
                   {degreeLine ? (
-                    <p
-                      className={cn(
-                        "text-ink",
-                        isCompact ? "text-[10.5px]" : "text-[11.5px]",
-                      )}
-                    >
+                    <p className={cn("text-ink", isCompact ? "text-[10.5px]" : "text-[11.5px]")}>
                       {degreeLine}
                     </p>
                   ) : null}

@@ -659,9 +659,7 @@ export function AdminOverviewWorkspace({
             </div>
             <p className="tnum-strict mt-2 text-2xl font-extrabold text-ink">{jobs.active}</p>
             <p className="mt-1 text-xs text-ink-muted">
-              <span className="tnum-strict font-semibold text-crimson">
-                {vectorCoverageRate}%
-              </span>{" "}
+              <span className="tnum-strict font-semibold text-crimson">{vectorCoverageRate}%</span>{" "}
               vektor · <span className="tnum-strict">{jobs.featured}</span> unggulan
             </p>
           </div>
@@ -770,9 +768,7 @@ export function AdminOverviewWorkspace({
             {/* Active Date Readout */}
             {activePoint ? (
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-hairline bg-canvas/70 px-3.5 py-2.5 text-xs">
-                <span className="font-bold text-ink">
-                  {formatShortDateId(activePoint.date)}
-                </span>
+                <span className="font-bold text-ink">{formatShortDateId(activePoint.date)}</span>
                 <div className="flex flex-wrap items-center gap-3 text-ink-secondary">
                   {trendView === "engagement" ? (
                     <>
@@ -1098,9 +1094,7 @@ export function AdminOverviewWorkspace({
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div className="rounded-lg border border-hairline bg-canvas/70 p-3">
                 <p className="text-[11px] font-semibold text-ink-muted">Total Katalog</p>
-                <p className="tnum-strict mt-1 text-lg font-extrabold text-ink">
-                  {jobs.total}
-                </p>
+                <p className="tnum-strict mt-1 text-lg font-extrabold text-ink">{jobs.total}</p>
               </div>
               <div className="rounded-lg border border-hairline bg-canvas/70 p-3">
                 <p className="text-[11px] font-semibold text-ink-muted">Diarsipkan</p>
@@ -1136,7 +1130,9 @@ export function AdminOverviewWorkspace({
                           <span className="font-medium text-ink">
                             {getPortalDisplayLabel(item.key)}
                           </span>
-                          <span className="tnum-strict font-bold text-ink-secondary">{item.count}</span>
+                          <span className="tnum-strict font-bold text-ink-secondary">
+                            {item.count}
+                          </span>
                         </div>
                         <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-canvas">
                           <div
@@ -1163,7 +1159,9 @@ export function AdminOverviewWorkspace({
                           <span className="font-medium text-ink">
                             {CLUSTER_META[item.key]?.label ?? item.key}
                           </span>
-                          <span className="tnum-strict font-bold text-ink-secondary">{item.count}</span>
+                          <span className="tnum-strict font-bold text-ink-secondary">
+                            {item.count}
+                          </span>
                         </div>
                         <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-canvas">
                           <div
@@ -1358,9 +1356,7 @@ export function AdminOverviewWorkspace({
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Coins className="h-4 w-4 text-accent-gap" aria-hidden="true" />
-                <h2 className="text-base font-bold text-ink">
-                  Ekonomi Kredit, Order &amp; Misi
-                </h2>
+                <h2 className="text-base font-bold text-ink">Ekonomi Kredit, Order &amp; Misi</h2>
               </div>
               <Link
                 href="/admin/credits"
@@ -1548,9 +1544,7 @@ export function AdminOverviewWorkspace({
                 <p
                   className={cn(
                     "tnum-strict mt-1 text-base font-extrabold",
-                    systemAndFeedback.recentScrapeRuns24hFailed > 0
-                      ? "text-danger"
-                      : "text-ink",
+                    systemAndFeedback.recentScrapeRuns24hFailed > 0 ? "text-danger" : "text-ink",
                   )}
                 >
                   {systemAndFeedback.recentScrapeRuns24hFailed}

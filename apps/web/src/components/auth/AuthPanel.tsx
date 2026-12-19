@@ -177,10 +177,7 @@ export function AuthPanel({
                     className="rounded-[12px] border border-hairline bg-canvas-alt p-3"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <label
-                        htmlFor="auth-google-referral"
-                        className="text-xs font-bold text-ink"
-                      >
+                      <label htmlFor="auth-google-referral" className="text-xs font-bold text-ink">
                         Kode Referral{" "}
                         <span className="font-normal text-ink-muted">(opsional · +5 kredit)</span>
                       </label>
