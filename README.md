@@ -2,7 +2,7 @@
 
 Platform aggregator lowongan kerja Indonesia lintas jenjang dengan **AI CV Review**, **AI CV Builder ATS**, **pencocokan lowongan berbasis `pgvector`**, dan **pelacak lamaran kerja**.
 
-> **Catatan transisi rebrand:** Repository sudah dipindahkan ke `latihkarir/latihkarir-app`. Sebagian nama package internal (`@lamarin/*`), tabel migrasi (`_lamarin_migrations`), dan domain publik sementara (`lamarin.zidworks.my.id`) masih memakai nama lama sampai cutover aplikasi & domain `latihkarir.id` selesai.
+> **Catatan transisi rebrand:** Repository sudah dipindahkan ke `latihkarir/latihkarir-app` dan seluruh domain layanan sudah mengarah ke `latihkarir.id` (`latihkarir.id`, `supabase.latihkarir.id`, `staging.latihkarir.id`, `grafana.latihkarir.id`). Sebagian nama package internal (`@lamarin/*`) dan tabel migrasi (`_lamarin_migrations`) masih memakai nama lama sampai fase refactor kode internal.
 
 ---
 

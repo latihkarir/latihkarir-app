@@ -222,7 +222,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(sum(rate(caddy_http_requests_total{server=\"srv1\", vhost=\"lamarin.zidworks.my.id\"}[5m])) * 60) or vector(0)"
+          "expr": "(sum(rate(caddy_http_requests_total{server=\"srv1\", vhost=\"latihkarir.id\"}[5m])) * 60) or vector(0)"
         }
       ]
     },

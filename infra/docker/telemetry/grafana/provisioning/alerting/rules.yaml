@@ -227,7 +227,7 @@ groups:
         noDataState: OK
         execErrState: Alerting
         annotations:
-          summary: "Terdeteksi HTTP 5xx di production (lamarin.zidworks.my.id) dalam 5 menit terakhir."
+          summary: "Terdeteksi HTTP 5xx di production (latihkarir.id) dalam 5 menit terakhir."
           unit: "req / 5m"
         labels:
           env: production
@@ -238,7 +238,7 @@ groups:
             datasourceUid: prometheus
             model:
               datasource: { type: prometheus, uid: prometheus }
-              expr: 'sum(increase(caddy_http_request_duration_seconds_count{server="srv1", vhost="lamarin.zidworks.my.id", code=~"5.."}[5m])) or vector(0)'
+              expr: 'sum(increase(caddy_http_request_duration_seconds_count{server="srv1", vhost="latihkarir.id", code=~"5.."}[5m])) or vector(0)'
               instant: true
               refId: A
           - refId: B
@@ -281,7 +281,7 @@ groups:
             datasourceUid: prometheus
             model:
               datasource: { type: prometheus, uid: prometheus }
-              expr: 'sum(increase(caddy_http_request_duration_seconds_count{server="srv1", vhost!="lamarin.zidworks.my.id", code=~"5.."}[5m])) or vector(0)'
+              expr: 'sum(increase(caddy_http_request_duration_seconds_count{server="srv1", vhost!="latihkarir.id", code=~"5.."}[5m])) or vector(0)'
               instant: true
               refId: A
           - refId: B

@@ -2,7 +2,7 @@
 
 Panduan operasional end-to-end untuk menjalankan **LatihKarir** (`latihkarir/latihkarir-app`) pada arsitektur **Azure VM (AMD64)**, **Cloudflare Free (DNS + Tunnel + Zero Trust + Turnstile)**, **Self-Hosted Supabase Minimal**, **Redis**, dan **GitHub Actions**.
 
-> **Catatan transisi rebrand:** Repository sudah dipindah ke `latihkarir/latihkarir-app` dan image Docker ke `ghcr.io/latihkarir/latihkarir-web`. Beberapa nama host/path lama (`/data/lamarin`, `lamarin.zidworks.my.id`, `lamarin-prod-files`) masih dipakai sampai domain `latihkarir.id` aktif dan rename aplikasi selesai.
+> **Catatan transisi rebrand:** Repository sudah dipindah ke `latihkarir/latihkarir-app`, image Docker ke `ghcr.io/latihkarir/latihkarir-web`, dan seluruh endpoint utama memakai `*.latihkarir.id` (`lamarin.zidworks.my.id` & `staging.zidworks.my.id` terpasang 301 redirect). Beberapa path/bucket lama (`/data/lamarin`, `lamarin-prod-files`) tetap dipertahankan agar zero-downtime.
 
 ---
 
@@ -31,7 +31,7 @@ GitHub Actions (scrape-jobs.yml + backup-db.yml) ──> Tailscale OAuth tag:ci 
 ### Prinsip Keamanan & Isolasi
 1. **Firewall 2 Lapis:** Firewall cloud menutup port aplikasi/DB terhadap `0.0.0.0/0`, sementara trafik publik masuk eksklusif lewat **Cloudflare Tunnel** dan akses admin/DB/SSH lewat **Tailscale**.
 2. **Isolasi Prod vs Staging:** `prod_net` dan `staging_net` terpisah total. Container Staging dibatasi ketat (`staging-web`: `mem_limit: 768m`, `cpus: 0.35`, `cpu_shares: 256`; prioritas CPU Production lebih tinggi `cpu_shares: 2048`).
-3. **Cloudflare Zero Trust Access:** Mengunci `staging.zidworks.my.id` dan `grafana.zidworks.my.id` dengan Access Policy, serta memasang bypass khusus `/api/webhooks/midtrans` dan `/api/internal/revalidate` di staging. **Jangan** pasang Cloudflare Access HTML login di `supabase-staging.zidworks.my.id` agar SSR & housekeeping Storage tetap berjalan dengan JWT/service-role key.
+3. **Cloudflare Zero Trust Access:** Mengunci `staging.latihkarir.id` dan `grafana.latihkarir.id` dengan Access Policy, serta memasang bypass khusus `/api/webhooks/midtrans` dan `/api/internal/revalidate` di staging. **Jangan** pasang Cloudflare Access HTML login di `supabase-staging.latihkarir.id` agar SSR & housekeeping Storage tetap berjalan dengan JWT/service-role key.
 4. **Anti-Bot Cloudflare Free:** **Jangan nyalakan *Bot Fight Mode*** di Cloudflare Free karena tidak bisa di-bypass per URL path dan berisiko memblokir webhook Midtrans maupun `/api/internal/revalidate`. Gunakan **WAF Custom Rules** + pengecualian path webhook/health & `cf.client.bot`, ditambah **Cloudflare Turnstile (Production-only)** pada Login, Register, Lupa Sandi (`/api/auth/forgot-password`), dan Feedback (`/api/feedback`).
 
 ---
@@ -43,7 +43,7 @@ Repository memakai strategi **`2-branch + feature` (Release-Driven Production)**
 - `feat/*` / `fix/*` -> Pull Request ke `staging` (wajib lolos [`CI Quality & Security Gate`](../.github/workflows/ci.yml): `typecheck`, `lint`, `test`, audit `NEXT_PUBLIC_`, `pnpm audit`, dan OSS `gitleaks` CLI).
 - `staging` -> Setiap push memicu [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) pada runner `ubuntu-24.04` (`linux/amd64`):
   - `concurrency.cancel-in-progress: true` agar push beruntun tidak menumpuk build.
-  - Menerbitkan tag immutable `staging-<short-sha>` + alias `staging-latest` ke `ghcr.io/latihkarir/latihkarir-web` dan otomatis deploy ke `staging.zidworks.my.id`.
+  - Menerbitkan tag immutable `staging-<short-sha>` + alias `staging-latest` ke `ghcr.io/latihkarir/latihkarir-web` dan otomatis deploy ke `staging.latihkarir.id`.
 - `main` -> Branch siap rilis (protected: PR dari `staging`, wajib lolos CI [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)). **Merge ke `main` tidak langsung deploy Production.**
 - **Production Release (`vX.Y.Z`):**
   1. Jalankan workflow **Release & Production Deploy** ([`.github/workflows/release.yml`](../.github/workflows/release.yml)) dari branch `main` (`patch` / `minor` / `major` / `custom`) atau push tag `v*.*.*`.
@@ -72,8 +72,8 @@ Repository memakai strategi **`2-branch + feature` (Release-Driven Production)**
 #### Environment Variables (Publik — di-inline saat `next build`)
 | Variabel | `staging` | `production` | Keterangan |
 |---|---|---|---|
-| `NEXT_PUBLIC_APP_URL` | `https://staging.zidworks.my.id` | `https://lamarin.zidworks.my.id` | Origin persis tanpa trailing slash |
-| `NEXT_PUBLIC_SUPABASE_URL` | `https://supabase-staging.zidworks.my.id` | `https://supabase.zidworks.my.id` | URL Kong Self-Hosted Supabase |
+| `NEXT_PUBLIC_APP_URL` | `https://staging.latihkarir.id` | `https://latihkarir.id` | Origin persis tanpa trailing slash |
+| `NEXT_PUBLIC_SUPABASE_URL` | `https://supabase-staging.latihkarir.id` | `https://supabase.latihkarir.id` | URL Kong Self-Hosted Supabase |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `<staging-anon-jwt>` | `<prod-anon-jwt>` | Anon JWT GoTrue/Kong masing-masing stack |
 | `NEXT_PUBLIC_GOOGLE_LOGIN_ENABLED` | `true` | `true` | Aktifkan Google Identity Services |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | `<google-client-id>` | `<google-client-id>` | Web Client ID OAuth Google |
@@ -91,7 +91,7 @@ Repository memakai strategi **`2-branch + feature` (Release-Driven Production)**
 | `GHCR_READ_TOKEN` *(opsional bila repo private)* | Token read `packages` untuk `docker pull` di VM |
 | `TURNSTILE_SECRET_KEY` | Hanya di environment `production` (kosong di `staging`) |
 | `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, `RATE_LIMIT_SALT`, `REVALIDATE_WEBHOOK_SECRET` | Dipakai oleh workflow scraper/revalidate/admin |
-| `APP_REVALIDATE_URL` | `https://lamarin.zidworks.my.id/api/internal/revalidate` *(publik HTTPS agar lolos SSRF guard)* |
+| `APP_REVALIDATE_URL` | `https://latihkarir.id/api/internal/revalidate` *(publik HTTPS agar lolos SSRF guard)* |
 | `GITHUB_DISPATCH_TOKEN` | Fine-grained PAT (`Actions: Read and write`, `Metadata: Read-only`) |
 | `BACKUP_ENCRYPTION_KEY`, `TELEGRAM_BACKUP_BOT_TOKEN`, `TELEGRAM_BACKUP_CHAT_ID`, `TELEGRAM_BACKUP_THREAD_ID` | Enkripsi AES-256 & pengiriman backup database |
 | `TELEGRAM_ALERT_BOT_TOKEN`, `TELEGRAM_ALERT_CHAT_ID`, `TELEGRAM_ALERT_THREAD_ID` | Alert runtime error, deploy status, & scraper failure |
@@ -132,14 +132,14 @@ Lihat template lengkap di [`infra/docker/.env.example`](../infra/docker/.env.exa
    ```
    Bila bermigrasi dari Supabase Cloud, sinkronkan juga isi kedua bucket (**`cv-files`** dan **`mission-proofs`**) ke storage S3/MinIO aktif.
 3. **Monitoring Tambahan (Opsional — Uptime Kuma):**
-   - Dapat menjalankan [`infra/docker/monitoring/docker-compose.yml`](../infra/docker/monitoring/docker-compose.yml) untuk Uptime Kuma (`TAILSCALE_IP:3001`) memantau `https://lamarin.zidworks.my.id/api/health`, di samping stack Grafana Alerting utama.
+   - Dapat menjalankan [`infra/docker/monitoring/docker-compose.yml`](../infra/docker/monitoring/docker-compose.yml) untuk Uptime Kuma (`TAILSCALE_IP:3001`) memantau `https://latihkarir.id/api/health`, di samping stack Grafana Alerting utama.
 
 ---
 
 ## 5. Scraper Hibrida (`schomeserver` + GitHub Actions)
 
 - **GitHub Actions ([`.github/workflows/scrape-jobs.yml`](../.github/workflows/scrape-jobs.yml)):** Menjalankan 6 portal API/HTML (`karirhub`, `kalibrr`, `dealls`, `techinasia`, `pintarnya`, `kitalulus`), `reembed`, `housekeeping`, lalu hit `APP_REVALIDATE_URL`. Runner otomatis tersambung ke Tailscale bila `TAILSCALE_OAUTH_*` terisi agar bisa mengakses `DIRECT_URL` privat.
-- **`schomeserver`:** Tetap menjalankan scraper dinamis Playwright (`foundit`, `jobstreet`, `glints`) dan men-trigger harian `scrape-jobs.yml` (`37 6,10,14,18,21 * * *` WIB) serta `backup-db.yml` (`03:47 WIB`). Pastikan `.env` di `schomeserver` mengarah ke `DIRECT_URL` Azure VM via Tailscale (`?sslmode=disable`), `NEXT_PUBLIC_SUPABASE_URL=https://supabase.zidworks.my.id`, dan `APP_REVALIDATE_URL=https://lamarin.zidworks.my.id/api/internal/revalidate`.
+- **`schomeserver`:** Tetap menjalankan scraper dinamis Playwright (`foundit`, `jobstreet`, `glints`) dan men-trigger harian `scrape-jobs.yml` (`37 6,10,14,18,21 * * *` WIB) serta `backup-db.yml` (`03:47 WIB`). Pastikan `.env` di `schomeserver` mengarah ke `DIRECT_URL` Azure VM via Tailscale (`?sslmode=disable`), `NEXT_PUBLIC_SUPABASE_URL=https://supabase.latihkarir.id`, dan `APP_REVALIDATE_URL=https://latihkarir.id/api/internal/revalidate`.
 
 ---
 
@@ -170,8 +170,8 @@ BACKUP_ENCRYPTION_KEY="<PASSPHRASE>" \
 ## 7. Promosi Admin, Cutover, & Troubleshooting
 
 1. **Update Eksternal saat Cutover:**
-   - **Google Cloud Console:** tambahkan Redirect URI `https://supabase.zidworks.my.id/auth/v1/callback` dan JavaScript Origin `https://lamarin.zidworks.my.id`.
-   - **Midtrans Dashboard:** arahkan Payment Notification URL ke `https://lamarin.zidworks.my.id/api/webhooks/midtrans` (Live) / `https://staging.zidworks.my.id/api/webhooks/midtrans` (Sandbox).
+   - **Google Cloud Console:** tambahkan Redirect URI `https://supabase.latihkarir.id/auth/v1/callback` dan JavaScript Origin `https://latihkarir.id`.
+   - **Midtrans Dashboard:** arahkan Payment Notification URL ke `https://latihkarir.id/api/webhooks/midtrans` (Live) / `https://staging.latihkarir.id/api/webhooks/midtrans` (Sandbox).
    - **Brevo:** pastikan domain sender (`SPF`/`DKIM`/`DMARC`) di Cloudflare DNS sudah terverifikasi.
 2. **Promosikan Akun Admin:**
    ```sql
@@ -180,16 +180,16 @@ BACKUP_ENCRYPTION_KEY="<PASSPHRASE>" \
    WHERE email = 'email-admin-anda@contoh.com';
    ```
 3. **Checklist Verifikasi E2E Pasca-Deploy:**
-   - [ ] `GET https://lamarin.zidworks.my.id/api/health` -> `ok: true`, `db.ok: true`, `redis.ok: true`
+   - [ ] `GET https://latihkarir.id/api/health` -> `ok: true`, `db.ok: true`, `redis.ok: true`
    - [ ] Register & verifikasi email via Brevo + Google OAuth + Forgot Password (cek Turnstile muncul hanya di Prod, tidak di Staging)
    - [ ] Upload CV PDF (`cv-files` via OCI Object Storage), AI CV Review, Share Score (`/cv/share`), AI Search (`pgvector`)
    - [ ] Top-up Midtrans Snap + webhook, misi YouTube (`mission-proofs`), dan `/admin/scraper` trigger
-   - [ ] Akses Staging `https://staging.zidworks.my.id` terkunci Cloudflare Access, sementara `SUPABASE Studio` hanya bisa dibuka lewat Tailscale (`<TAILSCALE_IP>:54323`)
+   - [ ] Akses Staging `https://staging.latihkarir.id` terkunci Cloudflare Access, sementara `SUPABASE Studio` hanya bisa dibuka lewat Tailscale (`<TAILSCALE_IP>:54323`)
 4. **Troubleshooting Umum:**
    - **Rate limit mengira semua user 1 IP (`unknown`):** Periksa `TRUST_PROXY_HEADERS=true` & `TRUSTED_PROXY_IP_HEADER=cf-connecting-ip` di container web.
    - **Error koneksi SSL Postgres dari Docker/Tailscale:** Pastikan `?sslmode=disable` pada connection string internal atau `PGSSLMODE=disable` (lihat `resolvePgSslOption` di `packages/db/src/client.ts`).
    - **Turnstile gagal / double-verify error:** Login & Register langsung mengirim `captchaToken` ke GoTrue; Next.js tidak memverifikasi token itu lagi. Sebaliknya `/api/auth/forgot-password` memverifikasi token sekali di Next.js dan **tidak** meneruskan token ke GoTrue.
-   - **Midtrans webhook kena `403`/challenge di Staging:** Pastikan Bypass Application Cloudflare Zero Trust untuk `staging.zidworks.my.id/api/webhooks/midtrans` aktif dan **Bot Fight Mode** tetap nonaktif.
+   - **Midtrans webhook kena `403`/challenge di Staging:** Pastikan Bypass Application Cloudflare Zero Trust untuk `staging.latihkarir.id/api/webhooks/midtrans` aktif dan **Bot Fight Mode** tetap nonaktif.
 
 ---
 
@@ -206,7 +206,7 @@ Observability memakai **OpenTelemetry (OTLP/HTTP)** dari `apps/web` yang dikirim
   # (Biarkan TELEMETRY_INGEST_BIND_IP=127.0.0.1 jika berjalan di VM yang sama dengan Alloy)
   docker compose up -d
   ```
-  Akses Grafana melalui `https://grafana.zidworks.my.id` *(Cloudflare Zero Trust Access)* atau secara privat via Tailscale di `http://<TAILSCALE_IP_VM>:3002` (Prometheus, Loki, dan Tempo beserta korelasi `TraceID` -> logs/metrics serta alert Telegram sudah ter-provision otomatis).
+  Akses Grafana melalui `https://grafana.latihkarir.id` *(Cloudflare Zero Trust Access)* atau secara privat via Tailscale di `http://<TAILSCALE_IP_VM>:3002` (Prometheus, Loki, dan Tempo beserta korelasi `TraceID` -> logs/metrics serta alert Telegram sudah ter-provision otomatis).
 - **Aktifkan Collector Alloy di Azure VM (`infra/docker/.env`):**
   ```dotenv
   COMPOSE_PROFILES=telemetry

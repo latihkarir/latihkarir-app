@@ -30,5 +30,5 @@ contactPoints:
             💬 {{ .Annotations.summary | html }}
             {{- end }}
 
-            🔗 <a href="https://grafana.zidworks.my.id/d/lamarin-overview">Open Dashboard</a>{{ if and (ne .Status "resolved") .SilenceURL }} · <a href="{{ .SilenceURL }}">Silence Alert</a>{{ end }}
+            🔗 <a href="https://grafana.latihkarir.id/d/lamarin-overview">Open Dashboard</a>{{ if and (ne .Status "resolved") .SilenceURL }} · <a href="{{ .SilenceURL }}">Silence Alert</a>{{ end }}
             {{- end }}

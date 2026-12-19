@@ -19,21 +19,11 @@ http://latihkarir.id {
 	}
 }
 
-http://www.latihkarir.id {
+http://www.latihkarir.id, http://lamarin.zidworks.my.id {
 	redir https://latihkarir.id{uri} permanent
 }
 
-http://lamarin.zidworks.my.id {
-	log {
-		output stdout
-		format json
-	}
-	reverse_proxy prod-web:3000 {
-		header_up X-Real-IP {http.request.header.CF-Connecting-IP}
-	}
-}
-
-http://supabase.zidworks.my.id {
+http://supabase.latihkarir.id, http://supabase.zidworks.my.id {
 	log {
 		output stdout
 		format json
@@ -41,7 +31,7 @@ http://supabase.zidworks.my.id {
 	reverse_proxy prod-kong:8000
 }
 
-http://staging.zidworks.my.id {
+http://staging.latihkarir.id {
 	log {
 		output stdout
 		format json
@@ -51,7 +41,11 @@ http://staging.zidworks.my.id {
 	}
 }
 
-http://supabase-staging.zidworks.my.id {
+http://staging.zidworks.my.id {
+	redir https://staging.latihkarir.id{uri} permanent
+}
+
+http://supabase-staging.latihkarir.id, http://supabase-staging.zidworks.my.id {
 	log {
 		output stdout
 		format json
