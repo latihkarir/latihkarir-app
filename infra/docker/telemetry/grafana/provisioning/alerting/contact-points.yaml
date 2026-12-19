@@ -21,6 +21,6 @@ contactPoints:
             {{- if .Annotations.summary }}
               {{ .Annotations.summary | html }}
             {{- end }}
-              {{ range $k, $v := .Values }}{{ if eq $k "B" }}📊 Value: <code>{{ printf "%.2f" $v }}</code> | {{ end }}{{ end }}🕒 {{ if eq .Status "resolved" }}{{ (tz "Asia/Jakarta" .EndsAt).Format "15:04:05" }}{{ else }}{{ (tz "Asia/Jakarta" .StartsAt).Format "15:04:05" }}{{ end }} WIB
+              {{ if .Values }}📊 Value: <code>{{ printf "%.2f" (index .Values "B") }}</code> | {{ end }}🕒 {{ if eq .Status "resolved" }}{{ (tz "Asia/Jakarta" .EndsAt).Format "15:04:05" }}{{ else }}{{ (tz "Asia/Jakarta" .StartsAt).Format "15:04:05" }}{{ end }} WIB
               🔗 <a href="https://grafana.zidworks.my.id/d/lamarin-overview">Dashboard</a>{{ if and (ne .Status "resolved") .SilenceURL }} · <a href="{{ .SilenceURL }}">Silence</a>{{ end }}
             {{- end }}
