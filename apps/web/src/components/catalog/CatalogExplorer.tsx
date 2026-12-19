@@ -1867,7 +1867,7 @@ export function CatalogExplorer({
                 </div>
               ) : null}
               {isRefreshing && jobs.length === 0 ? (
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 wide:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <JobCardSkeleton />
                   <JobCardSkeleton />
                   <JobCardSkeleton />
@@ -1889,7 +1889,7 @@ export function CatalogExplorer({
                   <div
                     aria-busy={isRefreshing}
                     className={cn(
-                      "grid grid-cols-1 gap-4 transition-opacity duration-150 md:grid-cols-2 wide:grid-cols-3",
+                      "grid grid-cols-1 gap-4 transition-opacity duration-150 md:grid-cols-2",
                       isRefreshing ? "pointer-events-none opacity-65" : "opacity-100",
                     )}
                   >

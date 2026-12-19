@@ -21,7 +21,7 @@ export function CatalogSectionSkeleton() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-4 tablet:grid-cols-2 desktop:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {["c1", "c2", "c3", "c4", "c5", "c6"].map((slot) => (
           <JobCardSkeleton key={slot} />
         ))}
