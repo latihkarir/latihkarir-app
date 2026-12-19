@@ -14,8 +14,13 @@ contactPoints:
           parse_mode: HTML
           disable_web_page_preview: true
           message: |
-            {{ if eq .Status "firing" }}🚨 <b>LamarIn Infra Alert (FIRING)</b>{{ else }}✅ <b>LamarIn Infra Alert (RESOLVED)</b>{{ end }}
-            {{ range .Alerts }}
-            • <b>{{ .Labels.alertname }}</b>{{ if .Labels.env }} [{{ .Labels.env }}]{{ end }}{{ if .Labels.severity }} ({{ .Labels.severity }}){{ end }}
-              {{ .Annotations.summary }}
-            {{ end }}
+            {{- if eq .Status "firing" }}🚨 <b>LamarIn Infra Alert (FIRING)</b>{{ else }}✅ <b>LamarIn Infra Alert (RESOLVED)</b>{{ end }}
+            {{- range .Alerts }}
+
+            {{ if eq .Labels.severity "critical" }}🔴{{ else if eq .Labels.severity "warning" }}🟡{{ else }}🔵{{ end }} <b>{{ .Labels.alertname | html }}</b>{{ if .Labels.env }} [{{ .Labels.env | html }}]{{ end }}{{ if .Labels.severity }} <code>{{ .Labels.severity | html }}</code>{{ end }}
+            {{- if .Annotations.summary }}
+              {{ .Annotations.summary | html }}
+            {{- end }}
+              {{ range $k, $v := .Values }}{{ if eq $k "B" }}📊 Value: <code>{{ printf "%.2f" $v }}</code> | {{ end }}{{ end }}🕒 {{ if eq .Status "resolved" }}{{ (tz "Asia/Jakarta" .EndsAt).Format "15:04:05" }}{{ else }}{{ (tz "Asia/Jakarta" .StartsAt).Format "15:04:05" }}{{ end }} WIB
+              🔗 <a href="https://grafana.zidworks.my.id/d/lamarin-overview">Dashboard</a>{{ if and (ne .Status "resolved") .SilenceURL }} · <a href="{{ .SilenceURL }}">Silence</a>{{ end }}
+            {{- end }}
