@@ -650,6 +650,9 @@ describe("scraper pipeline & deduplication", () => {
           },
         ];
       }
+      if (sqlText.includes("previous_owners AS")) {
+        return [{ jobId: "99999999-9999-4999-8999-999999999999" }];
+      }
       return [];
     };
 
@@ -674,11 +677,50 @@ describe("scraper pipeline & deduplication", () => {
         q.includes("INSERT INTO public.job_portal_listings"),
       );
       expect(listingsSql).toBeDefined();
+      expect(listingsSql).toContain("previous_owners AS");
+      expect(listingsSql).toContain("WHERE existing.job_id <> l.job_id");
+
+      const archiveOrphanSql = mockPgState.queries.find(
+        (q) =>
+          q.includes("UPDATE public.jobs j") &&
+          q.includes("SET status = 'archived', updated_at = now()") &&
+          q.includes("jpl.status = 'active'"),
+      );
+      expect(archiveOrphanSql).toBeDefined();
 
       const syncSql = mockPgState.queries.find((q) =>
         q.includes("source_portals = COALESCE(a.source_portals"),
       );
       expect(syncSql).toBeDefined();
+
+      // Verify archiveExpiredJobs covers zero-listing scraped orphans while keeping manual/partner safe
+      mockPgState.queries = [];
+      await pgStore.archiveExpiredJobs?.();
+      const expiredSql = mockPgState.queries.find(
+        (q) => q.includes("UPDATE public.jobs j") && q.includes("j.expires_at <= now()"),
+      );
+      expect(expiredSql).toBeDefined();
+      expect(expiredSql).toContain("j.source_portal NOT IN ('manual', 'partner')");
+      const expiredListingsSql = mockPgState.queries.find((q) =>
+        q.includes("UPDATE public.job_portal_listings l"),
+      );
+      expect(expiredListingsSql).toBeDefined();
+      expect(expiredListingsSql).toContain("j.status = 'archived'");
+
+      // Verify cleanupStaleQueuedScrapeRuns drops superseded 'all' placeholders and expires stale queued runs
+      mockPgState.queries = [];
+      await pgStore.cleanupStaleQueuedScrapeRuns?.(2);
+      expect(
+        mockPgState.queries.some(
+          (q) =>
+            q.includes("DELETE FROM public.scrape_runs r") && q.includes("r.source_portal = 'all'"),
+        ),
+      ).toBe(true);
+      expect(
+        mockPgState.queries.some(
+          (q) => q.includes("UPDATE public.scrape_runs") && q.includes("status = 'failed'"),
+        ),
+      ).toBe(true);
     } finally {
       mockPgState.customHandler = null;
     }
@@ -1383,8 +1425,10 @@ describe("scraper pipeline & deduplication", () => {
 
   it("runScraperPipeline and runHousekeeping call archiveExpiredJobs and include expired count in totalArchived", async () => {
     const archiveExpiredJobs = vi.fn(async () => 4);
+    const cleanupStaleQueuedScrapeRuns = vi.fn(async () => 1);
     const store = createMockStore({
       archiveExpiredJobs,
+      cleanupStaleQueuedScrapeRuns,
     });
 
     const summary = await runScraperPipeline(
@@ -1427,6 +1471,7 @@ describe("scraper pipeline & deduplication", () => {
 
     await runHousekeeping({ logger: NOOP_LOGGER }, { store });
     expect(archiveExpiredJobs).toHaveBeenCalledTimes(2);
+    expect(cleanupStaleQueuedScrapeRuns).toHaveBeenCalledWith(2);
   });
 
   it("fetches portals in parallel when concurrency > 1 while serializing embeddings and DB writes", async () => {

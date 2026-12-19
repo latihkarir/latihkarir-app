@@ -119,6 +119,7 @@ export interface PipelineStore {
   countActiveJobs(portal: PortalKey): Promise<number>;
   archiveStaleJobs(portal: PortalKey, olderThanDays: number): Promise<number>;
   archiveExpiredJobs?: () => Promise<number>;
+  cleanupStaleQueuedScrapeRuns?: (olderThanHours?: number) => Promise<number>;
   cleanupExpiredRateLimits(): Promise<number>;
   cleanupAiCacheAndTelemetry?: () => Promise<{
     expiredCacheDeleted: number;
@@ -1270,7 +1271,7 @@ export function createPgPipelineStore(): PipelineStore {
 
         if (listingsPayload.length > 0) {
           const listingsJson = JSON.stringify(listingsPayload);
-          await sql`
+          const reassignedRows = await sql<{ jobId: string }[]>`
             WITH incoming_listings AS (
               SELECT *
               FROM jsonb_to_recordset((${listingsJson}::text)::jsonb) AS l(
@@ -1282,51 +1283,88 @@ export function createPgPipelineStore(): PipelineStore {
                 posted_at timestamptz,
                 expires_at timestamptz
               )
+            ),
+            eligible_listings AS (
+              SELECT l.*
+              FROM incoming_listings l
+              WHERE NOT EXISTS (
+                SELECT 1
+                FROM public.job_portal_listings existing_url
+                WHERE existing_url.source_url = l.source_url
+                  AND (
+                    existing_url.source_portal <> l.source_portal
+                    OR existing_url.external_id <> l.external_id
+                  )
+              )
+            ),
+            previous_owners AS (
+              SELECT DISTINCT existing.job_id AS "jobId"
+              FROM public.job_portal_listings existing
+              INNER JOIN eligible_listings l
+                ON existing.source_portal = l.source_portal
+               AND existing.external_id = l.external_id
+              WHERE existing.job_id <> l.job_id
+            ),
+            upserted_listings AS (
+              INSERT INTO public.job_portal_listings (
+                job_id,
+                source_portal,
+                external_id,
+                source_url,
+                status,
+                posted_at,
+                expires_at,
+                last_seen_at,
+                scraped_at
+              )
+              SELECT
+                l.job_id,
+                l.source_portal,
+                l.external_id,
+                l.source_url,
+                l.status,
+                l.posted_at,
+                l.expires_at,
+                now(),
+                now()
+              FROM eligible_listings l
+              ON CONFLICT (source_portal, external_id) DO UPDATE
+              SET
+                job_id = EXCLUDED.job_id,
+                source_url = EXCLUDED.source_url,
+                status = EXCLUDED.status,
+                posted_at = COALESCE(EXCLUDED.posted_at, public.job_portal_listings.posted_at),
+                expires_at = COALESCE(EXCLUDED.expires_at, public.job_portal_listings.expires_at),
+                last_seen_at = now(),
+                scraped_at = now(),
+                updated_at = now()
+              RETURNING job_id
             )
-            INSERT INTO public.job_portal_listings (
-              job_id,
-              source_portal,
-              external_id,
-              source_url,
-              status,
-              posted_at,
-              expires_at,
-              last_seen_at,
-              scraped_at
-            )
-            SELECT
-              l.job_id,
-              l.source_portal,
-              l.external_id,
-              l.source_url,
-              l.status,
-              l.posted_at,
-              l.expires_at,
-              now(),
-              now()
-            FROM incoming_listings l
-            WHERE NOT EXISTS (
-              SELECT 1
-              FROM public.job_portal_listings existing_url
-              WHERE existing_url.source_url = l.source_url
-                AND (
-                  existing_url.source_portal <> l.source_portal
-                  OR existing_url.external_id <> l.external_id
-                )
-            )
-            ON CONFLICT (source_portal, external_id) DO UPDATE
-            SET
-              job_id = EXCLUDED.job_id,
-              source_url = EXCLUDED.source_url,
-              status = EXCLUDED.status,
-              posted_at = COALESCE(EXCLUDED.posted_at, public.job_portal_listings.posted_at),
-              expires_at = COALESCE(EXCLUDED.expires_at, public.job_portal_listings.expires_at),
-              last_seen_at = now(),
-              scraped_at = now(),
-              updated_at = now()
+            SELECT po."jobId"
+            FROM previous_owners po
+            WHERE po."jobId" IS NOT NULL
           `;
 
-          await syncJobsPortalMetadata(sql, Array.from(jobIdByCanonical.values()));
+          const reassignedOldJobIds = Array.from(
+            new Set(reassignedRows.map((row) => row.jobId).filter(Boolean)),
+          );
+
+          if (reassignedOldJobIds.length > 0) {
+            await sql`
+              UPDATE public.jobs j
+              SET status = 'archived', updated_at = now()
+              WHERE j.id = ANY(${reassignedOldJobIds}::uuid[])
+                AND j.status = 'active'
+                AND NOT EXISTS (
+                  SELECT 1
+                  FROM public.job_portal_listings jpl
+                  WHERE jpl.job_id = j.id
+                    AND jpl.status = 'active'
+                )
+            `;
+          }
+
+          await syncJobsPortalMetadata(sql, [...jobIdByCanonical.values(), ...reassignedOldJobIds]);
         }
       }
 
@@ -1397,12 +1435,22 @@ export function createPgPipelineStore(): PipelineStore {
     async archiveExpiredJobs() {
       const sql = getPgClient("direct");
       const expiredListings = await sql<{ jobId: string }[]>`
-        UPDATE public.job_portal_listings
+        UPDATE public.job_portal_listings l
         SET status = 'archived', updated_at = now()
-        WHERE status = 'active'
-          AND expires_at IS NOT NULL
-          AND expires_at <= now()
-        RETURNING job_id AS "jobId"
+        WHERE l.status = 'active'
+          AND (
+            (l.expires_at IS NOT NULL AND l.expires_at <= now())
+            OR EXISTS (
+              SELECT 1
+              FROM public.jobs j
+              WHERE j.id = l.job_id
+                AND (
+                  (j.expires_at IS NOT NULL AND j.expires_at <= now())
+                  OR j.status = 'archived'
+                )
+            )
+          )
+        RETURNING l.job_id AS "jobId"
       `;
 
       const rows = await sql<{ id: string }[]>`
@@ -1412,7 +1460,10 @@ export function createPgPipelineStore(): PipelineStore {
           AND (
             (j.expires_at IS NOT NULL AND j.expires_at <= now())
             OR (
-              EXISTS (SELECT 1 FROM public.job_portal_listings all_l WHERE all_l.job_id = j.id)
+              (
+                j.source_portal NOT IN ('manual', 'partner')
+                OR EXISTS (SELECT 1 FROM public.job_portal_listings all_l WHERE all_l.job_id = j.id)
+              )
               AND NOT EXISTS (
                 SELECT 1
                 FROM public.job_portal_listings act_l
@@ -1430,6 +1481,43 @@ export function createPgPipelineStore(): PipelineStore {
       }
 
       return rows.length;
+    },
+
+    async cleanupStaleQueuedScrapeRuns(olderThanHours = 2) {
+      const safeHours =
+        Number.isFinite(olderThanHours) && olderThanHours > 0 ? Math.floor(olderThanHours) : 2;
+      const sql = getPgClient("direct");
+
+      // Drop manual 'all' placeholder rows once per-portal runs have actually started after them
+      const deletedPlaceholders = await sql<{ id: string }[]>`
+        DELETE FROM public.scrape_runs r
+        WHERE r.status = 'queued'
+          AND r.source_portal = 'all'
+          AND r.started_at < now() - make_interval(hours => ${safeHours})
+          AND EXISTS (
+            SELECT 1
+            FROM public.scrape_runs child
+            WHERE child.source_portal <> 'all'
+              AND child.started_at >= r.started_at
+          )
+        RETURNING r.id
+      `;
+
+      const expiredQueued = await sql<{ id: string }[]>`
+        UPDATE public.scrape_runs
+        SET
+          status = 'failed',
+          finished_at = now(),
+          error_summary = COALESCE(
+            error_summary,
+            'Antrean manual kedaluwarsa: run scraper tidak dimulai dalam batas waktu.'
+          )
+        WHERE status = 'queued'
+          AND started_at < now() - make_interval(hours => ${safeHours})
+        RETURNING id
+      `;
+
+      return deletedPlaceholders.length + expiredQueued.length;
     },
 
     async cleanupExpiredRateLimits() {
@@ -2505,6 +2593,7 @@ export interface HousekeepingDependencies {
         PipelineStore,
         | "archiveExpiredJobs"
         | "cleanupLegacyActiveJobs"
+        | "cleanupStaleQueuedScrapeRuns"
         | "cleanupAiCacheAndTelemetry"
         | "listReferencedMissionProofPaths"
       >
@@ -2561,6 +2650,22 @@ export async function runHousekeeping(
       }
     }
 
+    let staleQueuedRunsCleaned = 0;
+    if (store.cleanupStaleQueuedScrapeRuns) {
+      try {
+        staleQueuedRunsCleaned = await store.cleanupStaleQueuedScrapeRuns(2);
+        if (staleQueuedRunsCleaned > 0) {
+          logger.info("Housekeeping stale queued scrape runs cleaned", {
+            staleQueuedRunsCleaned,
+          });
+        }
+      } catch (err) {
+        logger.warn("Housekeeping stale queued scrape runs cleanup failed", {
+          error: redactScraperErrorMessage(err),
+        });
+      }
+    }
+
     let rateLimitsCleaned = 0;
     try {
       rateLimitsCleaned = await store.cleanupExpiredRateLimits();
@@ -2599,6 +2704,7 @@ export async function runHousekeeping(
 
     logger.info("Housekeeping completed", {
       expiredJobsArchived,
+      staleQueuedRunsCleaned,
       rateLimitsCleaned,
       orphanCvsDeleted,
       orphanMissionProofsDeleted,
