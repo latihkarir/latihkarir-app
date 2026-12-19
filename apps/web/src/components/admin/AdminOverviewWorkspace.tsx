@@ -108,8 +108,6 @@ function formatShortDateId(dateIso: string): string {
   }).format(new Date(ts));
 }
 
-const SUPABASE_FREE_DB_MB = 500;
-const SUPABASE_FREE_STORAGE_MB = 1024;
 const BREVO_FREE_DAILY_SIGNUP_PROXY = 300;
 
 function computePercent(part: number, total: number): number {
@@ -275,11 +273,9 @@ export function AdminOverviewWorkspace({
   const generatedWib = formatWibDateTime(analytics.generatedAt);
   const dbSizeMb =
     systemAndFeedback.dbSizeBytes !== null ? bytesToMb(systemAndFeedback.dbSizeBytes) : null;
-  const dbQuotaPct = dbSizeMb !== null ? computePercent(dbSizeMb, SUPABASE_FREE_DB_MB) : 0;
   const storageSizeMb = bytesToMb(systemAndFeedback.storageTrackedBytes);
   const cvStorageMb = bytesToMb(systemAndFeedback.cvStorageBytes);
   const missionStorageMb = bytesToMb(systemAndFeedback.missionProofStorageBytes);
-  const storageQuotaPct = computePercent(storageSizeMb, SUPABASE_FREE_STORAGE_MB);
   const brevoProxyPct = computePercent(users.new24h, BREVO_FREE_DAILY_SIGNUP_PROXY);
   const geminiIssues24h = systemAndFeedback.gemini429_24h + systemAndFeedback.geminiAuthErrors24h;
 
@@ -331,27 +327,6 @@ export function AdminOverviewWorkspace({
       detail: "Tinjau lowongan lama atau arsipkan posisi yang sudah tutup.",
       href: "/admin/jobs?status=active",
       cta: "Tinjau Lowongan",
-    });
-  }
-  if (dbSizeMb !== null && dbQuotaPct >= 80) {
-    alerts.push({
-      id: "db-quota-warning",
-      tone: dbQuotaPct >= 92 ? "rose" : "amber",
-      title: `Database Supabase ${Math.round(dbQuotaPct)}% (${dbSizeMb.toFixed(1)} MB / ${SUPABASE_FREE_DB_MB} MB)`,
-      detail:
-        "Ukuran database mendekati batas 500 MB Free Tier. Jalankan arsip/pembersihan atau rencanakan upgrade.",
-      href: "/admin/jobs?status=active",
-      cta: "Tinjau Data",
-    });
-  }
-  if (storageQuotaPct >= 80) {
-    alerts.push({
-      id: "storage-quota-warning",
-      tone: storageQuotaPct >= 92 ? "rose" : "amber",
-      title: `Storage Supabase ${Math.round(storageQuotaPct)}% (${storageSizeMb.toFixed(1)} MB / ${SUPABASE_FREE_STORAGE_MB} MB)`,
-      detail: "Total file CV dan bukti misi mendekati batas 1 GB Free Tier.",
-      href: "/admin/credits",
-      cta: "Cek Bukti Misi",
     });
   }
   if (geminiIssues24h > 0) {
@@ -1561,36 +1536,61 @@ export function AdminOverviewWorkspace({
               </div>
             </div>
 
-            {/* Platform Free-Tier Quota Monitor */}
+            {/* Platform Capacity & Quota Monitor */}
             <div className="mt-5 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Cpu className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
-                  <h3 className="text-sm font-bold text-[#111827]">Monitor Kuota Free-Tier</h3>
+                  <h3 className="text-sm font-bold text-[#111827]">
+                    Monitor Kapasitas &amp; Kuota
+                  </h3>
                 </div>
                 <span className="text-[11px] font-medium text-[#5B6779]">
-                  Batas waspada <span className="tnum-strict font-semibold">80%</span>
+                  Alert disk VM &amp; DB di Grafana
                 </span>
               </div>
 
               <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <QuotaProgressCard
-                  title="Supabase Database"
-                  pct={dbQuotaPct}
-                  unavailable={dbSizeMb === null}
-                  valueText={
-                    dbSizeMb !== null
-                      ? `${dbSizeMb.toFixed(1)} MB / ${SUPABASE_FREE_DB_MB} MB`
-                      : "Ukuran DB belum tersedia"
-                  }
-                />
+                {/* PostgreSQL DB Size */}
+                <div className="rounded-lg border border-[#E5E7EB] bg-white p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-[#111827]">
+                      Database PostgreSQL
+                    </span>
+                    <Chip variant="neutral">
+                      <span>Self-Hosted</span>
+                    </Chip>
+                  </div>
+                  <p className="mt-1.5 text-xs font-bold text-[#334155]">
+                    {dbSizeMb !== null ? (
+                      <>
+                        <span className="tnum-strict">{dbSizeMb.toFixed(1)}</span> MB
+                      </>
+                    ) : (
+                      "Ukuran DB belum tersedia"
+                    )}
+                  </p>
+                  <p className="mt-1 text-[11px] text-[#5B6779]">
+                    Alert ukuran DB &amp; disk VM dipantau di Grafana.
+                  </p>
+                </div>
 
-                <QuotaProgressCard
-                  title="Supabase Storage"
-                  pct={storageQuotaPct}
-                  valueText={`${storageSizeMb.toFixed(1)} MB / ${SUPABASE_FREE_STORAGE_MB} MB`}
-                  subtext={`CV ${cvStorageMb.toFixed(1)} MB · Bukti misi ${missionStorageMb.toFixed(1)} MB`}
-                />
+                {/* Object Storage Usage */}
+                <div className="rounded-lg border border-[#E5E7EB] bg-white p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-[#111827]">Object Storage</span>
+                    <Chip variant="neutral">
+                      <span>OCI S3</span>
+                    </Chip>
+                  </div>
+                  <p className="mt-1.5 text-xs font-bold text-[#334155]">
+                    <span className="tnum-strict">{storageSizeMb.toFixed(1)}</span> MB
+                  </p>
+                  <p className="mt-1 text-[11px] text-[#5B6779]">
+                    CV <span className="tnum-strict">{cvStorageMb.toFixed(1)}</span> MB · Bukti misi{" "}
+                    <span className="tnum-strict">{missionStorageMb.toFixed(1)}</span> MB
+                  </p>
+                </div>
 
                 {/* Gemini 429 / Auth Events 24h */}
                 <div className="rounded-lg border border-[#E5E7EB] bg-white p-3">
