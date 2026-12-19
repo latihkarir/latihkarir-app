@@ -11,7 +11,16 @@ export interface SupabaseJwks {
 }
 
 const JWKS_CACHE_TTL_MS = 3_600_000;
+const JWKS_EMPTY_CACHE_TTL_MS = 300_000;
+const JWKS_ERROR_CACHE_TTL_MS = 30_000;
 const JWKS_FETCH_TIMEOUT_MS = 2_500;
+
+export class SupabaseJwksEmptyError extends Error {
+  constructor() {
+    super("Supabase JWKS response contained no usable public keys");
+    this.name = "SupabaseJwksEmptyError";
+  }
+}
 
 type GlobalJwksState = {
   jwks: SupabaseJwks;
@@ -19,8 +28,14 @@ type GlobalJwksState = {
   origin: string;
 };
 
+type GlobalJwksNegativeState = {
+  expiresAtMs: number;
+  origin: string;
+};
+
 const globalForJwks = globalThis as typeof globalThis & {
   __lamarinSupabaseJwksCache?: GlobalJwksState;
+  __lamarinSupabaseJwksNegativeCache?: GlobalJwksNegativeState;
   __lamarinSupabaseJwksInflight?: Promise<SupabaseJwks | undefined>;
 };
 
@@ -91,7 +106,7 @@ export async function fetchSupabaseJwksFromOrigin(
   const payload = (await response.json()) as unknown;
   const parsed = parseSupabaseJwksPayload(payload);
   if (!parsed) {
-    throw new Error("Supabase JWKS response contained no usable public keys");
+    throw new SupabaseJwksEmptyError();
   }
 
   return parsed;
@@ -151,6 +166,11 @@ export async function getCachedSupabaseJwks(
     return mem.jwks;
   }
 
+  const negative = globalForJwks.__lamarinSupabaseJwksNegativeCache;
+  if (negative && negative.origin === origin && negative.expiresAtMs > now) {
+    return undefined;
+  }
+
   if (process.env.NODE_ENV === "test" && !options.allowNetworkInTest) {
     return undefined;
   }
@@ -172,13 +192,20 @@ export async function getCachedSupabaseJwks(
         }
       }
 
+      globalForJwks.__lamarinSupabaseJwksNegativeCache = undefined;
       globalForJwks.__lamarinSupabaseJwksCache = {
         jwks,
         origin,
         expiresAtMs: Date.now() + JWKS_CACHE_TTL_MS,
       };
       return jwks;
-    } catch {
+    } catch (err) {
+      const ttlMs =
+        err instanceof SupabaseJwksEmptyError ? JWKS_EMPTY_CACHE_TTL_MS : JWKS_ERROR_CACHE_TTL_MS;
+      globalForJwks.__lamarinSupabaseJwksNegativeCache = {
+        origin,
+        expiresAtMs: Date.now() + ttlMs,
+      };
       return undefined;
     } finally {
       globalForJwks.__lamarinSupabaseJwksInflight = undefined;
@@ -191,5 +218,6 @@ export async function getCachedSupabaseJwks(
 
 export function resetCachedSupabaseJwksForTests(): void {
   globalForJwks.__lamarinSupabaseJwksCache = undefined;
+  globalForJwks.__lamarinSupabaseJwksNegativeCache = undefined;
   globalForJwks.__lamarinSupabaseJwksInflight = undefined;
 }

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { getUserProfileRole, type ProfileRole } from "@lamarin/db";
+import { cookies } from "next/headers";
 import type { NextResponse } from "next/server";
 import { cache } from "react";
 import { getCachedSupabaseJwks, type SupabaseJwks } from "@/lib/auth/jwks";
@@ -26,6 +27,18 @@ export type RequireAuthResult =
 export const getAuthSessionContext = cache(async (): Promise<AuthSessionContext | null> => {
   if (!hasSupabasePublicEnv()) {
     return null;
+  }
+
+  // Fast path: skip Supabase client creation and JWKS lookup for unauthenticated requests
+  // with no sb-* cookie. Guarded with try/catch so unit tests mocking only supabase/server work.
+  try {
+    const cookieStore = await cookies();
+    const hasSbCookie = cookieStore.getAll().some((cookie) => cookie.name.startsWith("sb-"));
+    if (!hasSbCookie) {
+      return null;
+    }
+  } catch {
+    // Outside a Next.js request context (e.g. direct unit tests), proceed normally.
   }
 
   try {
