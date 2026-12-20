@@ -1210,7 +1210,7 @@ export function TrackerWorkspace({
       dotClass: "bg-[#64748B]",
       barClass: "bg-[#64748B]",
       activeClasses:
-        "border-[#141414] bg-[radial-gradient(180px_100px_at_95%_5%,rgba(231,0,0,0.28),transparent_72%),#141414] text-white shadow-[0_12px_24px_rgba(20,20,20,0.16)]",
+        "border-[#141414] bg-[#141414] bg-[radial-gradient(180px_100px_at_95%_5%,rgba(231,0,0,0.28),transparent_72%)] text-white shadow-[0_12px_24px_rgba(20,20,20,0.16)]",
     },
     {
       index: "02",
@@ -1221,7 +1221,7 @@ export function TrackerWorkspace({
       dotClass: "bg-[#C50000]",
       barClass: "bg-[#C50000]",
       activeClasses:
-        "border-[#141414] bg-[radial-gradient(180px_100px_at_95%_5%,rgba(231,0,0,0.28),transparent_72%),#141414] text-white shadow-[0_12px_24px_rgba(20,20,20,0.16)]",
+        "border-[#141414] bg-[#141414] bg-[radial-gradient(180px_100px_at_95%_5%,rgba(231,0,0,0.28),transparent_72%)] text-white shadow-[0_12px_24px_rgba(20,20,20,0.16)]",
     },
     {
       index: "03",
@@ -1232,7 +1232,7 @@ export function TrackerWorkspace({
       dotClass: "bg-[#D97706]",
       barClass: "bg-[#D97706]",
       activeClasses:
-        "border-[#141414] bg-[radial-gradient(180px_100px_at_95%_5%,rgba(231,0,0,0.28),transparent_72%),#141414] text-white shadow-[0_12px_24px_rgba(20,20,20,0.16)]",
+        "border-[#141414] bg-[#141414] bg-[radial-gradient(180px_100px_at_95%_5%,rgba(231,0,0,0.28),transparent_72%)] text-white shadow-[0_12px_24px_rgba(20,20,20,0.16)]",
     },
     {
       index: "04",
@@ -1243,7 +1243,7 @@ export function TrackerWorkspace({
       dotClass: "bg-[#059669]",
       barClass: "bg-[#059669]",
       activeClasses:
-        "border-[#141414] bg-[radial-gradient(180px_100px_at_95%_5%,rgba(231,0,0,0.28),transparent_72%),#141414] text-white shadow-[0_12px_24px_rgba(20,20,20,0.16)]",
+        "border-[#141414] bg-[#141414] bg-[radial-gradient(180px_100px_at_95%_5%,rgba(231,0,0,0.28),transparent_72%)] text-white shadow-[0_12px_24px_rgba(20,20,20,0.16)]",
     },
   ];
 
@@ -1441,7 +1441,7 @@ export function TrackerWorkspace({
           {/* Right Aside: Obsidian Focus & Weekly Goal Card */}
           <aside
             aria-label="Target Mingguan dan Saran Aksi"
-            className="flex flex-col justify-between gap-3 rounded-[20px] bg-[radial-gradient(260px_150px_at_90%_8%,rgba(231,0,0,0.24),transparent_72%),#141414] p-5 text-white shadow-[0_18px_36px_rgba(20,20,20,0.14)] tablet:px-[22px] tablet:py-5"
+            className="flex flex-col justify-between gap-3 rounded-[20px] bg-[#141414] bg-[radial-gradient(260px_150px_at_90%_8%,rgba(231,0,0,0.24),transparent_72%)] p-5 text-white shadow-[0_18px_36px_rgba(20,20,20,0.14)] tablet:px-[22px] tablet:py-5"
           >
             <div>
               <div className="flex items-start justify-between gap-2.5">

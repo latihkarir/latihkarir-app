@@ -1271,9 +1271,22 @@ export function CvBuilderWorkspace({
                 ) : (
                   <Save className="h-3.5 w-3.5" aria-hidden="true" />
                 )}
-                <span>{savedCv ? "Simpan Edit (0 cr)" : "Simpan Draf (0 cr)"}</span>
+                <span>{savedCv ? "Simpan Edit (0 Kredit)" : "Simpan Draf (0 Kredit)"}</span>
               </button>
             ) : null}
+
+            <button
+              type="button"
+              onClick={() => setPreviewSheetOpen(true)}
+              aria-label="Buka pratinjau live CV A4"
+              className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border border-white/25 bg-white/12 px-3.5 text-xs font-extrabold text-white transition-colors hover:bg-white/20 desktop:hidden"
+            >
+              <Eye className="h-3.5 w-3.5 text-crimson-border" aria-hidden="true" />
+              <span>Preview A4</span>
+              <span className="rounded-full bg-crimson px-1.5 py-0.5 text-[10px] font-extrabold text-white">
+                <span className="tnum-strict">{lintReport.overallScore}</span>/100
+              </span>
+            </button>
 
             <button
               type="button"
@@ -2908,20 +2921,6 @@ export function CvBuilderWorkspace({
           </div>
         </div>
       </section>
-
-      {/* Mobile Floating Obsidian Preview CV A4 FAB (< desktop) */}
-      <button
-        type="button"
-        onClick={() => setPreviewSheetOpen(true)}
-        aria-label="Buka pratinjau live CV A4"
-        className="fixed right-4 bottom-20 z-40 inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-full border border-obsidian-700 bg-obsidian px-4 py-2.5 text-xs font-extrabold text-cream shadow-fab transition-transform hover:bg-obsidian-800 active:scale-95 desktop:hidden"
-      >
-        <Eye className="h-4 w-4 text-crimson-border" aria-hidden="true" />
-        <span>Preview CV A4</span>
-        <span className="rounded-full bg-crimson px-2 py-0.5 text-[10px] font-extrabold text-white">
-          <span className="tnum-strict">{lintReport.overallScore}</span>/100
-        </span>
-      </button>
 
       {/* Mobile Live A4 Preview BottomSheet */}
       <BottomSheet

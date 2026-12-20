@@ -477,7 +477,7 @@ export function AdminAiUsageWorkspace({
             {/* Feature Status & Pricing Quick Strip */}
             <section
               aria-label="Status dan tarif fitur AI aktif"
-              className="grid gap-3 md:grid-cols-3"
+              className="grid gap-3 sm:grid-cols-2"
             >
               {configs.map((cfg) => {
                 const label = ACTION_LABELS[cfg.featureKey];
@@ -494,8 +494,8 @@ export function AdminAiUsageWorkspace({
                         </Chip>
                       </div>
                       <p className="tnum-strict mt-1 text-xs text-ink-muted">
-                        Tarif: <strong className="text-crimson">{cfg.creditCost} kr</strong> · Burst{" "}
-                        {cfg.burstLimitPerMin}/mnt
+                        Tarif: <strong className="text-crimson">{cfg.creditCost} Kredit</strong> ·
+                        Burst {cfg.burstLimitPerMin}/mnt
                         {cfg.geminiModel ? ` · ${cfg.geminiModel}` : ""}
                       </p>
                     </div>
@@ -642,11 +642,8 @@ export function AdminAiUsageWorkspace({
                     Konsumsi &amp; Latensi per Fitur AI
                   </h2>
                   <p className="mt-0.5 text-xs text-ink-muted">
-                    Termasuk persentase fallback/error serta persentil latensi p50 dan p95 dari
-                    <code className="ml-1 rounded bg-canvas px-1.5 py-0.5 text-[11px]">
-                      ai_usage_logs
-                    </code>
-                    .
+                    Termasuk persentase fallback/error serta persentil latensi p50 dan p95 dari log
+                    eksekusi AI.
                   </p>
                 </div>
 
@@ -674,10 +671,10 @@ export function AdminAiUsageWorkspace({
               </div>
 
               <div className="mt-4 overflow-x-auto">
-                <table className="w-full min-w-[680px] border-collapse text-left text-sm [&_thead_th:first-child]:sticky [&_thead_th:first-child]:left-0 [&_thead_th:first-child]:z-10 [&_thead_th:first-child]:bg-canvas [&_tbody_td:first-child]:sticky [&_tbody_td:first-child]:left-0 [&_tbody_td:first-child]:z-10 [&_tbody_td:first-child]:bg-surface">
+                <table className="w-full min-w-[740px] border-collapse text-left text-sm [&_thead_th:first-child]:sticky [&_thead_th:first-child]:left-0 [&_thead_th:first-child]:z-10 [&_thead_th:first-child]:bg-canvas [&_tbody_td:first-child]:sticky [&_tbody_td:first-child]:left-0 [&_tbody_td:first-child]:z-10 [&_tbody_td:first-child]:bg-surface">
                   <thead>
                     <tr className="border-b border-hairline text-xs font-semibold uppercase tracking-wider text-ink-muted">
-                      <th className="py-2.5 pr-4">Fitur</th>
+                      <th className="min-w-[180px] py-2.5 pr-4">Fitur</th>
                       <th className="px-3 py-2.5 text-right">Total</th>
                       <th className="px-3 py-2.5 text-right">Sukses</th>
                       <th className="px-3 py-2.5 text-right">Fallback</th>
@@ -773,11 +770,8 @@ export function AdminAiUsageWorkspace({
                     Kesehatan Pool Kunci Gemini (SHA-8)
                   </h2>
                   <p className="mt-0.5 text-xs text-ink-muted">
-                    Hanya menampilkan 8 karakter hash SHA-256 dan status kuota dari{" "}
-                    <code className="rounded bg-canvas px-1.5 py-0.5 text-[11px]">
-                      gemini_key_events
-                    </code>
-                    . Tidak ada kunci mentah yang disimpan atau dikirim ke browser.
+                    Hanya menampilkan 8 karakter hash SHA-256 dan status kuota tiap kunci API. Tidak
+                    ada kunci mentah yang disimpan atau dikirim ke browser.
                   </p>
                 </div>
                 <Chip variant="neutral" className="self-start sm:self-auto">
@@ -868,8 +862,7 @@ export function AdminAiUsageWorkspace({
                   Alasan Fallback &amp; Error Teratas (7 Hari)
                 </h2>
                 <p className="mt-0.5 text-xs text-ink-muted">
-                  Dirangkum dari <code className="rounded bg-canvas px-1">metadata_json</code> pada{" "}
-                  <code className="rounded bg-canvas px-1">ai_usage_logs</code>.
+                  Dirangkum dari catatan kendala eksekusi fitur AI dalam 7 hari terakhir.
                 </p>
 
                 {summary.topFailureReasons7d.length === 0 ? (

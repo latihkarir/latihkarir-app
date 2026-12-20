@@ -2659,7 +2659,8 @@ export function CreditsWorkspace({
               <ShieldCheck className="h-4 w-4 shrink-0 text-crimson" aria-hidden="true" />
               <span>
                 Pembayaran diproses aman lewat Midtrans. Jika saldo belum bertambah setelah
-                membayar, klik tombol <strong>Cek Status</strong> pada daftar pesanan di atas.
+                membayar, buka tab <strong>Pesanan Top-Up</strong> lalu klik{" "}
+                <strong>Cek Status</strong>.
               </span>
             </div>
           </section>

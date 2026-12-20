@@ -469,7 +469,7 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
             <section className="mt-7 border-t border-hairline pt-6">
               <div className="flex items-center gap-2.5">
                 <span className="tnum-strict inline-flex h-7 w-7 items-center justify-center rounded-full bg-crimson-soft text-xs font-extrabold text-crimson">
-                  03
+                  {job.requiredSkills.length > 0 || job.preferredSkills.length > 0 ? "03" : "02"}
                 </span>
                 <h2 className="text-base font-extrabold tracking-tight text-ink">
                   Kualifikasi &amp; Deskripsi Asli dari {portalLabel}

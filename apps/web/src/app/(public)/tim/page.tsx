@@ -37,7 +37,7 @@ const PRODUCT_PRINCIPLES = [
   {
     title: "Katalog Gratis & Sistem Transparan",
     description:
-      "Katalog lowongan, Pelacak Lamaran, dan Smart Cover Letter gratis 100% tanpa langganan. Fitur AI memakai sistem Kredit fleksibel dengan +30 Kredit bonus akun baru serta misi gratis.",
+      "Katalog lowongan, Pelacak Lamaran, dan Smart Cover Letter gratis 100% tanpa langganan. Fitur AI memakai sistem Kredit fleksibel dengan +20 Kredit bonus akun baru serta misi gratis.",
     icon: Compass,
   },
   {

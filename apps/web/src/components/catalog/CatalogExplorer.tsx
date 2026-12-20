@@ -28,6 +28,7 @@ import {
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { type SyntheticEvent, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { CreditConfirmDialog } from "@/components/credits/CreditConfirmDialog";
 import { AiSearchResultsPanel } from "@/components/search/AiSearchResultsPanel";
 import { useAiJobSearch } from "@/components/search/useAiJobSearch";
@@ -1956,64 +1957,67 @@ export function CatalogExplorer({
           </div>
 
           {/* Mobile Filter Drawer */}
-          {isMobileDrawerOpen ? (
-            <div className="fixed inset-0 z-50 flex justify-end lg:hidden">
-              <button
-                type="button"
-                tabIndex={-1}
-                aria-label="Tutup panel filter"
-                onClick={() => setIsMobileDrawerOpen(false)}
-                className="fixed inset-0 bg-obsidian/40 backdrop-blur-[1px]"
-              />
-
-              <div
-                role="dialog"
-                aria-modal="true"
-                aria-label="Filter lowongan"
-                className="relative z-10 flex h-full w-full max-w-[340px] flex-col bg-white shadow-proof"
-              >
-                <div className="flex h-16 items-center justify-between border-b border-hairline px-4">
-                  <div className="flex items-center gap-2">
-                    <SlidersHorizontal className="h-4 w-4 text-crimson" aria-hidden="true" />
-                    <span className="text-base font-bold text-ink">Filter Lowongan</span>
-                  </div>
+          {isMobileDrawerOpen && typeof document !== "undefined"
+            ? createPortal(
+                <div className="fixed inset-0 z-[60] flex justify-end lg:hidden">
                   <button
                     type="button"
-                    onClick={() => setIsMobileDrawerOpen(false)}
+                    tabIndex={-1}
                     aria-label="Tutup panel filter"
-                    className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-ink-secondary hover:bg-canvas"
-                  >
-                    <X className="h-5 w-5" />
-                  </button>
-                </div>
-
-                <div className="flex-1 overflow-y-auto px-4 py-4">
-                  {renderFilterPanelContent("mobile")}
-                </div>
-
-                <div className="flex items-center gap-2.5 border-t border-hairline bg-surface-input p-4">
-                  {activeFilterCount > 0 ? (
-                    <Button
-                      variant="secondary"
-                      size="lg"
-                      onClick={handleClearSidebarFilters}
-                      className="min-h-[44px] flex-1"
-                    >
-                      Reset
-                    </Button>
-                  ) : null}
-                  <Button
-                    variant="primary"
-                    size="lg"
                     onClick={() => setIsMobileDrawerOpen(false)}
-                    className="min-h-[44px] flex-1"
+                    className="fixed inset-0 bg-obsidian/40 backdrop-blur-[1px]"
+                  />
+
+                  <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Filter lowongan"
+                    className="relative z-10 flex h-full w-full max-w-[340px] flex-col bg-white shadow-proof"
                   >
-                    Lihat Hasil (<span className="tnum-strict">{jobs.length}</span>)
-                  </Button>
-                </div>
-              </div>
-            </div>
-          ) : null}
+                    <div className="flex h-16 items-center justify-between border-b border-hairline px-4">
+                      <div className="flex items-center gap-2">
+                        <SlidersHorizontal className="h-4 w-4 text-crimson" aria-hidden="true" />
+                        <span className="text-base font-bold text-ink">Filter Lowongan</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setIsMobileDrawerOpen(false)}
+                        aria-label="Tutup panel filter"
+                        className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-ink-secondary hover:bg-canvas"
+                      >
+                        <X className="h-5 w-5" />
+                      </button>
+                    </div>
+
+                    <div className="flex-1 overflow-y-auto px-4 py-4">
+                      {renderFilterPanelContent("mobile")}
+                    </div>
+
+                    <div className="flex items-center gap-2.5 border-t border-hairline bg-surface-input p-4">
+                      {activeFilterCount > 0 ? (
+                        <Button
+                          variant="secondary"
+                          size="lg"
+                          onClick={handleClearSidebarFilters}
+                          className="min-h-[44px] flex-1"
+                        >
+                          Reset
+                        </Button>
+                      ) : null}
+                      <Button
+                        variant="primary"
+                        size="lg"
+                        onClick={() => setIsMobileDrawerOpen(false)}
+                        className="min-h-[44px] flex-1"
+                      >
+                        Lihat Hasil (<span className="tnum-strict">{jobs.length}</span>)
+                      </Button>
+                    </div>
+                  </div>
+                </div>,
+                document.body,
+              )
+            : null}
         </>
       )}
     </div>

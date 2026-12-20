@@ -3,6 +3,7 @@
 import { ArrowRight, ArrowUp, ChevronDown, Mail } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import type { AuthSessionContext } from "@/lib/auth";
 import { BrandMark } from "./BrandLogo";
 import { cn } from "./cn";
 
@@ -49,8 +50,14 @@ const FOOTER_COLUMNS: readonly FooterColumn[] = [
   },
 ];
 
-export function Footer() {
+export interface FooterProps {
+  session?: AuthSessionContext | null;
+}
+
+export function Footer({ session = null }: FooterProps) {
   const [openCol, setOpenCol] = useState<string>("loker");
+  const isLoggedIn = Boolean(session);
+  const isVerified = Boolean(session?.isVerified);
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -245,19 +252,29 @@ export function Footer() {
                 <div>
                   <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-obsidian/35 px-3 py-1 text-[11px] font-bold text-white">
                     <span className="h-2 w-2 rounded-full bg-match-light" aria-hidden="true" />
-                    <span>9 Portal Resmi Aktif</span>
+                    <span>{isVerified ? "Workspace Aktif" : "9 Portal Resmi Indonesia"}</span>
                   </span>
                   <p className="mt-3 text-xs leading-relaxed text-white/85">
-                    Akses katalog lowongan resmi & pantau seluruh progres lamaranmu dalam satu
-                    workspace rapi.
+                    {isVerified
+                      ? "Lanjutkan memantau lamaran aktif, tinjau skor kesiapan CV, atau cari loker baru yang cocok."
+                      : isLoggedIn
+                        ? "Selesaikan verifikasi email agar semua fitur AI CV Review, Pencarian Pintar, dan Tracker aktif."
+                        : "Akses katalog lowongan resmi & pantau seluruh progres lamaranmu dalam satu workspace rapi."}
                   </p>
                 </div>
 
                 <Link
-                  href="/login"
+                  href={isVerified ? "/tracker" : isLoggedIn ? "/verify-email" : "/login"}
+                  prefetch={isLoggedIn ? false : undefined}
                   className="mt-5 inline-flex items-center justify-between gap-2 rounded-full bg-white px-4 py-2.5 text-xs font-extrabold text-obsidian transition-transform hover:bg-cream active:scale-[0.98]"
                 >
-                  <span>Masuk dengan Google</span>
+                  <span>
+                    {isVerified
+                      ? "Buka Tracker Lamaran"
+                      : isLoggedIn
+                        ? "Verifikasi Email"
+                        : "Masuk dengan Google"}
+                  </span>
                   <span className="flex h-6 w-6 items-center justify-center rounded-full bg-crimson text-white">
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>

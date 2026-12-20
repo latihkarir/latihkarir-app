@@ -732,7 +732,7 @@ export function AdminJobsWorkspace({
             </div>
           </form>
 
-          <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-9">
+          <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
             <select
               id="admin-jobs-portal"
               name="portal"

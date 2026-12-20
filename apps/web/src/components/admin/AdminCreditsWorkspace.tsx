@@ -1330,8 +1330,8 @@ export function AdminCreditsWorkspace({
               <div>
                 <h2 className="text-base font-bold text-ink">Audit Klaim Kode Referral Pengguna</h2>
                 <p className="mt-0.5 text-xs text-ink-muted">
-                  Pantau undangan antar-pengguna, status pencairan reward, dan deteksi kanonik email
-                  ganda.
+                  Pantau undangan antar-pengguna, status pencairan reward, dan deteksi email ganda
+                  secara otomatis.
                 </p>
               </div>
 

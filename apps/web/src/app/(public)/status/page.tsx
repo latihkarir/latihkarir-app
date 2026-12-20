@@ -326,7 +326,7 @@ export default async function PortalStatusPage() {
               {summary.clusters.map((item) => {
                 const meta = CLUSTER_META[item.cluster];
                 const pct =
-                  maxClusterCount > 0
+                  item.count > 0 && maxClusterCount > 0
                     ? Math.max(4, Math.round((item.count / maxClusterCount) * 100))
                     : 0;
 

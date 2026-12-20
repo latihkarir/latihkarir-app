@@ -1628,7 +1628,7 @@ export function AdminOverviewWorkspace({
                   title="Proxy Email Brevo (24j)"
                   pct={brevoProxyPct}
                   valueText={`${users.new24h} / ${BREVO_FREE_DAILY_SIGNUP_PROXY} pendaftar baru`}
-                  subtext="Bandwidth Vercel & Egress/MAU Supabase tetap dicek via dashboard vendor."
+                  subtext="Kapasitas server, trafik jaringan, & penggunaan disk dipantau melalui panel monitoring."
                 />
               </div>
             </div>
