@@ -2,6 +2,7 @@
 
 import { X } from "lucide-react";
 import { type ReactNode, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { cn } from "./cn";
 
 export interface BottomSheetProps {
@@ -47,14 +48,14 @@ export function BottomSheet({
 
   if (!open) return null;
 
-  return (
+  const content = (
     <div
       id={id}
       role="dialog"
       aria-modal="true"
       aria-label={title}
       className={cn(
-        "fixed inset-0 z-50 flex",
+        "fixed inset-0 z-[60] flex",
         desktopMode === "drawer"
           ? "items-end justify-center tablet:items-stretch tablet:justify-end"
           : "items-end justify-center tablet:items-center tablet:p-4",
@@ -109,4 +110,10 @@ export function BottomSheet({
       </div>
     </div>
   );
+
+  if (typeof document !== "undefined") {
+    return createPortal(content, document.body);
+  }
+
+  return content;
 }
