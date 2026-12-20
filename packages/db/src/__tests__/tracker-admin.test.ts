@@ -235,6 +235,9 @@ describe("tracker & admin repositories", () => {
               employmentType: "full_time",
               categoryCluster: "software-it",
               jobStatus: "active",
+              salaryMin: 8_000_000,
+              salaryMax: 12_000_000,
+              salaryCurrency: "IDR",
               matchOverallScore: 89,
               hasCoverLetter: true,
               updatedAtExact: t1,
@@ -259,6 +262,9 @@ describe("tracker & admin repositories", () => {
               employmentType: "full_time",
               categoryCluster: "software-it",
               jobStatus: "active",
+              salaryMin: null,
+              salaryMax: null,
+              salaryCurrency: null,
               matchOverallScore: null,
               hasCoverLetter: false,
               updatedAtExact: t2,
@@ -286,7 +292,9 @@ describe("tracker & admin repositories", () => {
       expect(query?.sql).not.toContain("summary_short");
       expect(query?.sql).not.toContain("required_skills");
       expect(query?.sql).not.toContain("preferred_skills");
-      expect(query?.sql).not.toContain("salary_min");
+      expect(query?.sql).toContain("salary_min");
+      expect(query?.sql).toContain("salary_max");
+      expect(query?.sql).toContain("salary_currency");
       expect(query?.sql).not.toContain("posted_at");
       expect(query?.sql).not.toContain("last_seen_at");
 
@@ -300,12 +308,14 @@ describe("tracker & admin repositories", () => {
         rejected: 0,
       });
       expect(result.totalAll).toBe(7);
+      expect(result.items[0]?.salaryMin).toBe(8_000_000);
+      expect(result.items[0]?.salaryMax).toBe(12_000_000);
+      expect(result.items[0]?.salaryCurrency).toBe("IDR");
       expect(result.items[0]?.matchOverallScore).toBe(89);
       expect(result.items[0]?.hasCoverLetter).toBe(true);
       expect(result.items[0]?.updatedAt).toBeInstanceOf(Date);
       expect("updatedAtExact" in (result.items[0] ?? {})).toBe(false);
       expect("summaryShort" in (result.items[0] ?? {})).toBe(false);
-      expect("salaryMin" in (result.items[0] ?? {})).toBe(false);
 
       expect(result.nextCursor).not.toBeNull();
       const decoded = decodeCursorOrThrow(result.nextCursor ?? "", trackerCursorSchema);
