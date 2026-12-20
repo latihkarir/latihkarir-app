@@ -87,7 +87,8 @@ export function CvStudioHeroBar({
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/14 px-3 py-1 text-[11px] font-bold tracking-[0.06em] text-white uppercase backdrop-blur-sm">
                 <span>STUDIO CV LATIH KARIR</span>
-                <span aria-hidden="true">&middot;</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/14 px-3 py-1 text-[11px] font-bold tracking-[0.06em] text-white uppercase backdrop-blur-sm">
                 <span className="tnum-strict">{creditCost}</span>
                 <span>KREDIT / {eyebrowAction}</span>
               </span>

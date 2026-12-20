@@ -355,7 +355,7 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
                 <p className="mb-0.5 text-[10px] font-extrabold tracking-[0.06em] text-ink-muted uppercase">
                   Lokasi &amp; Sistem Kerja
                 </p>
-                <p className="truncate text-[13.5px] font-extrabold text-ink">
+                <p className="text-[13.5px] font-extrabold leading-snug text-ink">
                   {workModeLabel} &middot; {locationDisplay}
                 </p>
               </div>
@@ -369,7 +369,7 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
                 <p className="mb-0.5 text-[10px] font-extrabold tracking-[0.06em] text-ink-muted uppercase">
                   Tipe &amp; Level Pengalaman
                 </p>
-                <p className="truncate text-[13.5px] font-extrabold text-ink">
+                <p className="text-[13.5px] font-extrabold leading-snug text-ink">
                   {employmentExperienceText}
                 </p>
               </div>

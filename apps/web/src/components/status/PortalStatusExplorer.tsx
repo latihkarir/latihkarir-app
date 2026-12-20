@@ -160,7 +160,7 @@ export function PortalStatusExplorer({ portals, portalCount }: PortalStatusExplo
                         <h3 className="truncate text-base font-extrabold tracking-tight text-ink">
                           {item.displayName}
                         </h3>
-                        <p className="truncate text-xs text-ink-muted">
+                        <p className="text-xs leading-snug text-ink-muted">
                           Diperbarui {item.syncRelative}
                         </p>
                       </div>

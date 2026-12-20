@@ -168,7 +168,6 @@ export function VerifyEmailPanel({ email, sent = false, cspNonce = null }: Verif
             <span className="text-[11px] font-extrabold tracking-wider text-ink-muted uppercase">
               Alamat Email
             </span>
-            <Chip variant="amber">Belum Terverifikasi</Chip>
           </div>
 
           {initialEmail ? (

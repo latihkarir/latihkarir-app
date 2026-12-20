@@ -581,7 +581,12 @@ export function AdminAiUsageWorkspace({
                   {summary.poolSize}
                 </p>
                 <p className="mt-1 text-xs text-white/75">
-                  {healthyKeysCount} sehat · {dailyQuotaKeysCount} limit harian
+                  {healthyKeysCount} aktif ·{" "}
+                  {Math.max(
+                    0,
+                    summary.poolSize - healthyKeysCount - dailyQuotaKeysCount - authIssueKeysCount,
+                  )}{" "}
+                  siaga · {dailyQuotaKeysCount} limit harian
                   {authIssueKeysCount > 0 ? ` · ${authIssueKeysCount} auth` : ""}
                 </p>
               </div>
@@ -597,8 +602,8 @@ export function AdminAiUsageWorkspace({
                   {summary.queryCache.totalHits}
                 </p>
                 <p className="mt-1 text-xs text-ink-muted">
-                  Hits dihemat · {summary.queryCache.activeEntries} entri aktif (
-                  {summary.queryCache.l2SharePercent}% pangsa 7h)
+                  Hits dihemat · {summary.queryCache.activeEntries} entri aktif ·{" "}
+                  {summary.queryCache.l2SharePercent}% rasio hit (7h)
                 </p>
               </div>
 

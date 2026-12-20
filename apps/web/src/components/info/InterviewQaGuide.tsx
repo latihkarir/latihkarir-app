@@ -153,7 +153,7 @@ export function InterviewQaGuide() {
       <div
         role="tabpanel"
         aria-live="polite"
-        className="flex flex-col justify-between rounded-[22px] border border-hairline bg-surface p-5 shadow-card sm:p-7 desktop:col-span-7"
+        className="flex flex-col gap-5 rounded-[22px] border border-hairline bg-surface p-5 shadow-card sm:p-7 desktop:col-span-7 desktop:self-start"
       >
         <div className="space-y-5">
           {/* 1-Minute Formula Chips */}

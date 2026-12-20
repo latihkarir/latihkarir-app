@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { cn } from "@/components/ui/cn";
 import { SmartScrollRail } from "@/components/ui/SmartScrollRail";
 
@@ -120,6 +121,16 @@ function isRouteActive(pathname: string, href: string, exact: boolean): boolean 
 
 export function AdminSubnav({ mode = "responsive" }: AdminSubnavProps) {
   const pathname = usePathname() ?? "/admin";
+  const activeRailItemRef = useRef<HTMLAnchorElement | null>(null);
+
+  useEffect(() => {
+    if (!pathname) return;
+    activeRailItemRef.current?.scrollIntoView({
+      inline: "center",
+      block: "nearest",
+      behavior: "instant",
+    });
+  }, [pathname]);
 
   const sidebarNav = (
     <div className="space-y-5">
@@ -196,6 +207,7 @@ export function AdminSubnav({ mode = "responsive" }: AdminSubnavProps) {
         return (
           <Link
             key={item.href}
+            ref={active ? activeRailItemRef : null}
             href={item.href}
             prefetch={false}
             aria-current={active ? "page" : undefined}

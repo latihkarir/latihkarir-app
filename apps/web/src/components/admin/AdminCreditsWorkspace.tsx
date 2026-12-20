@@ -678,7 +678,7 @@ export function AdminCreditsWorkspace({
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex shrink-0 flex-wrap gap-1.5 sm:flex-nowrap">
                   {(
                     [
                       { key: "pending", label: "Menunggu" },

@@ -189,10 +189,12 @@ export default async function CaraKerjaPage() {
                         {item.num}
                       </span>
                       <div className="min-w-0 flex-1">
-                        <strong className="block truncate text-sm font-bold text-white">
+                        <strong className="block text-sm font-bold leading-snug text-white">
                           {item.title}
                         </strong>
-                        <span className="block truncate text-xs text-white/75">{item.desc}</span>
+                        <span className="mt-0.5 block text-xs leading-snug text-white/75">
+                          {item.desc}
+                        </span>
                       </div>
                       <span className="shrink-0 text-xs font-bold text-white/85 group-hover:translate-x-0.5 transition-transform">
                         {item.time} &rarr;

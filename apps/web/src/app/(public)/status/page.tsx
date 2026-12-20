@@ -290,7 +290,7 @@ export default async function PortalStatusPage() {
             <strong className="mt-2.5 block text-xl font-extrabold tracking-tight text-ink sm:text-[26px]">
               {lastGlobalSyncRelative}
             </strong>
-            <p className="mt-1.5 truncate text-xs text-ink-secondary">
+            <p className="mt-1.5 text-xs leading-snug text-ink-secondary">
               {lastGlobalSyncWib ?? "Pembaruan katalog berkala tiap jam"}
             </p>
           </article>

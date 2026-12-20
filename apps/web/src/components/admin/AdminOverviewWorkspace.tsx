@@ -687,8 +687,8 @@ export function AdminOverviewWorkspace({
               {creditsAndRevenue.totalCirculatingCredits}
             </p>
             <p className="mt-1 text-xs text-ink-muted">
-              Earned <span className="tnum-strict">{creditsAndRevenue.totalLifetimeEarned}</span> ·
-              Spent <span className="tnum-strict">{creditsAndRevenue.totalLifetimeSpent}</span>
+              Masuk <span className="tnum-strict">{creditsAndRevenue.totalLifetimeEarned}</span> ·
+              Keluar <span className="tnum-strict">{creditsAndRevenue.totalLifetimeSpent}</span>
             </p>
           </div>
 
@@ -1291,20 +1291,25 @@ export function AdminOverviewWorkspace({
               </div>
               <div>
                 <p className="text-xs font-bold text-ink-muted">Draf Surat Lamaran</p>
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {productFunnel.coverLettersByTone.map((t) => (
-                    <Chip key={t.key} variant="crimson">
-                      <span className="capitalize">{t.key}</span>
-                      <span className="tnum-strict font-bold">{t.count}</span>
-                    </Chip>
-                  ))}
-                  {productFunnel.coverLettersByLanguage.map((lang) => (
-                    <Chip key={lang.key} variant="neutral">
-                      <span className="uppercase">{lang.key}</span>
-                      <span className="tnum-strict font-bold">{lang.count}</span>
-                    </Chip>
-                  ))}
-                </div>
+                {productFunnel.coverLettersByTone.length === 0 &&
+                productFunnel.coverLettersByLanguage.length === 0 ? (
+                  <p className="mt-2 text-xs text-ink-muted">Belum ada draf surat.</p>
+                ) : (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {productFunnel.coverLettersByTone.map((t) => (
+                      <Chip key={t.key} variant="crimson">
+                        <span className="capitalize">{t.key}</span>
+                        <span className="tnum-strict font-bold">{t.count}</span>
+                      </Chip>
+                    ))}
+                    {productFunnel.coverLettersByLanguage.map((lang) => (
+                      <Chip key={lang.key} variant="neutral">
+                        <span className="uppercase">{lang.key}</span>
+                        <span className="tnum-strict font-bold">{lang.count}</span>
+                      </Chip>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
 

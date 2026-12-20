@@ -29,19 +29,19 @@ const FEATURE_META: Readonly<
 > = {
   cv_review: {
     title: "AI CV Review & OCR",
-    subtitle: "Ekstraksi CV PDF, skor 4 bagian, rewrite suggestions, dan embedding profil.",
+    subtitle: "Ekstraksi CV PDF, skor 4 pilar, saran perbaikan kalimat, dan indeks profil.",
     supportsLlmTuning: true,
     supportsDailyQuota: true,
   },
   cv_builder: {
     title: "AI CV Builder",
-    subtitle: "Penyusunan CV ATS anti-halusinasi, HITL diff verification, dan embedding profil.",
+    subtitle: "Penyusunan CV ATS anti-halusinasi, verifikasi perubahan, dan indeks profil.",
     supportsLlmTuning: true,
     supportsDailyQuota: true,
   },
   deep_match: {
     title: "AI Deep Review",
-    subtitle: "Analisis why_fit, biggest_gap, cv_highlights, dan prediksi pertanyaan wawancara.",
+    subtitle: "Analisis kecocokan, celah keahlian, sorotan CV, dan prediksi wawancara.",
     supportsLlmTuning: true,
     supportsDailyQuota: false,
   },

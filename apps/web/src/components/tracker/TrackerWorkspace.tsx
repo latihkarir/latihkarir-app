@@ -1306,13 +1306,10 @@ export function TrackerWorkspace({
                 ) : null}
               </div>
 
-              {/* Mobile horizontal snap rail; Tablet+ 4-col grid */}
+              {/* Mobile 2x2 grid; Tablet+ 4-col grid */}
               <div className="tablet:hidden">
-                <SmartScrollRail
-                  surface="surface"
-                  ariaLabel="Filter tahap utama pipeline"
-                  trackClassName="snap-x snap-mandatory pb-1"
-                >
+                <fieldset className="grid grid-cols-2 gap-2.5">
+                  <legend className="sr-only">Filter tahap utama pipeline</legend>
                   {pipelineSteps.map((step) => {
                     const isSelected = statusFilter === step.status;
                     return (
@@ -1322,7 +1319,7 @@ export function TrackerWorkspace({
                         aria-pressed={isSelected}
                         onClick={() => handleStatusFilterChange(isSelected ? "all" : step.status)}
                         className={cn(
-                          "relative flex w-[156px] shrink-0 snap-start cursor-pointer flex-col rounded-[16px] border px-3.5 py-[13px] text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson",
+                          "relative flex cursor-pointer flex-col rounded-[16px] border px-3.5 py-[13px] text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson",
                           isSelected
                             ? step.activeClasses
                             : "border-[#E4E6EB] bg-[#F8F9FA] hover:border-crimson/40 hover:bg-surface",
@@ -1371,7 +1368,7 @@ export function TrackerWorkspace({
                       </button>
                     );
                   })}
-                </SmartScrollRail>
+                </fieldset>
               </div>
 
               <fieldset className="hidden grid-cols-4 gap-2.5 tablet:grid">
