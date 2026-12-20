@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Harga & Paket Kredit — Latih Karir",
     description:
-      "Satu saldo Kredit aktif selamanya tanpa langganan bulanan. Bonus +30 Kredit untuk akun baru.",
+      "Satu saldo Kredit aktif selamanya tanpa langganan bulanan. Bonus +20 Kredit untuk akun baru.",
   },
 };
 

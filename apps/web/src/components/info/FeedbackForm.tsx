@@ -48,7 +48,7 @@ function RatingScaleGroup({
             {title} <span className="text-crimson">*</span>
           </p>
           <p id={descId} className="mt-1 text-xs leading-relaxed text-ink-secondary">
-            {description.replace(/LamarIn/g, "Latih Karir")}
+            {description}
           </p>
         </div>
 
@@ -412,7 +412,9 @@ export function FeedbackForm() {
             Catatan atau Saran Tambahan{" "}
             <span className="font-medium text-ink-muted">(opsional)</span>
           </label>
-          <span className="tnum-strict text-xs text-ink-muted">{comment.length} / 1000</span>
+          <span className="tnum-strict shrink-0 whitespace-nowrap text-xs text-ink-muted">
+            {comment.length} / 1000
+          </span>
         </div>
         <textarea
           id="feedback-comment"

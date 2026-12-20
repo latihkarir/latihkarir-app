@@ -43,6 +43,6 @@ export const RATING_METRICS = [
     key: "ratingBusinessValue",
     title: "Manfaat untuk Pencari Kerja (Business Value)",
     description:
-      "Seberapa relevan fitur LamarIn untuk membantu pelamar menyiapkan CV dan lamaran kerja yang lebih terarah?",
+      "Seberapa relevan fitur Latih Karir untuk membantu pelamar menyiapkan CV dan lamaran kerja yang lebih terarah?",
   },
 ] as const;

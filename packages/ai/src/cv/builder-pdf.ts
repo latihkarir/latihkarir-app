@@ -412,11 +412,11 @@ export async function renderBuilderCvPdfBytes(
     italic: italicFont,
   });
 
-  const cleanName = sanitizePdfText(doc.identity.fullName) || "Kandidat LamarIn";
+  const cleanName = sanitizePdfText(doc.identity.fullName) || "Kandidat Latih Karir";
   pdfDoc.setTitle(`${cleanName} — CV`);
   pdfDoc.setAuthor(cleanName);
   pdfDoc.setSubject(sanitizePdfText(doc.targetRole ?? "ATS Curriculum Vitae"));
-  pdfDoc.setCreator("LamarIn ATS CV Builder");
+  pdfDoc.setCreator("Latih Karir ATS CV Builder");
 
   // Header
   cursor.drawCenteredOrLeftLine(

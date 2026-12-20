@@ -330,7 +330,7 @@ function generateReferralCodeCandidate(): string {
     const idx = (bytes[i] ?? 0) % REFERRAL_ALPHABET.length;
     suffix += REFERRAL_ALPHABET[idx];
   }
-  return `LMR-${suffix}`;
+  return `LKR-${suffix}`;
 }
 
 export function getWibDateString(date: Date = new Date()): string {
@@ -830,9 +830,9 @@ export async function getCreditOverviewForUser(
     },
     {
       key: "youtube_engagement",
-      title: "Komentar & Like Video YouTube LamarIn",
+      title: "Komentar & Like Video YouTube Latih Karir",
       description:
-        "Tonton video perkenalan LamarIn di YouTube, tinggalkan komentar + like, lalu unggah tangkapan layar untuk diverifikasi admin.",
+        "Tonton video perkenalan Latih Karir di YouTube, tinggalkan komentar + like, lalu unggah tangkapan layar untuk diverifikasi admin.",
       rewardCredits: CREDIT_MISSIONS.YOUTUBE_ENGAGEMENT,
       claimed: onceClaimedSet.has("youtube_engagement"),
       eligible: !onceClaimedSet.has("youtube_engagement") && latestSubmission?.status !== "pending",
@@ -1697,7 +1697,7 @@ export async function reviewMissionSubmissionByAdmin(input: {
         txType: "mission_reward",
         amount: reward,
         balanceAfter: finalBalance,
-        description: "Bonus misi komentar & like video YouTube LamarIn",
+        description: "Bonus misi komentar & like video YouTube Latih Karir",
         idempotencyKey: `mission:${sub.missionKey}:${sub.userId}`,
         referenceType: "mission_submission",
         referenceId: sub.id,

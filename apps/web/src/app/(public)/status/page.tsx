@@ -290,7 +290,7 @@ export default async function PortalStatusPage() {
             <strong className="mt-2.5 block text-xl font-extrabold tracking-tight text-ink sm:text-[26px]">
               {lastGlobalSyncRelative}
             </strong>
-            <p className="mt-1.5 truncate text-xs text-ink-secondary">
+            <p className="mt-1.5 text-xs leading-snug text-ink-secondary">
               {lastGlobalSyncWib ?? "Pembaruan katalog berkala tiap jam"}
             </p>
           </article>
@@ -326,7 +326,7 @@ export default async function PortalStatusPage() {
               {summary.clusters.map((item) => {
                 const meta = CLUSTER_META[item.cluster];
                 const pct =
-                  maxClusterCount > 0
+                  item.count > 0 && maxClusterCount > 0
                     ? Math.max(4, Math.round((item.count / maxClusterCount) * 100))
                     : 0;
 

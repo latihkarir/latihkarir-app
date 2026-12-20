@@ -77,13 +77,13 @@ export function PortalStatusExplorer({ portals, portalCount }: PortalStatusExplo
             />
           </label>
 
-          <fieldset className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-surface p-1">
+          <fieldset className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-hairline bg-surface p-1">
             <legend className="sr-only">Filter status portal</legend>
             <button
               type="button"
               onClick={() => setFilter("all")}
               className={cn(
-                "cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors",
+                "cursor-pointer whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors",
                 filter === "all"
                   ? "bg-obsidian text-white"
                   : "text-ink-secondary hover:bg-canvas hover:text-ink",
@@ -95,7 +95,7 @@ export function PortalStatusExplorer({ portals, portalCount }: PortalStatusExplo
               type="button"
               onClick={() => setFilter("active")}
               className={cn(
-                "cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors",
+                "cursor-pointer whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors",
                 filter === "active"
                   ? "bg-obsidian text-white"
                   : "text-ink-secondary hover:bg-canvas hover:text-ink",
@@ -160,7 +160,7 @@ export function PortalStatusExplorer({ portals, portalCount }: PortalStatusExplo
                         <h3 className="truncate text-base font-extrabold tracking-tight text-ink">
                           {item.displayName}
                         </h3>
-                        <p className="truncate text-xs text-ink-muted">
+                        <p className="text-xs leading-snug text-ink-muted">
                           Diperbarui {item.syncRelative}
                         </p>
                       </div>

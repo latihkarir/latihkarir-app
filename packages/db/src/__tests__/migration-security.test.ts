@@ -373,6 +373,7 @@ describe("security hardening migration & migration runner", () => {
       "0013_job_seeker_filter_indexes.sql",
       "0014_concurrency_and_scaling_indexes.sql",
       "0015_cv_builder.sql",
+      "0016_referral_prefix_lkr.sql",
     ]);
 
     expect(mockControl.sqlCalls[0]?.sql).toContain(

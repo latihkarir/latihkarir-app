@@ -184,7 +184,7 @@ export async function runBackupCli(options: BackupCliOptions): Promise<{
         ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`
         : undefined;
     const alertText = [
-      "ALERT: LamarIn DB Backup GAGAL",
+      "ALERT: Latih Karir DB Backup GAGAL",
       `Waktu (UTC): ${new Date().toISOString()}`,
       `Alasan: ${options.notifyFailureReason}`,
       ...(runUrl ? [`Workflow run: ${runUrl}`] : []),
@@ -372,7 +372,7 @@ export async function runBackupCli(options: BackupCliOptions): Promise<{
         const partStat = await stat(partPath);
         const partSha = await sha256File(partPath);
         const caption = [
-          `LamarIn DB Backup (${stamp})`,
+          `Latih Karir DB Backup (${stamp})`,
           `Part ${i + 1}/${parts.length} | ${formatBytes(partStat.size)}`,
           `SHA-256: ${partSha}`,
         ].join("\n");

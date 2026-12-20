@@ -1183,7 +1183,7 @@ export function lintCvBuilderDocument(doc: CvBuilderDocument): CvBuilderLintRepo
     `CV ATS disusun untuk ${doc.targetRole?.trim() || "pencarian karier"} dalam ${doc.language === "en" ? "Bahasa Inggris" : "Bahasa Indonesia"} dengan format 1-kolom linier.`,
     unverifiedBulletsCount > 0
       ? `Terdapat ${unverifiedBulletsCount} poin yang memiliki penanda angka/konfirmasi untuk diperiksa sebelum dikirim.`
-      : "Seluruh poin pengalaman berbasis fakta terkonfirmasi dan siap dipakai melamar di LamarIn.",
+      : "Seluruh poin pengalaman berbasis fakta terkonfirmasi dan siap dipakai melamar di Latih Karir.",
   ];
 
   const reviewJson: CvReviewResult = {

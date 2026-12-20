@@ -308,7 +308,7 @@ export function MonogramJobCard({
 
       {/* Anchored Compensation & Detail Footer (.ki-card-foot) */}
       <div className="mt-4 flex flex-wrap items-end justify-between gap-3 border-t border-[#ECEAE2] pt-3.5 pb-[18px]">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-[155px] flex-1">
           <span className="mb-0.5 block text-[10px] font-bold tracking-[0.06em] text-[#7E7E86] uppercase">
             {job.matchSummary ? "Kecocokan & Estimasi Gaji" : "Estimasi Gaji"}
           </span>

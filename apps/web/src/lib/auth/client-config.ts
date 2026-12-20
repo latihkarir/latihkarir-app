@@ -50,5 +50,5 @@ export function resolvePublicAppOrigin(): string {
   if (typeof window !== "undefined" && window.location?.origin) {
     return window.location.origin;
   }
-  return "https://lamarin.zidworks.my.id";
+  return "https://latihkarir.id";
 }

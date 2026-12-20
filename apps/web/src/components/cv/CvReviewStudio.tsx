@@ -1781,7 +1781,7 @@ export function CvReviewStudio({
                       Cek Skor Kesiapan CV-mu
                     </h2>
                     <p className="mt-1.5 text-[13px] leading-[1.55] text-white/88">
-                      Unggah file PDF di sebelah kiri untuk melihat evaluasi 4 pilar HRD dan
+                      Unggah file PDF di formulir unggah untuk melihat evaluasi 4 pilar HRD dan
                       kecocokan lowongan aktif.
                     </p>
                     <div className="mt-3.5 flex flex-wrap gap-2.5">

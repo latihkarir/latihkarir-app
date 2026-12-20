@@ -1032,7 +1032,11 @@ export function ProfileWorkspace({
         <section className="rounded-[24px] border border-hairline bg-surface p-5 shadow-card tablet:p-6">
           <div className="flex flex-col justify-between gap-4 tablet:flex-row tablet:items-center">
             <div className="flex min-w-0 items-center gap-4">
-              <Monogram name={displayName} size="lg" />
+              <Monogram
+                name={displayName}
+                size="lg"
+                className="border-crimson/15 bg-crimson text-white"
+              />
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <h1 className="truncate text-2xl font-extrabold tracking-tight text-ink">
@@ -1057,7 +1061,9 @@ export function ProfileWorkspace({
                     &middot;
                   </span>
                   <span>Bergabung {formatDateId(overview.profile.createdAt)}</span>
-                  <span aria-hidden="true">&middot;</span>
+                  <span aria-hidden="true" className="hidden tablet:inline">
+                    &middot;
+                  </span>
                   <Link
                     href="/credits"
                     className="inline-flex items-center gap-1 font-bold text-crimson hover:underline"

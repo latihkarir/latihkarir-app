@@ -19,7 +19,7 @@ function resolveMetadataBase(): URL {
       // Fallback to canonical production domain
     }
   }
-  return new URL("https://lamarin.zidworks.my.id");
+  return new URL("https://latihkarir.id");
 }
 
 const SITE_TITLE = "Latih Karir — Cari Lowongan Kerja Resmi 9 Portal Indonesia";

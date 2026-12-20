@@ -2340,7 +2340,7 @@ export function CreditsWorkspace({
                         maxLength={20}
                         value={referralInput}
                         onChange={(e) => setReferralInput(e.target.value.toUpperCase())}
-                        placeholder="Contoh: LMR-AB12CD"
+                        placeholder="Contoh: LKR-AB12CD"
                         className="h-11 flex-1 rounded-full border border-input-border bg-surface-input px-4 font-mono text-sm text-ink uppercase placeholder:normal-case focus:border-crimson focus:bg-surface focus:outline-none focus:ring-2 focus:ring-crimson/20"
                       />
                       <Button
@@ -2659,7 +2659,8 @@ export function CreditsWorkspace({
               <ShieldCheck className="h-4 w-4 shrink-0 text-crimson" aria-hidden="true" />
               <span>
                 Pembayaran diproses aman lewat Midtrans. Jika saldo belum bertambah setelah
-                membayar, klik tombol <strong>Cek Status</strong> pada daftar pesanan di atas.
+                membayar, buka tab <strong>Pesanan Top-Up</strong> lalu klik{" "}
+                <strong>Cek Status</strong>.
               </span>
             </div>
           </section>

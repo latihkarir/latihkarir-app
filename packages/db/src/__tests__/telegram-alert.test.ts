@@ -115,7 +115,7 @@ describe("telegram monitoring alerts", () => {
     expect(sendMessage).toHaveBeenCalledTimes(2);
 
     const formatted = formatTelegramAlertMessage(event);
-    expect(formatted).toContain("<b>LamarIn · GEMINI LIMIT</b>");
+    expect(formatted).toContain("<b>Latih Karir · GEMINI LIMIT</b>");
     expect(formatted).toContain("<code>HTTP 429</code> · <code>429_rate</code>");
     expect(formatted).toContain("[REDACTED_EMAIL]");
     expect(formatted).toContain("WIB</code>");
@@ -179,7 +179,7 @@ describe("telegram monitoring alerts", () => {
       fingerprint: "daily-platform-quota-digest",
       detail: "DB Supabase: 120.0/500 MB (24%) | Storage (CV+Misi): 18.5/1024 MB (2%)",
     });
-    expect(digestMsg).toContain("<b>LamarIn · PLATFORM QUOTA</b>");
+    expect(digestMsg).toContain("<b>Latih Karir · PLATFORM QUOTA</b>");
     expect(digestMsg).toContain("Ringkasan Kuota Platform Harian");
     expect(digestMsg).toContain("DB Supabase: 120.0/500 MB (24%)");
   });

@@ -265,10 +265,11 @@ export function EditorialHubSheet({
 
       {/* 2-Column Workspace Tile Grid */}
       <div className="grid grid-cols-2 gap-2.5">
-        {HUB_TILES.map((tile) => {
+        {HUB_TILES.map((tile, index) => {
           const Icon = tile.icon;
           const active =
             pathname === tile.href || (tile.href !== "/" && pathname.startsWith(`${tile.href}/`));
+          const isOrphanLast = HUB_TILES.length % 2 === 1 && index === HUB_TILES.length - 1;
           return (
             <Link
               key={tile.href}
@@ -276,7 +277,8 @@ export function EditorialHubSheet({
               prefetch={tile.prefetch}
               onClick={onClose}
               className={cn(
-                "flex items-start gap-2.5 rounded-[14px] border p-3 transition-colors",
+                "flex rounded-[14px] border p-3 transition-colors",
+                isOrphanLast ? "col-span-2 items-center gap-3" : "flex-col gap-2",
                 active
                   ? "border-crimson-border bg-crimson-soft text-crimson"
                   : "border-hairline bg-surface text-ink hover:border-border-strong hover:bg-canvas",
@@ -284,22 +286,27 @@ export function EditorialHubSheet({
             >
               <span
                 className={cn(
-                  "flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px]",
-                  active ? "bg-crimson text-white" : "bg-canvas text-ink-secondary",
+                  "flex items-center justify-between gap-2",
+                  isOrphanLast ? "shrink-0" : "w-full",
                 )}
               >
-                <Icon className="h-4 w-4" aria-hidden="true" />
+                <span
+                  className={cn(
+                    "flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px]",
+                    active ? "bg-crimson text-white" : "bg-canvas text-ink-secondary",
+                  )}
+                >
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                </span>
+                {tile.badge ? (
+                  <span className="rounded bg-crimson px-1.5 py-0.5 text-[9.5px] font-extrabold leading-none text-white">
+                    {tile.badge}
+                  </span>
+                ) : null}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-1.5 text-xs font-bold leading-tight">
-                  <span className="truncate">{tile.label}</span>
-                  {tile.badge ? (
-                    <span className="rounded bg-crimson px-1 py-0.5 text-[9px] font-extrabold leading-none text-white">
-                      {tile.badge}
-                    </span>
-                  ) : null}
-                </span>
-                <span className="mt-0.5 block truncate text-[11px] text-ink-muted">
+                <span className="block text-[12.5px] font-bold leading-snug">{tile.label}</span>
+                <span className="mt-0.5 block text-[11px] leading-snug text-ink-muted">
                   {tile.subtitle}
                 </span>
               </span>

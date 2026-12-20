@@ -667,7 +667,7 @@ export function formatTelegramBackupSummary(params: {
   });
 
   const lines = [
-    "LamarIn DB Backup Sukses",
+    "Latih Karir DB Backup Sukses",
     `Waktu (UTC): ${manifest.createdAtUtc}`,
     `Mode: ${manifest.leanMode ? "Lean (tanpa tabel cache)" : "Full public"} | Auth snapshot: ${manifest.authIncluded ? "Ya" : "Tidak"}`,
     `PG Server: ${manifest.pgServerVersion ?? "unknown"} | Client: ${manifest.pgClientVersion}`,

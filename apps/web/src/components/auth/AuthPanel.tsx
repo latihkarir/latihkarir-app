@@ -200,7 +200,7 @@ export function AuthPanel({
                         value={referralCode}
                         onChange={(event) => handleReferralCodeChange(event.target.value)}
                         disabled={isBusy}
-                        placeholder="Contoh: LMR-AB12CD"
+                        placeholder="Contoh: LKR-AB12CD"
                         className="min-h-[40px] w-full rounded-[10px] border border-input-border bg-surface pl-3 pr-9 text-sm uppercase text-ink placeholder:normal-case placeholder:text-ink-muted/80 focus:border-crimson focus:outline-none focus:ring-2 focus:ring-crimson/15 disabled:bg-canvas"
                       />
                       {referralCode.length > 0 ? (
@@ -226,7 +226,7 @@ export function AuthPanel({
                       </p>
                     ) : normalizedReferral.length > 0 ? (
                       <p className="mt-1.5 text-[11px] text-accent-gap">
-                        Gunakan format LMR-AB12CD (6–10 huruf/angka setelah LMR-).
+                        Gunakan format LKR-AB12CD (6–10 huruf/angka setelah LKR-).
                       </p>
                     ) : (
                       <p className="mt-1.5 text-[11px] leading-relaxed text-ink-muted">

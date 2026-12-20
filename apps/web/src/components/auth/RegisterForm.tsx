@@ -104,7 +104,7 @@ export function RegisterForm({
       return;
     }
     if (cleanedReferral.length > 0 && !isValidReferralCode(cleanedReferral)) {
-      onError("Format kode referral tidak valid. Gunakan format LMR-XXXXXX.");
+      onError("Format kode referral tidak valid. Gunakan format LKR-XXXXXX.");
       return;
     }
     if (password.length < MIN_PASSWORD_LENGTH) {
@@ -290,7 +290,7 @@ export function RegisterForm({
             value={activeReferralCode}
             onChange={(event) => handleReferralInputChange(event.target.value)}
             disabled={isBusy}
-            placeholder="Contoh: LMR-AB12CD"
+            placeholder="Contoh: LKR-AB12CD"
             className="mt-1.5 min-h-[42px] w-full rounded-[12px] border border-input-border bg-surface-input px-3 text-sm uppercase text-ink placeholder:normal-case placeholder:text-ink-muted/80 focus:border-crimson focus:bg-surface focus:outline-none focus:ring-2 focus:ring-crimson/15 disabled:bg-canvas"
           />
           {hasValidReferral ? (
@@ -303,7 +303,7 @@ export function RegisterForm({
             </p>
           ) : normalizedReferral.length > 0 ? (
             <p className="mt-1.5 text-xs text-accent-gap">
-              Format kode harus seperti LMR-AB12CD (6–10 huruf/angka setelah LMR-).
+              Format kode harus seperti LKR-AB12CD (6–10 huruf/angka setelah LKR-).
             </p>
           ) : null}
         </div>

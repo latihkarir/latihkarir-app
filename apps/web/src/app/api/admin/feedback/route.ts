@@ -195,7 +195,7 @@ export async function GET(req: Request) {
 
     const headers = new Headers({
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": 'attachment; filename="lamarin-feedback.csv"',
+      "Content-Disposition": 'attachment; filename="latihkarir-feedback.csv"',
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
       "X-Request-Id": requestId,

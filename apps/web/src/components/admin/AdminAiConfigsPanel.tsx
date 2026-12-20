@@ -29,19 +29,19 @@ const FEATURE_META: Readonly<
 > = {
   cv_review: {
     title: "AI CV Review & OCR",
-    subtitle: "Ekstraksi CV PDF, skor 4 bagian, rewrite suggestions, dan embedding profil.",
+    subtitle: "Ekstraksi CV PDF, skor 4 pilar, saran perbaikan kalimat, dan indeks profil.",
     supportsLlmTuning: true,
     supportsDailyQuota: true,
   },
   cv_builder: {
     title: "AI CV Builder",
-    subtitle: "Penyusunan CV ATS anti-halusinasi, HITL diff verification, dan embedding profil.",
+    subtitle: "Penyusunan CV ATS anti-halusinasi, verifikasi perubahan, dan indeks profil.",
     supportsLlmTuning: true,
     supportsDailyQuota: true,
   },
   deep_match: {
-    title: "AI Deep Review (Saran Taktis)",
-    subtitle: "Analisis why_fit, biggest_gap, cv_highlights, dan prediksi pertanyaan wawancara.",
+    title: "AI Deep Review",
+    subtitle: "Analisis kecocokan, celah keahlian, sorotan CV, dan prediksi wawancara.",
     supportsLlmTuning: true,
     supportsDailyQuota: false,
   },
@@ -192,7 +192,7 @@ function SingleFeatureConfigCard({ config, tableMissing, onSaved }: SingleFeatur
       className="flex flex-col justify-between rounded-[20px] border border-hairline bg-white p-5 shadow-card"
     >
       <div className="space-y-4">
-        <div className="flex items-start justify-between gap-3 border-b border-hairline pb-3.5">
+        <div className="flex min-h-[76px] items-start justify-between gap-3 border-b border-hairline pb-3.5">
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-base font-bold text-ink">{meta.title}</h3>

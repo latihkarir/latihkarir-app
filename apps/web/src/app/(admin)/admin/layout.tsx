@@ -43,9 +43,7 @@ export default async function AdminControlCenterLayout({ children }: { children:
                     aria-hidden="true"
                     className="h-2 w-2 rounded-full bg-match-bright shadow-[0_0_0_3px_rgba(34,197,94,0.2)]"
                   />
-                  <span>
-                    {PORTAL_COUNT}/{PORTAL_COUNT} Portal Sehat
-                  </span>
+                  <span>Monitor {PORTAL_COUNT} Portal</span>
                 </span>
                 <span className="text-[10px] font-extrabold uppercase tracking-wider opacity-80">
                   LIVE

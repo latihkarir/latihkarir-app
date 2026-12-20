@@ -684,7 +684,7 @@ export function AdminJobsWorkspace({
 
           <div className="rounded-xl border border-hairline bg-white p-4 shadow-card">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-              Kurasi Manual / Partner
+              Kurasi Manual
             </p>
             <p className="tnum-strict mt-1.5 text-2xl font-extrabold text-ink">
               {data.summary.manualJobs}
@@ -732,7 +732,7 @@ export function AdminJobsWorkspace({
             </div>
           </form>
 
-          <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-9">
+          <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
             <select
               id="admin-jobs-portal"
               name="portal"

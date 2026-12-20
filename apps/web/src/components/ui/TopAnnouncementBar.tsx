@@ -48,7 +48,7 @@ export function TopAnnouncementBar({ session }: TopAnnouncementBarProps) {
         </div>
 
         <div className="hidden shrink-0 items-center gap-4 tablet:flex">
-          <span className="inline-flex items-center gap-1.5 text-cream/70">
+          <span className="hidden items-center gap-1.5 text-cream/70 desktop:inline-flex">
             <Clock3 className="h-3.5 w-3.5 text-crimson-border" aria-hidden="true" />
             <span>Update lowongan baru tiap hari</span>
           </span>

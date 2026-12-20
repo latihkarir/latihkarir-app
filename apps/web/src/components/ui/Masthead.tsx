@@ -355,7 +355,7 @@ export function Masthead({ session, creditBalance = null }: MastheadProps) {
                   onClick={() => setAccountMenuOpen((prev) => !prev)}
                   aria-expanded={accountMenuOpen}
                   aria-haspopup="menu"
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/90 bg-white p-1 pr-2.5 text-left text-xs font-extrabold text-ink shadow-[0_4px_12px_rgba(60,0,0,0.14)] transition-colors hover:bg-[#F8F9FA]"
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/90 bg-white p-1 text-left text-xs font-extrabold text-ink shadow-[0_4px_12px_rgba(60,0,0,0.14)] transition-colors hover:bg-[#F8F9FA] tablet:pr-2.5"
                 >
                   <span className="flex h-7 w-7 items-center justify-center rounded-full bg-crimson text-[11px] font-extrabold text-white">
                     {extractInitials(displayName)}

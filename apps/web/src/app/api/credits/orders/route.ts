@@ -42,7 +42,7 @@ const createOrderSchema = z
 
 function generateMidtransOrderId(): string {
   const rand = randomBytes(3).toString("hex").toUpperCase();
-  return `LMR-${Date.now()}-${rand}`;
+  return `LKR-${Date.now()}-${rand}`;
 }
 
 export async function POST(req: Request) {

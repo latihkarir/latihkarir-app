@@ -275,7 +275,7 @@ function generateReferralCodeCandidate(): string {
     const idx = (bytes[i] ?? 0) % REFERRAL_ALPHABET.length;
     suffix += REFERRAL_ALPHABET[idx];
   }
-  return `LMR-${suffix}`;
+  return `LKR-${suffix}`;
 }
 
 function toNonNegInt(value: unknown): number {
@@ -914,7 +914,7 @@ export async function adjustUserCreditsByAdmin(input: {
           txType: "mission_reward",
           amount: CREDIT_MISSIONS.SIGNUP_VERIFIED,
           balanceAfter: wallet.balance,
-          description: "Bonus selamat datang verifikasi akun LamarIn",
+          description: "Bonus selamat datang verifikasi akun Latih Karir",
           idempotencyKey: `mission:signup_verified:${targetUserId}`,
           referenceType: "mission",
           referenceId: "signup_verified",

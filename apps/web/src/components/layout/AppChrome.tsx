@@ -33,7 +33,7 @@ export async function AppChrome({
       <main id="main-content" className="flex-1">
         {children}
       </main>
-      {showFooter ? <Footer /> : null}
+      {showFooter ? <Footer session={session} /> : null}
       {showMobileDock ? <MobileBottomDock session={session} creditBalance={creditBalance} /> : null}
     </div>
   );
