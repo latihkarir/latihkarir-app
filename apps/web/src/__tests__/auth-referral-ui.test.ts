@@ -69,8 +69,11 @@ describe("Auth referral code persistence & AuthPanel/RegisterForm UI", () => {
     const localStorageMock = createStorageMock();
     vi.stubGlobal("window", { localStorage: localStorageMock });
 
+    expect(normalizeReferralCode("  lkr-ab12cd  ")).toBe("LKR-AB12CD");
+    expect(isValidReferralCode("lkr-ab12cd")).toBe(true);
     expect(normalizeReferralCode("  lmr-ab12cd  ")).toBe("LMR-AB12CD");
     expect(isValidReferralCode("lmr-ab12cd")).toBe(true);
+    expect(isValidReferralCode("LKR-12")).toBe(false);
     expect(isValidReferralCode("LMR-12")).toBe(false);
     expect(isValidReferralCode("SALAH")).toBe(false);
 
@@ -156,7 +159,7 @@ describe("Auth referral code persistence & AuthPanel/RegisterForm UI", () => {
 
     expect(registerHtml).toContain('id="auth-google-referral"');
     expect(registerHtml).toContain('value="SALAH"');
-    expect(registerHtml).toContain("Gunakan format LMR-AB12CD");
+    expect(registerHtml).toContain("Gunakan format LKR-AB12CD");
     expect(registerHtml).not.toContain('id="auth-register-referral"');
   });
 

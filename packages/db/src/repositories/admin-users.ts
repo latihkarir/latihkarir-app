@@ -275,7 +275,7 @@ function generateReferralCodeCandidate(): string {
     const idx = (bytes[i] ?? 0) % REFERRAL_ALPHABET.length;
     suffix += REFERRAL_ALPHABET[idx];
   }
-  return `LMR-${suffix}`;
+  return `LKR-${suffix}`;
 }
 
 function toNonNegInt(value: unknown): number {

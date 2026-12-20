@@ -41,7 +41,7 @@ export function setAiSearchConfirmSkipped(skip: boolean): void {
   }
 }
 
-export const REFERRAL_CODE_REGEX = /^LMR-[A-Z0-9]{6,10}$/;
+export const REFERRAL_CODE_REGEX = /^(LKR|LMR)-[A-Z0-9]{6,10}$/;
 
 export function normalizeReferralCode(code: string): string {
   return code.trim().toUpperCase();
