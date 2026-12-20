@@ -13,7 +13,7 @@ export interface ErrorPageProps {
 
 export default function ErrorPage({ error, reset }: ErrorPageProps) {
   useEffect(() => {
-    console.error("[LamarInErrorBoundary]", error.digest ?? error.message);
+    console.error("[LatihKarirErrorBoundary]", error.digest ?? error.message);
     reportClientBoundaryError("route", error);
   }, [error]);
 

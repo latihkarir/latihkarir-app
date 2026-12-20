@@ -278,7 +278,7 @@ describe("Telegram formatting & API delivery", () => {
       runUrl: "https://github.com/zidane-sc/lamarin/actions/runs/1",
     });
 
-    expect(text).toContain("LamarIn DB Backup Sukses");
+    expect(text).toContain("Latih Karir DB Backup Sukses");
     expect(text).toContain("jobs: 12,450");
     expect(text).toContain("Auth snapshot: Ya");
     expect(text).toContain("SHA-256 (.enc): deadbeef");

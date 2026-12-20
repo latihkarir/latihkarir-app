@@ -213,7 +213,7 @@ export async function GET(req: Request) {
       const headers = new Headers({
         ...rl.headers,
         "Content-Type": "text/csv; charset=utf-8",
-        "Content-Disposition": `attachment; filename="lamarin-users-${dateStr}.csv"`,
+        "Content-Disposition": `attachment; filename="latihkarir-users-${dateStr}.csv"`,
         "Cache-Control": "private, no-store",
         "X-Content-Type-Options": "nosniff",
         "X-Export-Truncated": isTruncated ? "true" : "false",

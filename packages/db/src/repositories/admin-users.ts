@@ -914,7 +914,7 @@ export async function adjustUserCreditsByAdmin(input: {
           txType: "mission_reward",
           amount: CREDIT_MISSIONS.SIGNUP_VERIFIED,
           balanceAfter: wallet.balance,
-          description: "Bonus selamat datang verifikasi akun LamarIn",
+          description: "Bonus selamat datang verifikasi akun Latih Karir",
           idempotencyKey: `mission:signup_verified:${targetUserId}`,
           referenceType: "mission",
           referenceId: "signup_verified",

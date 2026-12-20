@@ -277,7 +277,7 @@ export function formatTelegramAlertMessage(event: MonitoringAlertEvent): string 
   const safeTitle = escapeTelegramHtml(redactMonitoringSensitiveText(event.title, 140));
 
   const lines: string[] = [
-    `${icon} <b>LamarIn · ${label}</b>`,
+    `${icon} <b>Latih Karir · ${label}</b>`,
     `<b>${safeTitle}</b>`,
     "",
     `<b>Env:</b> <code>${escapeTelegramHtml(envLabel)}</code>`,

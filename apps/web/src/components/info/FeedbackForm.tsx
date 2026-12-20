@@ -48,7 +48,7 @@ function RatingScaleGroup({
             {title} <span className="text-crimson">*</span>
           </p>
           <p id={descId} className="mt-1 text-xs leading-relaxed text-ink-secondary">
-            {description.replace(/LamarIn/g, "Latih Karir")}
+            {description}
           </p>
         </div>
 

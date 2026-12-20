@@ -1,7 +1,7 @@
 import { MIN_PASSWORD_LENGTH } from "@/lib/validation/auth";
 
 const ACCOUNT_SUSPENDED_MESSAGE =
-  "Akun kamu sedang dinonaktifkan sementara oleh administrator. Hubungi tim LamarIn jika butuh bantuan.";
+  "Akun kamu sedang dinonaktifkan sementara oleh administrator. Hubungi tim Latih Karir jika butuh bantuan.";
 
 const INITIAL_ERROR_MAP: Record<string, string> = {
   auth_callback_failed: "Masuk dengan Google gagal atau dibatalkan. Silakan coba lagi.",

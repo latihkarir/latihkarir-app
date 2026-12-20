@@ -10,7 +10,7 @@ export interface GlobalErrorProps {
 
 export default function GlobalError({ error, reset }: GlobalErrorProps) {
   useEffect(() => {
-    console.error("[LamarInGlobalErrorBoundary]", error.digest ?? error.message);
+    console.error("[LatihKarirGlobalErrorBoundary]", error.digest ?? error.message);
     reportClientBoundaryError("global", error);
   }, [error]);
 
@@ -71,7 +71,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
             }}
           >
             Sistem tidak dapat merender tata letak utama sementara waktu. Muat ulang halaman atau
-            kembali ke beranda LamarIn.
+            kembali ke beranda Latih Karir.
           </p>
           <div
             style={{

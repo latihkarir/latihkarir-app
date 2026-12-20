@@ -154,7 +154,7 @@ function buildBasicAuthHeader(serverKey: string): string {
 }
 
 function sanitizeCustomerFirstName(fullName: string | null | undefined, email: string): string {
-  const raw = fullName?.trim() || email.split("@")[0] || "Pengguna LamarIn";
+  const raw = fullName?.trim() || email.split("@")[0] || "Pengguna Latih Karir";
   return raw
     .replace(/[\r\n\t]+/g, " ")
     .trim()
