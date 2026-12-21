@@ -27,6 +27,7 @@ import sitemap from "@/app/sitemap";
 import { getCachedAdminAnalyticsDashboard } from "@/lib/admin/analytics-cache";
 import { getCachedPublicCatalogJobs } from "@/lib/catalog/query";
 import { proxy } from "@/proxy";
+import nextConfig from "../../next.config";
 
 describe("performance & SEO optimizations", () => {
   beforeEach(() => {
@@ -183,5 +184,15 @@ describe("performance & SEO optimizations", () => {
     const res = await getCachedAdminAnalyticsDashboard(30);
     expect(res).toEqual({ rangeDays: 30, generatedAt: "ok" });
     expect(getAdminAnalyticsDashboardMock).toHaveBeenCalledWith(30);
+  });
+
+  it("nextConfig.redirects() permanently redirects legacy Indonesian public routes to English paths", async () => {
+    const redirects = await nextConfig.redirects?.();
+    expect(redirects).toEqual([
+      { source: "/wawancara", destination: "/interview", permanent: true },
+      { source: "/cara-kerja", destination: "/how-it-works", permanent: true },
+      { source: "/harga", destination: "/pricing", permanent: true },
+      { source: "/tim", destination: "/team", permanent: true },
+    ]);
   });
 });

@@ -38,6 +38,30 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["unpdf", "@cantoo/pdf-lib", "@cantoo/fontkit"],
   transpilePackages: ["@lamarin/db", "@lamarin/ai"],
   poweredByHeader: false,
+  async redirects() {
+    return [
+      {
+        source: "/wawancara",
+        destination: "/interview",
+        permanent: true,
+      },
+      {
+        source: "/cara-kerja",
+        destination: "/how-it-works",
+        permanent: true,
+      },
+      {
+        source: "/harga",
+        destination: "/pricing",
+        permanent: true,
+      },
+      {
+        source: "/tim",
+        destination: "/team",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {
