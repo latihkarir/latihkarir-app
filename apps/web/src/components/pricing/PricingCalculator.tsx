@@ -577,8 +577,8 @@ export function PricingCalculator({ tariffs }: PricingCalculatorProps) {
                       Garansi 100% Pengembalian Kredit
                     </strong>
                     <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
-                      Jika analisis CV gagal atau sesi wawancara terputus karena kendala sistem,
-                      Kreditmu dikembalikan otomatis dalam hitungan detik.
+                      Jika analisis CV atau proses AI gagal karena kendala sistem, Kreditmu
+                      dikembalikan otomatis dalam hitungan detik.
                     </p>
                   </div>
                 </div>

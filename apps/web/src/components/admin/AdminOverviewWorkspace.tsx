@@ -164,7 +164,7 @@ function QuotaProgressCard({
         </Chip>
       </div>
       <p className="mt-1.5 text-xs font-bold text-ink-secondary">{valueText}</p>
-      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-canvas">
+      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-hairline">
         <div
           className="h-full rounded-full transition-all"
           style={{
@@ -1216,7 +1216,7 @@ export function AdminOverviewWorkspace({
               <div className="mt-4 border-t border-hairline pt-4">
                 <p className="flex items-center gap-1.5 text-xs font-bold text-ink-muted">
                   <MapPin className="h-3.5 w-3.5 text-crimson" aria-hidden="true" />
-                  <span>Top Kota Lowongan Aktif</span>
+                  <span>Lokasi &amp; Mode Terbanyak</span>
                 </p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {jobs.topCities.map((c) => (
@@ -1621,7 +1621,7 @@ export function AdminOverviewWorkspace({
                     <Link
                       href="/admin/ai-usage"
                       prefetch={false}
-                      className="text-crimson underline"
+                      className="whitespace-nowrap text-crimson underline"
                     >
                       Kontrol AI
                     </Link>

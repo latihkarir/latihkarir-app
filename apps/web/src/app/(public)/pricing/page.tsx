@@ -37,9 +37,17 @@ export default async function HargaPage() {
   const creditCosts = await resolveEffectiveAiCreditCosts();
   const welcomeBonus = CREDIT_MISSIONS.SIGNUP_VERIFIED + CREDIT_MISSIONS.COMPLETE_PROFILE;
 
+  const miniPkg = CREDIT_PACKAGES.mini;
   const starterPkg = CREDIT_PACKAGES.starter;
   const pejuangPkg = CREDIT_PACKAGES.pejuang;
   const alloutPkg = CREDIT_PACKAGES.allout;
+
+  const baseUnitPrice = miniPkg.pricePerCreditIdr;
+  const calcSavingsPct = (unitPrice: number) =>
+    baseUnitPrice > unitPrice ? Math.round(((baseUnitPrice - unitPrice) / baseUnitPrice) * 100) : 0;
+  const starterSavingsPct = calcSavingsPct(starterPkg.pricePerCreditIdr);
+  const pejuangSavingsPct = calcSavingsPct(pejuangPkg.pricePerCreditIdr);
+  const alloutSavingsPct = calcSavingsPct(alloutPkg.pricePerCreditIdr);
 
   const tariffs: PricingCalculatorTariffs = {
     cvBuilder: creditCosts.CV_BUILDER,
@@ -123,14 +131,97 @@ export default async function HargaPage() {
             </div>
           </div>
 
-          {/* 3 Main Tier Cards — Pixel-matched to prototype ki-pr-tiers */}
-          <div className="mt-[26px] grid grid-cols-1 items-stretch gap-5 desktop:grid-cols-3">
-            {/* Tier 1: Paket Starter */}
+          {/* 4 Main Tier Cards — Aligned with /credits (Mini, Starter, Pejuang Kerja, All-Out Karier) */}
+          <div className="mt-[26px] grid grid-cols-1 items-stretch gap-5 tablet:grid-cols-2 desktop:grid-cols-4">
+            {/* Tier 0: Paket Mini */}
             <article className="relative flex flex-col overflow-hidden rounded-[24px] border border-[#E4E6EB] bg-white shadow-[0_12px_30px_rgba(20,20,20,0.05)] transition-all duration-200 hover:-translate-y-[3px] hover:shadow-[0_18px_38px_rgba(20,20,20,0.09)]">
               <div className="relative overflow-hidden rounded-t-[23px] bg-[#F8F9FA] px-[22px] pt-[22px] pb-[20px]">
                 <div className="relative z-10 mb-[14px] flex items-center justify-between gap-2">
                   <span className="inline-flex items-center rounded-full border border-[#E4E6EB] bg-white px-2.5 py-1 text-[10.5px] font-extrabold tracking-[0.04em] text-[#52525B] uppercase">
-                    PEMULA
+                    COBA CEPAT
+                  </span>
+                  <span className="inline-flex shrink-0 items-baseline gap-1 rounded-full border border-[#E4E6EB] bg-white px-[11px] py-[5px] text-xs font-bold whitespace-nowrap text-[#52525B]">
+                    <strong className="tnum-strict text-[15px] font-extrabold text-[#141414]">
+                      {miniPkg.credits}
+                    </strong>{" "}
+                    Kredit
+                  </span>
+                </div>
+                <h2 className="relative z-10 text-[18px] font-extrabold tracking-[-0.015em] text-[#141414]">
+                  {miniPkg.name}
+                </h2>
+                <div className="relative z-10 mt-2 flex flex-wrap items-baseline justify-between gap-2">
+                  <span className="text-[28px] font-extrabold leading-[1.08] tracking-[-0.025em] text-[#141414]">
+                    {formatIdr(miniPkg.priceIdr)}
+                  </span>
+                  <span className="text-xs font-bold text-[#71717A]">
+                    {formatIdr(miniPkg.pricePerCreditIdr)} / kredit
+                  </span>
+                </div>
+              </div>
+
+              <div className="h-[1px] border-t border-[#E4E6EB]" aria-hidden="true" />
+
+              <div className="flex flex-1 flex-col px-[22px] pt-[18px] pb-[22px]">
+                <div className="rounded-[12px] border border-[#E4E6EB] bg-[#F8F9FA] px-3 py-2.5">
+                  <div className="flex items-center justify-between text-[11.5px] font-bold text-[#52525B]">
+                    <span>Nilai Dasar</span>
+                    <strong className="tnum-strict font-extrabold text-[#141414]">1.0x</strong>
+                  </div>
+                  <div className="mt-[7px] h-[5px] overflow-hidden rounded-full bg-[#E4E6EB]">
+                    <span
+                      className="block h-full rounded-full bg-[#71717A]"
+                      style={{ width: "36%" }}
+                    />
+                  </div>
+                </div>
+
+                <ul className="mt-4 mb-5 flex flex-col gap-[11px] text-[13px] font-semibold leading-[1.4] text-[#3F3F46]">
+                  <li className="flex items-start gap-[9px]">
+                    <span className="mt-[1px] inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#FEF2F2] text-[#C50000]">
+                      <Check className="h-3 w-3 stroke-[2.6]" aria-hidden="true" />
+                    </span>
+                    <span>
+                      <strong className="font-extrabold text-[#141414]">
+                        3x Cari Bahasa Sendiri
+                      </strong>{" "}
+                      ({creditCosts.NL_SEARCH * 3} Kredit)
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-[9px]">
+                    <span className="mt-[1px] inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#FEF2F2] text-[#C50000]">
+                      <Check className="h-3 w-3 stroke-[2.6]" aria-hidden="true" />
+                    </span>
+                    <span>
+                      <strong className="font-extrabold text-[#141414]">
+                        6x Saran Taktis Lamaran
+                      </strong>{" "}
+                      ({creditCosts.DEEP_MATCH * 6} Kredit)
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-[9px]">
+                    <span className="mt-[1px] inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#FEF2F2] text-[#C50000]">
+                      <Check className="h-3 w-3 stroke-[2.6]" aria-hidden="true" />
+                    </span>
+                    <span>QRIS &amp; E-Wallet instan</span>
+                  </li>
+                </ul>
+
+                <Link
+                  href="/credits"
+                  className="mt-auto inline-flex h-[44px] w-full items-center justify-center gap-1.5 rounded-[12px] border border-[#E4E6EB] bg-white px-4 text-[13.5px] font-extrabold text-[#141414] transition-colors hover:border-[#141414] hover:bg-[#F8F9FA]"
+                >
+                  <span>Pilih Paket Mini &rarr;</span>
+                </Link>
+              </div>
+            </article>
+
+            {/* Tier 1: Paket Starter */}
+            <article className="relative flex flex-col overflow-hidden rounded-[24px] border border-[#E4E6EB] bg-white shadow-[0_12px_30px_rgba(20,20,20,0.05)] transition-all duration-200 hover:-translate-y-[3px] hover:shadow-[0_18px_38px_rgba(20,20,20,0.09)]">
+              <div className="relative overflow-hidden rounded-t-[23px] bg-[#F8F9FA] px-[22px] pt-[22px] pb-[20px]">
+                <div className="relative z-10 mb-[14px] flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center rounded-full border border-[#FECACA] bg-[#FEF2F2] px-2.5 py-1 text-[10.5px] font-extrabold tracking-[0.04em] text-[#C50000]">
+                    Hemat {starterSavingsPct}%
                   </span>
                   <span className="inline-flex shrink-0 items-baseline gap-1 rounded-full border border-[#E4E6EB] bg-white px-[11px] py-[5px] text-xs font-bold whitespace-nowrap text-[#52525B]">
                     <strong className="tnum-strict text-[15px] font-extrabold text-[#141414]">
@@ -143,7 +234,7 @@ export default async function HargaPage() {
                   {starterPkg.name}
                 </h2>
                 <div className="relative z-10 mt-2 flex flex-wrap items-baseline justify-between gap-2">
-                  <span className="text-[30px] font-extrabold leading-[1.08] tracking-[-0.025em] text-[#141414]">
+                  <span className="text-[28px] font-extrabold leading-[1.08] tracking-[-0.025em] text-[#141414]">
                     {formatIdr(starterPkg.priceIdr)}
                   </span>
                   <span className="text-xs font-bold text-[#71717A]">
@@ -157,8 +248,10 @@ export default async function HargaPage() {
               <div className="flex flex-1 flex-col px-[22px] pt-[18px] pb-[22px]">
                 <div className="rounded-[12px] border border-[#E4E6EB] bg-[#F8F9FA] px-3 py-2.5">
                   <div className="flex items-center justify-between text-[11.5px] font-bold text-[#52525B]">
-                    <span>Nilai Dasar</span>
-                    <strong className="tnum-strict font-extrabold text-[#141414]">1.0x</strong>
+                    <span>Lebih Hemat</span>
+                    <strong className="tnum-strict font-extrabold text-[#141414]">
+                      {(baseUnitPrice / starterPkg.pricePerCreditIdr).toFixed(1)}x
+                    </strong>
                   </div>
                   <div className="mt-[7px] h-[5px] overflow-hidden rounded-full bg-[#E4E6EB]">
                     <span
@@ -232,7 +325,7 @@ export default async function HargaPage() {
                       PALING DIPILIH
                     </span>
                     <span className="inline-flex items-center rounded-full border border-white/22 bg-white/12 px-2.5 py-1 text-[10.5px] font-extrabold tracking-[0.04em] text-[#FCA5A5]">
-                      Hemat 17%
+                      Hemat {pejuangSavingsPct}%
                     </span>
                   </div>
                   <span className="inline-flex shrink-0 items-baseline gap-1 rounded-full border border-white/24 bg-white/14 px-[11px] py-[5px] text-xs font-bold whitespace-nowrap text-white/86">
@@ -246,7 +339,7 @@ export default async function HargaPage() {
                   {pejuangPkg.name}
                 </h2>
                 <div className="relative z-10 mt-2 flex flex-wrap items-baseline justify-between gap-2">
-                  <span className="text-[30px] font-extrabold leading-[1.08] tracking-[-0.025em] text-white">
+                  <span className="text-[28px] font-extrabold leading-[1.08] tracking-[-0.025em] text-white">
                     {formatIdr(pejuangPkg.priceIdr)}
                   </span>
                   <span className="text-xs font-bold text-white/72">
@@ -261,7 +354,9 @@ export default async function HargaPage() {
                 <div className="rounded-[12px] border border-white/12 bg-white/[0.06] px-3 py-2.5">
                   <div className="flex items-center justify-between text-[11.5px] font-bold text-white/74">
                     <span>Lebih Hemat</span>
-                    <strong className="tnum-strict font-extrabold text-[#FCA5A5]">1.2x</strong>
+                    <strong className="tnum-strict font-extrabold text-[#FCA5A5]">
+                      {(baseUnitPrice / pejuangPkg.pricePerCreditIdr).toFixed(1)}x
+                    </strong>
                   </div>
                   <div className="mt-[7px] h-[5px] overflow-hidden rounded-full bg-white/14">
                     <span
@@ -314,7 +409,7 @@ export default async function HargaPage() {
               <div className="relative overflow-hidden rounded-t-[23px] bg-[linear-gradient(135deg,#FFF5F5_0%,#FEE2E2_100%)] px-[22px] pt-[22px] pb-[20px]">
                 <div className="relative z-10 mb-[14px] flex items-center justify-between gap-2">
                   <span className="inline-flex items-center rounded-full border border-[#FECACA] bg-white px-2.5 py-1 text-[10.5px] font-extrabold tracking-[0.04em] text-[#C50000] uppercase">
-                    TERHEMAT 26% &middot; PAKET INTENSIF
+                    HEMAT {alloutSavingsPct}%
                   </span>
                   <span className="inline-flex shrink-0 items-baseline gap-1 rounded-full border border-[#C50000] bg-[#C50000] px-[11px] py-[5px] text-xs font-bold whitespace-nowrap text-white/90">
                     <strong className="tnum-strict text-[15px] font-extrabold text-white">
@@ -327,7 +422,7 @@ export default async function HargaPage() {
                   {alloutPkg.name}
                 </h2>
                 <div className="relative z-10 mt-2 flex flex-wrap items-baseline justify-between gap-2">
-                  <span className="text-[30px] font-extrabold leading-[1.08] tracking-[-0.025em] text-[#141414]">
+                  <span className="text-[28px] font-extrabold leading-[1.08] tracking-[-0.025em] text-[#141414]">
                     {formatIdr(alloutPkg.priceIdr)}
                   </span>
                   <span className="text-xs font-bold text-[#71717A]">
@@ -342,7 +437,9 @@ export default async function HargaPage() {
                 <div className="rounded-[12px] border border-[#FECACA] bg-[#FEF2F2] px-3 py-2.5">
                   <div className="flex items-center justify-between text-[11.5px] font-bold text-[#52525B]">
                     <span>Paling Hemat</span>
-                    <strong className="tnum-strict font-extrabold text-[#C50000]">1.35x</strong>
+                    <strong className="tnum-strict font-extrabold text-[#C50000]">
+                      {(baseUnitPrice / alloutPkg.pricePerCreditIdr).toFixed(2)}x
+                    </strong>
                   </div>
                   <div className="mt-[7px] h-[5px] overflow-hidden rounded-full bg-[rgba(197,0,0,0.14)]">
                     <span

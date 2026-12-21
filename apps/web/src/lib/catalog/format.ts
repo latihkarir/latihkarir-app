@@ -621,13 +621,15 @@ export function formatSalaryRangeText(
   if (salaryMin !== null && salaryMax !== null && salaryMin !== salaryMax) {
     const low = Math.min(salaryMin, salaryMax);
     const high = Math.max(salaryMin, salaryMax);
-    if (upperCurrency === "IDR" && low >= 1_000_000 && high >= 1_000_000) {
-      const lowStr = Number.isInteger(low / 1_000_000)
-        ? String(low / 1_000_000)
-        : (low / 1_000_000).toFixed(1).replace(".", ",");
-      return `${prefix}${lowStr}–${formatAmount(high)}${suffix}`;
+    const lowFormatted = formatAmount(low);
+    const highFormatted = formatAmount(high);
+    if (lowFormatted === highFormatted) {
+      return `${prefix}${lowFormatted}${suffix}`;
     }
-    return `${prefix}${formatAmount(low)}–${formatAmount(high)}${suffix}`;
+    if (upperCurrency === "IDR" && low >= 1_000_000 && high >= 1_000_000) {
+      return `${prefix}${lowFormatted.replace(" jt", "")}–${highFormatted}${suffix}`;
+    }
+    return `${prefix}${lowFormatted}–${highFormatted}${suffix}`;
   }
 
   const single = salaryMax ?? salaryMin ?? 0;

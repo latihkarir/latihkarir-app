@@ -368,7 +368,7 @@ export function AdminUsersWorkspace({
                 type="search"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Cari email, nama lengkap, atau kode referral..."
+                placeholder="Cari email atau nama..."
                 className="min-h-[44px] w-full rounded-lg border border-input-border bg-white pr-3 pl-10 text-sm text-ink placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson"
               />
             </div>

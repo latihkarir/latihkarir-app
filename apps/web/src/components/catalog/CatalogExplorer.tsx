@@ -819,27 +819,31 @@ export function CatalogExplorer({
   function renderFilterPanelContent(idPrefix: string) {
     return (
       <div className="space-y-4">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <h2 className="text-[13px] font-extrabold tracking-[-0.01em] text-ink">Saring Loker</h2>
+        {idPrefix !== "mobile" ? (
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <h2 className="text-[13px] font-extrabold tracking-[-0.01em] text-ink">
+                Saring Loker
+              </h2>
+              {activeFilterCount > 0 ? (
+                <span className="tnum-strict inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-crimson px-1.5 text-[11px] font-bold text-white">
+                  {activeFilterCount}
+                </span>
+              ) : null}
+            </div>
+
             {activeFilterCount > 0 ? (
-              <span className="tnum-strict inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-crimson px-1.5 text-[11px] font-bold text-white">
-                {activeFilterCount}
-              </span>
+              <button
+                type="button"
+                onClick={handleClearSidebarFilters}
+                className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-lg px-2 text-xs font-bold text-crimson hover:bg-crimson-soft lg:min-h-[28px]"
+              >
+                <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                <span>Reset</span>
+              </button>
             ) : null}
           </div>
-
-          {activeFilterCount > 0 ? (
-            <button
-              type="button"
-              onClick={handleClearSidebarFilters}
-              className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-lg px-2 text-xs font-bold text-crimson hover:bg-crimson-soft lg:min-h-[28px]"
-            >
-              <RotateCcw className="h-3 w-3" aria-hidden="true" />
-              <span>Reset</span>
-            </button>
-          ) : null}
-        </div>
+        ) : null}
 
         {/* Tipe Pekerjaan */}
         <div className="border-t border-hairline pt-3.5">
@@ -892,7 +896,7 @@ export function CatalogExplorer({
           <h3 className="text-[11px] font-extrabold tracking-[0.08em] text-ink-muted uppercase">
             Level Pengalaman
           </h3>
-          <div className="mt-2 flex flex-wrap gap-1.5">
+          <div className="mt-2 flex flex-wrap gap-2">
             {SELECTABLE_EXPERIENCE_LEVELS.map((level) => {
               const active = query.experienceLevels.includes(level);
               const count = facets.experienceLevels?.[level];
@@ -935,7 +939,7 @@ export function CatalogExplorer({
           <h3 className="text-[11px] font-extrabold tracking-[0.08em] text-ink-muted uppercase">
             Sistem Kerja
           </h3>
-          <div className="mt-2 flex flex-wrap gap-1.5">
+          <div className="mt-2 flex flex-wrap gap-2">
             {WORK_MODES.map((mode) => {
               const active = query.workModes.includes(mode);
               const count = facets.workModes[mode] ?? 0;
@@ -977,7 +981,7 @@ export function CatalogExplorer({
             <CalendarClock className="h-3.5 w-3.5 text-crimson" aria-hidden="true" />
             <span>Waktu Tayang</span>
           </h3>
-          <div className="mt-2 flex flex-wrap gap-1.5">
+          <div className="mt-2 flex flex-wrap gap-2">
             <button
               type="button"
               aria-pressed={query.postedWithinDays === null}
@@ -1048,7 +1052,7 @@ export function CatalogExplorer({
           </form>
 
           {facets.topCities.length > 0 ? (
-            <div className="mt-2 flex flex-wrap gap-1.5">
+            <div className="mt-2 flex flex-wrap gap-2">
               {facets.topCities.slice(0, 6).map((item) => {
                 const active = query.city.trim().toLowerCase() === item.city.toLowerCase();
                 return (
@@ -1085,7 +1089,7 @@ export function CatalogExplorer({
           <h3 className="text-[11px] font-extrabold tracking-[0.08em] text-ink-muted uppercase">
             Portal Sumber
           </h3>
-          <div className="mt-2 flex flex-wrap gap-1.5">
+          <div className="mt-2 flex flex-wrap gap-2">
             {PORTAL_KEYS.map((portal) => {
               const active = query.sourcePortals.includes(portal);
               const count = facets.sourcePortals[portal] ?? 0;
@@ -1804,7 +1808,7 @@ export function CatalogExplorer({
                       onChange={(event) =>
                         handleSortChange(event.target.value as CatalogSortOption)
                       }
-                      className="h-10 min-h-[42px] w-full min-w-0 cursor-pointer rounded-[10px] border border-hairline bg-surface px-3 text-xs font-bold text-ink shadow-xs focus:border-crimson focus:outline-none focus:ring-2 focus:ring-crimson/15 sm:w-auto lg:h-9 lg:min-h-[36px]"
+                      className="h-10 min-h-[42px] w-full min-w-0 cursor-pointer rounded-[10px] border border-hairline bg-surface pl-3 pr-8 text-xs font-bold text-ink shadow-xs focus:border-crimson focus:outline-none focus:ring-2 focus:ring-crimson/15 sm:w-auto lg:h-9 lg:min-h-[36px]"
                     >
                       {getVisibleSortGroups(showMatchSortOption).map((group) => (
                         <optgroup key={group.id} label={group.label}>
@@ -1989,11 +1993,11 @@ export function CatalogExplorer({
                       </button>
                     </div>
 
-                    <div className="flex-1 overflow-y-auto px-4 py-4">
+                    <div className="flex-1 overflow-y-auto px-4 pt-4 pb-8">
                       {renderFilterPanelContent("mobile")}
                     </div>
 
-                    <div className="flex items-center gap-2.5 border-t border-hairline bg-surface-input p-4">
+                    <div className="flex items-center gap-2.5 border-t border-hairline bg-surface-input p-4 shadow-[0_-6px_16px_rgba(20,20,20,0.06)]">
                       {activeFilterCount > 0 ? (
                         <Button
                           variant="secondary"
@@ -2008,9 +2012,10 @@ export function CatalogExplorer({
                         variant="primary"
                         size="lg"
                         onClick={() => setIsMobileDrawerOpen(false)}
-                        className="min-h-[44px] flex-1"
+                        className="min-h-[44px] flex-1 gap-1"
                       >
-                        Lihat Hasil (<span className="tnum-strict">{jobs.length}</span>)
+                        <span>Lihat Hasil</span>
+                        <span className="tnum-strict">({jobs.length})</span>
                       </Button>
                     </div>
                   </div>

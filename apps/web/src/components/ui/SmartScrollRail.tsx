@@ -100,7 +100,7 @@ export function SmartScrollRail({
       {canPrev ? (
         <div
           className={cn(
-            "pointer-events-none absolute inset-y-0 left-0 flex items-center bg-gradient-to-r pr-6 pl-0.5",
+            "pointer-events-none absolute inset-y-0 left-0 z-10 flex items-center bg-gradient-to-r from-45% pr-8 pl-0.5",
             FADE_LEFT[surface],
           )}
         >
@@ -121,7 +121,7 @@ export function SmartScrollRail({
       {canNext ? (
         <div
           className={cn(
-            "pointer-events-none absolute inset-y-0 right-0 flex items-center bg-gradient-to-l pl-6 pr-0.5",
+            "pointer-events-none absolute inset-y-0 right-0 z-10 flex items-center bg-gradient-to-l from-45% pl-8 pr-0.5",
             FADE_RIGHT[surface],
           )}
         >

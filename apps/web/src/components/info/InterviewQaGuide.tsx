@@ -144,7 +144,7 @@ export function InterviewQaGuide() {
             loading="lazy"
           />
           <figcaption className="absolute bottom-3 left-3 rounded-full border border-white/25 bg-obsidian/80 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm">
-            Siap salin &amp; latih langsung dengan AI
+            Siap salin &amp; coba pratinjau simulasi
           </figcaption>
         </figure>
       </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { RotateCcw, Search, Sparkles, X } from "lucide-react";
+import { RotateCcw, Search, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import {
@@ -120,7 +120,7 @@ export interface CatalogEmptyStateProps {
   isPreferenceActive?: boolean;
   onDisablePreferences?: () => void;
   onClearCity: () => void;
-  onRemoveFilter: (removal: CatalogFilterRemoval) => void;
+  onRemoveFilter?: (removal: CatalogFilterRemoval) => void;
   onResetAll: () => void;
 }
 
@@ -129,10 +129,8 @@ export function CatalogEmptyState({
   isPreferenceActive = false,
   onDisablePreferences,
   onClearCity,
-  onRemoveFilter,
   onResetAll,
 }: CatalogEmptyStateProps) {
-  const activeChips = buildActiveCatalogChips(query);
   const hasCityFilter = query.city.trim().length > 0;
 
   return (
@@ -150,25 +148,8 @@ export function CatalogEmptyState({
         <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
           {isPreferenceActive
             ? "Nonaktifkan preferensi sementara atau lepas sebagian filter di bawah untuk membuka semua lowongan aktif."
-            : "Lepas salah satu filter di bawah untuk memperluas hasil pencarian."}
+            : "Lepas salah satu filter di atas atau atur ulang pencarian untuk memperluas hasil."}
         </p>
-
-        {activeChips.length > 0 ? (
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5">
-            {activeChips.map((chip) => (
-              <button
-                key={chip.id}
-                type="button"
-                onClick={() => onRemoveFilter(chip.removal)}
-                aria-label={`Hapus filter ${chip.label}`}
-                className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-[10px] border border-crimson-border bg-crimson-soft px-3 text-xs font-bold text-crimson transition-colors hover:bg-crimson hover:text-white"
-              >
-                <span>{chip.label}</span>
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            ))}
-          </div>
-        ) : null}
 
         <div className="mt-6 flex flex-col items-center justify-center gap-2.5 sm:flex-row sm:flex-wrap">
           {isPreferenceActive && onDisablePreferences ? (

@@ -1258,20 +1258,21 @@ export function CvBuilderWorkspace({
             ) : null}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             {savedCv || doc.identity.fullName.trim().length >= 2 ? (
               <button
                 type="button"
                 disabled={isSavingManual || isGeneratingAi}
                 onClick={() => void handleSaveManual()}
-                className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border border-white/18 bg-white/[0.07] px-3.5 text-xs font-bold text-white transition-colors hover:border-white/32 hover:bg-white/[0.14] disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-full border border-white/18 bg-white/[0.07] px-3 text-[11.5px] font-bold text-white transition-colors hover:border-white/32 hover:bg-white/[0.14] disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-[36px] sm:px-3.5 sm:text-xs"
               >
                 {isSavingManual ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
                 ) : (
                   <Save className="h-3.5 w-3.5" aria-hidden="true" />
                 )}
-                <span>{savedCv ? "Simpan Edit (0 Kredit)" : "Simpan Draf (0 Kredit)"}</span>
+                <span>{savedCv ? "Simpan Edit" : "Simpan Draf"}</span>
+                <span className="hidden sm:inline">(0 Kredit)</span>
               </button>
             ) : null}
 
@@ -1279,7 +1280,7 @@ export function CvBuilderWorkspace({
               type="button"
               onClick={() => setPreviewSheetOpen(true)}
               aria-label="Buka pratinjau live CV A4"
-              className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border border-white/25 bg-white/12 px-3.5 text-xs font-extrabold text-white transition-colors hover:bg-white/20 desktop:hidden"
+              className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-full border border-white/25 bg-white/12 px-3 text-[11.5px] font-extrabold text-white transition-colors hover:bg-white/20 desktop:hidden sm:min-h-[36px] sm:px-3.5 sm:text-xs"
             >
               <Eye className="h-3.5 w-3.5 text-crimson-border" aria-hidden="true" />
               <span>Preview A4</span>
@@ -1292,14 +1293,15 @@ export function CvBuilderWorkspace({
               type="button"
               disabled={isDownloadingPdf}
               onClick={() => void handleDownloadPdf()}
-              className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full bg-gradient-to-br from-crimson-bright to-crimson px-4 text-xs font-extrabold text-white shadow-[0_6px_16px_rgba(197,0,0,0.35)] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-full bg-gradient-to-br from-crimson-bright to-crimson px-3.5 text-[11.5px] font-extrabold text-white shadow-[0_6px_16px_rgba(197,0,0,0.35)] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-[36px] sm:px-4 sm:text-xs"
             >
               {isDownloadingPdf ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
               ) : (
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
               )}
-              <span>Unduh PDF A4 (0 Kredit)</span>
+              <span>Unduh PDF</span>
+              <span className="hidden sm:inline">A4 (0 Kredit)</span>
             </button>
           </div>
         </header>

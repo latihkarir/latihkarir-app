@@ -57,7 +57,7 @@ export function PortalStatusExplorer({ portals, portalCount }: PortalStatusExplo
           </h2>
           <p className="mt-1 text-sm text-ink-secondary">
             Pantau jumlah lowongan aktif, hasil sinkronisasi terakhir, dan tautan filter langsung
-            per portal.
+            per portal. Lowongan yang tayang di lebih dari satu portal dihitung di tiap sumbernya.
           </p>
         </div>
 
@@ -141,13 +141,13 @@ export function PortalStatusExplorer({ portals, portalCount }: PortalStatusExplo
                 <div>
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] border border-hairline bg-canvas-alt p-1.5">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] border border-hairline bg-canvas-alt p-1">
                         {logoEntry ? (
                           // biome-ignore lint/performance/noImgElement: static local PNG portal icons
                           <img
                             src={logoEntry.src}
                             alt={item.displayName}
-                            className="h-7 w-7 object-contain"
+                            className="h-8 w-8 object-contain"
                             loading="lazy"
                           />
                         ) : (
