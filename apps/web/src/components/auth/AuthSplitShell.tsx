@@ -112,8 +112,8 @@ export function AuthSplitShell({
               <span>Latih Karir</span>
             </div>
 
-            {/* Top-Right Inverted White Cutout Card */}
-            <div className="absolute -top-px -right-px max-w-[240px] rounded-tr-[22px] rounded-bl-[24px] bg-surface p-4 text-ink shadow-card">
+            {/* Top-Right Floating White Card (inset to avoid curved-corner antialias seam) */}
+            <div className="absolute top-4 right-4 max-w-[235px] rounded-[18px] bg-surface/95 p-4 text-ink shadow-elevated backdrop-blur-md">
               <div className="text-2xl font-extrabold tracking-tight text-crimson">
                 +<span className="tnum-strict">20</span> Kredit
               </div>

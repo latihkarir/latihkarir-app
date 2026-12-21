@@ -338,7 +338,7 @@ export function SearchCapsule({
                     <span>+20 Kredit Gratis</span>
                   </span>
                   <span className="font-medium text-ink-secondary">
-                    langsung aktif setelah daftar &amp; verifikasi
+                    saat daftar &amp; verifikasi (+10 lengkapi profil)
                   </span>
                 </div>
               )}

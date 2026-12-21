@@ -373,14 +373,14 @@ export function AdminUsersWorkspace({
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
               <select
                 id="admin-users-verified"
                 name="verified"
                 aria-label="Filter status verifikasi email"
                 value={filters.verified}
                 onChange={(e) => handleFilterChange({ verified: e.target.value })}
-                className="min-h-[44px] rounded-lg border border-input-border bg-white px-3 text-xs font-medium text-ink"
+                className="min-h-[44px] w-full rounded-lg border border-input-border bg-white px-3 text-xs font-medium text-ink sm:w-auto"
               >
                 <option value="all">Semua Verifikasi</option>
                 <option value="verified">Terverifikasi</option>
@@ -393,7 +393,7 @@ export function AdminUsersWorkspace({
                 aria-label="Filter peran pengguna"
                 value={filters.role}
                 onChange={(e) => handleFilterChange({ role: e.target.value })}
-                className="min-h-[44px] rounded-lg border border-input-border bg-white px-3 text-xs font-medium text-ink"
+                className="min-h-[44px] w-full rounded-lg border border-input-border bg-white px-3 text-xs font-medium text-ink sm:w-auto"
               >
                 <option value="all">Semua Peran</option>
                 <option value="user">User</option>
@@ -406,7 +406,7 @@ export function AdminUsersWorkspace({
                 aria-label="Filter kepemilikan CV"
                 value={filters.hasCv}
                 onChange={(e) => handleFilterChange({ hasCv: e.target.value })}
-                className="min-h-[44px] rounded-lg border border-input-border bg-white px-3 text-xs font-medium text-ink"
+                className="min-h-[44px] w-full rounded-lg border border-input-border bg-white px-3 text-xs font-medium text-ink sm:w-auto"
               >
                 <option value="all">Semua Status CV</option>
                 <option value="yes">Sudah Upload CV</option>
@@ -419,7 +419,7 @@ export function AdminUsersWorkspace({
                 aria-label="Urutkan pengguna"
                 value={filters.sort}
                 onChange={(e) => handleFilterChange({ sort: e.target.value })}
-                className="min-h-[44px] rounded-lg border border-input-border bg-white px-3 text-xs font-medium text-ink"
+                className="min-h-[44px] w-full rounded-lg border border-input-border bg-white px-3 text-xs font-medium text-ink sm:w-auto"
               >
                 <option value="newest">Terbaru Daftar</option>
                 <option value="credits_desc">Saldo Kredit Tertinggi</option>
@@ -427,19 +427,26 @@ export function AdminUsersWorkspace({
                 <option value="apps_desc">Lamaran Terbanyak</option>
               </select>
 
-              <Button type="submit" variant="primary" size="md" className="min-h-[44px]">
-                Cari
-              </Button>
-              <Button
-                type="button"
-                variant="secondary"
-                size="md"
-                onClick={handleReset}
-                className="min-h-[44px]"
-              >
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Reset</span>
-              </Button>
+              <div className="col-span-2 flex items-center gap-2 sm:col-span-1">
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="md"
+                  className="min-h-[44px] flex-1 sm:flex-initial"
+                >
+                  Cari
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="md"
+                  onClick={handleReset}
+                  className="min-h-[44px] flex-1 sm:flex-initial"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Reset</span>
+                </Button>
+              </div>
             </div>
           </form>
         </section>
