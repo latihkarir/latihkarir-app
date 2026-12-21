@@ -15,23 +15,17 @@ import { buttonVariants } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { Monogram } from "@/components/ui/Monogram";
 import { formatPortalNamesList, PORTAL_COUNT } from "@/lib/catalog/format";
+import { buildPublicMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPublicMetadata({
   title: "Tim Pembuat & Arsitektur — Latih Karir",
   description:
     "Kenali tim pengembang mahasiswa, misi sosial, prinsip produk, serta arsitektur ringkas Latih Karir yang transparan dengan katalog gratis selamanya dan fitur AI berbasis Kredit.",
-  alternates: { canonical: "/team" },
-  openGraph: {
-    title: "Tim Pembuat & Arsitektur — Latih Karir",
-    description: "Kenali tim pembuat, prinsip privasi, dan arsitektur katalog & AI Latih Karir.",
-    url: "/team",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Tim Pembuat & Arsitektur — Latih Karir",
-    description: "Misi sosial dan arsitektur transparan Latih Karir untuk pencari kerja Indonesia.",
-  },
-};
+  path: "/team",
+  ogDescription: "Kenali tim pembuat, prinsip privasi, dan arsitektur katalog & AI Latih Karir.",
+  twitterDescription:
+    "Misi sosial dan arsitektur transparan Latih Karir untuk pencari kerja Indonesia.",
+});
 
 const PRODUCT_PRINCIPLES = [
   {

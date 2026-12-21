@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
+import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_NAME } from "@/lib/seo";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -22,9 +23,7 @@ function resolveMetadataBase(): URL {
   return new URL("https://latihkarir.id");
 }
 
-const SITE_TITLE = "Latih Karir — Cari Lowongan Kerja Resmi 9 Portal Indonesia";
-const SITE_DESCRIPTION =
-  "Temukan lowongan kerja resmi terkurasi lintas jenjang dari 9 portal karier Indonesia, lengkap dengan AI CV Review, AI CV Builder ATS, dan pelacak lamaran pribadi.";
+const SITE_TITLE = `${SITE_NAME} — Cari Lowongan Kerja Resmi 9 Portal Indonesia`;
 
 export const viewport: Viewport = {
   themeColor: "#C50000",
@@ -34,7 +33,7 @@ export const metadata: Metadata = {
   metadataBase: resolveMetadataBase(),
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
-  applicationName: "Latih Karir",
+  applicationName: SITE_NAME,
   manifest: "/site.webmanifest",
   icons: {
     icon: [
@@ -47,23 +46,16 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "id_ID",
-    siteName: "Latih Karir",
+    siteName: SITE_NAME,
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: [
-      {
-        url: "/brand/lk-png/latihkarir-share-card-hd-1200.png",
-        width: 1200,
-        height: 630,
-        alt: "Latih Karir — Agregator Lowongan Kerja & AI CV Review Indonesia",
-      },
-    ],
+    images: [DEFAULT_OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: ["/brand/lk-png/latihkarir-share-card-hd-1200.png"],
+    images: [DEFAULT_OG_IMAGE.url],
   },
 };
 

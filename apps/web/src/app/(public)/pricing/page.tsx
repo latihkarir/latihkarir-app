@@ -7,27 +7,21 @@ import {
   type PricingCalculatorTariffs,
 } from "@/components/pricing/PricingCalculator";
 import { resolveEffectiveAiCreditCosts } from "@/lib/ai/runtime-config";
+import { buildPublicMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPublicMetadata({
   title: "Harga & Paket Kredit Transparan — Latih Karir",
   description:
     "Satu saldo Kredit aktif selamanya tanpa langganan. Katalog lowongan, pelacak lamaran, dan surat lamaran gratis 0 Kredit — isi Kredit hanya saat butuh fitur AI.",
-  alternates: { canonical: "/pricing" },
-  openGraph: {
-    title: "Harga & Paket Kredit Transparan — Latih Karir",
-    description:
-      "Simulasi kebutuhan Kredit dan pilih paket paling hemat untuk AI CV Review, AI CV Builder, dan AI Search di Latih Karir.",
-    url: "/pricing",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Harga & Paket Kredit — Latih Karir",
-    description:
-      "Satu saldo Kredit aktif selamanya tanpa langganan bulanan. Bonus +20 Kredit untuk akun baru.",
-  },
-};
+  path: "/pricing",
+  ogDescription:
+    "Simulasi kebutuhan Kredit dan pilih paket paling hemat untuk AI CV Review, AI CV Builder, dan AI Search di Latih Karir.",
+  twitterTitle: "Harga & Paket Kredit — Latih Karir",
+  twitterDescription:
+    "Satu saldo Kredit aktif selamanya tanpa langganan bulanan. Bonus +20 Kredit untuk akun baru.",
+});
 
 function formatIdr(amount: number): string {
   return `Rp ${amount.toLocaleString("id-ID")}`;

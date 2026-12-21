@@ -1,24 +1,17 @@
 import type { Metadata } from "next";
 import { InterviewStudioClient } from "@/components/interview/InterviewStudioClient";
+import { buildPublicMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPublicMetadata({
   title: "Pratinjau Simulasi Wawancara — Latih Karir",
   description:
     "Pratinjau interaktif studio simulasi wawancara kerja bersama pewawancara HRD, Hiring Manager, dan User Lead lengkap dengan panduan metode STAR di Latih Karir.",
-  alternates: { canonical: "/interview" },
-  openGraph: {
-    title: "Pratinjau Simulasi Wawancara — Latih Karir",
-    description:
-      "Atur posisi target dan pewawancara dalam 10 detik, latih jawaban dengan panduan STAR, dan coba pratinjau studio simulasi wawancara gratis (0 Kredit).",
-    url: "/interview",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Pratinjau Simulasi Wawancara — Latih Karir",
-    description:
-      "Pratinjau interaktif latihan wawancara kerja lengkap dengan panduan STAR di Latih Karir.",
-  },
-};
+  path: "/interview",
+  ogDescription:
+    "Atur posisi target dan pewawancara dalam 10 detik, latih jawaban dengan panduan STAR, dan coba pratinjau studio simulasi wawancara gratis (0 Kredit).",
+  twitterDescription:
+    "Pratinjau interaktif latihan wawancara kerja lengkap dengan panduan STAR di Latih Karir.",
+});
 
 export default function WawancaraPage() {
   return (

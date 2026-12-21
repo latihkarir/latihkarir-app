@@ -1,23 +1,15 @@
 import { ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import { FeedbackForm } from "@/components/info/FeedbackForm";
+import { buildPublicMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPublicMetadata({
   title: "Bagikan Masukan — Latih Karir",
   description:
     "Nilai kemudahan penggunaan, kejelasan tampilan, dan manfaat Latih Karir bagi pencari kerja Indonesia melalui formulir masukan pengunjung.",
-  alternates: { canonical: "/feedback" },
-  openGraph: {
-    title: "Bagikan Masukan — Latih Karir",
-    description: "Bantu tingkatkan pengalaman Latih Karir melalui formulir masukan pengguna.",
-    url: "/feedback",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Bagikan Masukan — Latih Karir",
-    description: "Bantu tingkatkan pengalaman Latih Karir melalui formulir masukan pengguna.",
-  },
-};
+  path: "/feedback",
+  ogDescription: "Bantu tingkatkan pengalaman Latih Karir melalui formulir masukan pengguna.",
+});
 
 const EVALUATION_HIGHLIGHTS = [
   {

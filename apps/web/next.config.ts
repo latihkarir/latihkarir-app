@@ -38,6 +38,8 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["unpdf", "@cantoo/pdf-lib", "@cantoo/fontkit"],
   transpilePackages: ["@lamarin/db", "@lamarin/ai"],
   poweredByHeader: false,
+  // Disable streaming metadata so <title>, description, og:*, and twitter:* always render in <head>.
+  htmlLimitedBots: /.*/,
   async redirects() {
     return [
       {
