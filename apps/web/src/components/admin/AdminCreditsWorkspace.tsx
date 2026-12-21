@@ -948,7 +948,7 @@ export function AdminCreditsWorkspace({
                     </p>
                   </div>
                   <div className="rounded-xl border border-hairline bg-canvas/70 p-3">
-                    <span className="text-[11px] font-medium text-ink-muted">Total Revenue</span>
+                    <span className="text-[11px] font-medium text-ink-muted">Total Pendapatan</span>
                     <p className="mt-1 text-lg font-extrabold text-match">
                       {formatRupiah(ordersData.summary.totalRevenueIdr)}
                     </p>

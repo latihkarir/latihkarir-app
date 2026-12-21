@@ -494,73 +494,77 @@ export function AdminAiCvReviewsPanel() {
                         {formatWibDateTime(item.createdAt)}
                       </td>
                       <td className="min-w-[230px] pl-3 pr-2 py-3 text-right">
-                        <div className="ml-auto flex w-[216px] flex-wrap items-center justify-end gap-1.5">
-                          <Button
-                            type="button"
-                            variant="secondary"
-                            size="sm"
-                            disabled={isBusy}
-                            onClick={() => void openDetail(item)}
-                          >
-                            <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Inspeksi</span>
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="soft"
-                            size="sm"
-                            disabled={isBusy}
-                            onClick={() => void runAction(item.id, "reembed")}
-                            title="Buat ulang vektor embedding CV"
-                          >
-                            <Cpu className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Re-embed</span>
-                          </Button>
-                          {!item.isShareUnlocked ? (
+                        <div className="ml-auto flex flex-col items-end gap-1.5">
+                          <div className="flex items-center justify-end gap-1.5">
                             <Button
                               type="button"
                               variant="secondary"
                               size="sm"
                               disabled={isBusy}
-                              onClick={() => void runAction(item.id, "unlock_share")}
+                              onClick={() => void openDetail(item)}
                             >
-                              <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-                              <span>Unlock</span>
+                              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>Inspeksi</span>
                             </Button>
-                          ) : null}
-                          {confirmingDelete ? (
-                            <>
-                              <Button
-                                type="button"
-                                variant="danger"
-                                size="sm"
-                                disabled={isBusy}
-                                onClick={() => void handleDelete(item.id)}
-                              >
-                                Konfirmasi Hapus
-                              </Button>
+                            <Button
+                              type="button"
+                              variant="soft"
+                              size="sm"
+                              disabled={isBusy}
+                              onClick={() => void runAction(item.id, "reembed")}
+                              title="Buat ulang vektor embedding CV"
+                            >
+                              <Cpu className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>Re-embed</span>
+                            </Button>
+                          </div>
+                          <div className="flex items-center justify-end gap-1.5">
+                            {!item.isShareUnlocked ? (
                               <Button
                                 type="button"
                                 variant="secondary"
                                 size="sm"
                                 disabled={isBusy}
-                                onClick={() => setConfirmDeleteId(null)}
+                                onClick={() => void runAction(item.id, "unlock_share")}
                               >
-                                Batal
+                                <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>Unlock</span>
                               </Button>
-                            </>
-                          ) : (
-                            <Button
-                              type="button"
-                              variant="danger"
-                              size="sm"
-                              disabled={isBusy}
-                              onClick={() => setConfirmDeleteId(item.id)}
-                              aria-label={`Hapus CV ${item.fileName ?? item.id}`}
-                            >
-                              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                            </Button>
-                          )}
+                            ) : null}
+                            {confirmingDelete ? (
+                              <>
+                                <Button
+                                  type="button"
+                                  variant="danger"
+                                  size="sm"
+                                  disabled={isBusy}
+                                  onClick={() => void handleDelete(item.id)}
+                                >
+                                  Konfirmasi Hapus
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant="secondary"
+                                  size="sm"
+                                  disabled={isBusy}
+                                  onClick={() => setConfirmDeleteId(null)}
+                                >
+                                  Batal
+                                </Button>
+                              </>
+                            ) : (
+                              <Button
+                                type="button"
+                                variant="danger"
+                                size="sm"
+                                disabled={isBusy}
+                                onClick={() => setConfirmDeleteId(item.id)}
+                                aria-label={`Hapus CV ${item.fileName ?? item.id}`}
+                              >
+                                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                              </Button>
+                            )}
+                          </div>
                         </div>
                       </td>
                     </tr>
