@@ -440,7 +440,7 @@ export function AdminAiCvReviewsPanel() {
                   <th className="px-3 py-2.5 text-center">Skill / Match</th>
                   <th className="px-3 py-2.5">Status</th>
                   <th className="px-3 py-2.5">Dibuat</th>
-                  <th className="min-w-[190px] pl-3 pr-2 py-2.5 text-right">Aksi</th>
+                  <th className="min-w-[230px] pl-3 pr-2 py-2.5 text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-hairline">
@@ -493,8 +493,8 @@ export function AdminAiCvReviewsPanel() {
                       <td className="px-3 py-3 text-xs text-ink-muted">
                         {formatWibDateTime(item.createdAt)}
                       </td>
-                      <td className="min-w-[190px] pl-3 pr-2 py-3 text-right">
-                        <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
+                      <td className="min-w-[230px] pl-3 pr-2 py-3 text-right">
+                        <div className="ml-auto flex w-[216px] flex-wrap items-center justify-end gap-1.5">
                           <Button
                             type="button"
                             variant="secondary"

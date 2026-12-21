@@ -727,7 +727,7 @@ export function AdminOverviewWorkspace({
         <section className="grid grid-cols-1 gap-6 xl:grid-cols-12">
           {/* Native SVG Trend Chart */}
           <div className="rounded-[20px] border border-hairline bg-white p-5 shadow-card xl:col-span-7">
-            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+            <div className="flex flex-col gap-3">
               <div>
                 <div className="flex items-center gap-2">
                   <TrendingUp className="h-4 w-4 text-crimson" aria-hidden="true" />
