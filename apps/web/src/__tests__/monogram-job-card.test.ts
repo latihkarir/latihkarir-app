@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { buildSkillBadges } from "@/components/catalog/MonogramJobCard";
+import { extractInitials } from "@/components/ui/initials";
 import {
   type CatalogJobCardItem,
+  formatSalaryRangeText,
   getJobFreshnessInfo,
   getNormalizedJobPortalLinks,
 } from "@/lib/catalog/format";
@@ -195,5 +197,24 @@ describe("getNormalizedJobPortalLinks", () => {
     expect(links[0]?.isPrimary).toBe(true);
     expect(links[1]?.label).toBe("Kalibrr");
     expect(links[2]?.url).toBe("https://dealls.com/loker/frontend-engineer");
+  });
+});
+
+describe("extractInitials", () => {
+  it("skips Indonesian legal prefixes/suffixes and falls back to LK", () => {
+    expect(extractInitials("PT. Bakti Gatsu Cemerlang")).toBe("BG");
+    expect(extractInitials("PT Duta Garment Cemerlang")).toBe("DG");
+    expect(extractInitials("CV Karya Mandiri Tbk")).toBe("KM");
+    expect(extractInitials("PT Nusantara")).toBe("NU");
+    expect(extractInitials("PT")).toBe("PT");
+    expect(extractInitials("")).toBe("LK");
+  });
+});
+
+describe("formatSalaryRangeText", () => {
+  it("collapses min and max when their rounded display strings match", () => {
+    expect(formatSalaryRangeText(600_000, 600_400, "IDR")).toBe("Rp 600 rb/bln");
+    expect(formatSalaryRangeText(5_000_000, 5_000_000, "IDR")).toBe("Rp 5 jt/bln");
+    expect(formatSalaryRangeText(4_500_000, 6_000_000, "IDR")).toBe("Rp 4,5–6 jt/bln");
   });
 });

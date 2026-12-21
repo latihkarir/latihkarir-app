@@ -93,17 +93,13 @@ describe("CV Builder UI SSR & Cross-Entry Coverage", () => {
     expect(html).toContain("AI CV Builder ATS");
     expect(html).toContain("35");
     expect(html).toContain("Nadia Larasati");
-    expect(html).toContain(
-      "Ganti [isi angka jika ada] atau hapus tanda kurung siku jika tanpa angka",
-    );
-    expect(html).toContain("Saran Skill AI untuk Target Posisi (Opsional)");
-    expect(html).toContain("Python");
     expect(html).toContain("Klasik ATS");
     expect(html).toContain("Fresh Grad Proyek");
     expect(html).toContain("Minimalis Modern");
-    expect(html).toContain("Unduh PDF ATS (Gratis · 0 Kredit)");
-    expect(html).toContain("Susun CV ATS dengan AI (35 Kredit)");
-    expect(html).toContain("Atau Simpan &amp; Pakai Mode Manual (0 Kredit)");
+    expect(html).toContain("Unduh PDF");
+    expect(html).toContain("A4 (0 Kredit)");
+    expect(html).toContain("Susun CV AI (-35 Kredit)");
+    expect(html).toContain("Atau Simpan Mode Manual (0 Kredit)");
   });
 
   it("renders CvBuilderAtsPreview in both Bahasa Indonesia and English single-column layouts", () => {
@@ -141,7 +137,7 @@ describe("CV Builder UI SSR & Cross-Entry Coverage", () => {
     );
 
     expect(html).toContain('href="/cv/builder"');
-    expect(html).toContain("Buat CV ATS dengan AI");
+    expect(html).toContain("Buat CV ATS");
     expect(html).toContain("Mulai Buat CV ATS (35 Kredit AI)");
   });
 });

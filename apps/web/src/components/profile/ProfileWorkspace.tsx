@@ -35,6 +35,7 @@ import { Chip } from "@/components/ui/Chip";
 import { cn } from "@/components/ui/cn";
 import { Monogram } from "@/components/ui/Monogram";
 import { SignOutButton } from "@/components/ui/SignOutButton";
+import { SmartScrollRail } from "@/components/ui/SmartScrollRail";
 import {
   buildCatalogQueryString,
   buildPreferenceCatalogQuery,
@@ -1025,79 +1026,90 @@ export function ProfileWorkspace({
   }, []);
 
   return (
-    <div className="min-h-[calc(100vh-144px)] bg-[#F5F7FA]">
-      {/* Header Band */}
-      <section className="border-b border-[#E5E7EB] bg-white">
-        <div className="mx-auto flex w-full max-w-[1640px] flex-col justify-between gap-4 px-4 py-5 sm:flex-row sm:items-center sm:px-5 lg:px-6">
-          <div className="flex min-w-0 items-center gap-4">
-            <Monogram name={displayName} size="lg" />
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="truncate text-2xl font-extrabold tracking-tight text-[#111827]">
-                  {displayName}
-                </h1>
-                <Chip variant="match">Email Terverifikasi</Chip>
-                {overview.profile.role === "admin" ? (
-                  <Link
-                    href="/admin"
-                    className="inline-flex items-center rounded-full border border-[#99F6E4] bg-[#F0FDFA] px-2.5 py-0.5 text-[11px] font-semibold text-[#0F766E] hover:bg-[#CCFBF1]"
-                  >
-                    Panel Admin
-                  </Link>
-                ) : null}
-              </div>
+    <div className="min-h-[calc(100vh-144px)] bg-canvas pb-14">
+      <div className="mx-auto w-full max-w-[1440px] space-y-5 px-4 pt-5 tablet:px-6">
+        {/* Profile Hero Header */}
+        <section className="rounded-[24px] border border-hairline bg-surface p-5 shadow-card tablet:p-6">
+          <div className="flex flex-col justify-between gap-4 tablet:flex-row tablet:items-center">
+            <div className="flex min-w-0 items-center gap-4">
+              <Monogram
+                name={displayName}
+                size="lg"
+                className="border-crimson/15 bg-crimson text-white"
+              />
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="truncate text-2xl font-extrabold tracking-tight text-ink">
+                    {displayName}
+                  </h1>
+                  <Chip variant="match">Email Terverifikasi</Chip>
+                  {overview.profile.role === "admin" ? (
+                    <Link
+                      href="/admin"
+                      className="inline-flex min-h-[32px] items-center rounded-full border border-crimson-border bg-crimson-soft px-3 py-1 text-[11px] font-bold text-crimson transition-colors hover:bg-crimson-tint"
+                    >
+                      Panel Admin
+                    </Link>
+                  ) : null}
+                </div>
 
-              <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#5B6779]">
-                <span className="truncate font-medium text-[#334155]">
-                  {overview.profile.email}
-                </span>
-                <span aria-hidden="true" className="hidden sm:inline">
-                  ·
-                </span>
-                <span>Bergabung {formatDateId(overview.profile.createdAt)}</span>
+                <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-ink-muted">
+                  <span className="truncate font-semibold text-ink-secondary">
+                    {overview.profile.email}
+                  </span>
+                  <span aria-hidden="true" className="hidden tablet:inline">
+                    &middot;
+                  </span>
+                  <span>Bergabung {formatDateId(overview.profile.createdAt)}</span>
+                  <span aria-hidden="true" className="hidden tablet:inline">
+                    &middot;
+                  </span>
+                  <Link
+                    href="/credits"
+                    className="inline-flex items-center gap-1 font-bold text-crimson hover:underline"
+                  >
+                    <Coins className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span className="tnum-strict">{liveCreditBalance}</span>
+                    <span>Kredit</span>
+                  </Link>
+                </div>
               </div>
             </div>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Link
-              href="/cv"
-              className={buttonVariants({
-                variant: "secondary",
-                size: "sm",
-                className: "min-h-[44px] sm:min-h-[38px]",
-              })}
-            >
-              <FileText className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
-              <span>AI CV Review</span>
-            </Link>
-            <Link
-              href={savedPreferencesCatalogHref}
-              className={buttonVariants({
-                variant: "soft",
-                size: "sm",
-                className: "min-h-[44px] sm:min-h-[38px]",
-              })}
-            >
-              <span>{hasSavedPreferences ? "Loker Sesuai Preferensi" : "Jelajahi Lowongan"}</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Link
+                href="/cv"
+                className={buttonVariants({
+                  variant: "secondary",
+                  size: "sm",
+                  className: "min-h-[44px] tablet:min-h-[38px]",
+                })}
+              >
+                <FileText className="h-4 w-4 text-crimson" aria-hidden="true" />
+                <span>AI CV Review</span>
+              </Link>
+              <Link
+                href={savedPreferencesCatalogHref}
+                className={buttonVariants({
+                  variant: "primary",
+                  size: "sm",
+                  className: "min-h-[44px] tablet:min-h-[38px]",
+                })}
+              >
+                <span>{hasSavedPreferences ? "Loker Sesuai Preferensi" : "Jelajahi Lowongan"}</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Main Workspace */}
-      <section className="mx-auto w-full max-w-[1640px] px-4 py-5 sm:px-5 lg:px-6">
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:grid-rows-[auto_1fr]">
-          {/* Navigation Rail (top on mobile, top-left on desktop) */}
-          <nav
-            aria-label="Navigasi pengaturan akun"
-            className="rounded-[12px] border border-[#E5E7EB] bg-white p-2 shadow-card lg:col-span-4 lg:col-start-1 lg:row-start-1"
-          >
+        {/* Mobile Sticky Pill SmartScrollRail Tabs (< desktop) */}
+        <div className="sticky top-[68px] z-30 -mx-4 bg-canvas/95 px-4 py-2 backdrop-blur-sm tablet:-mx-6 tablet:px-6 desktop:hidden">
+          <SmartScrollRail surface="canvas" ariaLabel="Menu pengaturan akun">
             <div
               role="tablist"
               aria-label="Bagian pengaturan akun"
-              className="grid grid-cols-1 gap-1 sm:grid-cols-2 lg:grid-cols-1"
+              className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-surface p-1.5 shadow-card"
             >
               {SECTION_TABS.map((tab) => {
                 const Icon = tab.icon;
@@ -1110,28 +1122,66 @@ export function ProfileWorkspace({
                     aria-selected={active}
                     onClick={() => handleTabChange(tab.id)}
                     className={cn(
-                      "flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]",
+                      "inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-2 rounded-full px-3.5 text-xs font-bold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson",
                       active
-                        ? "bg-[#F0FDFA] text-[#0F766E]"
-                        : "text-[#334155] hover:bg-[#F9FAFB] hover:text-[#111827]",
+                        ? "bg-obsidian text-white shadow-xs"
+                        : "text-ink-secondary hover:bg-canvas hover:text-ink",
+                    )}
+                  >
+                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </SmartScrollRail>
+        </div>
+
+        {/* 2-Column Master-Detail Layout */}
+        <div className="grid grid-cols-1 items-start gap-6 desktop:grid-cols-12 desktop:grid-rows-[auto_1fr]">
+          {/* Desktop Left Sticky Navigation Rail */}
+          <nav
+            aria-label="Navigasi pengaturan akun"
+            className="hidden rounded-[22px] border border-hairline bg-surface p-2.5 shadow-card desktop:sticky desktop:top-24 desktop:col-span-4 desktop:col-start-1 desktop:row-start-1 desktop:block"
+          >
+            <div
+              role="tablist"
+              aria-label="Bagian pengaturan akun"
+              className="grid grid-cols-1 gap-1"
+            >
+              {SECTION_TABS.map((tab) => {
+                const Icon = tab.icon;
+                const active = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => handleTabChange(tab.id)}
+                    className={cn(
+                      "flex min-h-[48px] w-full cursor-pointer items-center gap-3 rounded-[14px] px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson",
+                      active
+                        ? "bg-crimson-soft text-crimson"
+                        : "text-ink-secondary hover:bg-canvas hover:text-ink",
                     )}
                   >
                     <span
                       className={cn(
-                        "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border",
+                        "flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border",
                         active
-                          ? "border-[#99F6E4] bg-white text-[#0F766E]"
-                          : "border-[#E5E7EB] bg-[#F9FAFB] text-[#5B6779]",
+                          ? "border-crimson-border bg-surface text-crimson"
+                          : "border-hairline bg-canvas text-ink-muted",
                       )}
                     >
                       <Icon className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-bold">{tab.label}</span>
+                      <span className="block truncate text-sm font-extrabold">{tab.label}</span>
                       <span
                         className={cn(
                           "block truncate text-xs",
-                          active ? "text-[#115E59]" : "text-[#5B6779]",
+                          active ? "text-crimson-dark/80" : "text-ink-muted",
                         )}
                       >
                         {tab.description}
@@ -1143,17 +1193,17 @@ export function ProfileWorkspace({
             </div>
           </nav>
 
-          {/* Right Main Content Area (middle on mobile directly under tabs, right column on desktop) */}
-          <div className="space-y-5 lg:col-span-8 lg:col-start-5 lg:row-span-2 lg:row-start-1">
+          {/* Right Main Content Area */}
+          <div className="space-y-5 desktop:col-span-8 desktop:col-start-5 desktop:row-span-2 desktop:row-start-1">
             {activeTab === "profil" ? (
               <div className="space-y-5" role="tabpanel" aria-label="Profil dan Akun">
                 {/* Identity Form Card */}
-                <section className="rounded-[12px] border border-[#E5E7EB] bg-white p-5 shadow-card sm:p-6">
+                <section className="rounded-[22px] border border-hairline bg-surface p-5 shadow-card tablet:p-6">
                   <div>
-                    <h2 className="text-lg font-bold tracking-tight text-[#111827]">
+                    <h2 className="text-lg font-extrabold tracking-tight text-ink">
                       Informasi Profil
                     </h2>
-                    <p className="mt-1 text-sm text-[#5B6779]">
+                    <p className="mt-1 text-sm text-ink-secondary">
                       Atur nama tampilan yang muncul di bilah navigasi dan ringkasan akunmu.
                     </p>
                   </div>
@@ -1162,7 +1212,7 @@ export function ProfileWorkspace({
                     <div>
                       <label
                         htmlFor="profile-full-name"
-                        className="block text-xs font-semibold text-[#334155]"
+                        className="block text-xs font-bold text-ink"
                       >
                         Nama Lengkap
                       </label>
@@ -1174,9 +1224,9 @@ export function ProfileWorkspace({
                         value={fullNameInput}
                         onChange={(event) => setFullNameInput(event.target.value)}
                         placeholder="Contoh: Budi Santoso"
-                        className="mt-1.5 min-h-[44px] w-full rounded-[9px] border border-[#CBD5E1] bg-white px-3.5 text-sm text-[#111827] placeholder:text-[#94A3B8] focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#99F6E4]/60"
+                        className="mt-1.5 min-h-[44px] w-full rounded-[12px] border border-input-border bg-surface-input px-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-crimson focus:bg-surface focus:outline-none focus:ring-2 focus:ring-crimson/20"
                       />
-                      <p className="mt-1.5 text-xs text-[#5B6779]">
+                      <p className="mt-1.5 text-xs text-ink-muted">
                         Kosongkan jika ingin menampilkan alamat email sebagai nama profil.
                       </p>
                     </div>
@@ -1186,10 +1236,10 @@ export function ProfileWorkspace({
                         role="status"
                         aria-live="polite"
                         className={cn(
-                          "flex items-start gap-2.5 rounded-lg border px-3.5 py-2.5 text-xs font-medium",
+                          "flex items-start gap-2.5 rounded-[12px] border px-3.5 py-2.5 text-xs font-medium",
                           profileFeedback.tone === "match"
-                            ? "border-[#86EFAC] bg-[#DCFCE7] text-[#15803D]"
-                            : "border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C]",
+                            ? "border-match-border bg-match-soft text-match"
+                            : "border-danger-border bg-danger-soft text-danger",
                         )}
                       >
                         {profileFeedback.tone === "match" ? (
@@ -1216,31 +1266,31 @@ export function ProfileWorkspace({
                 </section>
 
                 {/* Account Email Form Card */}
-                <section className="rounded-[12px] border border-[#E5E7EB] bg-white p-5 shadow-card sm:p-6">
+                <section className="rounded-[22px] border border-hairline bg-surface p-5 shadow-card tablet:p-6">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <h2 className="text-lg font-bold tracking-tight text-[#111827]">
+                      <h2 className="text-lg font-extrabold tracking-tight text-ink">
                         Alamat Email Akun
                       </h2>
-                      <p className="mt-1 text-sm text-[#5B6779]">
+                      <p className="mt-1 text-sm text-ink-secondary">
                         Digunakan untuk masuk, notifikasi verifikasi, dan pemulihan kata sandi.
                       </p>
                     </div>
                     <Chip variant="match">Terverifikasi</Chip>
                   </div>
 
-                  <div className="mt-4 flex items-center gap-3 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 py-3">
-                    <Mail className="h-4 w-4 shrink-0 text-[#0F766E]" aria-hidden="true" />
+                  <div className="mt-4 flex items-center gap-3 rounded-[14px] border border-hairline bg-canvas px-4 py-3">
+                    <Mail className="h-4 w-4 shrink-0 text-crimson" aria-hidden="true" />
                     <div className="min-w-0 flex-1">
-                      <p className="text-[11px] font-semibold text-[#5B6779]">Email Aktif</p>
-                      <p className="truncate text-sm font-bold text-[#111827]">
+                      <p className="text-[11px] font-semibold text-ink-muted">Email Aktif</p>
+                      <p className="truncate text-sm font-bold text-ink">
                         {overview.profile.email}
                       </p>
                     </div>
                   </div>
 
                   {pendingEmail ? (
-                    <div className="mt-3 flex items-start gap-2.5 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-3.5 py-2.5 text-xs text-[#B45309]">
+                    <div className="mt-3 flex items-start gap-2.5 rounded-[12px] border border-accent-gap-border bg-accent-gap-soft px-3.5 py-2.5 text-xs text-accent-gap">
                       <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                       <div>
                         <p className="font-semibold">
@@ -1258,7 +1308,7 @@ export function ProfileWorkspace({
                     <div>
                       <label
                         htmlFor="profile-new-email"
-                        className="block text-xs font-semibold text-[#334155]"
+                        className="block text-xs font-bold text-ink"
                       >
                         Alamat Email Baru
                       </label>
@@ -1270,7 +1320,7 @@ export function ProfileWorkspace({
                         value={newEmailInput}
                         onChange={(event) => setNewEmailInput(event.target.value)}
                         placeholder="nama.baru@email.com"
-                        className="mt-1.5 min-h-[44px] w-full rounded-[9px] border border-[#CBD5E1] bg-white px-3.5 text-sm text-[#111827] placeholder:text-[#94A3B8] focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#99F6E4]/60"
+                        className="mt-1.5 min-h-[44px] w-full rounded-[12px] border border-input-border bg-surface-input px-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-crimson focus:bg-surface focus:outline-none focus:ring-2 focus:ring-crimson/20"
                       />
                     </div>
 
@@ -1278,7 +1328,7 @@ export function ProfileWorkspace({
                       <div>
                         <label
                           htmlFor="profile-email-current-password"
-                          className="block text-xs font-semibold text-[#334155]"
+                          className="block text-xs font-bold text-ink"
                         >
                           Kata Sandi Saat Ini (Verifikasi Keamanan)
                         </label>
@@ -1291,7 +1341,7 @@ export function ProfileWorkspace({
                             value={emailCurrentPassword}
                             onChange={(event) => setEmailCurrentPassword(event.target.value)}
                             placeholder="Masukkan kata sandi saat ini"
-                            className="min-h-[44px] w-full rounded-[9px] border border-[#CBD5E1] bg-white pl-3.5 pr-12 text-sm text-[#111827] placeholder:text-[#94A3B8] focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#99F6E4]/60"
+                            className="min-h-[44px] w-full rounded-[12px] border border-input-border bg-surface-input pl-3.5 pr-12 text-sm text-ink placeholder:text-ink-muted focus:border-crimson focus:bg-surface focus:outline-none focus:ring-2 focus:ring-crimson/20"
                           />
                           <button
                             type="button"
@@ -1301,7 +1351,7 @@ export function ProfileWorkspace({
                                 ? "Sembunyikan kata sandi"
                                 : "Tampilkan kata sandi"
                             }
-                            className="absolute top-0 right-0 inline-flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-r-[9px] text-[#5B6779] hover:text-[#111827]"
+                            className="absolute top-0 right-0 inline-flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-r-[12px] text-ink-muted hover:text-ink"
                           >
                             {showEmailCurrentPassword ? (
                               <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -1312,7 +1362,7 @@ export function ProfileWorkspace({
                         </div>
                       </div>
                     ) : (
-                      <p className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 py-2.5 text-xs text-[#5B6779]">
+                      <p className="rounded-[12px] border border-hairline bg-canvas px-3.5 py-2.5 text-xs text-ink-secondary">
                         Akunmu saat ini terhubung melalui Google. Setelah mengirim permintaan, klik
                         tautan konfirmasi di inbox email untuk mengaktifkan email baru.
                       </p>
@@ -1323,12 +1373,12 @@ export function ProfileWorkspace({
                         role="status"
                         aria-live="polite"
                         className={cn(
-                          "flex items-start gap-2.5 rounded-lg border px-3.5 py-2.5 text-xs font-medium",
+                          "flex items-start gap-2.5 rounded-[12px] border px-3.5 py-2.5 text-xs font-medium",
                           emailFeedback.tone === "match"
-                            ? "border-[#86EFAC] bg-[#DCFCE7] text-[#15803D]"
+                            ? "border-match-border bg-match-soft text-match"
                             : emailFeedback.tone === "amber"
-                              ? "border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]"
-                              : "border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C]",
+                              ? "border-accent-gap-border bg-accent-gap-soft text-accent-gap"
+                              : "border-danger-border bg-danger-soft text-danger",
                         )}
                       >
                         {emailFeedback.tone === "match" ? (
@@ -1360,13 +1410,13 @@ export function ProfileWorkspace({
               <section
                 role="tabpanel"
                 aria-label="Preferensi Lowongan"
-                className="rounded-[12px] border border-[#E5E7EB] bg-white p-5 shadow-card sm:p-6"
+                className="rounded-[22px] border border-hairline bg-surface p-5 shadow-card tablet:p-6"
               >
                 <div>
-                  <h2 className="text-lg font-bold tracking-tight text-[#111827]">
+                  <h2 className="text-lg font-extrabold tracking-tight text-ink">
                     Preferensi Lowongan &amp; Pencocokan AI
                   </h2>
-                  <p className="mt-1 text-sm leading-relaxed text-[#5B6779]">
+                  <p className="mt-1 text-sm leading-relaxed text-ink-secondary">
                     Preferensi ini ikut menghitung skor kecocokan lowongan dan menyediakan filter
                     cepat satu klik di halaman Lowongan, tetap tersimpan meski kamu mengganti file
                     CV.
@@ -1379,24 +1429,24 @@ export function ProfileWorkspace({
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <label
                         htmlFor="profile-preferred-role-input"
-                        className="flex items-center gap-1.5 text-xs font-semibold text-[#334155]"
+                        className="flex items-center gap-1.5 text-xs font-bold text-ink"
                       >
-                        <Compass className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
+                        <Compass className="h-3.5 w-3.5 text-crimson" aria-hidden="true" />
                         <span>Target Posisi / Role (Maks. 5)</span>
                       </label>
-                      <span className="text-xs font-medium text-[#5B6779]">
-                        <span className="tnum-strict font-bold text-[#111827]">
+                      <span className="text-xs font-medium text-ink-muted">
+                        <span className="tnum-strict font-bold text-ink">
                           {preferredRolesInput.length}
                         </span>{" "}
                         dari <span className="tnum-strict">{MAX_PREFERRED_ROLES}</span> dipilih
                       </span>
                     </div>
-                    <p className="mt-1 text-xs text-[#5B6779]">
+                    <p className="mt-1 text-xs text-ink-secondary">
                       Digunakan untuk menyarankan target posisi saat unggah CV, filter cepat di
                       Katalog, dan penyesuaian relevansi skor.
                     </p>
 
-                    <div className="mt-2.5 flex flex-col gap-2 sm:flex-row">
+                    <div className="mt-2.5 flex flex-col gap-2 tablet:flex-row">
                       <input
                         id="profile-preferred-role-input"
                         type="text"
@@ -1411,7 +1461,7 @@ export function ProfileWorkspace({
                         onKeyDown={handleRoleDraftKeyDown}
                         placeholder="Contoh: Backend Engineer, UI/UX Designer..."
                         disabled={preferredRolesInput.length >= MAX_PREFERRED_ROLES}
-                        className="min-h-[44px] w-full flex-1 rounded-[9px] border border-[#CBD5E1] bg-white px-3.5 text-sm text-[#111827] placeholder:text-[#94A3B8] focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#99F6E4]/60 disabled:bg-[#F1F5F9] disabled:text-[#64748B]"
+                        className="min-h-[44px] w-full flex-1 rounded-[12px] border border-input-border bg-surface-input px-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-crimson focus:bg-surface focus:outline-none focus:ring-2 focus:ring-crimson/20 disabled:bg-canvas disabled:text-ink-muted"
                       />
                       <Button
                         type="button"
@@ -1432,7 +1482,7 @@ export function ProfileWorkspace({
                     </div>
 
                     {roleDraftError ? (
-                      <p className="mt-1.5 text-xs font-medium text-[#BE123C]">{roleDraftError}</p>
+                      <p className="mt-1.5 text-xs font-medium text-danger">{roleDraftError}</p>
                     ) : null}
 
                     {preferredRolesInput.length > 0 ? (
@@ -1440,14 +1490,14 @@ export function ProfileWorkspace({
                         {preferredRolesInput.map((role) => (
                           <span
                             key={role}
-                            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#0F766E] bg-[#F0FDFA] pr-1.5 pl-3 text-xs font-semibold text-[#0F766E]"
+                            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-crimson-border bg-crimson-soft pr-1.5 pl-3 text-xs font-bold text-crimson"
                           >
                             <span>{role}</span>
                             <button
                               type="button"
                               onClick={() => handleRemovePreferredRole(role)}
                               aria-label={`Hapus posisi ${role}`}
-                              className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#0F766E] transition-colors hover:bg-[#CCFBF1] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0F766E]"
+                              className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-crimson transition-colors hover:bg-crimson-tint focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-crimson"
                             >
                               <X className="h-3.5 w-3.5" aria-hidden="true" />
                             </button>
@@ -1459,13 +1509,13 @@ export function ProfileWorkspace({
                     {roleSuggestions.length > 0 &&
                     preferredRolesInput.length < MAX_PREFERRED_ROLES ? (
                       <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                        <span className="text-[11px] font-medium text-[#5B6779]">Saran cepat:</span>
+                        <span className="text-[11px] font-medium text-ink-muted">Saran cepat:</span>
                         {roleSuggestions.map((suggestion) => (
                           <button
                             key={suggestion}
                             type="button"
                             onClick={() => tryAddPreferredRole(suggestion)}
-                            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1 rounded-full border border-[#E5E7EB] bg-[#F9FAFB] px-3 text-xs font-semibold text-[#334155] transition-colors hover:border-[#99F6E4] hover:bg-[#F0FDFA] hover:text-[#0F766E] lg:min-h-[32px]"
+                            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1 rounded-full border border-hairline bg-canvas px-3 text-xs font-semibold text-ink-secondary transition-colors hover:border-crimson-border hover:bg-crimson-soft hover:text-crimson desktop:min-h-[32px]"
                           >
                             <Plus className="h-3 w-3" aria-hidden="true" />
                             <span>{suggestion}</span>
@@ -1476,14 +1526,14 @@ export function ProfileWorkspace({
                   </div>
 
                   {/* Preferred Employment Types (Multiple) */}
-                  <div className="border-t border-[#F1F5F9] pt-5">
+                  <div className="border-t border-hairline pt-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <p className="flex items-center gap-1.5 text-xs font-semibold text-[#334155]">
-                          <Briefcase className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
+                        <p className="flex items-center gap-1.5 text-xs font-bold text-ink">
+                          <Briefcase className="h-3.5 w-3.5 text-crimson" aria-hidden="true" />
                           <span>Tipe Pekerjaan Diminati</span>
                         </p>
-                        <p className="mt-1 text-xs text-[#5B6779]">
+                        <p className="mt-1 text-xs text-ink-secondary">
                           Pilih satu atau lebih tipe kontrak kerja. Jika kosong, semua tipe dianggap
                           fleksibel.
                         </p>
@@ -1492,7 +1542,7 @@ export function ProfileWorkspace({
                         <button
                           type="button"
                           onClick={() => setPreferredEmploymentTypesInput([])}
-                          className="min-h-[44px] cursor-pointer px-1 text-xs font-semibold text-[#5B6779] hover:text-[#111827] hover:underline lg:min-h-[28px]"
+                          className="min-h-[44px] cursor-pointer px-1 text-xs font-semibold text-ink-muted hover:text-ink hover:underline desktop:min-h-[28px]"
                         >
                           Semua Fleksibel
                         </button>
@@ -1509,10 +1559,10 @@ export function ProfileWorkspace({
                             aria-pressed={selected}
                             onClick={() => handleToggleEmploymentType(type)}
                             className={cn(
-                              "inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors lg:min-h-[36px]",
+                              "inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold transition-colors desktop:min-h-[36px]",
                               selected
-                                ? "border-[#0F766E] bg-[#0F766E] text-white"
-                                : "border-[#E5E7EB] bg-[#F9FAFB] text-[#334155] hover:border-[#99F6E4] hover:bg-[#F0FDFA] hover:text-[#0F766E]",
+                                ? "border-obsidian bg-obsidian text-white"
+                                : "border-hairline bg-canvas text-ink-secondary hover:border-crimson-border hover:bg-crimson-soft hover:text-crimson",
                             )}
                           >
                             {selected ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : null}
@@ -1524,17 +1574,14 @@ export function ProfileWorkspace({
                   </div>
 
                   {/* Preferred Experience Levels (Multiple) */}
-                  <div className="border-t border-[#F1F5F9] pt-5">
+                  <div className="border-t border-hairline pt-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <p className="flex items-center gap-1.5 text-xs font-semibold text-[#334155]">
-                          <GraduationCap
-                            className="h-3.5 w-3.5 text-[#0F766E]"
-                            aria-hidden="true"
-                          />
+                        <p className="flex items-center gap-1.5 text-xs font-bold text-ink">
+                          <GraduationCap className="h-3.5 w-3.5 text-crimson" aria-hidden="true" />
                           <span>Level Pengalaman</span>
                         </p>
-                        <p className="mt-1 text-xs text-[#5B6779]">
+                        <p className="mt-1 text-xs text-ink-secondary">
                           Pilih jenjang pengalaman yang diincar (Fresh Graduate hingga Senior).
                           Untuk magang, pilih Magang / Intern di Tipe Pekerjaan.
                         </p>
@@ -1543,7 +1590,7 @@ export function ProfileWorkspace({
                         <button
                           type="button"
                           onClick={() => setPreferredExperienceLevelsInput([])}
-                          className="min-h-[44px] cursor-pointer px-1 text-xs font-semibold text-[#5B6779] hover:text-[#111827] hover:underline lg:min-h-[28px]"
+                          className="min-h-[44px] cursor-pointer px-1 text-xs font-semibold text-ink-muted hover:text-ink hover:underline desktop:min-h-[28px]"
                         >
                           Semua Fleksibel
                         </button>
@@ -1560,10 +1607,10 @@ export function ProfileWorkspace({
                             aria-pressed={selected}
                             onClick={() => handleToggleExperienceLevel(level)}
                             className={cn(
-                              "inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors lg:min-h-[36px]",
+                              "inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold transition-colors desktop:min-h-[36px]",
                               selected
-                                ? "border-[#0F766E] bg-[#0F766E] text-white"
-                                : "border-[#E5E7EB] bg-[#F9FAFB] text-[#334155] hover:border-[#99F6E4] hover:bg-[#F0FDFA] hover:text-[#0F766E]",
+                                ? "border-obsidian bg-obsidian text-white"
+                                : "border-hairline bg-canvas text-ink-secondary hover:border-crimson-border hover:bg-crimson-soft hover:text-crimson",
                             )}
                           >
                             {selected ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : null}
@@ -1575,20 +1622,20 @@ export function ProfileWorkspace({
                   </div>
 
                   {/* Preferred City */}
-                  <div className="border-t border-[#F1F5F9] pt-5">
+                  <div className="border-t border-hairline pt-5">
                     <div className="flex items-center justify-between gap-2">
                       <label
                         htmlFor="profile-preferred-city"
-                        className="flex items-center gap-1.5 text-xs font-semibold text-[#334155]"
+                        className="flex items-center gap-1.5 text-xs font-bold text-ink"
                       >
-                        <MapPin className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
+                        <MapPin className="h-3.5 w-3.5 text-crimson" aria-hidden="true" />
                         <span>Kota atau Wilayah Target</span>
                       </label>
                       {preferredCityInput.trim().length > 0 ? (
                         <button
                           type="button"
                           onClick={() => setPreferredCityInput("")}
-                          className="min-h-[44px] cursor-pointer px-1 text-xs font-semibold text-[#5B6779] hover:text-[#111827] hover:underline lg:min-h-[28px]"
+                          className="min-h-[44px] cursor-pointer px-1 text-xs font-semibold text-ink-muted hover:text-ink hover:underline desktop:min-h-[28px]"
                         >
                           Kosongkan
                         </button>
@@ -1602,7 +1649,7 @@ export function ProfileWorkspace({
                       value={preferredCityInput}
                       onChange={(event) => setPreferredCityInput(event.target.value)}
                       placeholder="Contoh: Jakarta Selatan, Bandung, Yogyakarta"
-                      className="mt-1.5 min-h-[44px] w-full rounded-[9px] border border-[#CBD5E1] bg-white px-3.5 text-sm text-[#111827] placeholder:text-[#94A3B8] focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#99F6E4]/60"
+                      className="mt-1.5 min-h-[44px] w-full rounded-[12px] border border-input-border bg-surface-input px-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-crimson focus:bg-surface focus:outline-none focus:ring-2 focus:ring-crimson/20"
                     />
 
                     <div className="mt-2.5 flex flex-wrap gap-2">
@@ -1616,10 +1663,10 @@ export function ProfileWorkspace({
                             aria-pressed={selected}
                             onClick={() => setPreferredCityInput(selected ? "" : city)}
                             className={cn(
-                              "inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors lg:min-h-[34px]",
+                              "inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-bold transition-colors desktop:min-h-[34px]",
                               selected
-                                ? "border-[#0F766E] bg-[#0F766E] text-white"
-                                : "border-[#E5E7EB] bg-[#F9FAFB] text-[#334155] hover:border-[#99F6E4] hover:bg-[#F0FDFA] hover:text-[#0F766E]",
+                                ? "border-obsidian bg-obsidian text-white"
+                                : "border-hairline bg-canvas text-ink-secondary hover:border-crimson-border hover:bg-crimson-soft hover:text-crimson",
                             )}
                           >
                             {selected ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : null}
@@ -1631,12 +1678,12 @@ export function ProfileWorkspace({
                   </div>
 
                   {/* Preferred Work Mode */}
-                  <div className="border-t border-[#F1F5F9] pt-5">
-                    <p className="flex items-center gap-1.5 text-xs font-semibold text-[#334155]">
-                      <Laptop className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
+                  <div className="border-t border-hairline pt-5">
+                    <p className="flex items-center gap-1.5 text-xs font-bold text-ink">
+                      <Laptop className="h-3.5 w-3.5 text-crimson" aria-hidden="true" />
                       <span>Sistem Kerja Pilihan</span>
                     </p>
-                    <p className="mt-1 text-xs text-[#5B6779]">
+                    <p className="mt-1 text-xs text-ink-secondary">
                       Pilih satu sistem kerja utama atau biarkan fleksibel untuk semua opsi.
                     </p>
 
@@ -1646,10 +1693,10 @@ export function ProfileWorkspace({
                         aria-pressed={preferredWorkModeInput === null}
                         onClick={() => setPreferredWorkModeInput(null)}
                         className={cn(
-                          "inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors lg:min-h-[36px]",
+                          "inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold transition-colors desktop:min-h-[36px]",
                           preferredWorkModeInput === null
-                            ? "border-[#0F766E] bg-[#0F766E] text-white"
-                            : "border-[#E5E7EB] bg-[#F9FAFB] text-[#334155] hover:border-[#99F6E4] hover:bg-[#F0FDFA] hover:text-[#0F766E]",
+                            ? "border-obsidian bg-obsidian text-white"
+                            : "border-hairline bg-canvas text-ink-secondary hover:border-crimson-border hover:bg-crimson-soft hover:text-crimson",
                         )}
                       >
                         {preferredWorkModeInput === null ? (
@@ -1667,10 +1714,10 @@ export function ProfileWorkspace({
                             aria-pressed={selected}
                             onClick={() => setPreferredWorkModeInput(selected ? null : mode)}
                             className={cn(
-                              "inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors lg:min-h-[36px]",
+                              "inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold transition-colors desktop:min-h-[36px]",
                               selected
-                                ? "border-[#0F766E] bg-[#0F766E] text-white"
-                                : "border-[#E5E7EB] bg-[#F9FAFB] text-[#334155] hover:border-[#99F6E4] hover:bg-[#F0FDFA] hover:text-[#0F766E]",
+                                ? "border-obsidian bg-obsidian text-white"
+                                : "border-hairline bg-canvas text-ink-secondary hover:border-crimson-border hover:bg-crimson-soft hover:text-crimson",
                             )}
                           >
                             {selected ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : null}
@@ -1682,25 +1729,23 @@ export function ProfileWorkspace({
                   </div>
 
                   {/* Preferred Clusters */}
-                  <div className="border-t border-[#F1F5F9] pt-5">
+                  <div className="border-t border-hairline pt-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <p className="text-xs font-semibold text-[#334155]">
-                          Bidang Karier Diminati
-                        </p>
-                        <p className="mt-1 text-xs text-[#5B6779]">
+                        <p className="text-xs font-bold text-ink">Bidang Karier Diminati</p>
+                        <p className="mt-1 text-xs text-ink-secondary">
                           Pilih satu atau lebih bidang karier yang paling sesuai dengan rencanamu.
                         </p>
                       </div>
-                      <span className="text-xs font-medium text-[#5B6779]">
-                        <span className="tnum-strict font-bold text-[#111827]">
+                      <span className="text-xs font-medium text-ink-muted">
+                        <span className="tnum-strict font-bold text-ink">
                           {preferredClustersInput.length}
                         </span>{" "}
                         dari <span className="tnum-strict">6</span> dipilih
                       </span>
                     </div>
 
-                    <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    <div className="mt-3 grid grid-cols-1 gap-2.5 tablet:grid-cols-2">
                       {CATEGORY_CLUSTERS.map((cluster) => {
                         const selected = preferredClustersInput.includes(cluster);
                         return (
@@ -1710,10 +1755,10 @@ export function ProfileWorkspace({
                             aria-pressed={selected}
                             onClick={() => handleToggleCluster(cluster)}
                             className={cn(
-                              "flex min-h-[44px] cursor-pointer items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]",
+                              "flex min-h-[44px] cursor-pointer items-center justify-between gap-3 rounded-[14px] border px-3.5 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson",
                               selected
-                                ? "border-[#0F766E] bg-[#F0FDFA] text-[#0F766E]"
-                                : "border-[#E5E7EB] bg-[#F9FAFB] text-[#334155] hover:border-[#99F6E4] hover:bg-white",
+                                ? "border-crimson bg-crimson-soft text-crimson"
+                                : "border-hairline bg-canvas text-ink-secondary hover:border-crimson-border hover:bg-surface",
                             )}
                           >
                             <span className="min-w-0">
@@ -1723,10 +1768,10 @@ export function ProfileWorkspace({
                             </span>
                             <span
                               className={cn(
-                                "flex h-5 w-5 shrink-0 items-center justify-center rounded-md border",
+                                "flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] border",
                                 selected
-                                  ? "border-[#0F766E] bg-[#0F766E] text-white"
-                                  : "border-[#CBD5E1] bg-white",
+                                  ? "border-crimson bg-crimson text-white"
+                                  : "border-input-border bg-surface",
                               )}
                             >
                               {selected ? (
@@ -1739,34 +1784,34 @@ export function ProfileWorkspace({
                     </div>
                   </div>
 
-                  {/* Salary Preferences (Optional & Non-Destructive) */}
-                  <div className="border-t border-[#F1F5F9] pt-5">
+                  {/* Salary Preferences */}
+                  <div className="border-t border-hairline pt-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <label
                         htmlFor="profile-preferred-salary-min"
-                        className="flex items-center gap-1.5 text-xs font-semibold text-[#334155]"
+                        className="flex items-center gap-1.5 text-xs font-bold text-ink"
                       >
-                        <Wallet className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
+                        <Wallet className="h-3.5 w-3.5 text-crimson" aria-hidden="true" />
                         <span>Target Gaji Bulanan Minimum (Opsional)</span>
                       </label>
                       {preferredSalaryMinInput.trim().length > 0 ? (
                         <button
                           type="button"
                           onClick={() => setPreferredSalaryMinInput("")}
-                          className="min-h-[44px] cursor-pointer px-1 text-xs font-semibold text-[#5B6779] hover:text-[#111827] hover:underline lg:min-h-[28px]"
+                          className="min-h-[44px] cursor-pointer px-1 text-xs font-semibold text-ink-muted hover:text-ink hover:underline desktop:min-h-[28px]"
                         >
                           Tidak Diatur
                         </button>
                       ) : null}
                     </div>
-                    <p className="mt-1 text-xs text-[#5B6779]">
+                    <p className="mt-1 text-xs text-ink-secondary">
                       Hanya tampil sebagai penanda visual di kartu lowongan yang mencantumkan gaji.
                       Lowongan tanpa nominal gaji tetap ditampilkan.
                     </p>
 
-                    <div className="mt-2.5 flex flex-col gap-2 sm:flex-row sm:items-center">
+                    <div className="mt-2.5 flex flex-col gap-2 tablet:flex-row tablet:items-center">
                       <div className="relative flex-1">
-                        <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-sm font-semibold text-[#5B6779]">
+                        <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-sm font-semibold text-ink-muted">
                           Rp
                         </span>
                         <input
@@ -1779,14 +1824,14 @@ export function ProfileWorkspace({
                           value={preferredSalaryMinInput}
                           onChange={(event) => setPreferredSalaryMinInput(event.target.value)}
                           placeholder="5000000"
-                          className="min-h-[44px] w-full rounded-[9px] border border-[#CBD5E1] bg-white pr-14 pl-10 text-sm text-[#111827] placeholder:text-[#94A3B8] focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#99F6E4]/60"
+                          className="min-h-[44px] w-full rounded-[12px] border border-input-border bg-surface-input pr-14 pl-10 text-sm text-ink placeholder:text-ink-muted focus:border-crimson focus:bg-surface focus:outline-none focus:ring-2 focus:ring-crimson/20"
                         />
-                        <span className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-xs font-medium text-[#5B6779]">
+                        <span className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-xs font-medium text-ink-muted">
                           / bln
                         </span>
                       </div>
                       {parsedSalaryPreview !== null ? (
-                        <span className="text-xs font-semibold text-[#0F766E]">
+                        <span className="text-xs font-bold text-crimson">
                           {formatRupiahDisplay(parsedSalaryPreview)} / bulan
                         </span>
                       ) : null}
@@ -1805,10 +1850,10 @@ export function ProfileWorkspace({
                               setPreferredSalaryMinInput(selected ? "" : String(preset.value))
                             }
                             className={cn(
-                              "inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors lg:min-h-[34px]",
+                              "inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-bold transition-colors desktop:min-h-[34px]",
                               selected
-                                ? "border-[#0F766E] bg-[#0F766E] text-white"
-                                : "border-[#E5E7EB] bg-[#F9FAFB] text-[#334155] hover:border-[#99F6E4] hover:bg-[#F0FDFA] hover:text-[#0F766E]",
+                                ? "border-obsidian bg-obsidian text-white"
+                                : "border-hairline bg-canvas text-ink-secondary hover:border-crimson-border hover:bg-crimson-soft hover:text-crimson",
                             )}
                           >
                             {selected ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : null}
@@ -1821,10 +1866,10 @@ export function ProfileWorkspace({
                     <label
                       htmlFor="profile-prefer-salary-disclosed"
                       className={cn(
-                        "mt-4 flex min-h-[44px] cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition-colors",
+                        "mt-4 flex min-h-[44px] cursor-pointer items-start gap-3 rounded-[14px] border p-3.5 transition-colors",
                         preferSalaryDisclosedInput
-                          ? "border-[#99F6E4] bg-[#F0FDFA]"
-                          : "border-[#E5E7EB] bg-[#F9FAFB] hover:border-[#CBD5E1]",
+                          ? "border-crimson-border bg-crimson-soft"
+                          : "border-hairline bg-canvas hover:border-input-border",
                       )}
                     >
                       <input
@@ -1832,13 +1877,13 @@ export function ProfileWorkspace({
                         type="checkbox"
                         checked={preferSalaryDisclosedInput}
                         onChange={(event) => setPreferSalaryDisclosedInput(event.target.checked)}
-                        className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#CBD5E1] accent-[#0F766E]"
+                        className="mt-0.5 h-4 w-4 shrink-0 rounded border-input-border accent-crimson"
                       />
                       <span className="min-w-0">
-                        <span className="block text-xs font-semibold text-[#111827]">
+                        <span className="block text-xs font-bold text-ink">
                           Utamakan lowongan dengan info gaji saat memakai shortcut Katalog
                         </span>
-                        <span className="mt-0.5 block text-xs text-[#5B6779]">
+                        <span className="mt-0.5 block text-xs text-ink-secondary">
                           Saat kamu menekan &ldquo;Terapkan Preferensi&rdquo; di halaman Lowongan,
                           filter Gaji Ditampilkan akan ikut diaktifkan otomatis.
                         </span>
@@ -1851,10 +1896,10 @@ export function ProfileWorkspace({
                       role="status"
                       aria-live="polite"
                       className={cn(
-                        "flex items-start gap-2.5 rounded-lg border px-3.5 py-2.5 text-xs font-medium",
+                        "flex items-start gap-2.5 rounded-[12px] border px-3.5 py-2.5 text-xs font-medium",
                         prefsFeedback.tone === "match"
-                          ? "border-[#86EFAC] bg-[#DCFCE7] text-[#15803D]"
-                          : "border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C]",
+                          ? "border-match-border bg-match-soft text-match"
+                          : "border-danger-border bg-danger-soft text-danger",
                       )}
                     >
                       {prefsFeedback.tone === "match" ? (
@@ -1866,7 +1911,7 @@ export function ProfileWorkspace({
                     </div>
                   ) : null}
 
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#F1F5F9] pt-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-4">
                     <div className="flex flex-wrap items-center gap-2.5">
                       <Button
                         type="submit"
@@ -1906,7 +1951,7 @@ export function ProfileWorkspace({
                         className={buttonVariants({
                           variant: "soft",
                           size: "sm",
-                          className: "min-h-[44px] sm:min-h-[38px]",
+                          className: "min-h-[44px] tablet:min-h-[38px]",
                         })}
                       >
                         <span>Lihat Lowongan Sesuai Preferensi</span>
@@ -1921,31 +1966,31 @@ export function ProfileWorkspace({
             {activeTab === "keamanan" ? (
               <div className="space-y-5" role="tabpanel" aria-label="Keamanan dan Kata Sandi">
                 {/* Sign-in Providers Card */}
-                <section className="rounded-[12px] border border-[#E5E7EB] bg-white p-5 shadow-card sm:p-6">
-                  <h2 className="text-lg font-bold tracking-tight text-[#111827]">
+                <section className="rounded-[22px] border border-hairline bg-surface p-5 shadow-card tablet:p-6">
+                  <h2 className="text-lg font-extrabold tracking-tight text-ink">
                     Metode Masuk Akun
                   </h2>
-                  <p className="mt-1 text-sm text-[#5B6779]">
-                    Metode autentikasi yang saat ini aktif terhubung dengan akun LamarIn kamu.
+                  <p className="mt-1 text-sm text-ink-secondary">
+                    Metode autentikasi yang saat ini aktif terhubung dengan akun Latih Karir kamu.
                   </p>
 
                   <div className="mt-4 flex flex-wrap gap-2.5">
                     {hasPasswordProvider ? (
-                      <div className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#86EFAC] bg-[#DCFCE7] px-3.5 py-2 text-xs font-semibold text-[#15803D]">
+                      <div className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-match-border bg-match-soft px-3.5 py-2 text-xs font-bold text-match">
                         <Lock className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Email &amp; Kata Sandi Aktif</span>
                       </div>
                     ) : null}
 
                     {hasGoogleProvider ? (
-                      <div className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#99F6E4] bg-[#F0FDFA] px-3.5 py-2 text-xs font-semibold text-[#0F766E]">
+                      <div className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-crimson-border bg-crimson-soft px-3.5 py-2 text-xs font-bold text-crimson">
                         <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Akun Google Terhubung</span>
                       </div>
                     ) : null}
 
                     {!hasPasswordProvider && !hasGoogleProvider ? (
-                      <div className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 py-2 text-xs font-semibold text-[#334155]">
+                      <div className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-hairline bg-canvas px-3.5 py-2 text-xs font-semibold text-ink-secondary">
                         <span>Sesi Terverifikasi</span>
                       </div>
                     ) : null}
@@ -1953,13 +1998,13 @@ export function ProfileWorkspace({
                 </section>
 
                 {/* Change or Create Password Card */}
-                <section className="rounded-[12px] border border-[#E5E7EB] bg-white p-5 shadow-card sm:p-6">
+                <section className="rounded-[22px] border border-hairline bg-surface p-5 shadow-card tablet:p-6">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                      <h2 className="text-lg font-bold tracking-tight text-[#111827]">
+                      <h2 className="text-lg font-extrabold tracking-tight text-ink">
                         {hasPasswordProvider ? "Ubah Kata Sandi" : "Buat Kata Sandi Akun"}
                       </h2>
-                      <p className="mt-1 text-sm text-[#5B6779]">
+                      <p className="mt-1 text-sm text-ink-secondary">
                         {hasPasswordProvider
                           ? "Masukkan kata sandi saat ini untuk mengatur kata sandi baru yang lebih aman."
                           : "Akunmu dibuat lewat Google. Tambahkan kata sandi agar kamu juga bisa masuk dengan email dan kata sandi."}
@@ -1973,13 +2018,13 @@ export function ProfileWorkspace({
                         <div className="flex items-center justify-between gap-2">
                           <label
                             htmlFor="profile-current-password"
-                            className="block text-xs font-semibold text-[#334155]"
+                            className="block text-xs font-bold text-ink"
                           >
                             Kata Sandi Saat Ini
                           </label>
                           <Link
                             href="/forgot-password"
-                            className="text-xs font-semibold text-[#0F766E] hover:underline"
+                            className="text-xs font-bold text-crimson hover:underline"
                           >
                             Lupa kata sandi?
                           </Link>
@@ -1993,7 +2038,7 @@ export function ProfileWorkspace({
                             value={currentPassword}
                             onChange={(event) => setCurrentPassword(event.target.value)}
                             placeholder="Masukkan kata sandi saat ini"
-                            className="min-h-[44px] w-full rounded-[9px] border border-[#CBD5E1] bg-white pl-3.5 pr-12 text-sm text-[#111827] placeholder:text-[#94A3B8] focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#99F6E4]/60"
+                            className="min-h-[44px] w-full rounded-[12px] border border-input-border bg-surface-input pl-3.5 pr-12 text-sm text-ink placeholder:text-ink-muted focus:border-crimson focus:bg-surface focus:outline-none focus:ring-2 focus:ring-crimson/20"
                           />
                           <button
                             type="button"
@@ -2003,7 +2048,7 @@ export function ProfileWorkspace({
                                 ? "Sembunyikan kata sandi saat ini"
                                 : "Tampilkan kata sandi saat ini"
                             }
-                            className="absolute top-0 right-0 inline-flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-r-[9px] text-[#5B6779] hover:text-[#111827]"
+                            className="absolute top-0 right-0 inline-flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-r-[12px] text-ink-muted hover:text-ink"
                           >
                             {showCurrentPassword ? (
                               <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -2015,11 +2060,11 @@ export function ProfileWorkspace({
                       </div>
                     ) : null}
 
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-4 tablet:grid-cols-2">
                       <div>
                         <label
                           htmlFor="profile-new-password"
-                          className="block text-xs font-semibold text-[#334155]"
+                          className="block text-xs font-bold text-ink"
                         >
                           Kata Sandi Baru
                         </label>
@@ -2033,7 +2078,7 @@ export function ProfileWorkspace({
                             value={newPassword}
                             onChange={(event) => setNewPassword(event.target.value)}
                             placeholder={`Minimal ${MIN_PASSWORD_LENGTH} karakter`}
-                            className="min-h-[44px] w-full rounded-[9px] border border-[#CBD5E1] bg-white pl-3.5 pr-12 text-sm text-[#111827] placeholder:text-[#94A3B8] focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#99F6E4]/60"
+                            className="min-h-[44px] w-full rounded-[12px] border border-input-border bg-surface-input pl-3.5 pr-12 text-sm text-ink placeholder:text-ink-muted focus:border-crimson focus:bg-surface focus:outline-none focus:ring-2 focus:ring-crimson/20"
                           />
                           <button
                             type="button"
@@ -2043,7 +2088,7 @@ export function ProfileWorkspace({
                                 ? "Sembunyikan kata sandi baru"
                                 : "Tampilkan kata sandi baru"
                             }
-                            className="absolute top-0 right-0 inline-flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-r-[9px] text-[#5B6779] hover:text-[#111827]"
+                            className="absolute top-0 right-0 inline-flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-r-[12px] text-ink-muted hover:text-ink"
                           >
                             {showNewPassword ? (
                               <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -2057,7 +2102,7 @@ export function ProfileWorkspace({
                       <div>
                         <label
                           htmlFor="profile-confirm-new-password"
-                          className="block text-xs font-semibold text-[#334155]"
+                          className="block text-xs font-bold text-ink"
                         >
                           Konfirmasi Kata Sandi Baru
                         </label>
@@ -2071,7 +2116,7 @@ export function ProfileWorkspace({
                             value={confirmNewPassword}
                             onChange={(event) => setConfirmNewPassword(event.target.value)}
                             placeholder="Ulangi kata sandi baru"
-                            className="min-h-[44px] w-full rounded-[9px] border border-[#CBD5E1] bg-white pl-3.5 pr-12 text-sm text-[#111827] placeholder:text-[#94A3B8] focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#99F6E4]/60"
+                            className="min-h-[44px] w-full rounded-[12px] border border-input-border bg-surface-input pl-3.5 pr-12 text-sm text-ink placeholder:text-ink-muted focus:border-crimson focus:bg-surface focus:outline-none focus:ring-2 focus:ring-crimson/20"
                           />
                           <button
                             type="button"
@@ -2081,7 +2126,7 @@ export function ProfileWorkspace({
                                 ? "Sembunyikan konfirmasi kata sandi"
                                 : "Tampilkan konfirmasi kata sandi"
                             }
-                            className="absolute top-0 right-0 inline-flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-r-[9px] text-[#5B6779] hover:text-[#111827]"
+                            className="absolute top-0 right-0 inline-flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-r-[12px] text-ink-muted hover:text-ink"
                           >
                             {showConfirmNewPassword ? (
                               <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -2093,7 +2138,7 @@ export function ProfileWorkspace({
                       </div>
                     </div>
 
-                    <p className="text-xs text-[#5B6779]">
+                    <p className="text-xs text-ink-muted">
                       Gunakan minimal <span className="tnum-strict">{MIN_PASSWORD_LENGTH}</span>{" "}
                       karakter kombinasi huruf dan angka. Setelah diperbarui, sesi di perangkat lain
                       akan otomatis dikeluarkan.
@@ -2104,10 +2149,10 @@ export function ProfileWorkspace({
                         role="status"
                         aria-live="polite"
                         className={cn(
-                          "flex items-start gap-2.5 rounded-lg border px-3.5 py-2.5 text-xs font-medium",
+                          "flex items-start gap-2.5 rounded-[12px] border px-3.5 py-2.5 text-xs font-medium",
                           passwordFeedback.tone === "match"
-                            ? "border-[#86EFAC] bg-[#DCFCE7] text-[#15803D]"
-                            : "border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C]",
+                            ? "border-match-border bg-match-soft text-match"
+                            : "border-danger-border bg-danger-soft text-danger",
                         )}
                       >
                         {passwordFeedback.tone === "match" ? (
@@ -2138,11 +2183,11 @@ export function ProfileWorkspace({
                 </section>
 
                 {/* Active Sessions Card */}
-                <section className="rounded-[12px] border border-[#E5E7EB] bg-white p-5 shadow-card sm:p-6">
-                  <h2 className="text-lg font-bold tracking-tight text-[#111827]">
+                <section className="rounded-[22px] border border-hairline bg-surface p-5 shadow-card tablet:p-6">
+                  <h2 className="text-lg font-extrabold tracking-tight text-ink">
                     Sesi Masuk &amp; Perangkat
                   </h2>
-                  <p className="mt-1 text-sm text-[#5B6779]">
+                  <p className="mt-1 text-sm text-ink-secondary">
                     Jika kamu pernah masuk di komputer lab atau perangkat bersama, keluarkan sesi
                     lain agar akunmu tetap aman.
                   </p>
@@ -2152,10 +2197,10 @@ export function ProfileWorkspace({
                       role="status"
                       aria-live="polite"
                       className={cn(
-                        "mt-4 flex items-start gap-2.5 rounded-lg border px-3.5 py-2.5 text-xs font-medium",
+                        "mt-4 flex items-start gap-2.5 rounded-[12px] border px-3.5 py-2.5 text-xs font-medium",
                         sessionFeedback.tone === "match"
-                          ? "border-[#86EFAC] bg-[#DCFCE7] text-[#15803D]"
-                          : "border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C]",
+                          ? "border-match-border bg-match-soft text-match"
+                          : "border-danger-border bg-danger-soft text-danger",
                       )}
                     >
                       {sessionFeedback.tone === "match" ? (
@@ -2183,7 +2228,7 @@ export function ProfileWorkspace({
                     <SignOutButton
                       variant="ghost"
                       size="md"
-                      className="min-h-[44px] border border-[#E5E7EB]"
+                      className="min-h-[44px] border border-hairline"
                     />
                   </div>
                 </section>
@@ -2194,29 +2239,29 @@ export function ProfileWorkspace({
               <section
                 role="tabpanel"
                 aria-label="Privasi dan Data CV"
-                className="rounded-[12px] border border-[#E5E7EB] bg-white p-5 shadow-card sm:p-6"
+                className="rounded-[22px] border border-hairline bg-surface p-5 shadow-card tablet:p-6"
               >
                 <div>
-                  <h2 className="text-lg font-bold tracking-tight text-[#111827]">
+                  <h2 className="text-lg font-extrabold tracking-tight text-ink">
                     Privasi &amp; Data CV Tersimpan
                   </h2>
-                  <p className="mt-1 text-sm text-[#5B6779]">
+                  <p className="mt-1 text-sm text-ink-secondary">
                     Kendali penuh atas file CV PDF, hasil analisis AI, dan riwayat kecocokan
                     lowongan di akunmu.
                   </p>
                 </div>
 
-                <div className="mt-4 rounded-xl border border-[#99F6E4] bg-[#F0FDFA] p-4">
-                  <ul className="space-y-2 text-xs leading-relaxed text-[#115E59]">
+                <div className="mt-4 rounded-[16px] border border-crimson-border bg-crimson-soft p-4">
+                  <ul className="space-y-2 text-xs leading-relaxed text-crimson-dark">
                     <li className="flex items-start gap-2">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0F766E]" />
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-crimson" />
                       <span>
                         File PDF CV disimpan di penyimpanan privat khusus akunmu dan hanya dapat
                         diakses oleh sesi terverifikasi milikmu.
                       </span>
                     </li>
                     <li className="flex items-start gap-2">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0F766E]" />
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-crimson" />
                       <span>
                         Skor kecocokan bersifat estimasi pendukung keputusan. Untuk menjaga privasi,
                         hindari mencantumkan NIK/KTP pada file CV.
@@ -2225,15 +2270,15 @@ export function ProfileWorkspace({
                   </ul>
                 </div>
 
-                <div className="mt-5 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4">
+                <div className="mt-5 rounded-[16px] border border-hairline bg-canvas p-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <p className="text-sm font-bold text-[#111827]">Arsip CV &amp; File PDF</p>
-                      <p className="mt-0.5 text-xs text-[#5B6779]">
-                        <span className="tnum-strict font-bold text-[#111827]">
+                      <p className="text-sm font-extrabold text-ink">Arsip CV &amp; File PDF</p>
+                      <p className="mt-0.5 text-xs text-ink-secondary">
+                        <span className="tnum-strict font-bold text-ink">
                           {overview.storedCvFileCount}
                         </span>{" "}
-                        file PDF CV tersimpan ·{" "}
+                        file PDF CV tersimpan &middot;{" "}
                         {overview.activeCvSummary
                           ? `CV aktif: ${overview.activeCvSummary.fileName ?? overview.activeCvSummary.label}`
                           : "Belum ada CV aktif"}
@@ -2250,7 +2295,7 @@ export function ProfileWorkspace({
                             setConfirmDeleteCvOpen(true);
                             setCvDeleteFeedback(null);
                           }}
-                          className="min-h-[44px] sm:min-h-[38px]"
+                          className="min-h-[44px] tablet:min-h-[38px]"
                         >
                           <Trash2 className="h-4 w-4" aria-hidden="true" />
                           <span>Hapus Semua Data CV</span>
@@ -2262,7 +2307,7 @@ export function ProfileWorkspace({
                         className={buttonVariants({
                           variant: "secondary",
                           size: "sm",
-                          className: "min-h-[44px] sm:min-h-[38px]",
+                          className: "min-h-[44px] tablet:min-h-[38px]",
                         })}
                       >
                         <span>Buka Studio CV</span>
@@ -2271,19 +2316,19 @@ export function ProfileWorkspace({
                   </div>
 
                   {confirmDeleteCvOpen ? (
-                    <div className="mt-4 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] p-4">
-                      <p className="text-xs font-semibold leading-relaxed text-[#BE123C]">
+                    <div className="mt-4 rounded-[14px] border border-danger-border bg-danger-soft p-4">
+                      <p className="text-xs font-semibold leading-relaxed text-danger">
                         Hapus permanen seluruh file PDF CV, hasil AI CV Review, dan riwayat skor
                         kecocokan lowongan dari akunmu? Lamaran tersimpan di Tracker tetap aman.
                       </p>
                       <div className="mt-3 flex flex-wrap gap-2">
                         <Button
                           type="button"
-                          variant="danger"
+                          variant="primary"
                           size="sm"
                           disabled={isDeletingCv}
                           onClick={handleDeleteAllCvData}
-                          className="min-h-[44px] bg-[#BE123C] text-white hover:bg-[#9F1239] sm:min-h-[36px]"
+                          className="min-h-[44px] tablet:min-h-[36px]"
                         >
                           <span>{isDeletingCv ? "Menghapus..." : "Ya, Hapus Semua"}</span>
                         </Button>
@@ -2293,7 +2338,7 @@ export function ProfileWorkspace({
                           size="sm"
                           disabled={isDeletingCv}
                           onClick={() => setConfirmDeleteCvOpen(false)}
-                          className="min-h-[44px] sm:min-h-[36px]"
+                          className="min-h-[44px] tablet:min-h-[36px]"
                         >
                           <span>Batal</span>
                         </Button>
@@ -2307,10 +2352,10 @@ export function ProfileWorkspace({
                     role="status"
                     aria-live="polite"
                     className={cn(
-                      "mt-4 flex items-start gap-2.5 rounded-lg border px-3.5 py-2.5 text-xs font-medium",
+                      "mt-4 flex items-start gap-2.5 rounded-[12px] border px-3.5 py-2.5 text-xs font-medium",
                       cvDeleteFeedback.tone === "match"
-                        ? "border-[#86EFAC] bg-[#DCFCE7] text-[#15803D]"
-                        : "border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C]",
+                        ? "border-match-border bg-match-soft text-match"
+                        : "border-danger-border bg-danger-soft text-danger",
                     )}
                   >
                     {cvDeleteFeedback.tone === "match" ? (
@@ -2326,11 +2371,11 @@ export function ProfileWorkspace({
           </div>
 
           {/* Account Summary Cards (bottom on mobile, bottom-left on desktop) */}
-          <aside className="space-y-4 lg:col-span-4 lg:col-start-1 lg:row-start-2">
+          <aside className="space-y-4 desktop:col-span-4 desktop:col-start-1 desktop:row-start-2">
             {/* Active CV Summary Card */}
-            <div className="rounded-[12px] border border-[#E5E7EB] bg-white p-5 shadow-card">
+            <div className="rounded-[22px] border border-hairline bg-surface p-5 shadow-card">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-sm font-bold text-[#111827]">Status CV Aktif</h2>
+                <h2 className="text-sm font-extrabold text-ink">Status CV Aktif</h2>
                 {overview.activeCvSummary ? (
                   <Chip variant="match">
                     <span className="tnum-strict">{overview.activeCvSummary.overallScore}</span>
@@ -2344,11 +2389,11 @@ export function ProfileWorkspace({
 
               {overview.activeCvSummary ? (
                 <div className="mt-3 space-y-3">
-                  <div className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] p-3">
-                    <p className="truncate text-sm font-semibold text-[#111827]">
+                  <div className="rounded-[14px] border border-hairline bg-canvas p-3">
+                    <p className="truncate text-sm font-bold text-ink">
                       {overview.activeCvSummary.fileName ?? overview.activeCvSummary.label}
                     </p>
-                    <p className="mt-0.5 truncate text-xs text-[#5B6779]">
+                    <p className="mt-0.5 truncate text-xs text-ink-secondary">
                       {overview.activeCvSummary.targetRole
                         ? `Target: ${overview.activeCvSummary.targetRole}`
                         : overview.activeCvSummary.readinessLabel}
@@ -2359,7 +2404,7 @@ export function ProfileWorkspace({
                     className={buttonVariants({
                       variant: "soft",
                       size: "sm",
-                      className: "min-h-[44px] w-full sm:min-h-[38px]",
+                      className: "min-h-[44px] w-full tablet:min-h-[38px]",
                     })}
                   >
                     <span>Kelola di AI CV Review</span>
@@ -2368,16 +2413,16 @@ export function ProfileWorkspace({
                 </div>
               ) : (
                 <div className="mt-3 space-y-3">
-                  <p className="text-xs leading-relaxed text-[#5B6779]">
+                  <p className="text-xs leading-relaxed text-ink-secondary">
                     Unggah file CV PDF untuk membuka skor kesiapan kerja dan kecocokan otomatis di
                     setiap kartu lowongan.
                   </p>
                   <Link
                     href="/cv"
                     className={buttonVariants({
-                      variant: "primary",
+                      variant: "dark",
                       size: "sm",
-                      className: "min-h-[44px] w-full sm:min-h-[38px]",
+                      className: "min-h-[44px] w-full tablet:min-h-[38px]",
                     })}
                   >
                     <Sparkles className="h-4 w-4" aria-hidden="true" />
@@ -2388,38 +2433,39 @@ export function ProfileWorkspace({
             </div>
 
             {/* Credit Wallet Card */}
-            <div className="rounded-[12px] border border-[#E5E7EB] bg-white p-5 shadow-card">
+            <div className="rounded-[22px] border border-hairline bg-surface p-5 shadow-card">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-sm font-bold text-[#111827]">Dompet Kredit AI</h2>
-                <Chip variant="teal">
+                <h2 className="text-sm font-extrabold text-ink">Dompet Kredit AI</h2>
+                <Chip variant="crimson">
                   <Coins className="h-3 w-3" aria-hidden="true" />
                   <span className="tnum-strict">{liveCreditBalance}</span>
+                  <span>Kredit</span>
                 </Chip>
               </div>
 
-              <p className="mt-2 text-xs leading-relaxed text-[#5B6779]">
+              <p className="mt-2 text-xs leading-relaxed text-ink-secondary">
                 Katalog lowongan, tracker lamaran, dan draf surat lamaran tetap{" "}
-                <strong className="text-[#111827]">100% gratis</strong>. Kredit dipakai untuk:
+                <strong className="text-ink">100% gratis</strong>. Kredit dipakai untuk:
               </p>
 
-              <ul className="mt-3 space-y-1.5 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] p-3 text-xs">
-                <li className="flex items-center justify-between text-[#334155]">
+              <ul className="mt-3 space-y-1.5 rounded-[14px] border border-hairline bg-canvas p-3 text-xs">
+                <li className="flex items-center justify-between text-ink-secondary">
                   <span>AI CV Review (PDF)</span>
-                  <strong className="tnum-strict text-[#111827]">{costs.CV_REVIEW} kredit</strong>
+                  <strong className="tnum-strict text-ink">{costs.CV_REVIEW} kredit</strong>
                 </li>
-                <li className="flex items-center justify-between text-[#334155]">
+                <li className="flex items-center justify-between text-ink-secondary">
                   <span>AI CV Builder ATS</span>
-                  <strong className="tnum-strict text-[#111827]">
+                  <strong className="tnum-strict text-ink">
                     {costs.CV_BUILDER ?? CREDIT_COSTS.CV_BUILDER} kredit
                   </strong>
                 </li>
-                <li className="flex items-center justify-between text-[#334155]">
+                <li className="flex items-center justify-between text-ink-secondary">
                   <span>Pencarian Pintar AI</span>
-                  <strong className="tnum-strict text-[#111827]">{costs.NL_SEARCH} kredit</strong>
+                  <strong className="tnum-strict text-ink">{costs.NL_SEARCH} kredit</strong>
                 </li>
-                <li className="flex items-center justify-between text-[#334155]">
+                <li className="flex items-center justify-between text-ink-secondary">
                   <span>Saran Taktis AI</span>
-                  <strong className="tnum-strict text-[#111827]">{costs.DEEP_MATCH} kredit</strong>
+                  <strong className="tnum-strict text-ink">{costs.DEEP_MATCH} kredit</strong>
                 </li>
               </ul>
 
@@ -2428,7 +2474,7 @@ export function ProfileWorkspace({
                 className={buttonVariants({
                   variant: "primary",
                   size: "sm",
-                  className: "mt-3.5 min-h-[44px] w-full sm:min-h-[38px]",
+                  className: "mt-3.5 min-h-[44px] w-full tablet:min-h-[38px]",
                 })}
               >
                 <span>Klaim Misi Gratis &amp; Top Up</span>
@@ -2437,7 +2483,7 @@ export function ProfileWorkspace({
             </div>
           </aside>
         </div>
-      </section>
+      </div>
     </div>
   );
 }

@@ -17,7 +17,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "AI CV Review | LamarIn",
+  title: "AI CV Review | Latih Karir",
   description:
     "Unggah PDF CV untuk mendapatkan skor kesiapan kerja, ekstraksi profil terstruktur, saran perbaikan kalimat, dan 30 lowongan paling cocok.",
   robots: { index: false, follow: false },
@@ -61,7 +61,7 @@ export default async function VerifiedCvPage() {
   }
 
   return (
-    <main className="min-h-[calc(100vh-144px)] bg-[#F5F7FA]">
+    <main className="min-h-[calc(100vh-144px)] bg-canvas-alt">
       <CvReviewStudio
         initialCv={cv}
         initialMatches={initialMatches}

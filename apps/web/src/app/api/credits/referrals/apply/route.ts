@@ -26,7 +26,10 @@ const applyReferralSchema = z
       .string()
       .trim()
       .toUpperCase()
-      .regex(/^LMR-[A-Z0-9]{6,10}$/, "Format kode referral tidak valid (contoh: LMR-AB12CD)."),
+      .regex(
+        /^(LKR|LMR)-[A-Z0-9]{6,10}$/,
+        "Format kode referral tidak valid (contoh: LKR-AB12CD).",
+      ),
   })
   .strict();
 

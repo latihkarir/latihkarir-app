@@ -163,16 +163,14 @@ export function DeepAdviceClientCard({
     const isAuthRedirect = Boolean(loginHref && loginHref !== "/cv");
 
     return (
-      <section className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-card sm:p-6">
+      <section className="rounded-2xl border border-hairline bg-white p-5 shadow-card sm:p-6">
         <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F0FDFA] text-[#0F766E]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-crimson-soft text-crimson">
             <Sparkles className="h-5 w-5" aria-hidden="true" />
           </div>
           <div className="min-w-0 flex-1">
-            <h3 className="text-base font-bold text-[#111827]">
-              Saran Taktis AI untuk Lowongan Ini
-            </h3>
-            <p className="mt-1 text-sm leading-relaxed text-[#5B6779]">
+            <h3 className="text-base font-bold text-ink">Saran Taktis AI untuk Lowongan Ini</h3>
+            <p className="mt-1 text-sm leading-relaxed text-ink-muted">
               {isAuthRedirect
                 ? "Masuk dengan akun terverifikasi lalu unggah file PDF CV untuk melihat alasan kecocokan, celah utama, dan prediksi wawancara."
                 : "Unggah file PDF CV di Studio CV agar AI dapat memetakan kecocokan, celah skill, dan pertanyaan wawancara untuk posisi ini."}
@@ -197,15 +195,15 @@ export function DeepAdviceClientCard({
   }
 
   return (
-    <section className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-card sm:p-6">
+    <section className="rounded-2xl border border-hairline bg-white p-5 shadow-card sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F0FDFA] text-[#0F766E]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-crimson-soft text-crimson">
             <Sparkles className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-[#111827]">Saran Taktis AI</h3>
-            <p className="mt-0.5 text-xs text-[#5B6779]">
+            <h3 className="text-base font-bold text-ink">Saran Taktis AI</h3>
+            <p className="mt-0.5 text-xs text-ink-muted">
               Analisis strategis berbasis profil CV aktif dan kebutuhan lowongan ini.
             </p>
           </div>
@@ -231,9 +229,9 @@ export function DeepAdviceClientCard({
           role="status"
           aria-busy="true"
           aria-label="Menyusun saran taktis AI"
-          className="mt-5 space-y-4 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4"
+          className="mt-5 space-y-4 rounded-xl border border-hairline bg-surface-input p-4"
         >
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#0F766E]">
+          <div className="flex items-center gap-2 text-xs font-semibold text-crimson">
             <Sparkles className="h-4 w-4 motion-safe:animate-pulse" aria-hidden="true" />
             <span>Sedang memetakan kecocokan CV dengan kebutuhan posisi ini...</span>
           </div>
@@ -255,7 +253,7 @@ export function DeepAdviceClientCard({
 
       {!isGenerating && !advice ? (
         <div className="mt-4 space-y-4">
-          <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4 text-sm leading-relaxed text-[#334155]">
+          <div className="rounded-xl border border-hairline bg-surface-input p-4 text-sm leading-relaxed text-ink-secondary">
             AI akan membaca pengalaman, skill, dan target kerjamu lalu merangkum kekuatan utama,
             celah yang perlu diantisipasi, poin CV yang wajib ditonjolkan, serta prediksi pertanyaan
             wawancara khusus posisi ini. Setelah dibuat sekali, hasil tersimpan permanen dan gratis
@@ -265,7 +263,7 @@ export function DeepAdviceClientCard({
           {aiDisabledMessage ? (
             <div
               role="status"
-              className="flex items-start gap-2.5 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] p-3.5 text-xs font-medium text-[#B45309]"
+              className="flex items-start gap-2.5 rounded-xl border border-accent-gap-border bg-accent-gap-soft p-3.5 text-xs font-medium text-accent-gap"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{aiDisabledMessage}</span>
@@ -275,7 +273,7 @@ export function DeepAdviceClientCard({
           {errorMessage ? (
             <div
               role="alert"
-              className="space-y-2.5 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] p-3.5 text-xs font-medium text-[#BE123C]"
+              className="space-y-2.5 rounded-xl border border-danger-border bg-danger-soft p-3.5 text-xs font-medium text-danger"
             >
               <div className="flex items-start gap-2.5">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -324,17 +322,17 @@ export function DeepAdviceClientCard({
       {!isGenerating && advice ? (
         <div className="mt-5 space-y-4">
           {/* Kenapa Cocok */}
-          <div className="rounded-xl border border-[#86EFAC] bg-[#DCFCE7]/45 p-4">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-[#15803D]">
+          <div className="rounded-xl border border-match-border bg-match-soft/45 p-4">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-match">
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
               <span>Kenapa Cocok</span>
             </div>
-            <ul className="mt-2.5 space-y-1.5 text-sm leading-relaxed text-[#111827]">
+            <ul className="mt-2.5 space-y-1.5 text-sm leading-relaxed text-ink">
               {advice.why_fit.map((item) => (
                 <li key={item} className="flex items-start gap-2">
                   <span
                     aria-hidden="true"
-                    className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#15803D]"
+                    className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-match"
                   />
                   <span>{item}</span>
                 </li>
@@ -343,26 +341,26 @@ export function DeepAdviceClientCard({
           </div>
 
           {/* Celah Utama */}
-          <div className="rounded-xl border border-[#FDE68A] bg-[#FFFBEB] p-4">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-[#B45309]">
+          <div className="rounded-xl border border-accent-gap-border bg-accent-gap-soft p-4">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-accent-gap">
               <Target className="h-4 w-4" aria-hidden="true" />
               <span>Celah Utama</span>
             </div>
-            <p className="mt-2 text-sm leading-relaxed text-[#334155]">{advice.biggest_gap}</p>
+            <p className="mt-2 text-sm leading-relaxed text-ink-secondary">{advice.biggest_gap}</p>
           </div>
 
           {/* Poin CV yang Wajib Ditonjolkan */}
-          <div className="rounded-xl border border-[#99F6E4] bg-[#F0FDFA] p-4">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-[#0F766E]">
+          <div className="rounded-xl border border-crimson-border bg-crimson-soft p-4">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-crimson">
               <Lightbulb className="h-4 w-4" aria-hidden="true" />
               <span>Poin CV yang Wajib Ditonjolkan</span>
             </div>
-            <ul className="mt-2.5 space-y-1.5 text-sm leading-relaxed text-[#111827]">
+            <ul className="mt-2.5 space-y-1.5 text-sm leading-relaxed text-ink">
               {advice.cv_highlights.map((highlight) => (
                 <li key={highlight} className="flex items-start gap-2">
                   <span
                     aria-hidden="true"
-                    className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0F766E]"
+                    className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-crimson"
                   />
                   <span>{highlight}</span>
                 </li>
@@ -371,15 +369,15 @@ export function DeepAdviceClientCard({
           </div>
 
           {/* Prediksi Pertanyaan Wawancara */}
-          <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-[#334155]">
-              <HelpCircle className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
+          <div className="rounded-xl border border-hairline bg-surface-input p-4">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-ink-secondary">
+              <HelpCircle className="h-4 w-4 text-crimson" aria-hidden="true" />
               <span>Prediksi Pertanyaan Wawancara</span>
             </div>
-            <ol className="mt-2.5 space-y-2 text-sm leading-relaxed text-[#111827]">
+            <ol className="mt-2.5 space-y-2 text-sm leading-relaxed text-ink">
               {advice.interview_questions.map((question, idx) => (
                 <li key={question} className="flex items-start gap-2.5">
-                  <span className="tnum-strict mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0F766E] text-[11px] font-bold text-white">
+                  <span className="tnum-strict mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-crimson text-[11px] font-bold text-white">
                     {idx + 1}
                   </span>
                   <span>{question}</span>

@@ -28,6 +28,7 @@ import {
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { type SyntheticEvent, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { CreditConfirmDialog } from "@/components/credits/CreditConfirmDialog";
 import { AiSearchResultsPanel } from "@/components/search/AiSearchResultsPanel";
 import { useAiJobSearch } from "@/components/search/useAiJobSearch";
@@ -817,35 +818,39 @@ export function CatalogExplorer({
 
   function renderFilterPanelContent(idPrefix: string) {
     return (
-      <div className="space-y-5">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <h2 className="text-sm font-bold text-[#111827]">Filter Lowongan</h2>
+      <div className="space-y-4">
+        {idPrefix !== "mobile" ? (
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <h2 className="text-[13px] font-extrabold tracking-[-0.01em] text-ink">
+                Saring Loker
+              </h2>
+              {activeFilterCount > 0 ? (
+                <span className="tnum-strict inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-crimson px-1.5 text-[11px] font-bold text-white">
+                  {activeFilterCount}
+                </span>
+              ) : null}
+            </div>
+
             {activeFilterCount > 0 ? (
-              <span className="tnum-strict inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#0F766E] px-1.5 text-[11px] font-bold text-white">
-                {activeFilterCount}
-              </span>
+              <button
+                type="button"
+                onClick={handleClearSidebarFilters}
+                className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-lg px-2 text-xs font-bold text-crimson hover:bg-crimson-soft lg:min-h-[28px]"
+              >
+                <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                <span>Reset</span>
+              </button>
             ) : null}
           </div>
-
-          {activeFilterCount > 0 ? (
-            <button
-              type="button"
-              onClick={handleClearSidebarFilters}
-              className="inline-flex min-h-[44px] cursor-pointer items-center gap-1 rounded-md px-2 text-xs font-semibold text-[#0F766E] hover:bg-[#F0FDFA] lg:min-h-[32px]"
-            >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Reset Semua</span>
-            </button>
-          ) : null}
-        </div>
+        ) : null}
 
         {/* Tipe Pekerjaan */}
-        <div className="border-t border-[#F1F5F9] pt-4">
-          <h3 className="text-xs font-bold tracking-wide text-[#334155] uppercase">
+        <div className="border-t border-hairline pt-3.5">
+          <h3 className="text-[11px] font-extrabold tracking-[0.08em] text-ink-muted uppercase">
             Tipe Pekerjaan
           </h3>
-          <div className="mt-2.5 space-y-1">
+          <div className="mt-2 space-y-0.5">
             {ORDERED_EMPLOYMENT_TYPES.map((type) => {
               const checked = query.employmentTypes.includes(type);
               const count = facets.employmentTypes[type] ?? 0;
@@ -856,10 +861,10 @@ export function CatalogExplorer({
                   key={type}
                   htmlFor={inputId}
                   className={cn(
-                    "flex min-h-[44px] cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-sm transition-colors lg:min-h-[36px]",
+                    "flex min-h-[40px] cursor-pointer items-center justify-between gap-2 rounded-[10px] px-2 py-1 text-[13px] transition-colors lg:min-h-[34px]",
                     checked
-                      ? "bg-[#F0FDFA] font-semibold text-[#0F766E]"
-                      : "text-[#334155] hover:bg-[#F9FAFB]",
+                      ? "bg-crimson-soft font-bold text-crimson"
+                      : "font-medium text-ink-secondary hover:bg-canvas-alt hover:text-ink",
                   )}
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
@@ -868,11 +873,18 @@ export function CatalogExplorer({
                       type="checkbox"
                       checked={checked}
                       onChange={() => handleToggleEmploymentType(type)}
-                      className="h-4 w-4 rounded border-[#CBD5E1] accent-[#0F766E]"
+                      className="h-4 w-4 rounded border-input-border accent-crimson"
                     />
                     <span className="truncate">{EMPLOYMENT_TYPE_LABELS[type]}</span>
                   </span>
-                  <span className="tnum-strict shrink-0 text-xs text-[#5B6779]">{count}</span>
+                  <span
+                    className={cn(
+                      "tnum-strict shrink-0 text-[11px] font-semibold",
+                      count === 0 ? "text-ink-muted/45" : "text-ink-muted",
+                    )}
+                  >
+                    {count}
+                  </span>
                 </label>
               );
             })}
@@ -880,11 +892,11 @@ export function CatalogExplorer({
         </div>
 
         {/* Level Pengalaman */}
-        <div className="border-t border-[#F1F5F9] pt-4">
-          <h3 className="text-xs font-bold tracking-wide text-[#334155] uppercase">
+        <div className="border-t border-hairline pt-3.5">
+          <h3 className="text-[11px] font-extrabold tracking-[0.08em] text-ink-muted uppercase">
             Level Pengalaman
           </h3>
-          <div className="mt-2.5 flex flex-wrap gap-2">
+          <div className="mt-2 flex flex-wrap gap-2">
             {SELECTABLE_EXPERIENCE_LEVELS.map((level) => {
               const active = query.experienceLevels.includes(level);
               const count = facets.experienceLevels?.[level];
@@ -895,18 +907,22 @@ export function CatalogExplorer({
                   aria-pressed={active}
                   onClick={() => handleToggleExperienceLevel(level)}
                   className={cn(
-                    "inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] lg:min-h-[34px]",
+                    "inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-[10px] border px-2.5 text-xs font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson lg:min-h-[32px]",
                     active
-                      ? "border-[#0F766E] bg-[#0F766E] text-white"
-                      : "border-[#E5E7EB] bg-[#F9FAFB] text-[#334155] hover:border-[#99F6E4] hover:bg-[#F0FDFA] hover:text-[#0F766E]",
+                      ? "border-crimson bg-gradient-to-br from-[#E70000] to-[#C50000] text-white shadow-[0_4px_12px_rgba(197,0,0,0.22)]"
+                      : "border-hairline bg-canvas-alt text-ink-secondary hover:border-crimson-border hover:bg-crimson-soft/60 hover:text-crimson",
                   )}
                 >
                   <span>{EXPERIENCE_LEVEL_SHORT_LABELS[level] ?? level}</span>
                   {typeof count === "number" ? (
                     <span
                       className={cn(
-                        "tnum-strict text-[11px]",
-                        active ? "text-white/85" : "text-[#5B6779]",
+                        "tnum-strict text-[10.5px]",
+                        active
+                          ? "text-white/75"
+                          : count === 0
+                            ? "text-ink-muted/45"
+                            : "text-ink-muted",
                       )}
                     >
                       {count}
@@ -919,9 +935,11 @@ export function CatalogExplorer({
         </div>
 
         {/* Sistem Kerja */}
-        <div className="border-t border-[#F1F5F9] pt-4">
-          <h3 className="text-xs font-bold tracking-wide text-[#334155] uppercase">Sistem Kerja</h3>
-          <div className="mt-2.5 flex flex-wrap gap-2">
+        <div className="border-t border-hairline pt-3.5">
+          <h3 className="text-[11px] font-extrabold tracking-[0.08em] text-ink-muted uppercase">
+            Sistem Kerja
+          </h3>
+          <div className="mt-2 flex flex-wrap gap-2">
             {WORK_MODES.map((mode) => {
               const active = query.workModes.includes(mode);
               const count = facets.workModes[mode] ?? 0;
@@ -932,17 +950,21 @@ export function CatalogExplorer({
                   aria-pressed={active}
                   onClick={() => handleToggleWorkMode(mode)}
                   className={cn(
-                    "inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] lg:min-h-[34px]",
+                    "inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-[10px] border px-2.5 text-xs font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson lg:min-h-[32px]",
                     active
-                      ? "border-[#0F766E] bg-[#0F766E] text-white"
-                      : "border-[#E5E7EB] bg-[#F9FAFB] text-[#334155] hover:border-[#99F6E4] hover:bg-[#F0FDFA] hover:text-[#0F766E]",
+                      ? "border-crimson bg-gradient-to-br from-[#E70000] to-[#C50000] text-white shadow-[0_4px_12px_rgba(197,0,0,0.22)]"
+                      : "border-hairline bg-canvas-alt text-ink-secondary hover:border-crimson-border hover:bg-crimson-soft/60 hover:text-crimson",
                   )}
                 >
                   <span>{WORK_MODE_LABELS[mode]}</span>
                   <span
                     className={cn(
-                      "tnum-strict text-[11px]",
-                      active ? "text-white/85" : "text-[#5B6779]",
+                      "tnum-strict text-[10.5px]",
+                      active
+                        ? "text-white/75"
+                        : count === 0
+                          ? "text-ink-muted/45"
+                          : "text-ink-muted",
                     )}
                   >
                     {count}
@@ -954,21 +976,21 @@ export function CatalogExplorer({
         </div>
 
         {/* Waktu Tayang */}
-        <div className="border-t border-[#F1F5F9] pt-4">
-          <h3 className="flex items-center gap-1.5 text-xs font-bold tracking-wide text-[#334155] uppercase">
-            <CalendarClock className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
+        <div className="border-t border-hairline pt-3.5">
+          <h3 className="flex items-center gap-1.5 text-[11px] font-extrabold tracking-[0.08em] text-ink-muted uppercase">
+            <CalendarClock className="h-3.5 w-3.5 text-crimson" aria-hidden="true" />
             <span>Waktu Tayang</span>
           </h3>
-          <div className="mt-2.5 flex flex-wrap gap-2">
+          <div className="mt-2 flex flex-wrap gap-2">
             <button
               type="button"
               aria-pressed={query.postedWithinDays === null}
               onClick={() => handleSelectPostedDays(null)}
               className={cn(
-                "inline-flex min-h-[44px] cursor-pointer items-center rounded-full border px-3 text-xs font-semibold transition-colors lg:min-h-[34px]",
+                "inline-flex min-h-[38px] cursor-pointer items-center rounded-[10px] border px-2.5 text-xs font-semibold transition-all lg:min-h-[32px]",
                 query.postedWithinDays === null
-                  ? "border-[#0F766E] bg-[#0F766E] text-white"
-                  : "border-[#E5E7EB] bg-[#F9FAFB] text-[#334155] hover:border-[#99F6E4] hover:text-[#0F766E]",
+                  ? "border-crimson bg-gradient-to-br from-[#E70000] to-[#C50000] text-white shadow-[0_4px_12px_rgba(197,0,0,0.22)]"
+                  : "border-hairline bg-canvas-alt text-ink-secondary hover:border-crimson-border hover:bg-crimson-soft/60 hover:text-crimson",
               )}
             >
               Semua
@@ -982,10 +1004,10 @@ export function CatalogExplorer({
                   aria-pressed={active}
                   onClick={() => handleSelectPostedDays(days)}
                   className={cn(
-                    "inline-flex min-h-[44px] cursor-pointer items-center rounded-full border px-3 text-xs font-semibold transition-colors lg:min-h-[34px]",
+                    "inline-flex min-h-[38px] cursor-pointer items-center rounded-[10px] border px-2.5 text-xs font-semibold transition-all lg:min-h-[32px]",
                     active
-                      ? "border-[#0F766E] bg-[#0F766E] text-white"
-                      : "border-[#E5E7EB] bg-[#F9FAFB] text-[#334155] hover:border-[#99F6E4] hover:text-[#0F766E]",
+                      ? "border-crimson bg-gradient-to-br from-[#E70000] to-[#C50000] text-white shadow-[0_4px_12px_rgba(197,0,0,0.22)]"
+                      : "border-hairline bg-canvas-alt text-ink-secondary hover:border-crimson-border hover:bg-crimson-soft/60 hover:text-crimson",
                   )}
                 >
                   <span className="tnum-strict">{days}</span>&nbsp;Hari
@@ -996,13 +1018,15 @@ export function CatalogExplorer({
         </div>
 
         {/* Kota */}
-        <div className="border-t border-[#F1F5F9] pt-4">
-          <h3 className="text-xs font-bold tracking-wide text-[#334155] uppercase">Kota</h3>
+        <div className="border-t border-hairline pt-3.5">
+          <h3 className="text-[11px] font-extrabold tracking-[0.08em] text-ink-muted uppercase">
+            Kota
+          </h3>
 
-          <form onSubmit={handleCityFormSubmit} className="mt-2.5 flex items-center gap-1.5">
+          <form onSubmit={handleCityFormSubmit} className="mt-2 flex items-center gap-1.5">
             <div className="relative min-w-0 flex-1">
               <MapPin
-                className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[#5B6779]"
+                className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted"
                 aria-hidden="true"
               />
               <input
@@ -1014,21 +1038,21 @@ export function CatalogExplorer({
                 maxLength={80}
                 placeholder="Cari nama kota..."
                 aria-label="Filter berdasarkan kota"
-                className="h-10 min-h-[44px] w-full rounded-lg border border-[#CBD5E1] bg-[#F9FAFB] pr-2 pl-8 text-xs text-[#111827] placeholder:text-[#5B6779] focus:border-[#0F766E] focus:bg-white focus:outline-none lg:h-9 lg:min-h-[36px]"
+                className="h-9 min-h-[40px] w-full rounded-[10px] border border-input-border bg-canvas-alt pr-2 pl-8 text-xs font-medium text-ink placeholder:text-ink-muted focus:border-crimson focus:bg-white focus:outline-none lg:h-9 lg:min-h-[34px]"
               />
             </div>
             <Button
               type="submit"
               variant="secondary"
               size="sm"
-              className="min-h-[44px] shrink-0 lg:min-h-[36px]"
+              className="min-h-[40px] shrink-0 rounded-[10px] lg:min-h-[34px]"
             >
               Terapkan
             </Button>
           </form>
 
           {facets.topCities.length > 0 ? (
-            <div className="mt-2.5 flex flex-wrap gap-1.5">
+            <div className="mt-2 flex flex-wrap gap-2">
               {facets.topCities.slice(0, 6).map((item) => {
                 const active = query.city.trim().toLowerCase() === item.city.toLowerCase();
                 return (
@@ -1038,17 +1062,17 @@ export function CatalogExplorer({
                     aria-pressed={active}
                     onClick={() => handleSelectCity(item.city)}
                     className={cn(
-                      "inline-flex min-h-[44px] cursor-pointer items-center gap-1 rounded-full border px-3 text-[11.5px] font-medium transition-colors lg:min-h-[36px] lg:px-2.5",
+                      "inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-[10px] border px-2.5 text-[11.5px] font-semibold transition-all lg:min-h-[30px]",
                       active
-                        ? "border-[#0F766E] bg-[#0F766E] text-white"
-                        : "border-[#E5E7EB] bg-[#F9FAFB] text-[#334155] hover:border-[#99F6E4] hover:text-[#0F766E]",
+                        ? "border-crimson bg-gradient-to-br from-[#E70000] to-[#C50000] text-white shadow-[0_4px_12px_rgba(197,0,0,0.22)]"
+                        : "border-hairline bg-canvas-alt text-ink-secondary hover:border-crimson-border hover:bg-crimson-soft/60 hover:text-crimson",
                     )}
                   >
                     <span>{item.city}</span>
                     <span
                       className={cn(
                         "tnum-strict text-[10.5px]",
-                        active ? "text-white/85" : "text-[#5B6779]",
+                        active ? "text-white/75" : "text-ink-muted",
                       )}
                     >
                       {item.count}
@@ -1061,11 +1085,11 @@ export function CatalogExplorer({
         </div>
 
         {/* Portal Sumber */}
-        <div className="border-t border-[#F1F5F9] pt-4">
-          <h3 className="text-xs font-bold tracking-wide text-[#334155] uppercase">
+        <div className="border-t border-hairline pt-3.5">
+          <h3 className="text-[11px] font-extrabold tracking-[0.08em] text-ink-muted uppercase">
             Portal Sumber
           </h3>
-          <div className="mt-2.5 flex flex-wrap gap-2">
+          <div className="mt-2 flex flex-wrap gap-2">
             {PORTAL_KEYS.map((portal) => {
               const active = query.sourcePortals.includes(portal);
               const count = facets.sourcePortals[portal] ?? 0;
@@ -1077,17 +1101,21 @@ export function CatalogExplorer({
                   aria-pressed={active}
                   onClick={() => handleTogglePortal(portal)}
                   className={cn(
-                    "inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] lg:min-h-[34px]",
+                    "inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-[10px] border px-2.5 text-xs font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson lg:min-h-[32px]",
                     active
-                      ? "border-[#0F766E] bg-[#0F766E] text-white"
-                      : "border-[#E5E7EB] bg-[#F9FAFB] text-[#334155] hover:border-[#99F6E4] hover:bg-[#F0FDFA] hover:text-[#0F766E]",
+                      ? "border-crimson bg-gradient-to-br from-[#E70000] to-[#C50000] text-white shadow-[0_4px_12px_rgba(197,0,0,0.22)]"
+                      : "border-hairline bg-canvas-alt text-ink-secondary hover:border-crimson-border hover:bg-crimson-soft/60 hover:text-crimson",
                   )}
                 >
                   <span>{getPortalDisplayLabel(portal)}</span>
                   <span
                     className={cn(
-                      "tnum-strict text-[11px]",
-                      active ? "text-white/85" : "text-[#5B6779]",
+                      "tnum-strict text-[10.5px]",
+                      active
+                        ? "text-white/75"
+                        : count === 0
+                          ? "text-ink-muted/45"
+                          : "text-ink-muted",
                     )}
                   >
                     {count}
@@ -1099,54 +1127,61 @@ export function CatalogExplorer({
         </div>
 
         {/* Transparansi Gaji & Unggulan Toggles */}
-        <div className="space-y-1.5 border-t border-[#F1F5F9] pt-4">
+        <div className="space-y-1 border-t border-hairline pt-3.5">
           <label
             htmlFor={`${idPrefix}-has-salary-only`}
             className={cn(
-              "flex min-h-[44px] cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-sm transition-colors lg:min-h-[36px]",
+              "flex min-h-[40px] cursor-pointer items-center justify-between gap-2 rounded-[10px] px-2 py-1 text-[13px] transition-colors lg:min-h-[34px]",
               query.hasSalaryOnly
-                ? "bg-[#F0FDFA] font-semibold text-[#0F766E]"
-                : "text-[#334155] hover:bg-[#F9FAFB]",
+                ? "bg-crimson-soft font-bold text-crimson"
+                : "font-medium text-ink-secondary hover:bg-canvas-alt hover:text-ink",
             )}
           >
-            <span className="flex min-w-0 items-center gap-2">
+            <span className="flex min-w-0 items-center gap-2.5">
               <input
                 id={`${idPrefix}-has-salary-only`}
                 type="checkbox"
                 checked={query.hasSalaryOnly}
                 onChange={handleToggleHasSalary}
-                className="h-4 w-4 rounded border-[#CBD5E1] accent-[#0F766E]"
+                className="h-4 w-4 rounded border-input-border accent-crimson"
               />
               <span className="truncate">Gaji Ditampilkan</span>
             </span>
-            <span className="inline-flex shrink-0 items-center gap-1 text-xs text-[#5B6779]">
+            <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] font-semibold">
               {typeof facets.withSalaryCount === "number" ? (
-                <span className="tnum-strict">{facets.withSalaryCount}</span>
+                <span
+                  className={cn(
+                    "tnum-strict",
+                    facets.withSalaryCount === 0 ? "text-ink-muted/45" : "text-ink-muted",
+                  )}
+                >
+                  {facets.withSalaryCount}
+                </span>
               ) : null}
-              <Wallet className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
+              <Wallet className="h-3.5 w-3.5 text-crimson" aria-hidden="true" />
             </span>
           </label>
 
           <label
             htmlFor={`${idPrefix}-featured-only`}
             className={cn(
-              "flex min-h-[44px] cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-sm transition-colors lg:min-h-[36px]",
+              "flex min-h-[40px] cursor-pointer items-center justify-between gap-2 rounded-[10px] px-2 py-1 text-[13px] transition-colors lg:min-h-[34px]",
               query.featuredOnly
-                ? "bg-[#FFFBEB] font-semibold text-[#B45309]"
-                : "text-[#334155] hover:bg-[#F9FAFB]",
+                ? "bg-accent-gap-soft font-bold text-accent-gap"
+                : "font-medium text-ink-secondary hover:bg-canvas-alt hover:text-ink",
             )}
           >
-            <span className="flex items-center gap-2">
+            <span className="flex items-center gap-2.5">
               <input
                 id={`${idPrefix}-featured-only`}
                 type="checkbox"
                 checked={query.featuredOnly}
                 onChange={handleToggleFeatured}
-                className="h-4 w-4 rounded border-[#CBD5E1] accent-[#0F766E]"
+                className="h-4 w-4 rounded border-input-border accent-crimson"
               />
               <span>Lowongan Unggulan</span>
             </span>
-            <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#B45309]" aria-hidden="true" />
+            <Sparkles className="h-3.5 w-3.5 shrink-0 text-accent-gap" aria-hidden="true" />
           </label>
         </div>
       </div>
@@ -1249,7 +1284,7 @@ export function CatalogExplorer({
         />
       ) : (
         <>
-          {/* Full-Width Cluster Tabs (Horizontal scroll rail on mobile, single row on desktop) */}
+          {/* Clean Editorial Cluster Tabs */}
           <div
             role="tablist"
             aria-label="Filter bidang karier"
@@ -1261,19 +1296,21 @@ export function CatalogExplorer({
               aria-selected={query.cluster === "all"}
               onClick={() => handleClusterSelect("all")}
               className={cn(
-                "inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] sm:px-3.5 lg:min-h-[38px]",
+                "inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 rounded-[12px] border px-3.5 text-xs font-bold whitespace-nowrap transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson lg:min-h-[36px]",
                 query.cluster === "all"
-                  ? "border-[#0F766E] bg-[#0F766E] text-white"
-                  : "border-[#E5E7EB] bg-white text-[#334155] hover:border-[#99F6E4] hover:text-[#0F766E]",
+                  ? "border-crimson bg-gradient-to-br from-[#E70000] to-[#C50000] text-white shadow-[0_4px_12px_rgba(197,0,0,0.22)]"
+                  : "border-hairline bg-surface text-ink-secondary hover:border-crimson-border hover:text-crimson",
               )}
             >
               <span>Semua</span>
               <span
                 className={cn(
-                  "tnum-strict rounded-full px-1.5 py-0.5 text-[11px]",
+                  "tnum-strict rounded-full px-1.5 py-0.5 text-[10.5px]",
                   query.cluster === "all"
-                    ? "bg-white/20 text-white"
-                    : "bg-[#EEF2F6] text-[#5B6779]",
+                    ? "bg-white/18 text-white"
+                    : facets.totalActive === 0
+                      ? "bg-canvas text-ink-muted/50"
+                      : "bg-canvas text-ink-muted",
                 )}
               >
                 {facets.totalActive}
@@ -1292,17 +1329,21 @@ export function CatalogExplorer({
                   aria-selected={active}
                   onClick={() => handleClusterSelect(cluster)}
                   className={cn(
-                    "inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] sm:px-3.5 lg:min-h-[38px]",
+                    "inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 rounded-[12px] border px-3.5 text-xs font-bold whitespace-nowrap transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson lg:min-h-[36px]",
                     active
-                      ? "border-[#0F766E] bg-[#0F766E] text-white"
-                      : "border-[#E5E7EB] bg-white text-[#334155] hover:border-[#99F6E4] hover:text-[#0F766E]",
+                      ? "border-crimson bg-gradient-to-br from-[#E70000] to-[#C50000] text-white shadow-[0_4px_12px_rgba(197,0,0,0.22)]"
+                      : "border-hairline bg-surface text-ink-secondary hover:border-crimson-border hover:text-crimson",
                   )}
                 >
                   <span>{CLUSTER_META[cluster].label}</span>
                   <span
                     className={cn(
-                      "tnum-strict rounded-full px-1.5 py-0.5 text-[11px]",
-                      active ? "bg-white/20 text-white" : "bg-[#EEF2F6] text-[#5B6779]",
+                      "tnum-strict rounded-full px-1.5 py-0.5 text-[10.5px]",
+                      active
+                        ? "bg-white/18 text-white"
+                        : count === 0
+                          ? "bg-canvas text-ink-muted/50"
+                          : "bg-canvas text-ink-muted",
                     )}
                   >
                     {count}
@@ -1377,24 +1418,24 @@ export function CatalogExplorer({
               return (
                 <div
                   className={cn(
-                    "flex flex-col gap-2.5 rounded-[12px] border px-3.5 py-2.5 text-xs shadow-card transition-colors sm:px-4 sm:py-3",
+                    "flex flex-col gap-2.5 rounded-[16px] border px-3.5 py-2.5 text-xs shadow-card transition-colors sm:px-4 sm:py-3",
                     isPreferenceActive
-                      ? "border-[#99F6E4] bg-gradient-to-r from-[#F0FDFA] via-white to-white"
-                      : "border-[#E5E7EB] bg-white",
+                      ? "border-crimson-border bg-gradient-to-r from-crimson-soft via-white to-white"
+                      : "border-hairline bg-white",
                   )}
                 >
                   <div className="flex flex-col justify-between gap-2.5 sm:flex-row sm:items-center">
-                    <div className="flex min-w-0 items-center gap-2 text-[#334155]">
+                    <div className="flex min-w-0 items-center gap-2 text-ink-secondary">
                       <SlidersHorizontal
-                        className="h-4 w-4 shrink-0 text-[#0F766E]"
+                        className="h-4 w-4 shrink-0 text-crimson"
                         aria-hidden="true"
                       />
                       <p className="min-w-0 truncate">
-                        <span className="font-semibold text-[#111827]">Preferensi kamu:</span>{" "}
-                        <span className="text-[#5B6779]">{summaryParts.join(" · ")}</span>
+                        <span className="font-semibold text-ink">Preferensi kamu:</span>{" "}
+                        <span className="text-ink-muted">{summaryParts.join(" · ")}</span>
                       </p>
                       {isCustomized ? (
-                        <span className="hidden shrink-0 rounded-full border border-[#FDE68A] bg-[#FFFBEB] px-2 py-0.5 text-[10.5px] font-semibold text-[#B45309] sm:inline-flex">
+                        <span className="hidden shrink-0 rounded-full border border-accent-gap-border bg-accent-gap-soft px-2 py-0.5 text-[10.5px] font-semibold text-accent-gap sm:inline-flex">
                           Disesuaikan
                         </span>
                       ) : null}
@@ -1424,17 +1465,17 @@ export function CatalogExplorer({
                           }
                         }}
                         className={cn(
-                          "inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] disabled:cursor-not-allowed disabled:opacity-60 lg:min-h-[34px]",
+                          "inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson disabled:cursor-not-allowed disabled:opacity-60 lg:min-h-[34px]",
                           isPreferenceActive
-                            ? "border-[#86EFAC] bg-[#DCFCE7] text-[#15803D] hover:bg-[#BBF7D0]/60"
-                            : "border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E] hover:bg-[#CCFBF1]",
+                            ? "border-match-border bg-match-soft text-match hover:bg-[#BBF7D0]/60"
+                            : "border-crimson-border bg-crimson-soft text-crimson hover:bg-crimson-tint",
                         )}
                       >
                         <span
                           aria-hidden="true"
                           className={cn(
                             "relative inline-flex h-4 w-7 shrink-0 items-center rounded-full transition-colors",
-                            isPreferenceActive ? "bg-[#15803D]" : "bg-[#CBD5E1]",
+                            isPreferenceActive ? "bg-match" : "bg-input-border",
                           )}
                         >
                           <span
@@ -1452,7 +1493,7 @@ export function CatalogExplorer({
                       <Link
                         href="/profile?tab=preferensi"
                         prefetch={false}
-                        className="inline-flex min-h-[44px] items-center px-2 text-xs font-semibold text-[#5B6779] hover:text-[#0F766E] hover:underline lg:min-h-[34px]"
+                        className="inline-flex min-h-[44px] items-center px-2 text-xs font-semibold text-ink-muted hover:text-crimson hover:underline lg:min-h-[34px]"
                       >
                         Ubah
                       </Link>
@@ -1460,8 +1501,8 @@ export function CatalogExplorer({
                   </div>
 
                   {preferredRoles.length > 0 ? (
-                    <div className="flex flex-wrap items-center gap-1.5 border-t border-[#F1F5F9] pt-2">
-                      <span className="text-[11px] font-medium text-[#5B6779]">
+                    <div className="flex flex-wrap items-center gap-1.5 border-t border-hairline pt-2">
+                      <span className="text-[11px] font-medium text-ink-muted">
                         Posisi incaran:
                       </span>
                       {preferredRoles.map((role) => {
@@ -1489,8 +1530,8 @@ export function CatalogExplorer({
                             className={cn(
                               "inline-flex min-h-[44px] cursor-pointer items-center gap-1 rounded-full border px-2.5 text-[11.5px] font-semibold transition-colors lg:min-h-[30px]",
                               roleActive
-                                ? "border-[#0F766E] bg-[#0F766E] text-white"
-                                : "border-[#E5E7EB] bg-[#F9FAFB] text-[#334155] hover:border-[#99F6E4] hover:bg-[#F0FDFA] hover:text-[#0F766E]",
+                                ? "border-crimson bg-crimson text-white"
+                                : "border-hairline bg-surface-input text-ink-secondary hover:border-crimson-border hover:bg-crimson-soft hover:text-crimson",
                             )}
                           >
                             {roleActive ? (
@@ -1521,14 +1562,12 @@ export function CatalogExplorer({
                   : `Rp ${Math.round(salaryMin / 1_000)} rb`;
 
               return (
-                <div className="flex flex-col justify-between gap-2 rounded-[12px] border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs shadow-card sm:flex-row sm:items-center sm:px-4">
-                  <div className="flex min-w-0 items-center gap-2 text-[#334155]">
-                    <Wallet className="h-4 w-4 shrink-0 text-[#0F766E]" aria-hidden="true" />
+                <div className="flex flex-col justify-between gap-2 rounded-[16px] border border-hairline bg-white px-3.5 py-2.5 text-xs shadow-card sm:flex-row sm:items-center sm:px-4">
+                  <div className="flex min-w-0 items-center gap-2 text-ink-secondary">
+                    <Wallet className="h-4 w-4 shrink-0 text-crimson" aria-hidden="true" />
                     <p className="min-w-0">
-                      <span className="font-semibold text-[#111827]">
-                        Target gaji ≥ {salaryLabel}
-                      </span>{" "}
-                      <span className="text-[#5B6779]">
+                      <span className="font-semibold text-ink">Target gaji ≥ {salaryLabel}</span>{" "}
+                      <span className="text-ink-muted">
                         (ditandai di kartu) · Tambah posisi atau kota agar katalog otomatis
                         tersaring.
                       </span>
@@ -1537,7 +1576,7 @@ export function CatalogExplorer({
                   <Link
                     href="/profile?tab=preferensi"
                     prefetch={false}
-                    className="inline-flex min-h-[44px] shrink-0 items-center gap-1 font-bold text-[#0F766E] hover:underline lg:min-h-[34px]"
+                    className="inline-flex min-h-[44px] shrink-0 items-center gap-1 font-bold text-crimson hover:underline lg:min-h-[34px]"
                   >
                     <span>Lengkapi Preferensi</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1547,14 +1586,14 @@ export function CatalogExplorer({
             })()
           ) : isVerifiedUser && !isOnboardingDismissed ? (
             !personalized ? (
-              <div className="flex flex-col justify-between gap-2.5 rounded-[12px] border border-[#99F6E4] bg-[#F0FDFA] px-3.5 py-2.5 text-xs sm:flex-row sm:items-center sm:px-4">
-                <div className="flex min-w-0 items-start gap-2 text-[#115E59] sm:items-center">
+              <div className="flex flex-col justify-between gap-2.5 rounded-[16px] border border-crimson-border bg-crimson-soft px-3.5 py-2.5 text-xs sm:flex-row sm:items-center sm:px-4">
+                <div className="flex min-w-0 items-start gap-2 text-crimson-dark sm:items-center">
                   <Sparkles
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[#0F766E] sm:mt-0"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-crimson sm:mt-0"
                     aria-hidden="true"
                   />
                   <p className="min-w-0">
-                    <span className="font-bold text-[#0F766E]">Personalisasi katalogmu:</span> Atur
+                    <span className="font-bold text-crimson">Personalisasi katalogmu:</span> Atur
                     preferensi posisi &amp; kota agar katalog otomatis tersaring, atau unggah CV
                     untuk lihat skor kecocokan AI.
                   </p>
@@ -1564,14 +1603,14 @@ export function CatalogExplorer({
                   <Link
                     href="/profile?tab=preferensi"
                     prefetch={false}
-                    className="inline-flex min-h-[44px] items-center rounded-lg border border-[#99F6E4] bg-white px-3 font-semibold text-[#0F766E] transition-colors hover:bg-[#CCFBF1]/40 lg:min-h-[34px]"
+                    className="inline-flex min-h-[44px] items-center rounded-lg border border-crimson-border bg-white px-3 font-semibold text-crimson transition-colors hover:bg-crimson-tint/40 lg:min-h-[34px]"
                   >
                     Atur Preferensi
                   </Link>
                   <Link
                     href="/cv"
                     prefetch={false}
-                    className="inline-flex min-h-[44px] items-center gap-1 rounded-lg bg-[#0F766E] px-3 font-semibold text-white transition-colors hover:bg-[#115E59] lg:min-h-[34px]"
+                    className="inline-flex min-h-[44px] items-center gap-1 rounded-lg bg-crimson px-3 font-semibold text-white transition-colors hover:bg-crimson-bright lg:min-h-[34px]"
                   >
                     <span>Unggah CV</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1580,19 +1619,19 @@ export function CatalogExplorer({
                     type="button"
                     onClick={handleDismissOnboarding}
                     aria-label="Sembunyikan saran personalisasi"
-                    className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-lg text-[#115E59] transition-colors hover:bg-[#CCFBF1]/60 lg:h-8 lg:w-8 lg:min-h-[32px] lg:min-w-[32px]"
+                    className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-lg text-crimson-dark transition-colors hover:bg-crimson-tint/60 lg:h-8 lg:w-8 lg:min-h-[32px] lg:min-w-[32px]"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
               </div>
             ) : (
-              <div className="flex flex-col justify-between gap-2 rounded-[12px] border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-xs shadow-card sm:flex-row sm:items-center sm:px-4">
-                <div className="flex min-w-0 items-center gap-2 text-[#334155]">
-                  <MapPin className="h-4 w-4 shrink-0 text-[#0F766E]" aria-hidden="true" />
+              <div className="flex flex-col justify-between gap-2 rounded-[16px] border border-hairline bg-white px-3.5 py-2.5 text-xs shadow-card sm:flex-row sm:items-center sm:px-4">
+                <div className="flex min-w-0 items-center gap-2 text-ink-secondary">
+                  <MapPin className="h-4 w-4 shrink-0 text-crimson" aria-hidden="true" />
                   <p className="min-w-0">
-                    <span className="font-semibold text-[#111827]">Belum ada preferensi kerja</span>{" "}
-                    <span className="text-[#5B6779]">
+                    <span className="font-semibold text-ink">Belum ada preferensi kerja</span>{" "}
+                    <span className="text-ink-muted">
                       · Atur posisi, kota, &amp; sistem kerja agar lowongan yang pas langsung tampil
                       otomatis.
                     </span>
@@ -1603,7 +1642,7 @@ export function CatalogExplorer({
                   <Link
                     href="/profile?tab=preferensi"
                     prefetch={false}
-                    className="inline-flex min-h-[44px] items-center gap-1 rounded-lg border border-[#99F6E4] bg-[#F0FDFA] px-3 font-semibold text-[#0F766E] transition-colors hover:bg-[#CCFBF1] lg:min-h-[34px]"
+                    className="inline-flex min-h-[44px] items-center gap-1 rounded-lg border border-crimson-border bg-crimson-soft px-3 font-semibold text-crimson transition-colors hover:bg-crimson-tint lg:min-h-[34px]"
                   >
                     <span>Atur Preferensi</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1612,7 +1651,7 @@ export function CatalogExplorer({
                     type="button"
                     onClick={handleDismissOnboarding}
                     aria-label="Sembunyikan saran preferensi"
-                    className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-lg text-[#5B6779] transition-colors hover:bg-[#F1F5F9] hover:text-[#111827] lg:h-8 lg:w-8 lg:min-h-[32px] lg:min-w-[32px]"
+                    className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-canvas hover:text-ink lg:h-8 lg:w-8 lg:min-h-[32px] lg:min-w-[32px]"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -1623,9 +1662,9 @@ export function CatalogExplorer({
 
           {/* Helpful prompt for verified users who already have actionable preferences but no CV yet */}
           {isVerifiedUser && hasActionablePrefs && !personalized && !isCvNudgeDismissed ? (
-            <div className="flex flex-col justify-between gap-2 rounded-[12px] border border-[#99F6E4] bg-[#F0FDFA] px-3.5 py-2.5 text-xs sm:flex-row sm:items-center sm:px-4">
-              <div className="flex items-center gap-2 text-[#115E59]">
-                <Sparkles className="h-4 w-4 shrink-0 text-[#0F766E]" aria-hidden="true" />
+            <div className="flex flex-col justify-between gap-2 rounded-[16px] border border-crimson-border bg-crimson-soft px-3.5 py-2.5 text-xs sm:flex-row sm:items-center sm:px-4">
+              <div className="flex items-center gap-2 text-crimson-dark">
+                <Sparkles className="h-4 w-4 shrink-0 text-crimson" aria-hidden="true" />
                 <span>
                   Ingin melihat persentase kecocokan AI di setiap kartu lowongan? Unggah file PDF CV
                   di studio analisis.
@@ -1635,7 +1674,7 @@ export function CatalogExplorer({
                 <Link
                   href="/cv"
                   prefetch={false}
-                  className="inline-flex min-h-[44px] shrink-0 items-center font-bold text-[#0F766E] hover:underline lg:min-h-[34px]"
+                  className="inline-flex min-h-[44px] shrink-0 items-center font-bold text-crimson hover:underline lg:min-h-[34px]"
                 >
                   Buka AI CV Review →
                 </Link>
@@ -1643,7 +1682,7 @@ export function CatalogExplorer({
                   type="button"
                   onClick={handleDismissCvNudge}
                   aria-label="Sembunyikan ajakan unggah CV"
-                  className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-lg text-[#115E59] transition-colors hover:bg-[#CCFBF1]/60 lg:h-8 lg:w-8 lg:min-h-[32px] lg:min-w-[32px]"
+                  className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-lg text-crimson-dark transition-colors hover:bg-crimson-tint/60 lg:h-8 lg:w-8 lg:min-h-[32px] lg:min-w-[32px]"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -1652,25 +1691,57 @@ export function CatalogExplorer({
           ) : null}
 
           {/* Main Catalog Workspace: Sticky Desktop Sidebar + Results Column */}
-          <div className="flex items-start gap-4 xl:gap-5">
+          <div className="flex items-start gap-5 xl:gap-6">
             <aside
               aria-label="Panel filter lowongan"
-              className="tracker-kanban-scroll hidden shrink-0 rounded-[12px] border border-[#E5E7EB] bg-white p-4 shadow-card lg:sticky lg:top-20 lg:block lg:max-h-[calc(100vh-6rem)] lg:w-[248px] lg:overflow-y-auto wide:w-[258px]"
+              className="hidden shrink-0 space-y-4 lg:sticky lg:top-20 lg:block lg:w-[258px] wide:w-[268px]"
             >
-              {renderFilterPanelContent("desktop")}
+              <div className="tracker-kanban-scroll max-h-[calc(100vh-12rem)] overflow-y-auto rounded-[20px] border border-hairline bg-surface p-4 shadow-card">
+                {renderFilterPanelContent("desktop")}
+              </div>
+
+              {/* Visual Sidebar CV AI Card (matching prototype ki-rail-promo with photo) */}
+              <div className="flex flex-col gap-2.5 overflow-hidden rounded-[18px] border border-white/12 bg-[#141414] bg-[radial-gradient(240px_160px_at_95%_5%,rgba(231,0,0,0.34),transparent_70%)] p-[14px_15px] text-[#FFFDEF] shadow-elevated">
+                {/* biome-ignore lint/performance/noImgElement: static local asset matching prototype ki-rail-promo */}
+                <img
+                  src="/images/genz-ai-search.jpg"
+                  alt="Cek kesiapan CV sebelum melamar"
+                  loading="lazy"
+                  className="block h-[112px] w-full rounded-[12px] border border-white/16 object-cover"
+                />
+                <div>
+                  <span className="mb-1 inline-block text-[10px] font-extrabold tracking-[0.06em] text-[#FF6B6B] uppercase">
+                    ANALISIS CV AI
+                  </span>
+                  <strong className="block text-[14px] font-extrabold leading-[1.3] text-[#FFFDEF]">
+                    Cek kesiapan CV sebelum melamar.
+                  </strong>
+                  <p className="mt-1 text-xs leading-[1.45] text-white/78">
+                    Nilai 4 bagian + saran perbaikan PDF &amp; Canva.
+                  </p>
+                </div>
+                <Link
+                  href="/cv"
+                  prefetch={false}
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#E70000] px-3.5 py-[9px] text-[12.5px] font-extrabold text-[#FFFDEF] transition-all hover:-translate-y-[1px] hover:bg-[#C50000]"
+                >
+                  <span>Cek CV Gratis</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </div>
             </aside>
 
             <div className="min-w-0 flex-1 space-y-3.5">
-              {/* Results Toolbar + Active Filter Chips + Sort + Mobile Filter Trigger */}
-              <div className="flex flex-col gap-3 rounded-[12px] border border-[#E5E7EB] bg-white px-4 py-2.5 shadow-card sm:flex-row sm:items-center sm:justify-between">
+              {/* Clean Lightweight Feed Toolbar (No Heavy Box Nesting) */}
+              <div className="flex flex-col gap-3 border-b border-hairline pb-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-                  <p className="text-xs font-medium text-[#5B6779]">
+                  <p className="w-full text-[13px] font-semibold text-ink-muted sm:w-auto">
                     {knownFilteredTotal !== null ? (
                       <>
                         Menampilkan{" "}
-                        <span className="tnum-strict font-bold text-[#111827]">{jobs.length}</span>{" "}
+                        <span className="tnum-strict font-extrabold text-ink">{jobs.length}</span>{" "}
                         dari{" "}
-                        <span className="tnum-strict font-bold text-[#111827]">
+                        <span className="tnum-strict font-extrabold text-ink">
                           {knownFilteredTotal}
                         </span>{" "}
                         lowongan aktif
@@ -1678,7 +1749,7 @@ export function CatalogExplorer({
                     ) : (
                       <>
                         Menampilkan{" "}
-                        <span className="tnum-strict font-bold text-[#111827]">{jobs.length}</span>
+                        <span className="tnum-strict font-extrabold text-ink">{jobs.length}</span>
                         {hasNextPage ? "+" : ""} lowongan sesuai filter
                       </>
                     )}
@@ -1690,7 +1761,7 @@ export function CatalogExplorer({
                       type="button"
                       onClick={() => handleRemoveFilter(chip.removal)}
                       aria-label={`Hapus filter ${chip.label}`}
-                      className="inline-flex min-h-[44px] cursor-pointer items-center gap-1 rounded-full border border-[#99F6E4] bg-[#F0FDFA] px-3 text-[11.5px] font-semibold text-[#0F766E] transition-colors hover:bg-[#CCFBF1] lg:min-h-[32px] lg:px-2.5"
+                      className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-[10px] border border-crimson-border bg-crimson-soft px-2.5 text-[11.5px] font-bold text-crimson transition-colors hover:bg-crimson hover:text-white lg:min-h-[30px]"
                     >
                       <span>{chip.label}</span>
                       <X className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -1701,7 +1772,7 @@ export function CatalogExplorer({
                     <button
                       type="button"
                       onClick={handleResetAll}
-                      className="inline-flex min-h-[44px] cursor-pointer items-center px-2 text-xs font-semibold text-[#5B6779] underline-offset-2 hover:text-[#111827] hover:underline lg:min-h-[32px] lg:px-1.5"
+                      className="inline-flex min-h-[36px] cursor-pointer items-center px-2 text-xs font-bold text-ink-muted underline-offset-2 hover:text-crimson hover:underline lg:min-h-[30px] lg:px-1.5"
                     >
                       Reset
                     </button>
@@ -1712,12 +1783,12 @@ export function CatalogExplorer({
                   <button
                     type="button"
                     onClick={() => setIsMobileDrawerOpen(true)}
-                    className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border border-[#D1D5DB] bg-white px-3.5 text-sm font-semibold text-[#111827] transition-colors hover:bg-[#F9FAFB] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] lg:hidden"
+                    className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-[10px] border border-hairline bg-surface px-3.5 text-xs font-bold text-ink shadow-xs transition-colors hover:border-crimson hover:text-crimson focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson lg:hidden"
                   >
-                    <SlidersHorizontal className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
+                    <SlidersHorizontal className="h-3.5 w-3.5 text-crimson" aria-hidden="true" />
                     <span>Filter</span>
                     {activeFilterCount > 0 ? (
-                      <span className="tnum-strict inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#0F766E] px-1.5 text-[11px] font-bold text-white">
+                      <span className="tnum-strict inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-crimson px-1.5 text-[11px] font-bold text-white">
                         {activeFilterCount}
                       </span>
                     ) : null}
@@ -1726,9 +1797,9 @@ export function CatalogExplorer({
                   <div className="flex min-w-0 flex-1 items-center justify-end gap-2 sm:flex-initial">
                     <label
                       htmlFor="catalog-sort-select"
-                      className="sr-only sm:not-sr-only sm:inline-flex sm:items-center sm:gap-1.5 sm:text-xs sm:font-medium sm:text-[#5B6779]"
+                      className="sr-only sm:not-sr-only sm:inline-flex sm:items-center sm:gap-1.5 sm:text-xs sm:font-bold sm:text-ink-muted"
                     >
-                      <ArrowUpDown className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
+                      <ArrowUpDown className="h-3.5 w-3.5 text-crimson" aria-hidden="true" />
                       <span>Urutkan:</span>
                     </label>
                     <select
@@ -1737,7 +1808,7 @@ export function CatalogExplorer({
                       onChange={(event) =>
                         handleSortChange(event.target.value as CatalogSortOption)
                       }
-                      className="h-11 min-h-[44px] w-full min-w-0 cursor-pointer rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs font-semibold text-[#111827] focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#99F6E4]/60 sm:w-auto lg:h-9 lg:min-h-[36px]"
+                      className="h-10 min-h-[42px] w-full min-w-0 cursor-pointer rounded-[10px] border border-hairline bg-surface pl-3 pr-8 text-xs font-bold text-ink shadow-xs focus:border-crimson focus:outline-none focus:ring-2 focus:ring-crimson/15 sm:w-auto lg:h-9 lg:min-h-[36px]"
                     >
                       {getVisibleSortGroups(showMatchSortOption).map((group) => (
                         <optgroup key={group.id} label={group.label}>
@@ -1753,28 +1824,55 @@ export function CatalogExplorer({
                 </div>
               </div>
 
+              {/* Mobile-First Architectural Status Alert Card (Centered Focal Layout on Mobile -> Horizontal Bar on Desktop) */}
               {errorMessage ? (
                 <div
                   role="alert"
-                  className="flex flex-col justify-between gap-3 rounded-[12px] border border-[#FECDD3] bg-[#FFF1F2] px-4 py-3.5 text-sm text-[#BE123C] sm:flex-row sm:items-center"
+                  className="relative overflow-hidden rounded-[22px] bg-surface p-5 shadow-[0_12px_32px_rgba(20,20,20,0.06)] ring-1 ring-hairline sm:p-6"
                 >
-                  <div className="flex items-start gap-2.5">
-                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span className="font-medium">{errorMessage}</span>
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -top-12 left-1/2 h-32 w-56 -translate-x-1/2 rounded-full bg-crimson-soft/90 blur-2xl sm:top-1/2 sm:-left-10 sm:h-36 sm:w-36 sm:translate-x-0 sm:-translate-y-1/2"
+                  />
+
+                  <div className="relative z-10 flex flex-col items-center gap-4 text-center sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:text-left">
+                    <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-start sm:gap-4">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[15px] bg-gradient-to-br from-[#E70000] to-[#C50000] text-white shadow-[0_8px_18px_rgba(197,0,0,0.24)] ring-4 ring-crimson-soft sm:ring-0">
+                        <AlertTriangle className="h-5 w-5" aria-hidden="true" />
+                      </div>
+                      <div className="min-w-0">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-crimson-soft px-2.5 py-0.5 text-[10.5px] font-extrabold tracking-[0.06em] text-crimson uppercase">
+                          <span
+                            className="h-1.5 w-1.5 rounded-full bg-crimson-bright"
+                            aria-hidden="true"
+                          />
+                          Sinkronisasi Katalog
+                        </span>
+                        <h3 className="mt-2 text-[16.5px] font-extrabold leading-snug tracking-[-0.02em] text-ink sm:mt-1.5 sm:text-base">
+                          Daftar lowongan belum dapat dimuat
+                        </h3>
+                        <p className="mx-auto mt-1.5 max-w-[32ch] text-[13.5px] leading-relaxed text-ink-muted sm:mx-0 sm:mt-1 sm:max-w-xl sm:text-sm">
+                          {errorMessage}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="w-full shrink-0 border-t border-hairline/80 pt-3.5 sm:w-auto sm:border-t-0 sm:pt-0">
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={() => void runCatalogFetch(query)}
+                        className="h-11 w-full rounded-[12px] bg-gradient-to-br from-[#E70000] to-[#C50000] px-5 text-[13px] font-extrabold shadow-[0_8px_18px_rgba(197,0,0,0.22)] hover:from-[#C50000] hover:to-[#9E0000] sm:h-10 sm:w-auto sm:rounded-[11px] sm:px-4.5 sm:text-xs"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Coba Lagi</span>
+                      </Button>
+                    </div>
                   </div>
-                  <Button
-                    variant="danger"
-                    size="sm"
-                    onClick={() => void runCatalogFetch(query)}
-                    className="min-h-[44px] shrink-0 sm:min-h-[36px]"
-                  >
-                    Coba Lagi
-                  </Button>
                 </div>
               ) : null}
-
               {isRefreshing && jobs.length === 0 ? (
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 wide:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <JobCardSkeleton />
                   <JobCardSkeleton />
                   <JobCardSkeleton />
@@ -1796,7 +1894,7 @@ export function CatalogExplorer({
                   <div
                     aria-busy={isRefreshing}
                     className={cn(
-                      "grid grid-cols-1 gap-4 transition-opacity duration-150 md:grid-cols-2 wide:grid-cols-3",
+                      "grid grid-cols-1 gap-4 transition-opacity duration-150 md:grid-cols-2",
                       isRefreshing ? "pointer-events-none opacity-65" : "opacity-100",
                     )}
                   >
@@ -1817,16 +1915,13 @@ export function CatalogExplorer({
                   </div>
 
                   {/* Keyset Pagination Footer */}
-                  <div className="flex flex-col items-center justify-between gap-3 rounded-[12px] border border-[#E5E7EB] bg-white px-4 py-4 shadow-card sm:flex-row">
-                    <p className="text-xs font-medium text-[#5B6779]">
+                  <div className="flex flex-col items-center justify-between gap-3 rounded-[16px] border border-hairline bg-white px-4 py-4 shadow-card sm:flex-row">
+                    <p className="text-xs font-medium text-ink-muted">
                       {knownFilteredTotal !== null ? (
                         <>
                           Menampilkan{" "}
-                          <span className="tnum-strict font-bold text-[#111827]">
-                            {jobs.length}
-                          </span>{" "}
-                          dari{" "}
-                          <span className="tnum-strict font-bold text-[#111827]">
+                          <span className="tnum-strict font-bold text-ink">{jobs.length}</span> dari{" "}
+                          <span className="tnum-strict font-bold text-ink">
                             {knownFilteredTotal}
                           </span>{" "}
                           lowongan
@@ -1834,9 +1929,7 @@ export function CatalogExplorer({
                       ) : (
                         <>
                           Menampilkan{" "}
-                          <span className="tnum-strict font-bold text-[#111827]">
-                            {jobs.length}
-                          </span>{" "}
+                          <span className="tnum-strict font-bold text-ink">{jobs.length}</span>{" "}
                           lowongan
                         </>
                       )}
@@ -1868,64 +1961,68 @@ export function CatalogExplorer({
           </div>
 
           {/* Mobile Filter Drawer */}
-          {isMobileDrawerOpen ? (
-            <div className="fixed inset-0 z-50 flex justify-end lg:hidden">
-              <button
-                type="button"
-                tabIndex={-1}
-                aria-label="Tutup panel filter"
-                onClick={() => setIsMobileDrawerOpen(false)}
-                className="fixed inset-0 bg-[#042F2E]/40 backdrop-blur-[1px]"
-              />
-
-              <div
-                role="dialog"
-                aria-modal="true"
-                aria-label="Filter lowongan"
-                className="relative z-10 flex h-full w-full max-w-[340px] flex-col bg-white shadow-proof"
-              >
-                <div className="flex h-16 items-center justify-between border-b border-[#E5E7EB] px-4">
-                  <div className="flex items-center gap-2">
-                    <SlidersHorizontal className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
-                    <span className="text-base font-bold text-[#111827]">Filter Lowongan</span>
-                  </div>
+          {isMobileDrawerOpen && typeof document !== "undefined"
+            ? createPortal(
+                <div className="fixed inset-0 z-[60] flex justify-end lg:hidden">
                   <button
                     type="button"
-                    onClick={() => setIsMobileDrawerOpen(false)}
+                    tabIndex={-1}
                     aria-label="Tutup panel filter"
-                    className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#334155] hover:bg-[#F1F5F9]"
-                  >
-                    <X className="h-5 w-5" />
-                  </button>
-                </div>
-
-                <div className="flex-1 overflow-y-auto px-4 py-4">
-                  {renderFilterPanelContent("mobile")}
-                </div>
-
-                <div className="flex items-center gap-2.5 border-t border-[#E5E7EB] bg-[#F9FAFB] p-4">
-                  {activeFilterCount > 0 ? (
-                    <Button
-                      variant="secondary"
-                      size="lg"
-                      onClick={handleClearSidebarFilters}
-                      className="min-h-[44px] flex-1"
-                    >
-                      Reset
-                    </Button>
-                  ) : null}
-                  <Button
-                    variant="primary"
-                    size="lg"
                     onClick={() => setIsMobileDrawerOpen(false)}
-                    className="min-h-[44px] flex-1"
+                    className="fixed inset-0 bg-obsidian/40 backdrop-blur-[1px]"
+                  />
+
+                  <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Filter lowongan"
+                    className="relative z-10 flex h-full w-full max-w-[340px] flex-col bg-white shadow-proof"
                   >
-                    Lihat Hasil (<span className="tnum-strict">{jobs.length}</span>)
-                  </Button>
-                </div>
-              </div>
-            </div>
-          ) : null}
+                    <div className="flex h-16 items-center justify-between border-b border-hairline px-4">
+                      <div className="flex items-center gap-2">
+                        <SlidersHorizontal className="h-4 w-4 text-crimson" aria-hidden="true" />
+                        <span className="text-base font-bold text-ink">Filter Lowongan</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setIsMobileDrawerOpen(false)}
+                        aria-label="Tutup panel filter"
+                        className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-ink-secondary hover:bg-canvas"
+                      >
+                        <X className="h-5 w-5" />
+                      </button>
+                    </div>
+
+                    <div className="flex-1 overflow-y-auto px-4 pt-4 pb-8">
+                      {renderFilterPanelContent("mobile")}
+                    </div>
+
+                    <div className="flex items-center gap-2.5 border-t border-hairline bg-surface-input p-4 shadow-[0_-6px_16px_rgba(20,20,20,0.06)]">
+                      {activeFilterCount > 0 ? (
+                        <Button
+                          variant="secondary"
+                          size="lg"
+                          onClick={handleClearSidebarFilters}
+                          className="min-h-[44px] flex-1"
+                        >
+                          Reset
+                        </Button>
+                      ) : null}
+                      <Button
+                        variant="primary"
+                        size="lg"
+                        onClick={() => setIsMobileDrawerOpen(false)}
+                        className="min-h-[44px] flex-1 gap-1"
+                      >
+                        <span>Lihat Hasil</span>
+                        <span className="tnum-strict">({jobs.length})</span>
+                      </Button>
+                    </div>
+                  </div>
+                </div>,
+                document.body,
+              )
+            : null}
         </>
       )}
     </div>

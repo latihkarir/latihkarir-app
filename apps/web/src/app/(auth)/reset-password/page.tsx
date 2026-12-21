@@ -6,8 +6,8 @@ import { hasValidRecoverySession } from "@/lib/auth/tokens";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Buat Kata Sandi Baru | LamarIn",
-  description: "Atur kata sandi baru untuk mengamankan akun LamarIn kamu.",
+  title: "Buat Kata Sandi Baru — Latih Karir",
+  description: "Atur kata sandi baru untuk mengamankan akun Latih Karir kamu.",
   robots: { index: false, follow: false },
 };
 
@@ -17,9 +17,5 @@ export default async function ResetPasswordPage() {
     session?.isVerified && (await hasValidRecoverySession(session.userId)),
   );
 
-  return (
-    <section className="min-h-[calc(100vh-144px)] bg-[#F5F7FA] px-4 py-10 sm:px-5 lg:px-6">
-      <ResetPasswordForm hasActiveSession={hasActiveRecoverySession} />
-    </section>
-  );
+  return <ResetPasswordForm hasActiveSession={hasActiveRecoverySession} />;
 }

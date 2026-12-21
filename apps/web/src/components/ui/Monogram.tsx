@@ -4,7 +4,7 @@ import { extractInitials } from "./initials";
 export type MonogramSize = "sm" | "md" | "lg";
 
 interface MonogramPalette {
-  name: "teal" | "sky" | "emerald" | "slate" | "amber";
+  name: "crimson" | "obsidian" | "emerald" | "slate" | "amber";
   classes: string;
 }
 
@@ -15,17 +15,17 @@ const MONOGRAM_PALETTES: readonly [
   MonogramPalette,
   MonogramPalette,
 ] = [
-  { name: "teal", classes: "bg-[#F0FDFA] text-[#0F766E] border-[#99F6E4]/70" },
-  { name: "sky", classes: "bg-[#E0F2FE] text-[#0369A1] border-[#BAE6FD]" },
-  { name: "emerald", classes: "bg-[#DCFCE7] text-[#15803D] border-[#86EFAC]/70" },
-  { name: "slate", classes: "bg-[#F1F5F9] text-[#334155] border-[#CBD5E1]/70" },
-  { name: "amber", classes: "bg-[#FEF3C7] text-[#B45309] border-[#FDE68A]" },
+  { name: "crimson", classes: "bg-crimson-soft text-crimson border-crimson-border" },
+  { name: "obsidian", classes: "bg-obsidian text-cream border-obsidian-700" },
+  { name: "emerald", classes: "bg-match-soft text-match border-match-border/70" },
+  { name: "slate", classes: "bg-canvas-alt text-ink-secondary border-hairline" },
+  { name: "amber", classes: "bg-accent-gap-soft text-accent-gap border-accent-gap-border" },
 ];
 
 const SIZE_CLASSES: Record<MonogramSize, string> = {
   sm: "h-10 w-10 text-xs rounded-[10px]",
-  md: "h-[42px] w-[42px] text-sm rounded-[10px]",
-  lg: "h-[58px] w-[58px] text-lg rounded-xl",
+  md: "h-[44px] w-[44px] text-sm rounded-[12px]",
+  lg: "h-[58px] w-[58px] text-lg rounded-[16px]",
 };
 
 function selectPalette(name: string): MonogramPalette {
@@ -54,7 +54,7 @@ export function Monogram({ name, size = "md", className }: MonogramProps) {
       aria-hidden="true"
       data-palette={palette.name}
       className={cn(
-        "inline-flex shrink-0 select-none items-center justify-center border font-bold tracking-tight",
+        "inline-flex shrink-0 select-none items-center justify-center border font-extrabold tracking-tight",
         palette.classes,
         SIZE_CLASSES[size],
         className,

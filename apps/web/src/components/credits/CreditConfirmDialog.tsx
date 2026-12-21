@@ -61,19 +61,19 @@ export function CreditConfirmDialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby="credit-confirm-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#042F2E]/50 p-4 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-obsidian/55 p-4 backdrop-blur-[2px]"
     >
-      <div className="w-full max-w-md rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-proof sm:p-6">
+      <div className="w-full max-w-md rounded-[22px] border border-hairline bg-surface p-5 shadow-elevated tablet:p-6">
         <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F0FDFA] text-[#0F766E]">
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] border border-crimson-border bg-crimson-soft text-crimson">
               <Coins className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
-              <h2 id="credit-confirm-title" className="text-base font-bold text-[#111827]">
+              <h2 id="credit-confirm-title" className="text-base font-extrabold text-ink">
                 {title}
               </h2>
-              <p className="text-xs font-semibold text-[#0F766E]">
+              <p className="text-xs font-bold text-crimson">
                 Biaya: <span className="tnum-strict">{costCredits}</span> Kredit
               </p>
             </div>
@@ -84,33 +84,31 @@ export function CreditConfirmDialog({
             disabled={isSubmitting}
             onClick={onClose}
             aria-label="Tutup dialog konfirmasi"
-            className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[#5B6779] hover:bg-[#F1F5F9] hover:text-[#111827] sm:h-10 sm:w-10"
+            className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-hairline bg-canvas text-ink-secondary transition-colors hover:bg-mist hover:text-ink tablet:h-9 tablet:w-9"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        <p className="mt-3 text-sm leading-relaxed text-[#334155]">{description}</p>
+        <p className="mt-3 text-sm leading-relaxed text-ink-secondary">{description}</p>
 
-        <div className="mt-4 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3.5 text-xs">
-          <div className="flex items-center justify-between text-[#334155]">
+        <div className="mt-4 rounded-[14px] border border-hairline bg-canvas p-3.5 text-xs">
+          <div className="flex items-center justify-between text-ink-secondary">
             <span>Saldo kredit kamu saat ini</span>
-            <span className="tnum-strict font-bold text-[#111827]">
+            <span className="tnum-strict font-bold text-ink">
               {hasKnownBalance ? `${currentBalance} kredit` : "Memuat..."}
             </span>
           </div>
-          <div className="mt-1.5 flex items-center justify-between text-[#334155]">
+          <div className="mt-1.5 flex items-center justify-between text-ink-secondary">
             <span>Kredit yang digunakan</span>
-            <span className="tnum-strict font-bold text-[#B45309]">-{costCredits} kredit</span>
+            <span className="tnum-strict font-bold text-accent-gap">-{costCredits} kredit</span>
           </div>
           {remainingAfter !== null ? (
-            <div className="mt-2 flex items-center justify-between border-t border-[#E5E7EB] pt-2 font-semibold">
-              <span className="text-[#111827]">Sisa saldo setelah proses</span>
+            <div className="mt-2 flex items-center justify-between border-t border-hairline pt-2 font-bold">
+              <span className="text-ink">Sisa saldo setelah proses</span>
               <span
                 className={
-                  insufficient
-                    ? "tnum-strict text-[#BE123C]"
-                    : "tnum-strict font-bold text-[#0F766E]"
+                  insufficient ? "tnum-strict text-danger" : "tnum-strict font-extrabold text-match"
                 }
               >
                 {remainingAfter} kredit
@@ -119,20 +117,20 @@ export function CreditConfirmDialog({
           ) : null}
         </div>
 
-        <div className="mt-3 flex items-start gap-2 rounded-xl border border-[#99F6E4] bg-[#F0FDFA] px-3 py-2.5 text-[11px] leading-relaxed text-[#115E59]">
-          <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0F766E]" aria-hidden="true" />
+        <div className="mt-3 flex items-start gap-2 rounded-[14px] border border-crimson-border bg-crimson-soft px-3 py-2.5 text-[11px] leading-relaxed text-crimson-dark">
+          <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-crimson" aria-hidden="true" />
           <span>
             Jika layanan AI gagal atau terjadi gangguan jaringan, kredit{" "}
-            <strong className="font-semibold">otomatis dikembalikan</strong> ke saldomu.
+            <strong className="font-bold">otomatis dikembalikan</strong> ke saldomu.
           </span>
         </div>
 
         {insufficient ? (
           <div
             role="alert"
-            className="mt-4 space-y-3 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] p-3.5"
+            className="mt-4 space-y-3 rounded-[14px] border border-accent-gap-border bg-accent-gap-soft p-3.5"
           >
-            <div className="flex items-start gap-2 text-xs font-semibold text-[#B45309]">
+            <div className="flex items-start gap-2 text-xs font-semibold text-accent-gap">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>
                 Kredit kamu belum mencukupi (kurang{" "}
@@ -140,17 +138,17 @@ export function CreditConfirmDialog({
                 Klaim misi gratis atau top up sekarang.
               </span>
             </div>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 tablet:grid-cols-2">
               <Link
                 href="/credits#misi"
                 onClick={onClose}
                 className={buttonVariants({
                   variant: "secondary",
                   size: "sm",
-                  className: "min-h-[44px] w-full sm:min-h-[38px]",
+                  className: "min-h-[44px] w-full tablet:min-h-[38px]",
                 })}
               >
-                <Gift className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
+                <Gift className="h-3.5 w-3.5 text-crimson" aria-hidden="true" />
                 <span>Klaim Misi Gratis</span>
               </Link>
               <Link
@@ -159,7 +157,7 @@ export function CreditConfirmDialog({
                 className={buttonVariants({
                   variant: "primary",
                   size: "sm",
-                  className: "min-h-[44px] w-full sm:min-h-[38px]",
+                  className: "min-h-[44px] w-full tablet:min-h-[38px]",
                 })}
               >
                 <span>Top Up Kredit</span>
@@ -170,25 +168,25 @@ export function CreditConfirmDialog({
         ) : (
           <>
             {allowSessionSkip ? (
-              <label className="mt-4 flex cursor-pointer items-center gap-2 text-xs text-[#334155]">
+              <label className="mt-4 flex cursor-pointer items-center gap-2 text-xs text-ink-secondary">
                 <input
                   type="checkbox"
                   checked={skipChecked}
                   onChange={(e) => setSkipChecked(e.target.checked)}
-                  className="h-4 w-4 rounded border-[#CBD5E1] text-[#0F766E] focus:ring-[#0F766E]"
+                  className="h-4 w-4 rounded border-input-border accent-crimson focus:ring-crimson"
                 />
                 <span>Jangan tanya lagi selama sesi ini untuk Pencarian Pintar AI</span>
               </label>
             ) : null}
 
-            <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <div className="mt-5 flex flex-col-reverse gap-2 tablet:flex-row tablet:justify-end">
               <Button
                 type="button"
                 variant="secondary"
                 size="md"
                 disabled={isSubmitting}
                 onClick={onClose}
-                className="min-h-[44px] w-full sm:w-auto"
+                className="min-h-[44px] w-full tablet:w-auto"
               >
                 Batal
               </Button>
@@ -198,7 +196,7 @@ export function CreditConfirmDialog({
                 size="md"
                 disabled={isSubmitting}
                 onClick={() => onConfirm({ skipFutureInSession: skipChecked })}
-                className="min-h-[44px] w-full sm:w-auto"
+                className="min-h-[44px] w-full tablet:w-auto"
               >
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
                 <span>{confirmLabel ?? `Lanjutkan (-${costCredits} Kredit)`}</span>

@@ -13,7 +13,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "AI CV Builder ATS | LamarIn",
+  title: "AI CV Builder ATS | Latih Karir",
   description:
     "Susun CV ATS 1-kolom siap rekruter dari nol atau profil aktifmu. Edit manual, ganti 3 template ATS, dan unduh PDF asli secara gratis setelah penyusunan AI.",
   robots: { index: false, follow: false },
@@ -82,7 +82,7 @@ export default async function VerifiedCvBuilderPage({ searchParams }: VerifiedCv
     : null;
 
   return (
-    <main className="min-h-[calc(100vh-144px)] bg-[#F5F7FA]">
+    <main className="min-h-[calc(100vh-144px)] bg-canvas-alt">
       <CvBuilderWorkspace
         initialBuilderDoc={initialBuilderDoc}
         initialActiveBuilderCv={initialActiveBuilderCv}

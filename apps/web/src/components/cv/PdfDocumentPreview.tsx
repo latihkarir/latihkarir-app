@@ -255,13 +255,13 @@ function PdfPageCanvas({
       {isRendering && !pageError ? (
         <div
           aria-hidden="true"
-          className="absolute inset-0 flex items-center justify-center bg-[#F8FAFC]"
+          className="absolute inset-0 flex items-center justify-center bg-canvas"
         >
-          <div className="h-6 w-6 rounded-full border-2 border-[#99F6E4] border-t-[#0F766E] motion-safe:animate-spin" />
+          <div className="h-6 w-6 rounded-full border-2 border-crimson-border border-t-crimson motion-safe:animate-spin" />
         </div>
       ) : null}
       {pageError ? (
-        <div className="flex min-h-[160px] items-center justify-center p-4 text-center text-xs text-[#BE123C]">
+        <div className="flex min-h-[160px] items-center justify-center p-4 text-center text-xs text-danger">
           Gagal merender halaman <span className="tnum-strict ml-1">{pageNumber}</span>.
         </div>
       ) : null}
@@ -543,7 +543,7 @@ export function PdfDocumentPreview({
       return (
         <SkeletonBox
           className={cn(
-            "h-[104px] w-[76px] shrink-0 rounded-lg border border-[#E5E7EB]",
+            "h-[92px] w-[68px] shrink-0 rounded-[10px] border border-border",
             className,
           )}
         />
@@ -558,13 +558,28 @@ export function PdfDocumentPreview({
             onClick={onExpand}
             aria-label="Buka pratinjau penuh file PDF CV"
             className={cn(
-              "group flex h-[104px] w-[76px] shrink-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] p-2 text-center text-[#334155] transition-colors hover:border-[#0F766E] hover:bg-[#F0FDFA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]",
+              "group relative flex h-[92px] w-[68px] shrink-0 cursor-pointer flex-col items-center justify-between overflow-hidden rounded-[10px] border border-[#DFE2E8] bg-gradient-to-b from-white to-[#F4F5F7] p-2 text-center shadow-[0_2px_8px_rgba(20,20,20,0.05)] transition-all hover:-translate-y-0.5 hover:border-crimson/55 hover:shadow-[0_6px_14px_rgba(197,0,0,0.12)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson",
               className,
             )}
           >
-            <FileText className="h-5 w-5 text-[#0F766E]" aria-hidden="true" />
-            <span className="text-[10px] font-bold text-[#111827]">PDF</span>
-            <span className="inline-flex items-center gap-0.5 text-[9.5px] font-semibold text-[#0F766E]">
+            {/* Subtle folded-page corner */}
+            <span
+              aria-hidden="true"
+              className="absolute top-0 right-0 h-3.5 w-3.5 rounded-bl-[5px] border-b border-l border-[#E4E6EB] bg-[#ECEEF2]"
+            />
+            <div className="mt-1 flex flex-col items-center gap-1">
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-[8px] border border-crimson-border bg-crimson-soft text-crimson">
+                <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+              </span>
+              <span className="text-[9.5px] font-extrabold tracking-wider text-ink">PDF</span>
+            </div>
+
+            <div aria-hidden="true" className="w-full space-y-1 px-0.5 opacity-60">
+              <div className="h-1 w-full rounded-full bg-[#D1D5DB]" />
+              <div className="h-1 w-3/4 rounded-full bg-[#E5E7EB]" />
+            </div>
+
+            <span className="inline-flex items-center gap-0.5 rounded-full bg-white px-1.5 py-0.5 text-[9px] font-bold text-crimson shadow-xs ring-1 ring-crimson-border/60 transition-colors group-hover:bg-crimson group-hover:text-white group-hover:ring-crimson">
               <Maximize2 className="h-2.5 w-2.5" aria-hidden="true" />
               <span>Lihat</span>
             </span>
@@ -574,12 +589,12 @@ export function PdfDocumentPreview({
       return (
         <div
           className={cn(
-            "flex h-[104px] w-[76px] shrink-0 flex-col items-center justify-center rounded-lg border border-[#E5E7EB] bg-[#EEF2F6] p-2 text-center text-[#5B6779]",
+            "flex h-[92px] w-[68px] shrink-0 flex-col items-center justify-center gap-1 rounded-[10px] border border-[#DFE2E8] bg-gradient-to-b from-white to-[#F4F5F7] p-2 text-center text-ink-muted",
             className,
           )}
         >
-          <FileText className="h-5 w-5 text-[#0F766E]" aria-hidden="true" />
-          <span className="mt-1 text-[10px] font-semibold">PDF</span>
+          <FileText className="h-4 w-4 text-crimson" aria-hidden="true" />
+          <span className="text-[9.5px] font-bold text-ink">PDF</span>
         </div>
       );
     }
@@ -590,16 +605,16 @@ export function PdfDocumentPreview({
         onClick={onExpand}
         aria-label="Buka pratinjau penuh file PDF CV"
         className={cn(
-          "group relative h-[104px] w-[76px] shrink-0 cursor-pointer overflow-hidden rounded-lg border border-[#CBD5E1] bg-white text-left transition-colors hover:border-[#0F766E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]",
+          "group relative h-[92px] w-[68px] shrink-0 cursor-pointer overflow-hidden rounded-[10px] border border-[#DFE2E8] bg-white text-left shadow-[0_2px_8px_rgba(20,20,20,0.06)] transition-all hover:-translate-y-0.5 hover:border-crimson focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson",
           className,
         )}
       >
         <PdfPageCanvas doc={doc} pageNumber={1} targetCssWidth={120} className="h-full w-full" />
-        <span className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-[#042F2E]/85 px-1.5 py-0.5 text-[10px] font-bold text-white">
+        <span className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-obsidian/88 px-1.5 py-0.5 text-[9.5px] font-bold text-white backdrop-blur-[2px]">
           <span>
             <span className="tnum-strict">{pageCount}</span> hal
           </span>
-          <Maximize2 className="h-2.5 w-2.5 text-[#99F6E4]" aria-hidden="true" />
+          <Maximize2 className="h-2.5 w-2.5 text-[#FCA5A5]" aria-hidden="true" />
         </span>
       </button>
     );
@@ -624,7 +639,7 @@ export function PdfDocumentPreview({
                 <span>PDF Teks Terbaca</span>
               </Chip>
             ) : (
-              <Chip variant="teal">
+              <Chip variant="crimson">
                 <span>PDF Gambar / Pindai · Siap OCR AI</span>
               </Chip>
             )}
@@ -632,16 +647,16 @@ export function PdfDocumentPreview({
         ) : null}
 
         {isLoading ? (
-          <div className="overflow-hidden rounded-xl border border-[#E5E7EB] bg-[#EEF2F6] p-3">
+          <div className="overflow-hidden rounded-xl border border-border bg-canvas p-3">
             <SkeletonBox className="mx-auto h-[220px] w-full max-w-[260px] rounded-lg" />
-            <p className="mt-2 text-center text-[11px] font-medium text-[#5B6779]">
+            <p className="mt-2 text-center text-[11px] font-medium text-ink-muted">
               Memeriksa &amp; merender pratinjau halaman PDF...
             </p>
           </div>
         ) : isFatalCompactError ? (
           <div
             role="alert"
-            className="space-y-2.5 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] p-3 text-left text-xs font-medium text-[#BE123C]"
+            className="space-y-2.5 rounded-xl border border-danger-border bg-danger-soft p-3 text-left text-xs font-medium text-danger"
           >
             <div className="flex items-start gap-2">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -681,11 +696,11 @@ export function PdfDocumentPreview({
             ) : null}
           </div>
         ) : doc ? (
-          <div className="overflow-hidden rounded-xl border border-[#E5E7EB] bg-[#EEF2F6]">
+          <div className="overflow-hidden rounded-xl border border-border bg-canvas">
             {loadError ? (
               <div
                 role="alert"
-                className="flex items-start gap-2 border-b border-[#FECDD3] bg-[#FFF1F2] px-3 py-2.5 text-left text-xs font-medium text-[#BE123C]"
+                className="flex items-start gap-2 border-b border-danger-border bg-danger-soft px-3 py-2.5 text-left text-xs font-medium text-danger"
               >
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span className="min-w-0 break-words">{loadError}</span>
@@ -693,12 +708,12 @@ export function PdfDocumentPreview({
             ) : null}
 
             <div className="max-h-[320px] overflow-y-auto p-3">
-              <div className="mx-auto w-full max-w-[300px] overflow-hidden rounded-md bg-white shadow-card">
+              <div className="mx-auto w-full max-w-[300px] overflow-hidden rounded-md bg-surface shadow-card">
                 <PdfPageCanvas doc={doc} pageNumber={currentPage} targetCssWidth={420} />
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E7EB] bg-white px-3 py-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-surface px-3 py-2">
               <div className="flex items-center gap-1">
                 {pageCount > 1 ? (
                   <>
@@ -707,11 +722,11 @@ export function PdfDocumentPreview({
                       disabled={currentPage <= 1}
                       onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                       aria-label="Halaman PDF sebelumnya"
-                      className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] text-[#334155] hover:bg-[#EEF2F6] disabled:cursor-not-allowed disabled:opacity-40 sm:h-9 sm:w-9"
+                      className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg border border-border bg-canvas text-ink-secondary hover:bg-mist disabled:cursor-not-allowed disabled:opacity-40 sm:h-9 sm:w-9"
                     >
                       <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                     </button>
-                    <span className="px-1.5 text-xs font-semibold text-[#334155]">
+                    <span className="px-1.5 text-xs font-semibold text-ink-secondary">
                       <span className="tnum-strict">{currentPage}</span>
                       <span> / </span>
                       <span className="tnum-strict">{pageCount}</span>
@@ -721,14 +736,14 @@ export function PdfDocumentPreview({
                       disabled={currentPage >= pageCount}
                       onClick={() => setCurrentPage((p) => Math.min(pageCount, p + 1))}
                       aria-label="Halaman PDF berikutnya"
-                      className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] text-[#334155] hover:bg-[#EEF2F6] disabled:cursor-not-allowed disabled:opacity-40 sm:h-9 sm:w-9"
+                      className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg border border-border bg-canvas text-ink-secondary hover:bg-mist disabled:cursor-not-allowed disabled:opacity-40 sm:h-9 sm:w-9"
                     >
                       <ChevronRight className="h-4 w-4" aria-hidden="true" />
                     </button>
                   </>
                 ) : (
-                  <span className="text-xs font-medium text-[#5B6779]">
-                    Halaman <span className="tnum-strict font-semibold text-[#111827]">1</span>
+                  <span className="text-xs font-medium text-ink-muted">
+                    Halaman <span className="tnum-strict font-semibold text-ink">1</span>
                   </span>
                 )}
               </div>
@@ -783,8 +798,8 @@ export function PdfDocumentPreview({
   return (
     <div
       className={cn(
-        "flex min-h-0 flex-col bg-[#EEF2F6]",
-        variant === "panel" ? "overflow-hidden rounded-xl border border-[#E5E7EB]" : "flex-1",
+        "flex min-h-0 flex-col bg-canvas",
+        variant === "panel" ? "overflow-hidden rounded-xl border border-border" : "flex-1",
         className,
       )}
     >
@@ -792,7 +807,7 @@ export function PdfDocumentPreview({
       {showToolbar ? (
         <div
           className={cn(
-            "flex flex-col gap-2 border-b border-[#E5E7EB] bg-[#F9FAFB] px-3 py-2.5 md:flex-row md:flex-wrap md:items-center md:justify-between",
+            "flex flex-col gap-2 border-b border-border bg-surface px-3 py-2.5 md:flex-row md:flex-wrap md:items-center md:justify-between",
             variant === "modal" ? "sm:px-4" : "",
           )}
         >
@@ -807,7 +822,7 @@ export function PdfDocumentPreview({
             {hasToolbarMetadata ? (
               <div
                 className={cn(
-                  "flex text-xs text-[#334155]",
+                  "flex text-xs text-ink-secondary",
                   !showExpand
                     ? "flex-col items-start gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2"
                     : "flex-wrap items-center gap-2",
@@ -815,11 +830,11 @@ export function PdfDocumentPreview({
               >
                 {pageCount > 0 ? (
                   <span className="font-semibold">
-                    Total <span className="tnum-strict text-[#111827]">{pageCount}</span> halaman
+                    Total <span className="tnum-strict text-ink">{pageCount}</span> halaman
                   </span>
                 ) : null}
                 {inspection?.ok ? (
-                  <Chip variant={inspection.hasEmbeddedText ? "match" : "teal"}>
+                  <Chip variant={inspection.hasEmbeddedText ? "match" : "crimson"}>
                     <span>
                       {inspection.hasEmbeddedText
                         ? "PDF Teks Terbaca"
@@ -838,13 +853,13 @@ export function PdfDocumentPreview({
                 )}
               >
                 {doc ? (
-                  <div className="inline-flex items-center rounded-lg border border-[#E5E7EB] bg-white p-0.5">
+                  <div className="inline-flex items-center rounded-lg border border-border bg-surface p-0.5">
                     <button
                       type="button"
                       onClick={handleZoomOut}
                       disabled={zoomFactor <= 0.75}
                       aria-label="Perkecil tampilan PDF"
-                      className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-md text-[#334155] hover:bg-[#F1F5F9] disabled:opacity-40 sm:h-9 sm:w-9"
+                      className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-md text-ink-secondary hover:bg-canvas disabled:opacity-40 sm:h-9 sm:w-9"
                     >
                       <ZoomOut className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
@@ -852,7 +867,7 @@ export function PdfDocumentPreview({
                       type="button"
                       onClick={() => setZoomFactor(1)}
                       aria-label="Reset zoom PDF ke 100%"
-                      className="min-h-[44px] min-w-[52px] cursor-pointer px-1.5 text-center text-xs font-semibold text-[#111827] sm:min-h-[36px]"
+                      className="min-h-[44px] min-w-[52px] cursor-pointer px-1.5 text-center text-xs font-semibold text-ink sm:min-h-[36px]"
                     >
                       <span className="tnum-strict">{Math.round(zoomFactor * 100)}</span>%
                     </button>
@@ -861,7 +876,7 @@ export function PdfDocumentPreview({
                       onClick={handleZoomIn}
                       disabled={zoomFactor >= 1.8}
                       aria-label="Perbesar tampilan PDF"
-                      className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-md text-[#334155] hover:bg-[#F1F5F9] disabled:opacity-40 sm:h-9 sm:w-9"
+                      className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-md text-ink-secondary hover:bg-canvas disabled:opacity-40 sm:h-9 sm:w-9"
                     >
                       <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
@@ -930,7 +945,7 @@ export function PdfDocumentPreview({
         <div
           role="alert"
           className={cn(
-            "flex items-start gap-2 border-b border-[#FECDD3] bg-[#FFF1F2] px-3 py-2.5 text-xs font-medium text-[#BE123C]",
+            "flex items-start gap-2 border-b border-danger-border bg-danger-soft px-3 py-2.5 text-xs font-medium text-danger",
             variant === "modal" ? "sm:px-4" : "",
           )}
         >
@@ -961,12 +976,10 @@ export function PdfDocumentPreview({
               <SkeletonBox className="aspect-[1/1.41] w-full rounded-lg" />
             </div>
           ) : loadError && !doc ? (
-            <div className="mx-auto max-w-md rounded-xl border border-[#E5E7EB] bg-white p-6 text-center">
-              <AlertCircle className="mx-auto h-7 w-7 text-[#B45309]" aria-hidden="true" />
-              <p className="mt-2.5 text-sm font-bold text-[#111827]">
-                Pratinjau PDF Tidak Tersedia
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-[#5B6779]">{loadError}</p>
+            <div className="mx-auto max-w-md rounded-xl border border-border bg-surface p-6 text-center">
+              <AlertCircle className="mx-auto h-7 w-7 text-accent-gap" aria-hidden="true" />
+              <p className="mt-2.5 text-sm font-bold text-ink">Pratinjau PDF Tidak Tersedia</p>
+              <p className="mt-1 text-xs leading-relaxed text-ink-secondary">{loadError}</p>
               {onSwitchToRawText ? (
                 <div className="mt-4">
                   <Button
@@ -997,9 +1010,8 @@ export function PdfDocumentPreview({
                     lazy={doc.numPages > 3 && pageNum > 2}
                   />
                   {doc.numPages > 1 ? (
-                    <div className="border-t border-[#F1F5F9] bg-[#F9FAFB] px-3 py-1.5 text-right text-[11px] font-medium text-[#5B6779]">
-                      Halaman{" "}
-                      <span className="tnum-strict font-semibold text-[#111827]">{pageNum}</span>{" "}
+                    <div className="border-t border-hairline bg-canvas px-3 py-1.5 text-right text-[11px] font-medium text-ink-muted">
+                      Halaman <span className="tnum-strict font-semibold text-ink">{pageNum}</span>{" "}
                       dari <span className="tnum-strict">{doc.numPages}</span>
                     </div>
                   ) : null}
@@ -1071,22 +1083,22 @@ export function PdfReaderModal({
         type="button"
         aria-label="Tutup pratinjau PDF"
         onClick={onClose}
-        className="fixed inset-0 bg-[#042F2E]/60 backdrop-blur-[1px]"
+        className="fixed inset-0 bg-obsidian/60 backdrop-blur-[2px]"
       />
-      <div className="relative z-10 flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-proof">
-        <div className="flex items-center justify-between gap-3 border-b border-[#E5E7EB] px-4 py-3 sm:px-5">
+      <div className="relative z-10 flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-[22px] border border-border bg-surface shadow-proof">
+        <div className="flex items-center justify-between gap-3 border-b border-hairline px-4 py-3 sm:px-5">
           <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F0FDFA] text-[#0F766E]">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-crimson-soft text-crimson">
               <FileText className="h-4 w-4" aria-hidden="true" />
             </div>
             <div className="min-w-0">
               <h2
                 id="pdf-reader-modal-title"
-                className="truncate text-sm font-bold text-[#111827] sm:text-base"
+                className="truncate text-sm font-bold text-ink sm:text-base"
               >
                 {title}
               </h2>
-              {subtitle ? <p className="truncate text-xs text-[#5B6779]">{subtitle}</p> : null}
+              {subtitle ? <p className="truncate text-xs text-ink-secondary">{subtitle}</p> : null}
             </div>
           </div>
 
@@ -1094,7 +1106,7 @@ export function PdfReaderModal({
             type="button"
             onClick={onClose}
             aria-label="Tutup pratinjau PDF"
-            className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[#5B6779] hover:bg-[#F1F5F9] hover:text-[#111827] sm:h-10 sm:w-10"
+            className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink-muted hover:bg-canvas hover:text-ink sm:h-10 sm:w-10"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>

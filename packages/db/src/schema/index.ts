@@ -826,7 +826,10 @@ export const creditWallets = pgTable(
     check("chk_credit_wallets_lifetime_earned", sql`${table.lifetimeEarned} >= 0`),
     check("chk_credit_wallets_lifetime_spent", sql`${table.lifetimeSpent} >= 0`),
     check("chk_credit_wallets_streak", sql`${table.currentCheckinStreak} >= 0`),
-    check("chk_credit_wallets_referral_code", sql`${table.referralCode} ~ '^LMR-[A-Z0-9]{6,10}$'`),
+    check(
+      "chk_credit_wallets_referral_code",
+      sql`${table.referralCode} ~ '^(LKR|LMR)-[A-Z0-9]{6,10}$'`,
+    ),
   ],
 );
 

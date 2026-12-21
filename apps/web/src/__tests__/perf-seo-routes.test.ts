@@ -27,6 +27,7 @@ import sitemap from "@/app/sitemap";
 import { getCachedAdminAnalyticsDashboard } from "@/lib/admin/analytics-cache";
 import { getCachedPublicCatalogJobs } from "@/lib/catalog/query";
 import { proxy } from "@/proxy";
+import nextConfig from "../../next.config";
 
 describe("performance & SEO optimizations", () => {
   beforeEach(() => {
@@ -84,6 +85,11 @@ describe("performance & SEO optimizations", () => {
     expect(Array.isArray(config.rules)).toBe(true);
     const firstRule = Array.isArray(config.rules) ? config.rules[0] : config.rules;
     expect(firstRule?.allow).toContain("/jobs");
+    expect(firstRule?.allow).toContain("/pricing");
+    expect(firstRule?.allow).toContain("/how-it-works");
+    expect(firstRule?.allow).toContain("/interview");
+    expect(firstRule?.allow).toContain("/team");
+    expect(firstRule?.disallow).toContain("/status");
     expect(firstRule?.disallow).toContain("/admin");
     expect(firstRule?.disallow).toContain("/cv");
   });
@@ -107,6 +113,18 @@ describe("performance & SEO optimizations", () => {
     expect(entries.some((entry) => entry.url === "https://lamarin-drab.vercel.app/jobs")).toBe(
       true,
     );
+    expect(entries.some((entry) => entry.url === "https://lamarin-drab.vercel.app/pricing")).toBe(
+      true,
+    );
+    expect(
+      entries.some((entry) => entry.url === "https://lamarin-drab.vercel.app/how-it-works"),
+    ).toBe(true);
+    expect(entries.some((entry) => entry.url === "https://lamarin-drab.vercel.app/interview")).toBe(
+      true,
+    );
+    expect(entries.some((entry) => entry.url === "https://lamarin-drab.vercel.app/team")).toBe(
+      true,
+    );
     expect(
       entries.some(
         (entry) =>
@@ -116,7 +134,7 @@ describe("performance & SEO optimizations", () => {
 
     listActiveJobsMock.mockRejectedValueOnce(new Error("DB offline"));
     const fallbackEntries = await sitemap();
-    expect(fallbackEntries.length).toBe(7);
+    expect(fallbackEntries.length).toBe(8);
   });
 
   it("proxy uses local getClaims() for page navigations without calling getUser() and defers email_confirmed check to page SSR", async () => {
@@ -166,5 +184,15 @@ describe("performance & SEO optimizations", () => {
     const res = await getCachedAdminAnalyticsDashboard(30);
     expect(res).toEqual({ rangeDays: 30, generatedAt: "ok" });
     expect(getAdminAnalyticsDashboardMock).toHaveBeenCalledWith(30);
+  });
+
+  it("nextConfig.redirects() permanently redirects legacy Indonesian public routes to English paths", async () => {
+    const redirects = await nextConfig.redirects?.();
+    expect(redirects).toEqual([
+      { source: "/wawancara", destination: "/interview", permanent: true },
+      { source: "/cara-kerja", destination: "/how-it-works", permanent: true },
+      { source: "/harga", destination: "/pricing", permanent: true },
+      { source: "/tim", destination: "/team", permanent: true },
+    ]);
   });
 });

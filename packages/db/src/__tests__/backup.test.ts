@@ -211,9 +211,22 @@ describe("OpenSSL encryption & chunk splitting", () => {
     await decryptFileOpenSsl(encPath, decPath, passphrase);
     expect(await readFile(decPath)).toEqual(payload);
 
-    await expect(
-      decryptFileOpenSsl(encPath, path.join(dir, "bad.tar.gz"), "wrong-passphrase-1234567890"),
-    ).rejects.toThrow(/OpenSSL decryption failed/);
+    // AES-256-CBC with a random salt is unauthenticated, so a wrong passphrase
+    // has a ~1/256 chance of producing valid PKCS#7 padding (e.g. trailing 0x01)
+    // and exiting 0 with garbage bytes instead of throwing.
+    const badPath = path.join(dir, "bad.tar.gz");
+    let badDecryptError: unknown = null;
+    try {
+      await decryptFileOpenSsl(encPath, badPath, "wrong-passphrase-1234567890");
+    } catch (error) {
+      badDecryptError = error;
+    }
+
+    if (badDecryptError !== null) {
+      expect(String(badDecryptError)).toMatch(/OpenSSL decryption failed/);
+    } else {
+      expect(await readFile(badPath)).not.toEqual(payload);
+    }
   });
 
   it("splits oversized encrypted files into <= chunk cap parts and reassembles identically", async () => {
@@ -278,7 +291,7 @@ describe("Telegram formatting & API delivery", () => {
       runUrl: "https://github.com/zidane-sc/lamarin/actions/runs/1",
     });
 
-    expect(text).toContain("LamarIn DB Backup Sukses");
+    expect(text).toContain("Latih Karir DB Backup Sukses");
     expect(text).toContain("jobs: 12,450");
     expect(text).toContain("Auth snapshot: Ya");
     expect(text).toContain("SHA-256 (.enc): deadbeef");

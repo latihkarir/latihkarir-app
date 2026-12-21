@@ -43,7 +43,7 @@ export function JobBookmarkButton({
         aria-label="Masuk untuk menyimpan lowongan ke Pelacak"
         title="Simpan ke Pelacak Lamaran"
         className={cn(
-          "inline-flex h-11 w-11 min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] text-[#5B6779] transition-colors hover:border-[#99F6E4] hover:bg-[#F0FDFA] hover:text-[#0F766E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] lg:h-9 lg:w-9 lg:min-h-[36px] lg:min-w-[36px]",
+          "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-hairline bg-canvas-alt text-ink-muted transition-colors hover:border-crimson-border hover:bg-crimson-soft hover:text-crimson focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson lg:h-9 lg:w-9",
           className,
         )}
       >
@@ -125,10 +125,10 @@ export function JobBookmarkButton({
       aria-label={isSaved ? "Hapus dari lowongan tersimpan" : "Simpan lowongan ke Pelacak"}
       title={isSaved ? "Tersimpan di Pelacak (klik untuk lepas)" : "Simpan ke Pelacak Lamaran"}
       className={cn(
-        "inline-flex h-11 w-11 min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-lg border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] disabled:opacity-60 lg:h-9 lg:w-9 lg:min-h-[36px] lg:min-w-[36px]",
+        "inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson disabled:opacity-60 lg:h-9 lg:w-9",
         isSaved
-          ? "border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E] hover:bg-[#CCFBF1]"
-          : "border-[#E5E7EB] bg-[#F9FAFB] text-[#5B6779] hover:border-[#99F6E4] hover:bg-[#F0FDFA] hover:text-[#0F766E]",
+          ? "border-crimson-border bg-crimson-soft text-crimson hover:bg-crimson-tint"
+          : "border-hairline bg-canvas-alt text-ink-muted hover:border-crimson-border hover:bg-crimson-soft hover:text-crimson",
         className,
       )}
     >

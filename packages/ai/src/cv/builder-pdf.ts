@@ -53,11 +53,11 @@ function getTemplateTheme(doc: CvBuilderDocument): TemplateTheme {
       entryGap: isCompact ? 6 : 8.5,
       bulletGap: isCompact ? 2 : 3,
       headerAlign: "left",
-      accentColor: rgb(0.059, 0.463, 0.431), // #0F766E subtle Pacific Teal
-      headingColor: rgb(0.059, 0.463, 0.431),
-      inkColor: rgb(0.067, 0.094, 0.153), // #111827
+      accentColor: rgb(0.773, 0, 0), // #C50000 Crimson Editorial
+      headingColor: rgb(0.773, 0, 0),
+      inkColor: rgb(0.078, 0.078, 0.078), // #141414
       mutedColor: rgb(0.28, 0.34, 0.42),
-      ruleColor: rgb(0.059, 0.463, 0.431),
+      ruleColor: rgb(0.773, 0, 0),
       ruleThickness: 1,
     };
   }
@@ -75,9 +75,9 @@ function getTemplateTheme(doc: CvBuilderDocument): TemplateTheme {
     entryGap: isCompact ? 5.5 : 8,
     bulletGap: isCompact ? 2 : 2.5,
     headerAlign: doc.templateKey === "classic-ats" ? "center" : "left",
-    accentColor: rgb(0.067, 0.094, 0.153),
-    headingColor: rgb(0.067, 0.094, 0.153),
-    inkColor: rgb(0.067, 0.094, 0.153),
+    accentColor: rgb(0.078, 0.078, 0.078),
+    headingColor: rgb(0.078, 0.078, 0.078),
+    inkColor: rgb(0.078, 0.078, 0.078),
     mutedColor: rgb(0.28, 0.34, 0.42),
     ruleColor: rgb(0.2, 0.25, 0.33),
     ruleThickness: 0.75,
@@ -412,11 +412,11 @@ export async function renderBuilderCvPdfBytes(
     italic: italicFont,
   });
 
-  const cleanName = sanitizePdfText(doc.identity.fullName) || "Kandidat LamarIn";
+  const cleanName = sanitizePdfText(doc.identity.fullName) || "Kandidat Latih Karir";
   pdfDoc.setTitle(`${cleanName} — CV`);
   pdfDoc.setAuthor(cleanName);
   pdfDoc.setSubject(sanitizePdfText(doc.targetRole ?? "ATS Curriculum Vitae"));
-  pdfDoc.setCreator("LamarIn ATS CV Builder");
+  pdfDoc.setCreator("Latih Karir ATS CV Builder");
 
   // Header
   cursor.drawCenteredOrLeftLine(

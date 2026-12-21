@@ -41,77 +41,58 @@ function RatingScaleGroup({
   const selectedLabel = value ? RATING_SCALE_LABELS[value] : null;
 
   return (
-    <div className="rounded-[12px] border border-[#E5E7EB] bg-[#F9FAFB] p-4 sm:p-5">
+    <div className="rounded-[16px] border border-hairline bg-canvas-alt p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p id={labelId} className="text-sm font-bold text-[#111827]">
-            {title} <span className="text-[#BE123C]">*</span>
+        <div className="max-w-lg">
+          <p id={labelId} className="text-sm font-extrabold text-ink">
+            {title} <span className="text-crimson">*</span>
           </p>
-          <p id={descId} className="mt-0.5 text-xs leading-relaxed text-[#5B6779]">
+          <p id={descId} className="mt-1 text-xs leading-relaxed text-ink-secondary">
             {description}
           </p>
         </div>
 
-        {value && selectedLabel ? (
-          <Chip variant="teal" className="shrink-0">
-            <span className="tnum-strict font-bold">{value}</span>
-            <span>/</span>
-            <span className="tnum-strict font-bold">5</span>
-            <span>· {selectedLabel}</span>
-          </Chip>
-        ) : (
-          <Chip variant="neutral" className="shrink-0">
-            Pilih nilai 1–5
-          </Chip>
-        )}
+        <Chip variant={selectedLabel ? "crimson" : "neutral"}>
+          {selectedLabel ? `${value}/5 · ${selectedLabel}` : "Pilih nilai 1–5"}
+        </Chip>
       </div>
 
       <div
         role="radiogroup"
         aria-labelledby={labelId}
         aria-describedby={descId}
-        aria-required="true"
         className="mt-3.5 grid grid-cols-5 gap-2"
       >
         {RATING_SCORES.map((score) => {
           const isSelected = value === score;
           const isFilled = value !== null && score <= value;
-          const scaleLabel = RATING_SCALE_LABELS[score] ?? "";
-          const inputId = `${idPrefix}-${score}`;
 
           return (
-            <label
+            <button
               key={score}
-              htmlFor={inputId}
+              type="button"
+              aria-pressed={isSelected}
+              aria-label={`${score} dari 5 (${RATING_SCALE_LABELS[score]})`}
+              disabled={disabled}
+              onClick={() => onChange(score)}
               className={cn(
-                "relative flex min-h-[44px] min-w-[44px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-[10px] border px-2 py-2 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#0F766E] has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60 sm:flex-row sm:gap-1.5",
+                "flex cursor-pointer flex-col items-center justify-center gap-1 rounded-[12px] border py-2.5 text-center transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson disabled:cursor-not-allowed disabled:opacity-60",
                 isSelected
-                  ? "border-[#0F766E] bg-[#F0FDFA] text-[#0F766E] ring-1 ring-[#0F766E]/20"
+                  ? "border-crimson bg-crimson-soft text-crimson shadow-card"
                   : isFilled
-                    ? "border-[#99F6E4] bg-white text-[#0F766E] hover:border-[#0F766E]"
-                    : "border-[#CBD5E1] bg-white text-[#334155] hover:border-[#0F766E]/60 hover:bg-[#F0FDFA]/50",
+                    ? "border-crimson-border bg-surface text-crimson"
+                    : "border-hairline bg-surface text-ink-secondary hover:border-border-strong hover:text-ink",
               )}
             >
-              <input
-                id={inputId}
-                type="radio"
-                name={idPrefix}
-                value={score}
-                checked={isSelected}
-                disabled={disabled}
-                aria-label={`${title}: Nilai ${score} dari 5 (${scaleLabel})`}
-                onChange={() => onChange(score)}
-                className="sr-only"
-              />
               <Star
                 className={cn(
-                  "h-4 w-4 shrink-0 transition-colors",
-                  isFilled ? "fill-[#0F766E] text-[#0F766E]" : "text-[#94A3B8]",
+                  "h-4 w-4 transition-transform",
+                  isFilled ? "fill-crimson text-crimson" : "text-ink-muted",
                 )}
                 aria-hidden="true"
               />
-              <span className="tnum-strict text-sm font-bold">{score}</span>
-            </label>
+              <span className="tnum-strict text-xs font-extrabold">{score}</span>
+            </button>
           );
         })}
       </div>
@@ -300,74 +281,48 @@ export function FeedbackForm() {
       <div
         role="status"
         aria-live="polite"
-        className="rounded-[14px] border border-[#86EFAC] bg-white p-6 shadow-card sm:p-8"
+        className="rounded-[22px] border border-match-border bg-surface p-6 shadow-card sm:p-8"
       >
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#86EFAC] bg-[#DCFCE7] text-[#15803D]">
+        <div className="flex h-12 w-12 items-center justify-center rounded-[14px] border border-match-border bg-match-soft text-match">
           <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
         </div>
 
-        <h2 className="mt-4 text-2xl font-extrabold tracking-tight text-[#111827]">
+        <h2 className="mt-4 text-2xl font-extrabold tracking-tight text-ink">
           Terima kasih atas masukanmu!
         </h2>
-        <p className="mt-2 text-sm leading-relaxed text-[#334155]">
+        <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
           {submitted.visitorName
-            ? `Masukan dari ${submitted.visitorName} (${submitted.visitorRoleLabel}) telah kami catat untuk pengembangan LamarIn berikutnya.`
-            : `Masukan kamu sebagai ${submitted.visitorRoleLabel} telah kami catat untuk pengembangan LamarIn berikutnya.`}
+            ? `Halo ${submitted.visitorName}, masukan kamu sebagai ${submitted.visitorRoleLabel} telah kami catat untuk pengembangan Latih Karir berikutnya.`
+            : `Masukan kamu sebagai ${submitted.visitorRoleLabel} telah kami catat untuk pengembangan Latih Karir berikutnya.`}
         </p>
 
-        <div className="mt-5 grid gap-3 sm:grid-cols-3">
-          <div className="rounded-[10px] border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 py-3">
-            <p className="text-xs font-medium text-[#5B6779]">Kemudahan</p>
-            <p className="mt-1 text-base font-extrabold text-[#0F766E]">
-              <span className="tnum-strict">{submitted.ratingUsability}</span>
-              <span className="text-xs font-semibold text-[#5B6779]"> / 5</span>
-            </p>
+        <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="rounded-[14px] border border-hairline bg-canvas-alt p-3.5">
+            <span className="block text-xs font-semibold text-ink-muted">Usability</span>
+            <strong className="tnum-strict mt-1 block text-lg font-extrabold text-ink">
+              {submitted.ratingUsability} / 5
+            </strong>
           </div>
-          <div className="rounded-[10px] border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 py-3">
-            <p className="text-xs font-medium text-[#5B6779]">Tampilan UI/UX</p>
-            <p className="mt-1 text-base font-extrabold text-[#0F766E]">
-              <span className="tnum-strict">{submitted.ratingUi}</span>
-              <span className="text-xs font-semibold text-[#5B6779]"> / 5</span>
-            </p>
+          <div className="rounded-[14px] border border-hairline bg-canvas-alt p-3.5">
+            <span className="block text-xs font-semibold text-ink-muted">UI / UX</span>
+            <strong className="tnum-strict mt-1 block text-lg font-extrabold text-ink">
+              {submitted.ratingUi} / 5
+            </strong>
           </div>
-          <div className="rounded-[10px] border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 py-3">
-            <p className="text-xs font-medium text-[#5B6779]">Manfaat Karir</p>
-            <p className="mt-1 text-base font-extrabold text-[#0F766E]">
-              <span className="tnum-strict">{submitted.ratingBusinessValue}</span>
-              <span className="text-xs font-semibold text-[#5B6779]"> / 5</span>
-            </p>
+          <div className="rounded-[14px] border border-hairline bg-canvas-alt p-3.5">
+            <span className="block text-xs font-semibold text-ink-muted">Business Value</span>
+            <strong className="tnum-strict mt-1 block text-lg font-extrabold text-ink">
+              {submitted.ratingBusinessValue} / 5
+            </strong>
           </div>
         </div>
 
-        <div className="mt-6 flex flex-col gap-3 border-t border-[#E5E7EB] pt-5 sm:flex-row sm:flex-wrap sm:items-center">
-          <Link
-            href="/jobs"
-            className={buttonVariants({
-              variant: "primary",
-              size: "lg",
-              className: "min-h-[44px] w-full sm:w-auto",
-            })}
-          >
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <Link href="/jobs" className={buttonVariants({ variant: "primary", size: "md" })}>
             <span>Jelajahi Lowongan</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
-          <Link
-            href="/cv"
-            className={buttonVariants({
-              variant: "secondary",
-              size: "lg",
-              className: "min-h-[44px] w-full sm:w-auto",
-            })}
-          >
-            <span>Coba AI CV Review</span>
-          </Link>
-          <Button
-            type="button"
-            variant="ghost"
-            size="lg"
-            onClick={handleReset}
-            className="min-h-[44px] w-full sm:ml-auto sm:w-auto"
-          >
+          <Button variant="secondary" size="md" onClick={handleReset}>
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             <span>Kirim Masukan Lain</span>
           </Button>
@@ -380,70 +335,62 @@ export function FeedbackForm() {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="space-y-6 rounded-[14px] border border-[#E5E7EB] bg-white p-5 shadow-card sm:p-7"
+      className="space-y-5 rounded-[22px] border border-hairline bg-surface p-5 shadow-card sm:p-7"
     >
-      {errorMessage ? (
-        <div
-          role="alert"
-          className="flex items-start gap-2.5 rounded-[10px] border border-[#FECDD3] bg-[#FFF1F2] px-4 py-3 text-sm text-[#BE123C]"
-        >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>{errorMessage}</span>
-        </div>
-      ) : null}
-
-      {/* Visitor Role */}
+      {/* Visitor Role Pills */}
       <div>
-        <span id="feedback-role-label" className="block text-sm font-bold text-[#111827]">
-          Peran Pengunjung <span className="text-[#BE123C]">*</span>
+        <span className="block text-sm font-extrabold text-ink">
+          Peran Pengunjung <span className="text-crimson">*</span>
         </span>
-        <p className="mt-0.5 text-xs text-[#5B6779]">
-          Pilih profil yang paling menggambarkan dirimu saat mencoba LamarIn.
-        </p>
-
         <div
+          className="mt-2.5 flex flex-wrap gap-2"
           role="radiogroup"
-          aria-labelledby="feedback-role-label"
-          aria-required="true"
-          className="mt-3 flex flex-wrap gap-2"
+          aria-label="Peran pengunjung"
         >
           {VISITOR_ROLES.map((role) => {
-            const isSelected = visitorRole === role.value;
-            const roleInputId = `feedback-role-${role.value}`;
+            const isActive = visitorRole === role.value;
             return (
-              <label
+              <button
                 key={role.value}
-                htmlFor={roleInputId}
+                type="button"
+                aria-pressed={isActive}
+                disabled={isSubmitting}
+                onClick={() => setVisitorRole(role.value)}
                 className={cn(
-                  "inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-full border px-4 py-2 text-xs font-semibold transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#0F766E] has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60 sm:text-sm",
-                  isSelected
-                    ? "border-[#0F766E] bg-[#0F766E] text-white"
-                    : "border-[#D1D5DB] bg-white text-[#334155] hover:border-[#0F766E]/60 hover:bg-[#F0FDFA]",
+                  "cursor-pointer rounded-full border px-3.5 py-2 text-xs font-bold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson disabled:cursor-not-allowed disabled:opacity-60",
+                  isActive
+                    ? "border-obsidian bg-obsidian text-white shadow-card"
+                    : "border-hairline bg-canvas-alt text-ink-secondary hover:border-border-strong hover:text-ink",
                 )}
               >
-                <input
-                  id={roleInputId}
-                  type="radio"
-                  name="visitorRole"
-                  value={role.value}
-                  checked={isSelected}
-                  disabled={isSubmitting}
-                  onChange={() => {
-                    setVisitorRole(role.value);
-                    if (errorMessage) {
-                      setErrorMessage(null);
-                    }
-                  }}
-                  className="sr-only"
-                />
-                <span>{role.label}</span>
-              </label>
+                {role.label}
+              </button>
             );
           })}
         </div>
       </div>
 
-      {/* 3 Interactive 1-5 Rating Groups */}
+      {/* Optional Visitor Name */}
+      <div>
+        <label htmlFor="feedback-visitor-name" className="block text-sm font-extrabold text-ink">
+          Nama Kamu <span className="font-medium text-ink-muted">(opsional)</span>
+        </label>
+        <input
+          id="feedback-visitor-name"
+          type="text"
+          value={visitorName}
+          disabled={isSubmitting}
+          maxLength={80}
+          onChange={(e) => {
+            setVisitorName(e.target.value);
+            if (errorMessage) setErrorMessage(null);
+          }}
+          placeholder="Contoh: Dinda Putri"
+          className="mt-2 h-11 w-full rounded-[12px] border border-input-border bg-surface-input px-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-crimson focus:bg-surface focus:outline-none disabled:opacity-60"
+        />
+      </div>
+
+      {/* 3 Rating Groups */}
       <div className="space-y-3.5">
         {RATING_METRICS.map((metric) => (
           <RatingScaleGroup
@@ -458,86 +405,64 @@ export function FeedbackForm() {
         ))}
       </div>
 
-      {/* Optional Name */}
-      <div>
-        <label htmlFor="feedback-visitor-name" className="block text-sm font-bold text-[#111827]">
-          Nama <span className="text-xs font-normal text-[#5B6779]">(opsional)</span>
-        </label>
-        <input
-          id="feedback-visitor-name"
-          name="visitorName"
-          type="text"
-          maxLength={100}
-          value={visitorName}
-          onChange={(event) => {
-            setVisitorName(event.target.value);
-            if (errorMessage) {
-              setErrorMessage(null);
-            }
-          }}
-          disabled={isSubmitting}
-          placeholder="Contoh: Nadya Putri atau kosongkan untuk anonim"
-          className="mt-1.5 min-h-[44px] w-full rounded-[9px] border border-[#CBD5E1] bg-white px-3.5 text-sm text-[#111827] placeholder:text-[#5B6779]/80 focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 disabled:bg-[#F9FAFB]"
-        />
-      </div>
-
-      {/* Optional Comment */}
+      {/* Comment */}
       <div>
         <div className="flex items-center justify-between gap-2">
-          <label htmlFor="feedback-comment" className="block text-sm font-bold text-[#111827]">
-            Saran &amp; Masukan{" "}
-            <span className="text-xs font-normal text-[#5B6779]">(opsional)</span>
+          <label htmlFor="feedback-comment" className="block text-sm font-extrabold text-ink">
+            Catatan atau Saran Tambahan{" "}
+            <span className="font-medium text-ink-muted">(opsional)</span>
           </label>
-          <span className="text-xs text-[#5B6779]">
-            <span className="tnum-strict font-semibold text-[#334155]">{comment.length}</span> /{" "}
-            <span className="tnum-strict">1000</span> karakter
+          <span className="tnum-strict shrink-0 whitespace-nowrap text-xs text-ink-muted">
+            {comment.length} / 1000
           </span>
         </div>
         <textarea
           id="feedback-comment"
-          name="comment"
           rows={4}
           maxLength={1000}
-          value={comment}
-          onChange={(event) => {
-            setComment(event.target.value);
-            if (errorMessage) {
-              setErrorMessage(null);
-            }
-          }}
           disabled={isSubmitting}
-          placeholder="Ceritakan bagian yang paling membantu, kendala yang ditemui, atau ide fitur untuk LamarIn..."
-          className="mt-1.5 w-full rounded-[9px] border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm leading-relaxed text-[#111827] placeholder:text-[#5B6779]/80 focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 disabled:bg-[#F9FAFB]"
+          value={comment}
+          onChange={(e) => {
+            setComment(e.target.value);
+            if (errorMessage) setErrorMessage(null);
+          }}
+          placeholder="Tulis fitur yang kamu inginkan atau bagian yang perlu diperbaiki..."
+          className="mt-2 w-full rounded-[12px] border border-input-border bg-surface-input p-3.5 text-sm leading-relaxed text-ink placeholder:text-ink-muted focus:border-crimson focus:bg-surface focus:outline-none disabled:opacity-60"
         />
       </div>
 
-      <TurnstileWidget resetKey={turnstileResetKey} onTokenChange={setCaptchaToken} />
+      {/* Turnstile Captcha */}
+      {turnstileEnabled ? (
+        <div className="pt-1">
+          <TurnstileWidget onTokenChange={setCaptchaToken} resetKey={turnstileResetKey} />
+        </div>
+      ) : null}
 
-      <div className="flex flex-col justify-between gap-3 border-t border-[#E5E7EB] pt-5 sm:flex-row sm:items-center">
-        <p className="text-xs leading-relaxed text-[#5B6779]">
-          Masukan dapat dikirim langsung tanpa perlu masuk ke akun.
-        </p>
-
-        <Button
-          type="submit"
-          variant="primary"
-          size="lg"
-          disabled={isSubmitting}
-          className="min-h-[44px] w-full shrink-0 sm:w-auto"
+      {/* Error Alert */}
+      {errorMessage ? (
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-[12px] border border-danger-border bg-danger-soft p-3.5 text-xs font-semibold text-danger"
         >
-          {isSubmitting ? (
-            <>
-              <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
-              <span>Mengirim masukan...</span>
-            </>
-          ) : (
-            <>
-              <span>Kirim Masukan</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </>
-          )}
-        </Button>
-      </div>
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{errorMessage}</span>
+        </div>
+      ) : null}
+
+      {/* Submit */}
+      <Button type="submit" variant="primary" size="lg" disabled={isSubmitting} className="w-full">
+        {isSubmitting ? (
+          <>
+            <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
+            <span>Mengirim Masukan...</span>
+          </>
+        ) : (
+          <>
+            <span>Kirim Masukan Sekarang</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </>
+        )}
+      </Button>
     </form>
   );
 }

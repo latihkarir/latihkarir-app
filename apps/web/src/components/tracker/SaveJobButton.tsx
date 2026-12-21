@@ -181,9 +181,9 @@ export function SaveJobButton({
             <span>Simpan ke Tracker</span>
           </Button>
         ) : confirmingDelete ? (
-          <fieldset className="flex w-full flex-col gap-2 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] p-2.5 sm:w-auto sm:flex-row sm:items-center">
+          <fieldset className="flex w-full flex-col gap-2 rounded-xl border border-danger-border bg-danger-soft p-2.5 sm:w-auto sm:flex-row sm:items-center">
             <legend className="sr-only">Konfirmasi hapus lowongan dari Tracker</legend>
-            <span className="text-xs font-semibold text-[#BE123C]">
+            <span className="text-xs font-semibold text-danger">
               Hapus? Catatan &amp; progres lamaran akan hilang.
             </span>
             <div className="flex items-center gap-2">
@@ -230,7 +230,7 @@ export function SaveJobButton({
             className={buttonVariants({
               variant: "ghost",
               size: "lg",
-              className: "min-h-[44px] w-full text-[#0F766E] hover:bg-[#F0FDFA] sm:w-auto",
+              className: "min-h-[44px] w-full text-crimson hover:bg-crimson-soft sm:w-auto",
             })}
           >
             <span>Lihat di Tracker</span>
@@ -240,7 +240,7 @@ export function SaveJobButton({
       </div>
 
       {errorMessage ? (
-        <p role="alert" className="text-xs font-medium text-[#BE123C]">
+        <p role="alert" className="text-xs font-medium text-danger">
           {errorMessage}
         </p>
       ) : null}

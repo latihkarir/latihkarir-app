@@ -2,6 +2,7 @@ import { getSavedApplicationsByJobIds, listActiveJobs } from "@lamarin/db";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/Button";
+import { SmartScrollRail } from "@/components/ui/SmartScrollRail";
 import { getAuthSessionContext } from "@/lib/auth";
 import {
   CATEGORY_CLUSTERS,
@@ -52,14 +53,14 @@ export async function HomeFeaturedCatalogSection() {
 
   return (
     <div className="space-y-6">
-      {/* Cluster Quick Links */}
-      <div className="flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex-wrap md:overflow-visible md:pb-0">
+      {/* Cluster Quick Links inside SmartScrollRail */}
+      <SmartScrollRail surface="canvas-alt" ariaLabel="Filter Bidang Karier">
         <Link
           href="/jobs"
           prefetch={false}
-          className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#0F766E] bg-[#0F766E] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#115E59] sm:min-h-[38px]"
+          className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-crimson bg-crimson px-4 text-xs font-extrabold text-white shadow-crimson transition-colors hover:bg-crimson-bright"
         >
-          <span>Semua Bidang</span>
+          <span>Semua</span>
           <span className="tnum-strict rounded-full bg-white/20 px-1.5 py-0.5 text-[11px]">
             {totalActive}
           </span>
@@ -72,20 +73,20 @@ export async function HomeFeaturedCatalogSection() {
               key={cluster}
               href={`/jobs?cluster=${cluster}`}
               prefetch={false}
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#E5E7EB] bg-white px-3.5 text-xs font-semibold text-[#334155] transition-colors hover:border-[#99F6E4] hover:bg-[#F0FDFA] hover:text-[#0F766E] sm:min-h-[38px]"
+              className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-hairline bg-surface px-4 text-xs font-bold text-ink-secondary transition-colors hover:border-crimson-border hover:bg-crimson-soft hover:text-crimson"
             >
               <span>{CLUSTER_META[cluster].label}</span>
-              <span className="tnum-strict rounded-full bg-[#EEF2F6] px-1.5 py-0.5 text-[11px] text-[#5B6779]">
+              <span className="tnum-strict rounded-full bg-canvas px-1.5 py-0.5 text-[11px] text-ink-muted">
                 {count}
               </span>
             </Link>
           );
         })}
-      </div>
+      </SmartScrollRail>
 
-      {/* Curated Preview Grid (6 cards: 2x3 on wide desktop) */}
+      {/* Curated Preview Grid */}
       {previewJobs.length > 0 ? (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 tablet:grid-cols-2 desktop:grid-cols-3">
           {previewJobs.map((job) => (
             <MonogramJobCard
               key={job.id}
@@ -98,31 +99,30 @@ export async function HomeFeaturedCatalogSection() {
           ))}
         </div>
       ) : (
-        <div className="rounded-[12px] border border-[#E5E7EB] bg-white p-8 text-center text-sm text-[#5B6779] shadow-card">
+        <div className="rounded-[20px] border border-hairline bg-surface p-8 text-center text-sm text-ink-secondary shadow-card">
           Katalog lowongan sedang diperbarui. Buka halaman katalog untuk melihat hasil terbaru.
         </div>
       )}
 
-      {/* Prominent CTA to Full Filter Workspace (/jobs) */}
-      <div className="flex flex-col items-center justify-between gap-4 rounded-[14px] border border-[#E5E7EB] bg-white px-5 py-5 shadow-card sm:flex-row">
+      {/* Footer CTA Band */}
+      <div className="flex flex-col items-start justify-between gap-4 rounded-[20px] border border-hairline bg-surface p-5 shadow-card tablet:flex-row tablet:items-center tablet:px-6">
         <div>
-          <p className="text-sm font-bold text-[#111827]">
+          <p className="text-sm font-extrabold text-ink">
             Ingin menyaring berdasarkan tipe kontrak, sistem kerja, kota, atau gaji?
           </p>
-          <p className="mt-0.5 text-xs text-[#5B6779]">
+          <p className="mt-0.5 text-xs text-ink-secondary">
             Buka katalog lengkap untuk memfilter{" "}
-            <span className="tnum-strict font-semibold text-[#111827]">{totalActive}</span> lowongan
-            aktif dari {PORTAL_COUNT} portal karier Indonesia.
+            <span className="tnum-strict font-bold text-ink">{totalActive}</span> lowongan aktif
+            dari {PORTAL_COUNT} portal karier Indonesia.
           </p>
         </div>
 
         <Link
           href="/jobs"
-          prefetch={false}
           className={buttonVariants({
-            variant: "primary",
-            size: "lg",
-            className: "min-h-[44px] w-full shrink-0 sm:w-auto",
+            variant: "dark",
+            size: "md",
+            className: "min-h-[44px] w-full shrink-0 tablet:w-auto",
           })}
         >
           <span>Jelajahi Semua Lowongan</span>

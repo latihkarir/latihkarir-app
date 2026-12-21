@@ -8,9 +8,9 @@ import { safeRedirectPath } from "@/lib/security/url";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Masuk & Daftar | LamarIn",
+  title: "Masuk atau Daftar Akun — Latih Karir",
   description:
-    "Masuk atau buat akun LamarIn untuk mengakses AI CV Review, pencarian lowongan berbasis bahasa alami, dan pelacak lamaran kerja.",
+    "Masuk atau buat akun Latih Karir untuk mengakses AI CV Review, pencarian lowongan berbasis bahasa alami, dan pelacak lamaran kerja.",
   robots: { index: false, follow: false },
 };
 
@@ -41,14 +41,12 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const cspNonce = headerStore.get("x-nonce") ?? null;
 
   return (
-    <section className="min-h-[calc(100vh-144px)] bg-[#F5F7FA] px-4 py-10 sm:px-5 lg:px-6">
-      <AuthPanel
-        initialTab={initialTab}
-        nextPath={nextPath}
-        initialError={params.error ?? null}
-        initialReferralCode={initialReferralCode}
-        cspNonce={cspNonce}
-      />
-    </section>
+    <AuthPanel
+      initialTab={initialTab}
+      nextPath={nextPath}
+      initialError={params.error ?? null}
+      initialReferralCode={initialReferralCode}
+      cspNonce={cspNonce}
+    />
   );
 }

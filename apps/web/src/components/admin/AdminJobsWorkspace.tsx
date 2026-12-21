@@ -23,7 +23,6 @@ import {
 import { type SyntheticEvent, useEffect, useRef, useState } from "react";
 import { AdminJobDetailDrawer } from "@/components/admin/AdminJobDetailDrawer";
 import { AdminJobFormModal } from "@/components/admin/AdminJobFormModal";
-import { AdminSubnav } from "@/components/admin/AdminSubnav";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { cn } from "@/components/ui/cn";
@@ -523,23 +522,23 @@ export function AdminJobsWorkspace({
   const missingVectorCount = Math.max(0, data.summary.activeJobs - data.summary.vectorReadyJobs);
 
   return (
-    <div className="bg-[#F5F7FA] pb-14">
+    <div className="space-y-6">
       {/* Header */}
-      <section className="border-b border-[#E5E7EB] bg-white">
-        <div className="mx-auto w-full max-w-[1640px] px-4 py-5 sm:px-5 lg:px-6">
-          <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
-            <div className="max-w-2xl min-w-0">
-              <Chip variant="teal">Kelola Katalog Lowongan</Chip>
-              <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-[#111827] sm:text-3xl">
+      <section className="rounded-[22px] border border-hairline bg-surface p-5 shadow-card tablet:p-6">
+        <div>
+          <div className="flex flex-col gap-5">
+            <div className="max-w-3xl min-w-0">
+              <Chip variant="crimson">Kelola Katalog Lowongan</Chip>
+              <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
                 Manajemen Lowongan Lengkap (CRUD &amp; Vektor AI)
               </h1>
-              <p className="mt-2 text-sm leading-relaxed text-[#5B6779]">
+              <p className="mt-2 text-sm leading-relaxed text-ink-muted">
                 Tambah lowongan kurasi atau partner secara manual, edit detail &amp; gaji, lakukan
                 aksi massal, kelola vektor embedding AI, serta ekspor CSV terfilter.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
               <Button
                 type="button"
                 variant="primary"
@@ -576,7 +575,7 @@ export function AdminJobsWorkspace({
 
               <a
                 href={csvHref}
-                download="lamarin-jobs.csv"
+                download="latihkarir-jobs.csv"
                 className={buttonVariants({
                   variant: "secondary",
                   size: "md",
@@ -599,12 +598,10 @@ export function AdminJobsWorkspace({
                   className={cn("h-4 w-4", isLoading && "animate-spin")}
                   aria-hidden="true"
                 />
-                <span>Segarkan</span>
+                <span>Muat Ulang</span>
               </Button>
             </div>
           </div>
-
-          <AdminSubnav />
 
           {notice ? (
             <div
@@ -612,9 +609,10 @@ export function AdminJobsWorkspace({
               aria-live="polite"
               className={cn(
                 "mt-5 flex items-start gap-2.5 rounded-xl border px-4 py-3 text-sm font-medium",
-                notice.tone === "match" && "border-[#86EFAC] bg-[#DCFCE7] text-[#15803D]",
-                notice.tone === "amber" && "border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]",
-                notice.tone === "danger" && "border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C]",
+                notice.tone === "match" && "border-match-border bg-match-soft text-match",
+                notice.tone === "amber" &&
+                  "border-accent-gap-border bg-accent-gap-soft text-accent-gap",
+                notice.tone === "danger" && "border-danger-border bg-danger-soft text-danger",
               )}
             >
               {notice.tone === "match" ? (
@@ -628,79 +626,79 @@ export function AdminJobsWorkspace({
         </div>
       </section>
 
-      <div className="mx-auto mt-6 w-full max-w-[1640px] space-y-6 px-4 sm:px-5 lg:px-6">
+      <div className="space-y-6">
         {/* KPI Strip */}
         <section
           aria-label="Ringkasan statistik lowongan"
           className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6"
         >
-          <div className="bg-midnight-petrol rounded-xl p-4 text-white shadow-proof">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#99F6E4]">
+          <div className="bg-obsidian-surface rounded-xl p-4 text-white shadow-proof">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-crimson-border">
               Total Katalog
             </p>
             <p className="tnum-strict mt-1.5 text-2xl font-extrabold">{data.summary.totalJobs}</p>
-            <p className="mt-0.5 text-[11px] text-[#CCFBF1]">Semua status &amp; sumber</p>
+            <p className="mt-0.5 text-[11px] text-white/75">Semua status &amp; sumber</p>
           </div>
 
-          <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-card">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5B6779]">
+          <div className="rounded-xl border border-hairline bg-white p-4 shadow-card">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
               Aktif Tayang
             </p>
-            <p className="tnum-strict mt-1.5 text-2xl font-extrabold text-[#15803D]">
+            <p className="tnum-strict mt-1.5 text-2xl font-extrabold text-match">
               {data.summary.activeJobs}
             </p>
-            <p className="mt-0.5 text-[11px] text-[#5B6779]">Tampil di pencarian publik</p>
+            <p className="mt-0.5 text-[11px] text-ink-muted">Tampil di pencarian publik</p>
           </div>
 
-          <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-card">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5B6779]">
+          <div className="rounded-xl border border-hairline bg-white p-4 shadow-card">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
               Diarsipkan
             </p>
-            <p className="tnum-strict mt-1.5 text-2xl font-extrabold text-[#334155]">
+            <p className="tnum-strict mt-1.5 text-2xl font-extrabold text-ink-secondary">
               {data.summary.archivedJobs}
             </p>
-            <p className="mt-0.5 text-[11px] text-[#5B6779]">Disembunyikan dari publik</p>
+            <p className="mt-0.5 text-[11px] text-ink-muted">Disembunyikan dari publik</p>
           </div>
 
-          <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-card">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5B6779]">
+          <div className="rounded-xl border border-hairline bg-white p-4 shadow-card">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
               Unggulan
             </p>
-            <p className="tnum-strict mt-1.5 text-2xl font-extrabold text-[#B45309]">
+            <p className="tnum-strict mt-1.5 text-2xl font-extrabold text-accent-gap">
               {data.summary.featuredJobs}
             </p>
-            <p className="mt-0.5 text-[11px] text-[#5B6779]">Diprioritaskan di beranda</p>
+            <p className="mt-0.5 text-[11px] text-ink-muted">Diprioritaskan di beranda</p>
           </div>
 
-          <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-card">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5B6779]">
+          <div className="rounded-xl border border-hairline bg-white p-4 shadow-card">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
               Vektor AI Siap
             </p>
-            <p className="tnum-strict mt-1.5 text-2xl font-extrabold text-[#0F766E]">
+            <p className="tnum-strict mt-1.5 text-2xl font-extrabold text-crimson">
               {data.summary.vectorReadyJobs}
             </p>
-            <p className="mt-0.5 text-[11px] text-[#5B6779]">
+            <p className="mt-0.5 text-[11px] text-ink-muted">
               <span className="tnum-strict">{missingVectorCount}</span> aktif belum terindeks
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-card">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5B6779]">
-              Kurasi Manual / Partner
+          <div className="rounded-xl border border-hairline bg-white p-4 shadow-card">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+              Kurasi Manual
             </p>
-            <p className="tnum-strict mt-1.5 text-2xl font-extrabold text-[#111827]">
+            <p className="tnum-strict mt-1.5 text-2xl font-extrabold text-ink">
               {data.summary.manualJobs}
             </p>
-            <p className="mt-0.5 text-[11px] text-[#5B6779]">Input langsung admin</p>
+            <p className="mt-0.5 text-[11px] text-ink-muted">Input langsung admin</p>
           </div>
         </section>
 
         {/* Filter Toolbar */}
-        <section className="rounded-[14px] border border-[#E5E7EB] bg-white p-4 shadow-card sm:p-5">
+        <section className="rounded-[20px] border border-hairline bg-white p-4 shadow-card sm:p-5">
           <form onSubmit={handleSearchSubmit} className="flex flex-col gap-3 lg:flex-row">
             <div className="relative min-w-0 flex-1">
               <Search
-                className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#94A3B8]"
+                className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-muted"
                 aria-hidden="true"
               />
               <label htmlFor="admin-jobs-q" className="sr-only">
@@ -713,7 +711,7 @@ export function AdminJobsWorkspace({
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Cari posisi, perusahaan, atau kota..."
-                className="min-h-[44px] w-full rounded-lg border border-[#CBD5E1] bg-white pr-3 pl-10 text-sm text-[#111827] placeholder:text-[#94A3B8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]"
+                className="min-h-[44px] w-full rounded-lg border border-input-border bg-white pr-3 pl-10 text-sm text-ink placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson"
               />
             </div>
 
@@ -734,14 +732,14 @@ export function AdminJobsWorkspace({
             </div>
           </form>
 
-          <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-9">
+          <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
             <select
               id="admin-jobs-portal"
               name="portal"
               aria-label="Filter portal sumber"
               value={filters.portal}
               onChange={(e) => handleFilterChange({ portal: e.target.value })}
-              className="min-h-[40px] rounded-lg border border-[#CBD5E1] bg-white px-2.5 text-xs font-medium text-[#111827]"
+              className="min-h-[40px] rounded-lg border border-input-border bg-white px-2.5 text-xs font-medium text-ink"
             >
               <option value="all">Semua Sumber</option>
               {ADMIN_JOB_PORTAL_VALUES.filter((p) => p !== "all").map((p) => (
@@ -757,7 +755,7 @@ export function AdminJobsWorkspace({
               aria-label="Filter klaster bidang"
               value={filters.cluster}
               onChange={(e) => handleFilterChange({ cluster: e.target.value })}
-              className="min-h-[40px] rounded-lg border border-[#CBD5E1] bg-white px-2.5 text-xs font-medium text-[#111827]"
+              className="min-h-[40px] rounded-lg border border-input-border bg-white px-2.5 text-xs font-medium text-ink"
             >
               <option value="all">Semua Klaster</option>
               {CATEGORY_CLUSTERS.map((c) => (
@@ -773,7 +771,7 @@ export function AdminJobsWorkspace({
               aria-label="Filter mode kerja"
               value={filters.workMode}
               onChange={(e) => handleFilterChange({ workMode: e.target.value })}
-              className="min-h-[40px] rounded-lg border border-[#CBD5E1] bg-white px-2.5 text-xs font-medium text-[#111827]"
+              className="min-h-[40px] rounded-lg border border-input-border bg-white px-2.5 text-xs font-medium text-ink"
             >
               <option value="all">Semua Mode</option>
               {WORK_MODES.map((m) => (
@@ -789,7 +787,7 @@ export function AdminJobsWorkspace({
               aria-label="Filter tipe kerja"
               value={filters.employmentType}
               onChange={(e) => handleFilterChange({ employmentType: e.target.value })}
-              className="min-h-[40px] rounded-lg border border-[#CBD5E1] bg-white px-2.5 text-xs font-medium text-[#111827]"
+              className="min-h-[40px] rounded-lg border border-input-border bg-white px-2.5 text-xs font-medium text-ink"
             >
               <option value="all">Semua Tipe</option>
               {EMPLOYMENT_TYPES.map((t) => (
@@ -805,7 +803,7 @@ export function AdminJobsWorkspace({
               aria-label="Filter level pengalaman"
               value={filters.experienceLevel}
               onChange={(e) => handleFilterChange({ experienceLevel: e.target.value })}
-              className="min-h-[40px] rounded-lg border border-[#CBD5E1] bg-white px-2.5 text-xs font-medium text-[#111827]"
+              className="min-h-[40px] rounded-lg border border-input-border bg-white px-2.5 text-xs font-medium text-ink"
             >
               <option value="all">Semua Level</option>
               {EXPERIENCE_LEVELS.map((l) => (
@@ -821,7 +819,7 @@ export function AdminJobsWorkspace({
               aria-label="Filter status tayang"
               value={filters.status}
               onChange={(e) => handleFilterChange({ status: e.target.value })}
-              className="min-h-[40px] rounded-lg border border-[#CBD5E1] bg-white px-2.5 text-xs font-medium text-[#111827]"
+              className="min-h-[40px] rounded-lg border border-input-border bg-white px-2.5 text-xs font-medium text-ink"
             >
               <option value="all">Semua Status</option>
               <option value="active">Aktif</option>
@@ -834,7 +832,7 @@ export function AdminJobsWorkspace({
               aria-label="Filter status unggulan"
               value={filters.isFeatured}
               onChange={(e) => handleFilterChange({ isFeatured: e.target.value })}
-              className="min-h-[40px] rounded-lg border border-[#CBD5E1] bg-white px-2.5 text-xs font-medium text-[#111827]"
+              className="min-h-[40px] rounded-lg border border-input-border bg-white px-2.5 text-xs font-medium text-ink"
             >
               <option value="all">Semua Sorotan</option>
               <option value="true">Unggulan</option>
@@ -847,7 +845,7 @@ export function AdminJobsWorkspace({
               aria-label="Filter status vektor AI"
               value={filters.vectorStatus}
               onChange={(e) => handleFilterChange({ vectorStatus: e.target.value })}
-              className="min-h-[40px] rounded-lg border border-[#CBD5E1] bg-white px-2.5 text-xs font-medium text-[#111827]"
+              className="min-h-[40px] rounded-lg border border-input-border bg-white px-2.5 text-xs font-medium text-ink"
             >
               <option value="all">Semua Vektor</option>
               <option value="ready">Vektor Siap</option>
@@ -860,7 +858,7 @@ export function AdminJobsWorkspace({
               aria-label="Urutkan daftar lowongan"
               value={filters.sort}
               onChange={(e) => handleFilterChange({ sort: e.target.value })}
-              className="min-h-[40px] rounded-lg border border-[#CBD5E1] bg-white px-2.5 text-xs font-medium text-[#111827]"
+              className="min-h-[40px] rounded-lg border border-input-border bg-white px-2.5 text-xs font-medium text-ink"
             >
               <option value="last_seen_desc">Terakhir Terpantau</option>
               <option value="created_desc">Terbaru Ditambahkan</option>
@@ -874,10 +872,10 @@ export function AdminJobsWorkspace({
         {selectedIds.size > 0 ? (
           <section
             aria-label="Bar aksi massal lowongan"
-            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#99F6E4] bg-[#F0FDFA] px-4 py-3 shadow-card"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-crimson-border bg-crimson-soft px-4 py-3 shadow-card"
           >
-            <div className="flex items-center gap-2 text-sm font-bold text-[#115E59]">
-              <span className="tnum-strict rounded-full bg-[#0F766E] px-2.5 py-0.5 text-xs text-white">
+            <div className="flex items-center gap-2 text-sm font-bold text-crimson-dark">
+              <span className="tnum-strict rounded-full bg-crimson px-2.5 py-0.5 text-xs text-white">
                 {selectedIds.size}
               </span>
               <span>lowongan dipilih</span>
@@ -885,7 +883,7 @@ export function AdminJobsWorkspace({
 
             {confirmBulkDelete ? (
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-semibold text-[#BE123C]">
+                <span className="text-xs font-semibold text-danger">
                   Hapus permanen semua item terpilih?
                 </span>
                 <Button
@@ -971,45 +969,44 @@ export function AdminJobsWorkspace({
         ) : null}
 
         {/* Jobs Table & Mobile List */}
-        <section className="rounded-[14px] border border-[#E5E7EB] bg-white shadow-card">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] px-4 py-3 sm:px-5">
+        <section className="rounded-[20px] border border-hairline bg-white shadow-card">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline px-4 py-3 sm:px-5">
             <div className="flex items-center gap-3">
-              <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#334155]">
+              <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-ink-secondary">
                 <input
                   type="checkbox"
                   checked={allPageSelected}
                   onChange={toggleSelectAllPage}
-                  className="h-4 w-4 accent-[#0F766E]"
+                  className="h-4 w-4 accent-crimson"
                 />
                 <span>Pilih halaman ini</span>
               </label>
-              <span className="text-xs text-[#5B6779]">
+              <span className="text-xs text-ink-muted">
                 Menampilkan{" "}
-                <span className="tnum-strict font-bold text-[#111827]">{data.items.length}</span>{" "}
-                dari <span className="tnum-strict font-bold text-[#111827]">{data.totalCount}</span>{" "}
-                lowongan
+                <span className="tnum-strict font-bold text-ink">{data.items.length}</span> dari{" "}
+                <span className="tnum-strict font-bold text-ink">{data.totalCount}</span> lowongan
               </span>
             </div>
 
-            <div className="text-xs text-[#5B6779]">
-              Halaman <span className="tnum-strict font-bold text-[#111827]">{data.page}</span> /{" "}
-              <span className="tnum-strict font-bold text-[#111827]">{data.totalPages}</span>
+            <div className="text-xs text-ink-muted">
+              Halaman <span className="tnum-strict font-bold text-ink">{data.page}</span> /{" "}
+              <span className="tnum-strict font-bold text-ink">{data.totalPages}</span>
             </div>
           </div>
 
           {isLoading ? (
             <div className="space-y-3 p-5">
-              <div className="h-16 animate-pulse rounded-xl bg-[#F1F5F9]" />
-              <div className="h-16 animate-pulse rounded-xl bg-[#F1F5F9]" />
-              <div className="h-16 animate-pulse rounded-xl bg-[#F1F5F9]" />
-              <div className="h-16 animate-pulse rounded-xl bg-[#F1F5F9]" />
+              <div className="h-16 animate-pulse rounded-xl bg-canvas" />
+              <div className="h-16 animate-pulse rounded-xl bg-canvas" />
+              <div className="h-16 animate-pulse rounded-xl bg-canvas" />
+              <div className="h-16 animate-pulse rounded-xl bg-canvas" />
             </div>
           ) : data.items.length === 0 ? (
             <div className="px-5 py-12 text-center">
-              <p className="text-sm font-semibold text-[#334155]">
+              <p className="text-sm font-semibold text-ink-secondary">
                 Tidak ada lowongan yang cocok dengan filter saat ini.
               </p>
-              <p className="mt-1 text-xs text-[#5B6779]">
+              <p className="mt-1 text-xs text-ink-muted">
                 Coba ubah kata kunci, reset filter, atau tambah lowongan manual baru.
               </p>
             </div>
@@ -1017,9 +1014,9 @@ export function AdminJobsWorkspace({
             <>
               {/* Desktop Table */}
               <div className="hidden overflow-x-auto lg:block">
-                <table className="w-full min-w-[1040px] border-collapse text-left text-xs">
+                <table className="w-full min-w-[1040px] border-collapse text-left text-xs [&_thead_th:first-child]:sticky [&_thead_th:first-child]:left-0 [&_thead_th:first-child]:z-10 [&_thead_th:first-child]:bg-canvas [&_tbody_td:first-child]:sticky [&_tbody_td:first-child]:left-0 [&_tbody_td:first-child]:z-10 [&_tbody_td:first-child]:bg-surface">
                   <thead>
-                    <tr className="border-b border-[#E5E7EB] bg-[#F8FAFC] text-[11px] font-bold uppercase tracking-wide text-[#5B6779]">
+                    <tr className="border-b border-hairline bg-canvas text-[11px] font-bold uppercase tracking-wide text-ink-muted">
                       <th className="w-10 px-4 py-3">
                         <span className="sr-only">Pilih</span>
                       </th>
@@ -1031,7 +1028,7 @@ export function AdminJobsWorkspace({
                       <th className="py-3 pr-5 text-right">Aksi</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#F1F5F9]">
+                  <tbody className="divide-y divide-hairline">
                     {data.items.map((job) => {
                       const isChecked = selectedIds.has(job.id);
                       const isPending = Boolean(pendingRowIds[job.id]);
@@ -1048,8 +1045,8 @@ export function AdminJobsWorkspace({
                         <tr
                           key={job.id}
                           className={cn(
-                            "transition-colors hover:bg-[#F9FAFB]",
-                            isChecked && "bg-[#F0FDFA]/60",
+                            "transition-colors hover:bg-canvas/70",
+                            isChecked && "bg-crimson-soft/60",
                           )}
                         >
                           <td className="px-4 py-3.5 align-top">
@@ -1058,7 +1055,7 @@ export function AdminJobsWorkspace({
                               aria-label={`Pilih ${job.title}`}
                               checked={isChecked}
                               onChange={() => toggleRowSelection(job.id)}
-                              className="mt-1 h-4 w-4 accent-[#0F766E]"
+                              className="mt-1 h-4 w-4 accent-crimson"
                             />
                           </td>
 
@@ -1069,14 +1066,14 @@ export function AdminJobsWorkspace({
                                 <button
                                   type="button"
                                   onClick={() => setInspectJobId(job.id)}
-                                  className="cursor-pointer text-left text-sm font-bold text-[#111827] hover:text-[#0F766E] hover:underline"
+                                  className="cursor-pointer text-left text-sm font-bold text-ink hover:text-crimson hover:underline"
                                 >
                                   {job.title}
                                 </button>
-                                <p className="truncate font-medium text-[#334155]">
+                                <p className="truncate font-medium text-ink-secondary">
                                   {job.companyName}
                                 </p>
-                                <p className="mt-0.5 truncate text-[11px] text-[#5B6779]">
+                                <p className="mt-0.5 truncate text-[11px] text-ink-muted">
                                   {job.city || job.locationRaw || "Fleksibel"} ·{" "}
                                   {WORK_MODE_LABELS[job.workMode]} · {age}
                                 </p>
@@ -1089,11 +1086,11 @@ export function AdminJobsWorkspace({
                               <Chip variant="neutral">
                                 {getPortalDisplayLabel(job.sourcePortal)}
                               </Chip>
-                              <Chip variant="teal">
+                              <Chip variant="crimson">
                                 {CLUSTER_META[job.categoryCluster]?.label ?? job.categoryCluster}
                               </Chip>
                             </div>
-                            <p className="mt-1 text-[11px] text-[#5B6779]">
+                            <p className="mt-1 text-[11px] text-ink-muted">
                               {EMPLOYMENT_TYPE_LABELS[job.employmentType]} ·{" "}
                               {EXPERIENCE_LEVEL_SHORT_LABELS[job.experienceLevel] ??
                                 job.experienceLevel}
@@ -1104,9 +1101,7 @@ export function AdminJobsWorkspace({
                             <span
                               className={cn(
                                 "font-semibold",
-                                salaryDisplay.hasExplicitSalary
-                                  ? "text-[#111827]"
-                                  : "text-[#5B6779]",
+                                salaryDisplay.hasExplicitSalary ? "text-ink" : "text-ink-muted",
                               )}
                             >
                               {salaryDisplay.text}
@@ -1126,14 +1121,14 @@ export function AdminJobsWorkspace({
                             </div>
                           </td>
 
-                          <td className="py-3.5 pr-4 align-top text-[#334155]">
+                          <td className="py-3.5 pr-4 align-top text-ink-secondary">
                             <div>
-                              <span className="tnum-strict font-bold text-[#111827]">
+                              <span className="tnum-strict font-bold text-ink">
                                 {job.savedCount}
                               </span>{" "}
                               tracker
                             </div>
-                            <div className="text-[11px] text-[#5B6779]">
+                            <div className="text-[11px] text-ink-muted">
                               <span className="tnum-strict font-semibold">{job.matchCount}</span>{" "}
                               review AI
                             </div>
@@ -1170,7 +1165,7 @@ export function AdminJobsWorkspace({
                                   title="Inspeksi Detail"
                                   aria-label={`Inspeksi ${job.title}`}
                                   onClick={() => setInspectJobId(job.id)}
-                                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#334155] hover:bg-[#F1F5F9]"
+                                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-hairline bg-white text-ink-secondary hover:bg-canvas"
                                 >
                                   <Eye className="h-4 w-4" aria-hidden="true" />
                                 </button>
@@ -1181,7 +1176,7 @@ export function AdminJobsWorkspace({
                                   aria-label={`Edit ${job.title}`}
                                   disabled={loadingEditId === job.id}
                                   onClick={() => void handleOpenEditFromRow(job.id)}
-                                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#334155] hover:bg-[#F1F5F9] disabled:opacity-50"
+                                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-hairline bg-white text-ink-secondary hover:bg-canvas disabled:opacity-50"
                                 >
                                   {loadingEditId === job.id ? (
                                     <LoaderCircle
@@ -1204,14 +1199,14 @@ export function AdminJobsWorkspace({
                                   className={cn(
                                     "inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border transition-colors",
                                     job.isFeatured
-                                      ? "border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E]"
-                                      : "border-[#E5E7EB] bg-white text-[#64748B] hover:bg-[#F1F5F9]",
+                                      ? "border-crimson-border bg-crimson-soft text-crimson"
+                                      : "border-hairline bg-white text-ink-muted hover:bg-canvas",
                                   )}
                                 >
                                   <Star
                                     className={cn(
                                       "h-4 w-4",
-                                      job.isFeatured && "fill-[#0F766E] text-[#0F766E]",
+                                      job.isFeatured && "fill-crimson text-crimson",
                                     )}
                                     aria-hidden="true"
                                   />
@@ -1227,7 +1222,7 @@ export function AdminJobsWorkspace({
                                       status: isArchived ? "active" : "archived",
                                     })
                                   }
-                                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#334155] hover:bg-[#F1F5F9]"
+                                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-hairline bg-white text-ink-secondary hover:bg-canvas"
                                 >
                                   <Archive className="h-4 w-4" aria-hidden="true" />
                                 </button>
@@ -1238,7 +1233,7 @@ export function AdminJobsWorkspace({
                                   aria-label={`Hapus ${job.title}`}
                                   disabled={isPending}
                                   onClick={() => setConfirmRowDeleteId(job.id)}
-                                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C] hover:bg-[#FFE4E6]"
+                                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-danger-border bg-danger-soft text-danger hover:bg-crimson-tint"
                                 >
                                   <Trash2 className="h-4 w-4" aria-hidden="true" />
                                 </button>
@@ -1253,7 +1248,7 @@ export function AdminJobsWorkspace({
               </div>
 
               {/* Mobile / Tablet Card List */}
-              <div className="divide-y divide-[#E5E7EB] lg:hidden">
+              <div className="divide-y divide-hairline lg:hidden">
                 {data.items.map((job) => {
                   const isChecked = selectedIds.has(job.id);
                   const isPending = Boolean(pendingRowIds[job.id]);
@@ -1273,7 +1268,7 @@ export function AdminJobsWorkspace({
                           aria-label={`Pilih ${job.title}`}
                           checked={isChecked}
                           onChange={() => toggleRowSelection(job.id)}
-                          className="mt-1.5 h-4 w-4 shrink-0 accent-[#0F766E]"
+                          className="mt-1.5 h-4 w-4 shrink-0 accent-crimson"
                         />
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-1.5">
@@ -1289,14 +1284,14 @@ export function AdminJobsWorkspace({
                           <button
                             type="button"
                             onClick={() => setInspectJobId(job.id)}
-                            className="mt-1.5 block text-left text-sm font-bold text-[#111827] hover:text-[#0F766E] hover:underline"
+                            className="mt-1.5 block text-left text-sm font-bold text-ink hover:text-crimson hover:underline"
                           >
                             {job.title}
                           </button>
-                          <p className="text-xs font-medium text-[#334155]">
+                          <p className="text-xs font-medium text-ink-secondary">
                             {job.companyName} · {getPortalDisplayLabel(job.sourcePortal)}
                           </p>
-                          <p className="mt-0.5 text-xs text-[#5B6779]">
+                          <p className="mt-0.5 text-xs text-ink-muted">
                             {salaryDisplay.text} ·{" "}
                             <span className="tnum-strict">{job.savedCount}</span> tracker
                           </p>
@@ -1345,11 +1340,10 @@ export function AdminJobsWorkspace({
 
               {/* Pagination */}
               {data.totalPages > 1 ? (
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E7EB] px-4 py-3.5 sm:px-5">
-                  <p className="text-xs text-[#5B6779]">
-                    Halaman{" "}
-                    <span className="tnum-strict font-bold text-[#111827]">{data.page}</span> dari{" "}
-                    <span className="tnum-strict font-bold text-[#111827]">{data.totalPages}</span>
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline px-4 py-3.5 sm:px-5">
+                  <p className="text-xs text-ink-muted">
+                    Halaman <span className="tnum-strict font-bold text-ink">{data.page}</span> dari{" "}
+                    <span className="tnum-strict font-bold text-ink">{data.totalPages}</span>
                   </p>
                   <div className="flex items-center gap-2">
                     <Button

@@ -6,7 +6,11 @@ export function hasBrowserSupabasePublicEnv(): boolean {
 }
 
 export function isGoogleOAuthEnabled(): boolean {
-  return process.env.NEXT_PUBLIC_GOOGLE_LOGIN_ENABLED?.trim().toLowerCase() === "true";
+  const raw = process.env.NEXT_PUBLIC_GOOGLE_LOGIN_ENABLED?.trim().toLowerCase();
+  if (raw === "false" || raw === "0") {
+    return false;
+  }
+  return true;
 }
 
 export function getGoogleClientId(): string | null {
@@ -46,5 +50,5 @@ export function resolvePublicAppOrigin(): string {
   if (typeof window !== "undefined" && window.location?.origin) {
     return window.location.origin;
   }
-  return "https://lamarin.zidworks.my.id";
+  return "https://latihkarir.id";
 }

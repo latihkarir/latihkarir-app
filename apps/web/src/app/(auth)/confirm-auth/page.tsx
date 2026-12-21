@@ -2,6 +2,7 @@ import { AlertTriangle, ArrowLeft, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
+import { AuthSplitShell } from "@/components/auth/AuthSplitShell";
 import { buttonVariants } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { getAuthSessionContext } from "@/lib/auth";
@@ -10,8 +11,8 @@ import { OTP_PENDING_COOKIE_NAME, parsePendingOtpCookieValue } from "@/lib/auth/
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Konfirmasi Tautan Autentikasi | LamarIn",
-  description: "Konfirmasi tautan verifikasi atau pemulihan kata sandi akun LamarIn kamu.",
+  title: "Konfirmasi Tautan Autentikasi — Latih Karir",
+  description: "Konfirmasi tautan verifikasi atau pemulihan kata sandi akun Latih Karir kamu.",
   robots: { index: false, follow: false },
 };
 
@@ -22,21 +23,21 @@ export default async function ConfirmAuthPage() {
 
   if (!pending) {
     return (
-      <section className="min-h-[calc(100vh-144px)] bg-[#F5F7FA] px-4 py-10 sm:px-5 lg:px-6">
-        <div className="mx-auto w-full max-w-[460px] rounded-[12px] border border-[#E5E7EB] bg-white p-6 shadow-card sm:p-7">
+      <AuthSplitShell ariaLabel="Konfirmasi Tidak Valid">
+        <div className="mx-auto w-full max-w-[440px]">
           <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C]">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] border border-crimson-border bg-crimson-soft text-crimson">
               <AlertTriangle className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
               <Chip variant="rose">TAUTAN KEDALUWARSA</Chip>
-              <h1 className="mt-1.5 text-[22px] font-bold leading-[1.25] tracking-[-0.02em] text-[#111827] sm:text-[24px]">
+              <h1 className="mt-1 text-[22px] font-extrabold leading-tight tracking-tight text-ink">
                 Konfirmasi Tidak Valid
               </h1>
             </div>
           </div>
 
-          <p className="mt-3 text-sm leading-relaxed text-[#334155]">
+          <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
             Sesi konfirmasi tautan email sudah kedaluwarsa atau telah digunakan. Silakan buka ulang
             tautan terbaru dari emailmu atau minta tautan baru.
           </p>
@@ -47,61 +48,60 @@ export default async function ConfirmAuthPage() {
               className={buttonVariants({
                 variant: "primary",
                 size: "lg",
-                className: "min-h-[44px] w-full rounded-[9px]",
+                className: "min-h-[46px] w-full",
               })}
             >
-              Ke Halaman Masuk →
+              Ke Halaman Masuk &rarr;
             </Link>
             <Link
               href="/forgot-password"
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 text-sm font-semibold text-[#0F766E] transition-colors hover:text-[#115E59]"
+              className="inline-flex min-h-[42px] items-center justify-center gap-2 text-xs font-bold text-crimson transition-colors hover:text-crimson-dark"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               <span>Minta Tautan Atur Ulang Kata Sandi</span>
             </Link>
           </div>
         </div>
-      </section>
+      </AuthSplitShell>
     );
   }
 
   const isRecovery = pending.type === "recovery";
   const heading = isRecovery ? "Konfirmasi Atur Ulang Kata Sandi" : "Konfirmasi Verifikasi Email";
   const description = isRecovery
-    ? "Klik tombol di bawah untuk mengaktifkan sesi pemulihan dan membuat kata sandi baru untuk akun LamarIn kamu."
-    : "Klik tombol di bawah untuk menyelesaikan verifikasi email dan masuk ke akun LamarIn kamu.";
+    ? "Klik tombol di bawah untuk mengaktifkan sesi pemulihan dan membuat kata sandi baru untuk akun Latih Karir kamu."
+    : "Klik tombol di bawah untuk menyelesaikan verifikasi email dan masuk ke akun Latih Karir kamu.";
   const submitLabel = isRecovery ? "Lanjutkan Atur Ulang Kata Sandi" : "Lanjutkan Verifikasi Email";
 
   return (
-    <section className="min-h-[calc(100vh-144px)] bg-[#F5F7FA] px-4 py-10 sm:px-5 lg:px-6">
-      <div className="mx-auto w-full max-w-[460px] rounded-[12px] border border-[#E5E7EB] bg-white p-6 shadow-card sm:p-7">
+    <AuthSplitShell ariaLabel={heading}>
+      <div className="mx-auto w-full max-w-[440px]">
         <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-[#CCFBF1] bg-[#F0FDFA] text-[#0F766E]">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] border border-crimson-border bg-crimson-soft text-crimson">
             <ShieldCheck className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
-            <Chip variant="teal">{isRecovery ? "PEMULIHAN AKUN" : "VERIFIKASI EMAIL"}</Chip>
-            <h1 className="mt-1.5 text-[22px] font-bold leading-[1.25] tracking-[-0.02em] text-[#111827] sm:text-[24px]">
+            <Chip variant="crimson">{isRecovery ? "PEMULIHAN AKUN" : "VERIFIKASI EMAIL"}</Chip>
+            <h1 className="mt-1 text-[22px] font-extrabold leading-tight tracking-tight text-ink">
               {heading}
             </h1>
           </div>
         </div>
 
-        <p className="mt-3 text-sm leading-relaxed text-[#334155]">{description}</p>
+        <p className="mt-3 text-sm leading-relaxed text-ink-secondary">{description}</p>
 
         {activeSession ? (
           <div
             role="alert"
-            className="mt-4 flex items-start gap-2.5 rounded-[10px] border border-[#FDE68A] bg-[#FFFBEB] p-3.5 text-xs leading-relaxed text-[#92400E]"
+            className="mt-4 flex items-start gap-2.5 rounded-[12px] border border-accent-gap-border bg-accent-gap-soft p-3.5 text-xs leading-relaxed text-accent-gap"
           >
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#D97706]" aria-hidden="true" />
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <div>
-              <p className="font-semibold text-[#78350F]">Sesi akun aktif terdeteksi</p>
+              <p className="font-bold">Sesi akun aktif terdeteksi</p>
               <p className="mt-0.5">
-                Kamu sedang masuk sebagai{" "}
-                <span className="font-semibold">{activeSession.email}</span>. Hanya lanjutkan jika
-                tautan ini berasal dari emailmu sendiri — melanjutkan akan mengganti sesi aktif saat
-                ini.
+                Kamu sedang masuk sebagai <span className="font-bold">{activeSession.email}</span>.
+                Hanya lanjutkan jika tautan ini berasal dari emailmu sendiri — melanjutkan akan
+                mengganti sesi aktif saat ini.
               </p>
             </div>
           </div>
@@ -116,7 +116,7 @@ export default async function ConfirmAuthPage() {
             className={buttonVariants({
               variant: "primary",
               size: "lg",
-              className: "min-h-[44px] w-full cursor-pointer rounded-[9px]",
+              className: "min-h-[46px] w-full",
             })}
           >
             {submitLabel}
@@ -128,13 +128,13 @@ export default async function ConfirmAuthPage() {
             className={buttonVariants({
               variant: "secondary",
               size: "lg",
-              className: "min-h-[44px] w-full cursor-pointer rounded-[9px]",
+              className: "min-h-[44px] w-full",
             })}
           >
-            Batal & Kembali
+            Batal &amp; Kembali
           </button>
         </form>
       </div>
-    </section>
+    </AuthSplitShell>
   );
 }

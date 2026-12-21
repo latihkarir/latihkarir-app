@@ -258,16 +258,16 @@ export function AdminAiSearchPanel() {
   return (
     <div className="space-y-6">
       {/* AI Search Playground */}
-      <section className="rounded-[14px] border border-[#99F6E4] bg-white p-5 shadow-card sm:p-6">
+      <section className="rounded-[20px] border border-crimson-border bg-white p-5 shadow-card sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
-              <h2 className="text-base font-bold text-[#111827]">
+              <Sparkles className="h-4 w-4 text-crimson" aria-hidden="true" />
+              <h2 className="text-base font-bold text-ink">
                 AI Search Parser &amp; Hybrid Playground (0 Kredit)
               </h2>
             </div>
-            <p className="mt-1 text-xs text-[#5B6779]">
+            <p className="mt-1 text-xs text-ink-muted">
               Simulasikan kueri bahasa sehari-hari untuk memeriksa filter terdeteksi (NL parser) dan
               skor relevansi hybrid tanpa memotong kredit user.
             </p>
@@ -283,7 +283,7 @@ export function AdminAiSearchPanel() {
               maxLength={300}
               aria-label="Kueri uji AI Search"
               placeholder="Contoh: magang ui ux figma hybrid jakarta gaji 4 juta"
-              className="min-h-[44px] flex-1 rounded-lg border border-[#CBD5E1] bg-[#F9FAFB] px-3.5 text-sm text-[#111827]"
+              className="min-h-[44px] flex-1 rounded-lg border border-input-border bg-canvas/70 px-3.5 text-sm text-ink"
             />
             <Button
               type="submit"
@@ -301,12 +301,12 @@ export function AdminAiSearchPanel() {
             </Button>
           </div>
 
-          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[#334155]">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-ink-secondary">
             <input
               type="checkbox"
               checked={useLiveEmbedding}
               onChange={(e) => setUseLiveEmbedding(e.target.checked)}
-              className="h-4 w-4 accent-[#0F766E]"
+              className="h-4 w-4 accent-crimson"
             />
             <span>
               Gunakan Embedding Vector Gemini Live (menggunakan 1 hit Cache L2 / panggilan embedding
@@ -318,7 +318,7 @@ export function AdminAiSearchPanel() {
         {pgError ? (
           <div
             role="alert"
-            className="mt-3 flex items-center gap-2 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] px-3.5 py-2.5 text-xs font-medium text-[#BE123C]"
+            className="mt-3 flex items-center gap-2 rounded-xl border border-danger-border bg-danger-soft px-3.5 py-2.5 text-xs font-medium text-danger"
           >
             <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{pgError}</span>
@@ -326,7 +326,7 @@ export function AdminAiSearchPanel() {
         ) : null}
 
         {pgResult ? (
-          <div className="mt-4 space-y-3 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] p-4 text-xs">
+          <div className="mt-4 space-y-3 rounded-xl border border-hairline bg-canvas p-4 text-xs">
             <div className="flex flex-wrap items-center gap-2">
               <Chip variant={pgResult.usedVectorSearch ? "match" : "neutral"}>
                 {pgResult.usedVectorSearch ? "Hybrid Vektor + Keyword" : "Keyword / Parser Only"}
@@ -339,29 +339,29 @@ export function AdminAiSearchPanel() {
               {pgResult.relaxed ? (
                 <Chip variant="amber">Relaxed ({pgResult.relaxedFilters.join(", ")})</Chip>
               ) : null}
-              <span className="text-[#5B6779]">
+              <span className="text-ink-muted">
                 Kandidat: <strong className="tnum-strict">{pgResult.totalCandidates}</strong>
               </span>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-lg border border-[#E5E7EB] bg-white p-3">
-                <p className="font-bold text-[#111827]">Normalized &amp; Role Terms</p>
-                <p className="mt-1 font-mono text-[11px] text-[#0F766E]">
+              <div className="rounded-lg border border-hairline bg-white p-3">
+                <p className="font-bold text-ink">Normalized &amp; Role Terms</p>
+                <p className="mt-1 font-mono text-[11px] text-crimson">
                   {pgResult.parsed.normalizedQuery || "—"}
                 </p>
-                <p className="mt-1 text-[11px] text-[#5B6779]">
+                <p className="mt-1 text-[11px] text-ink-muted">
                   Role terms: {pgResult.parsed.roleTerms.join(", ") || "—"}
                 </p>
               </div>
-              <div className="rounded-lg border border-[#E5E7EB] bg-white p-3">
-                <p className="font-bold text-[#111827]">Filter Chips Terdeteksi</p>
+              <div className="rounded-lg border border-hairline bg-white p-3">
+                <p className="font-bold text-ink">Filter Chips Terdeteksi</p>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                   {pgResult.detectedChips.length === 0 ? (
-                    <span className="text-[#5B6779]">Tidak ada filter eksplisit terdeteksi.</span>
+                    <span className="text-ink-muted">Tidak ada filter eksplisit terdeteksi.</span>
                   ) : (
                     pgResult.detectedChips.map((chip) => (
-                      <Chip key={`${chip.key}:${chip.value}`} variant="teal">
+                      <Chip key={`${chip.key}:${chip.value}`} variant="crimson">
                         {chip.label}
                       </Chip>
                     ))
@@ -372,23 +372,21 @@ export function AdminAiSearchPanel() {
 
             {pgResult.items.length > 0 ? (
               <div className="space-y-1.5">
-                <p className="font-bold text-[#111827]">Top {pgResult.items.length} Hasil:</p>
+                <p className="font-bold text-ink">Top {pgResult.items.length} Hasil:</p>
                 {pgResult.items.map((job, idx) => (
                   <div
                     key={job.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E5E7EB] bg-white px-3 py-2"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-hairline bg-white px-3 py-2"
                   >
                     <div>
-                      <span className="tnum-strict mr-1.5 font-bold text-[#0F766E]">
-                        #{idx + 1}
-                      </span>
-                      <span className="font-semibold text-[#111827]">{job.title}</span>
-                      <span className="text-[#5B6779]">
+                      <span className="tnum-strict mr-1.5 font-bold text-crimson">#{idx + 1}</span>
+                      <span className="font-semibold text-ink">{job.title}</span>
+                      <span className="text-ink-muted">
                         {" "}
                         · {job.companyName} ({getPortalDisplayLabel(job.sourcePortal)})
                       </span>
                     </div>
-                    <div className="tnum-strict flex items-center gap-2 text-[11px] text-[#5B6779]">
+                    <div className="tnum-strict flex items-center gap-2 text-[11px] text-ink-muted">
                       <span>Skor: {job.relevanceScore.toFixed(3)}</span>
                       {job.vectorSimilarity !== null ? (
                         <span>Vec: {(job.vectorSimilarity * 100).toFixed(1)}%</span>
@@ -404,23 +402,21 @@ export function AdminAiSearchPanel() {
       </section>
 
       {/* Cache L2 Explorer */}
-      <section className="rounded-[14px] border border-[#E5E7EB] bg-white p-5 shadow-card sm:p-6">
-        <div className="flex flex-col justify-between gap-3 border-b border-[#E5E7EB] pb-4 sm:flex-row sm:items-center">
+      <section className="rounded-[20px] border border-hairline bg-white p-5 shadow-card sm:p-6">
+        <div className="flex flex-col justify-between gap-3 border-b border-hairline pb-4 sm:flex-row sm:items-center">
           <div>
             <div className="flex items-center gap-2">
-              <Database className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
-              <h2 className="text-base font-bold text-[#111827]">
-                Manajemen Cache Query Embedding L2
-              </h2>
+              <Database className="h-4 w-4 text-crimson" aria-hidden="true" />
+              <h2 className="text-base font-bold text-ink">Manajemen Cache Query Embedding L2</h2>
             </div>
-            <p className="mt-0.5 text-xs text-[#5B6779]">
+            <p className="mt-0.5 text-xs text-ink-muted">
               Total: <strong className="tnum-strict">{cacheData?.summary.totalEntries ?? 0}</strong>{" "}
               entri · Aktif:{" "}
-              <strong className="tnum-strict text-[#0F766E]">
+              <strong className="tnum-strict text-crimson">
                 {cacheData?.summary.activeEntries ?? 0}
               </strong>{" "}
               · Expired:{" "}
-              <strong className="tnum-strict text-[#B45309]">
+              <strong className="tnum-strict text-accent-gap">
                 {cacheData?.summary.expiredEntries ?? 0}
               </strong>{" "}
               · Total Hits:{" "}
@@ -476,7 +472,7 @@ export function AdminAiSearchPanel() {
         {cacheNotice ? (
           <div
             role="status"
-            className="mt-4 flex items-center gap-2 rounded-xl border border-[#86EFAC] bg-[#DCFCE7] px-3.5 py-2.5 text-xs font-semibold text-[#15803D]"
+            className="mt-4 flex items-center gap-2 rounded-xl border border-match-border bg-match-soft px-3.5 py-2.5 text-xs font-semibold text-match"
           >
             <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{cacheNotice}</span>
@@ -486,7 +482,7 @@ export function AdminAiSearchPanel() {
         {cacheError ? (
           <div
             role="alert"
-            className="mt-4 flex items-center gap-2 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] px-3.5 py-2.5 text-xs font-semibold text-[#BE123C]"
+            className="mt-4 flex items-center gap-2 rounded-xl border border-danger-border bg-danger-soft px-3.5 py-2.5 text-xs font-semibold text-danger"
           >
             <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{cacheError}</span>
@@ -499,7 +495,7 @@ export function AdminAiSearchPanel() {
         >
           <div className="relative min-w-[200px] flex-1">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5B6779]"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
               aria-hidden="true"
             />
             <input
@@ -508,7 +504,7 @@ export function AdminAiSearchPanel() {
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Cari cache_key atau model embedding..."
               aria-label="Cari cache embedding L2"
-              className="min-h-[40px] w-full rounded-lg border border-[#CBD5E1] bg-white pl-9 pr-3 text-sm text-[#111827]"
+              className="min-h-[40px] w-full rounded-lg border border-input-border bg-white pl-9 pr-3 text-sm text-ink"
             />
           </div>
           <select
@@ -521,7 +517,7 @@ export function AdminAiSearchPanel() {
                 page: 1,
               }))
             }
-            className="min-h-[40px] rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-[#111827]"
+            className="min-h-[40px] rounded-lg border border-input-border bg-white px-3 text-sm text-ink"
           >
             <option value="all">Semua Status</option>
             <option value="active">Aktif</option>
@@ -534,42 +530,46 @@ export function AdminAiSearchPanel() {
 
         <div className="mt-4 overflow-x-auto">
           {isLoadingCache ? (
-            <div className="flex items-center gap-2 py-8 text-sm text-[#5B6779]">
-              <LoaderCircle className="h-4 w-4 animate-spin text-[#0F766E]" aria-hidden="true" />
+            <div className="flex items-center gap-2 py-8 text-sm text-ink-muted">
+              <LoaderCircle className="h-4 w-4 animate-spin text-crimson" aria-hidden="true" />
               <span>Memuat entri Cache L2...</span>
             </div>
           ) : !cacheData || cacheData.items.length === 0 ? (
-            <div className="rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] p-6 text-center text-sm text-[#5B6779]">
+            <div className="rounded-xl border border-hairline bg-canvas p-6 text-center text-sm text-ink-muted">
               Tidak ada entri cache query embedding yang sesuai filter.
             </div>
           ) : (
-            <table className="w-full min-w-[760px] border-collapse text-left text-sm">
+            <table className="w-full min-w-[760px] border-collapse text-left text-sm [&_thead_th:first-child]:sticky [&_thead_th:first-child]:left-0 [&_thead_th:first-child]:z-10 [&_thead_th:first-child]:bg-canvas [&_tbody_td:first-child]:sticky [&_tbody_td:first-child]:left-0 [&_tbody_td:first-child]:z-10 [&_tbody_td:first-child]:bg-surface">
               <thead>
-                <tr className="border-b border-[#E5E7EB] text-xs font-semibold uppercase tracking-wider text-[#5B6779]">
-                  <th className="py-2.5 pr-3">Cache Key</th>
+                <tr className="border-b border-hairline bg-canvas text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                  <th className="py-2.5 pr-3 pl-2">Cache Key</th>
                   <th className="px-3 py-2.5 text-right">Hits</th>
                   <th className="px-3 py-2.5">Model</th>
                   <th className="px-3 py-2.5">Status</th>
                   <th className="px-3 py-2.5">Hit Terakhir</th>
-                  <th className="pl-3 py-2.5 text-right">Aksi</th>
+                  <th className="pl-3 pr-2 py-2.5 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F1F5F9]">
+              <tbody className="divide-y divide-hairline">
                 {cacheData.items.map((item) => (
-                  <tr key={item.cacheKey} className="hover:bg-[#F9FAFB]">
-                    <td className="py-2.5 pr-3 font-mono text-xs font-semibold text-[#111827]">
-                      {item.cacheKey}
+                  <tr key={item.cacheKey} className="hover:bg-canvas/70">
+                    <td className="py-2.5 pr-3 pl-2 font-mono text-xs font-semibold text-ink">
+                      <span title={item.cacheKey} className="whitespace-nowrap">
+                        {item.cacheKey.length > 22
+                          ? `${item.cacheKey.slice(0, 12)}…${item.cacheKey.slice(-6)}`
+                          : item.cacheKey}
+                      </span>
                     </td>
-                    <td className="tnum-strict px-3 py-2.5 text-right font-bold text-[#0F766E]">
+                    <td className="tnum-strict px-3 py-2.5 text-right font-bold text-crimson">
                       {item.hitCount}
                     </td>
-                    <td className="px-3 py-2.5 text-xs text-[#5B6779]">{item.embeddingModel}</td>
+                    <td className="px-3 py-2.5 text-xs text-ink-muted">{item.embeddingModel}</td>
                     <td className="px-3 py-2.5">
                       <Chip variant={item.isExpired ? "amber" : "match"}>
                         {item.isExpired ? "Expired" : "Aktif"}
                       </Chip>
                     </td>
-                    <td className="px-3 py-2.5 text-xs text-[#5B6779]">
+                    <td className="px-3 py-2.5 text-xs text-ink-muted">
                       {formatWibDateTime(item.lastHitAt)}
                     </td>
                     <td className="pl-3 py-2.5 text-right">
@@ -592,7 +592,7 @@ export function AdminAiSearchPanel() {
         </div>
 
         {cacheData && cacheData.totalPages > 1 ? (
-          <div className="mt-4 flex items-center justify-between border-t border-[#E5E7EB] pt-3 text-xs text-[#5B6779]">
+          <div className="mt-4 flex items-center justify-between border-t border-hairline pt-3 text-xs text-ink-muted">
             <span>
               Halaman <strong className="tnum-strict">{cacheData.page}</strong> dari{" "}
               <strong className="tnum-strict">{cacheData.totalPages}</strong> (

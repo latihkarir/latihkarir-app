@@ -10,7 +10,6 @@ import {
   Trash2,
 } from "lucide-react";
 import { useState } from "react";
-import { AdminSubnav } from "@/components/admin/AdminSubnav";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { cn } from "@/components/ui/cn";
@@ -179,16 +178,16 @@ export function AdminFeedbackWorkspace({
   const { summary } = data;
 
   return (
-    <div className="bg-[#F5F7FA] pb-14">
-      <section className="border-b border-[#E5E7EB] bg-white">
-        <div className="mx-auto w-full max-w-[1640px] px-4 py-5 sm:px-5 lg:px-6">
+    <div className="space-y-6">
+      <section className="rounded-[22px] border border-hairline bg-surface p-5 shadow-card tablet:p-6">
+        <div>
           <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
             <div className="max-w-2xl min-w-0">
-              <Chip variant="teal">Moderasi Masukan</Chip>
-              <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-[#111827] sm:text-3xl">
+              <Chip variant="crimson">Moderasi Masukan</Chip>
+              <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
                 Rekap Penilaian &amp; Moderasi Masukan Pengguna
               </h1>
-              <p className="mt-2 text-sm leading-relaxed text-[#5B6779]">
+              <p className="mt-2 text-sm leading-relaxed text-ink-muted">
                 Pantau skor Usability, UI/UX, dan Business Value dari masukan pengguna, ekspor CSV
                 aman, serta hapus komentar spam bila diperlukan.
               </p>
@@ -197,7 +196,7 @@ export function AdminFeedbackWorkspace({
             <div className="flex flex-wrap items-center gap-2.5">
               <a
                 href="/api/admin/feedback?format=csv"
-                download="lamarin-feedback.csv"
+                download="latihkarir-feedback.csv"
                 className={buttonVariants({
                   variant: "primary",
                   size: "md",
@@ -220,12 +219,10 @@ export function AdminFeedbackWorkspace({
                   className={cn("h-4 w-4", isRefreshing && "animate-spin")}
                   aria-hidden="true"
                 />
-                <span>Segarkan</span>
+                <span>Muat Ulang</span>
               </Button>
             </div>
           </div>
-
-          <AdminSubnav />
 
           {notice ? (
             <div
@@ -233,8 +230,8 @@ export function AdminFeedbackWorkspace({
               className={cn(
                 "mt-5 flex items-start gap-2.5 rounded-xl border px-4 py-3 text-sm font-medium",
                 notice.tone === "match"
-                  ? "border-[#86EFAC] bg-[#DCFCE7] text-[#15803D]"
-                  : "border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C]",
+                  ? "border-match-border bg-match-soft text-match"
+                  : "border-danger-border bg-danger-soft text-danger",
               )}
             >
               {notice.tone === "match" ? (
@@ -248,88 +245,86 @@ export function AdminFeedbackWorkspace({
         </div>
       </section>
 
-      <div className="mx-auto mt-6 w-full max-w-[1640px] space-y-6 px-4 sm:px-5 lg:px-6">
+      <div className="space-y-6">
         {/* KPI Averages */}
         <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <div className="bg-midnight-petrol rounded-xl p-5 text-white shadow-proof">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#99F6E4]">
+          <div className="bg-obsidian-surface rounded-xl p-5 text-white shadow-proof">
+            <p className="text-xs font-semibold uppercase tracking-wider text-crimson-border">
               Total Responden
             </p>
             <p className="tnum-strict mt-2 text-3xl font-extrabold">{summary.totalCount}</p>
-            <p className="mt-1 text-xs text-[#CCFBF1]">Masukan tercatat</p>
+            <p className="mt-1 text-xs text-white/75">Masukan tercatat</p>
           </div>
 
-          <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 shadow-card">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#5B6779]">
+          <div className="rounded-xl border border-hairline bg-white p-5 shadow-card">
+            <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
               Rata-rata Usability
             </p>
             <p className="mt-2 flex items-baseline gap-1">
-              <span className="tnum-strict text-3xl font-extrabold text-[#0F766E]">
+              <span className="tnum-strict text-3xl font-extrabold text-crimson">
                 {summary.avgUsability.toFixed(1)}
               </span>
-              <span className="text-sm font-medium text-[#5B6779]">/ 5</span>
+              <span className="text-sm font-medium text-ink-muted">/ 5</span>
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 shadow-card">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#5B6779]">
+          <div className="rounded-xl border border-hairline bg-white p-5 shadow-card">
+            <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
               Rata-rata UI/UX
             </p>
             <p className="mt-2 flex items-baseline gap-1">
-              <span className="tnum-strict text-3xl font-extrabold text-[#0F766E]">
+              <span className="tnum-strict text-3xl font-extrabold text-crimson">
                 {summary.avgUi.toFixed(1)}
               </span>
-              <span className="text-sm font-medium text-[#5B6779]">/ 5</span>
+              <span className="text-sm font-medium text-ink-muted">/ 5</span>
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 shadow-card">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#5B6779]">
+          <div className="rounded-xl border border-hairline bg-white p-5 shadow-card">
+            <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
               Business Value
             </p>
             <p className="mt-2 flex items-baseline gap-1">
-              <span className="tnum-strict text-3xl font-extrabold text-[#0F766E]">
+              <span className="tnum-strict text-3xl font-extrabold text-crimson">
                 {summary.avgBusinessValue.toFixed(1)}
               </span>
-              <span className="text-sm font-medium text-[#5B6779]">/ 5</span>
+              <span className="text-sm font-medium text-ink-muted">/ 5</span>
             </p>
           </div>
         </section>
 
         {/* Role Breakdown */}
         {summary.roleBreakdown.length > 0 ? (
-          <section className="rounded-[14px] border border-[#E5E7EB] bg-white p-5 shadow-card">
-            <h2 className="text-sm font-bold text-[#111827]">Sebaran Peran Pengunjung</h2>
+          <section className="rounded-[20px] border border-hairline bg-white p-5 shadow-card">
+            <h2 className="text-sm font-bold text-ink">Sebaran Peran Pengunjung</h2>
             <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {summary.roleBreakdown.map((roleStat) => (
                 <div
                   key={roleStat.role}
-                  className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4"
+                  className="rounded-xl border border-hairline bg-canvas/70 p-4"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="truncate text-sm font-bold text-[#111827]">
-                      {roleStat.role}
-                    </span>
+                    <span className="truncate text-sm font-bold text-ink">{roleStat.role}</span>
                     <Chip variant="neutral">
                       <span className="tnum-strict font-bold">{roleStat.count}</span>
                     </Chip>
                   </div>
                   <div className="mt-2.5 grid grid-cols-3 gap-2 text-xs">
                     <div>
-                      <span className="block text-[#5B6779]">Usability</span>
-                      <span className="tnum-strict font-bold text-[#111827]">
+                      <span className="block text-ink-muted">Usability</span>
+                      <span className="tnum-strict font-bold text-ink">
                         {roleStat.avgUsability.toFixed(1)}
                       </span>
                     </div>
                     <div>
-                      <span className="block text-[#5B6779]">UI/UX</span>
-                      <span className="tnum-strict font-bold text-[#111827]">
+                      <span className="block text-ink-muted">UI/UX</span>
+                      <span className="tnum-strict font-bold text-ink">
                         {roleStat.avgUi.toFixed(1)}
                       </span>
                     </div>
                     <div>
-                      <span className="block text-[#5B6779]">Value</span>
-                      <span className="tnum-strict font-bold text-[#111827]">
+                      <span className="block text-ink-muted">Value</span>
+                      <span className="tnum-strict font-bold text-ink">
                         {roleStat.avgBusinessValue.toFixed(1)}
                       </span>
                     </div>
@@ -341,14 +336,14 @@ export function AdminFeedbackWorkspace({
         ) : null}
 
         {/* Feedback Items */}
-        <section className="rounded-[14px] border border-[#E5E7EB] bg-white p-5 shadow-card">
-          <div className="flex items-center gap-2 border-b border-[#E5E7EB] pb-4">
-            <MessageSquareText className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
-            <h2 className="text-base font-bold text-[#111827]">Daftar Masukan Masuk</h2>
+        <section className="rounded-[20px] border border-hairline bg-white p-5 shadow-card">
+          <div className="flex items-center gap-2 border-b border-hairline pb-4">
+            <MessageSquareText className="h-4 w-4 text-crimson" aria-hidden="true" />
+            <h2 className="text-base font-bold text-ink">Daftar Masukan Masuk</h2>
           </div>
 
           {data.items.length === 0 ? (
-            <div className="mt-4 rounded-xl border border-dashed border-[#CBD5E1] bg-[#F9FAFB] px-5 py-12 text-center text-sm text-[#5B6779]">
+            <div className="mt-4 rounded-xl border border-dashed border-input-border bg-canvas/70 px-5 py-12 text-center text-sm text-ink-muted">
               Belum ada masukan pengunjung yang tercatat.
             </div>
           ) : (
@@ -363,16 +358,16 @@ export function AdminFeedbackWorkspace({
                   return (
                     <article
                       key={item.id}
-                      className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4"
+                      className="rounded-xl border border-hairline bg-canvas/70 p-4"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="flex min-w-0 items-center gap-2.5">
                           <Monogram name={item.visitorName} size="sm" />
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-bold text-[#111827]">
+                            <p className="truncate text-sm font-bold text-ink">
                               {item.visitorName}
                             </p>
-                            <p className="text-xs text-[#5B6779]">
+                            <p className="text-xs text-ink-muted">
                               {age}
                               {wib ? ` · ${wib}` : ""}
                             </p>
@@ -420,7 +415,7 @@ export function AdminFeedbackWorkspace({
                               title="Hapus masukan"
                               aria-label={`Hapus masukan dari ${item.visitorName}`}
                               onClick={() => setConfirmDeleteId(item.id)}
-                              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C] hover:bg-[#FFE4E6]"
+                              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-danger-border bg-danger-soft text-danger hover:bg-crimson-tint"
                             >
                               <Trash2 className="h-4 w-4" aria-hidden="true" />
                             </button>
@@ -429,22 +424,22 @@ export function AdminFeedbackWorkspace({
                       </div>
 
                       <div className="mt-3 flex flex-wrap gap-2">
-                        <Chip variant="teal">
+                        <Chip variant="crimson">
                           <span>Usability</span>
                           <span className="tnum-strict font-bold">{item.ratingUsability}</span>
                         </Chip>
-                        <Chip variant="teal">
+                        <Chip variant="crimson">
                           <span>UI/UX</span>
                           <span className="tnum-strict font-bold">{item.ratingUi}</span>
                         </Chip>
-                        <Chip variant="teal">
+                        <Chip variant="crimson">
                           <span>Business Value</span>
                           <span className="tnum-strict font-bold">{item.ratingBusinessValue}</span>
                         </Chip>
                       </div>
 
                       {item.comment ? (
-                        <p className="mt-3 break-words rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-sm leading-relaxed text-[#334155]">
+                        <p className="mt-3 break-words rounded-lg border border-hairline bg-white px-3.5 py-2.5 text-sm leading-relaxed text-ink-secondary">
                           {item.comment}
                         </p>
                       ) : null}

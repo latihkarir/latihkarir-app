@@ -30,6 +30,8 @@ import { cn } from "@/components/ui/cn";
 import { Monogram } from "@/components/ui/Monogram";
 import {
   type AdminUserAuthStatusDto,
+  AI_ACTION_BADGES,
+  AI_USAGE_STATUS_BADGES,
   CREDIT_ORDER_STATUS_META,
   CREDIT_TX_TYPE_LABELS,
 } from "@/lib/admin/types";
@@ -52,7 +54,7 @@ type DrawerTab = "overview" | "credits" | "activity" | "security";
 
 const TRACKER_STATUS_META: Readonly<Record<string, { label: string; variant: ChipVariant }>> = {
   saved: { label: "Disimpan", variant: "neutral" },
-  applied: { label: "Sudah Melamar", variant: "teal" },
+  applied: { label: "Sudah Melamar", variant: "crimson" },
   interview: { label: "Wawancara", variant: "amber" },
   offer: { label: "Penawaran", variant: "match" },
   rejected: { label: "Ditolak", variant: "rose" },
@@ -354,7 +356,7 @@ export function AdminUserDetailDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#042F2E]/45 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex justify-end bg-obsidian/50 backdrop-blur-[1px]"
       role="dialog"
       aria-modal="true"
       aria-label="Inspeksi Pengguna 360 Derajat"
@@ -373,12 +375,12 @@ export function AdminUserDetailDrawer({
 
       <aside className="relative flex h-full w-full max-w-3xl flex-col bg-white shadow-proof">
         {/* Header */}
-        <div className="flex items-center justify-between gap-3 border-b border-[#E5E7EB] px-5 py-4">
+        <div className="flex items-center justify-between gap-3 border-b border-hairline px-5 py-4">
           <div className="min-w-0">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#0F766E]">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-crimson">
               Inspeksi Pengguna 360°
             </p>
-            <h2 className="mt-0.5 truncate text-base font-extrabold text-[#111827]">
+            <h2 className="mt-0.5 truncate text-base font-extrabold text-ink">
               {detail ? `${displayName} (${detail.profile.email})` : "Memuat profil pengguna..."}
             </h2>
           </div>
@@ -388,7 +390,7 @@ export function AdminUserDetailDrawer({
             onClick={onClose}
             disabled={Boolean(isAdjustingCredits || isUpdatingRole || authActionBusy)}
             aria-label="Tutup panel detail pengguna"
-            className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[#334155] hover:bg-[#F1F5F9]"
+            className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink-secondary hover:bg-canvas"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -397,14 +399,14 @@ export function AdminUserDetailDrawer({
         <div className="flex-1 overflow-y-auto px-5 py-5">
           {isLoading && !detail ? (
             <div className="space-y-4">
-              <div className="h-24 animate-pulse rounded-xl bg-[#F1F5F9]" />
-              <div className="h-12 animate-pulse rounded-xl bg-[#F1F5F9]" />
-              <div className="h-64 animate-pulse rounded-xl bg-[#F1F5F9]" />
+              <div className="h-24 animate-pulse rounded-xl bg-canvas" />
+              <div className="h-12 animate-pulse rounded-xl bg-canvas" />
+              <div className="h-64 animate-pulse rounded-xl bg-canvas" />
             </div>
           ) : loadError || !detail ? (
             <div
               role="alert"
-              className="flex items-start gap-2.5 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] p-4 text-sm text-[#BE123C]"
+              className="flex items-start gap-2.5 rounded-xl border border-danger-border bg-danger-soft p-4 text-sm text-danger"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{loadError ?? "Profil pengguna tidak ditemukan."}</span>
@@ -417,8 +419,8 @@ export function AdminUserDetailDrawer({
                   className={cn(
                     "flex items-start gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs font-medium",
                     actionNotice.tone === "match"
-                      ? "border-[#86EFAC] bg-[#DCFCE7] text-[#15803D]"
-                      : "border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C]",
+                      ? "border-match-border bg-match-soft text-match"
+                      : "border-danger-border bg-danger-soft text-danger",
                   )}
                 >
                   {actionNotice.tone === "match" ? (
@@ -431,7 +433,7 @@ export function AdminUserDetailDrawer({
               ) : null}
 
               {/* Top User Summary Card */}
-              <div className="bg-midnight-petrol rounded-2xl p-4 text-white shadow-proof sm:p-5">
+              <div className="bg-obsidian-surface rounded-2xl p-4 text-white shadow-proof sm:p-5">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                   <div className="flex min-w-0 items-center gap-3.5">
                     <Monogram name={displayName} size="md" />
@@ -446,21 +448,21 @@ export function AdminUserDetailDrawer({
                             : "Belum Verifikasi"}
                         </Chip>
                         {authStatus?.isBanned ? <Chip variant="rose">Ditangguhkan</Chip> : null}
-                        {isSelf ? <Chip variant="teal">Akun Anda</Chip> : null}
+                        {isSelf ? <Chip variant="crimson">Akun Anda</Chip> : null}
                       </div>
                       <h3 className="mt-1.5 truncate text-lg font-extrabold">{displayName}</h3>
-                      <p className="truncate text-xs text-[#CCFBF1]">{detail.profile.email}</p>
+                      <p className="truncate text-xs text-white/75">{detail.profile.email}</p>
                     </div>
                   </div>
 
                   <div className="rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-left sm:text-right">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#99F6E4]">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-crimson-border">
                       Saldo Kredit AI
                     </p>
                     <p className="tnum-strict mt-0.5 text-2xl font-extrabold text-white">
                       {detail.wallet.balance}
                     </p>
-                    <p className="text-[11px] text-[#CCFBF1]">
+                    <p className="text-[11px] text-white/75">
                       Kode:{" "}
                       <span className="font-mono font-semibold">
                         {detail.wallet.referralCode ?? "—"}
@@ -474,7 +476,7 @@ export function AdminUserDetailDrawer({
               <div
                 role="tablist"
                 aria-label="Bagian detail pengguna"
-                className="flex flex-wrap gap-1.5 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] p-1.5"
+                className="flex flex-wrap gap-1.5 rounded-xl border border-hairline bg-canvas p-1.5"
               >
                 {(
                   [
@@ -493,8 +495,8 @@ export function AdminUserDetailDrawer({
                     className={cn(
                       "min-h-[38px] flex-1 cursor-pointer rounded-lg px-3 text-xs font-semibold transition-colors whitespace-nowrap",
                       activeTab === tab.key
-                        ? "bg-[#0F766E] text-white"
-                        : "text-[#334155] hover:bg-white hover:text-[#111827]",
+                        ? "bg-crimson text-white"
+                        : "text-ink-secondary hover:bg-white hover:text-ink",
                     )}
                   >
                     {tab.label}
@@ -505,26 +507,26 @@ export function AdminUserDetailDrawer({
               {/* TAB 1: OVERVIEW */}
               {activeTab === "overview" ? (
                 <div className="space-y-4">
-                  <div className="rounded-xl border border-[#E5E7EB] bg-white p-4">
-                    <h4 className="text-xs font-bold uppercase tracking-wide text-[#5B6779]">
+                  <div className="rounded-xl border border-hairline bg-white p-4">
+                    <h4 className="text-xs font-bold uppercase tracking-wide text-ink-muted">
                       Identitas &amp; Preferensi Karier
                     </h4>
                     <dl className="mt-3 grid grid-cols-1 gap-x-4 gap-y-2.5 text-xs sm:grid-cols-2">
                       <div>
-                        <dt className="text-[#5B6779]">User ID</dt>
-                        <dd className="break-all font-mono text-[11px] text-[#111827]">
+                        <dt className="text-ink-muted">User ID</dt>
+                        <dd className="break-all font-mono text-[11px] text-ink">
                           {detail.profile.id}
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[#5B6779]">Terdaftar / Terverifikasi</dt>
-                        <dd className="font-medium text-[#111827]">
+                        <dt className="text-ink-muted">Terdaftar / Terverifikasi</dt>
+                        <dd className="font-medium text-ink">
                           {formatWibDateTime(detail.profile.createdAt)}
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[#5B6779]">Kota &amp; Sistem Kerja</dt>
-                        <dd className="font-semibold text-[#111827]">
+                        <dt className="text-ink-muted">Kota &amp; Sistem Kerja</dt>
+                        <dd className="font-semibold text-ink">
                           {detail.profile.preferredCity || "Semua kota"} ·{" "}
                           {detail.profile.preferredWorkMode
                             ? WORK_MODE_LABELS[detail.profile.preferredWorkMode]
@@ -532,8 +534,8 @@ export function AdminUserDetailDrawer({
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[#5B6779]">Preferensi Gaji</dt>
-                        <dd className="font-semibold text-[#111827]">
+                        <dt className="text-ink-muted">Preferensi Gaji</dt>
+                        <dd className="font-semibold text-ink">
                           {detail.profile.preferredSalaryMin
                             ? `${formatRupiah(detail.profile.preferredSalaryMin)}+`
                             : "Tidak diset"}
@@ -542,34 +544,34 @@ export function AdminUserDetailDrawer({
                       </div>
                     </dl>
 
-                    <div className="mt-3 space-y-2 border-t border-[#F1F5F9] pt-3 text-xs">
+                    <div className="mt-3 space-y-2 border-t border-hairline pt-3 text-xs">
                       <div>
-                        <span className="font-semibold text-[#5B6779]">Klaster Diminati: </span>
+                        <span className="font-semibold text-ink-muted">Klaster Diminati: </span>
                         {detail.profile.preferredClusters.length > 0 ? (
-                          <span className="font-medium text-[#111827]">
+                          <span className="font-medium text-ink">
                             {detail.profile.preferredClusters
                               .map((c) => CLUSTER_META[c]?.label ?? c)
                               .join(", ")}
                           </span>
                         ) : (
-                          <span className="text-[#5B6779]">Belum diatur</span>
+                          <span className="text-ink-muted">Belum diatur</span>
                         )}
                       </div>
 
                       <div>
-                        <span className="font-semibold text-[#5B6779]">Peran Target: </span>
+                        <span className="font-semibold text-ink-muted">Peran Target: </span>
                         {detail.profile.preferredRoles.length > 0 ? (
-                          <span className="font-medium text-[#111827]">
+                          <span className="font-medium text-ink">
                             {detail.profile.preferredRoles.join(", ")}
                           </span>
                         ) : (
-                          <span className="text-[#5B6779]">Belum diatur</span>
+                          <span className="text-ink-muted">Belum diatur</span>
                         )}
                       </div>
 
                       <div>
-                        <span className="font-semibold text-[#5B6779]">Tipe &amp; Level: </span>
-                        <span className="font-medium text-[#111827]">
+                        <span className="font-semibold text-ink-muted">Tipe &amp; Level: </span>
+                        <span className="font-medium text-ink">
                           {[
                             ...detail.profile.preferredEmploymentTypes.map(
                               (t) => EMPLOYMENT_TYPE_LABELS[t] ?? t,
@@ -585,14 +587,14 @@ export function AdminUserDetailDrawer({
 
                   {/* Tracker + AI Stats + Referral */}
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div className="rounded-xl border border-[#E5E7EB] bg-white p-4">
+                    <div className="rounded-xl border border-hairline bg-white p-4">
                       <div className="flex items-center justify-between">
-                        <h4 className="text-xs font-bold uppercase tracking-wide text-[#5B6779]">
+                        <h4 className="text-xs font-bold uppercase tracking-wide text-ink-muted">
                           Tracker Lamaran
                         </h4>
-                        <BriefcaseBusiness className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
+                        <BriefcaseBusiness className="h-4 w-4 text-crimson" aria-hidden="true" />
                       </div>
-                      <p className="tnum-strict mt-2 text-2xl font-extrabold text-[#111827]">
+                      <p className="tnum-strict mt-2 text-2xl font-extrabold text-ink">
                         {detail.applicationBreakdown.total}
                       </p>
                       <div className="mt-2.5 flex flex-wrap gap-1.5 text-[11px]">
@@ -600,7 +602,7 @@ export function AdminUserDetailDrawer({
                           Simpan{" "}
                           <span className="tnum-strict">{detail.applicationBreakdown.saved}</span>
                         </Chip>
-                        <Chip variant="teal">
+                        <Chip variant="crimson">
                           Lamar{" "}
                           <span className="tnum-strict">{detail.applicationBreakdown.applied}</span>
                         </Chip>
@@ -611,7 +613,7 @@ export function AdminUserDetailDrawer({
                           </span>
                         </Chip>
                         <Chip variant="match">
-                          Offer{" "}
+                          Penawaran{" "}
                           <span className="tnum-strict">{detail.applicationBreakdown.offer}</span>
                         </Chip>
                         <Chip variant="rose">
@@ -623,31 +625,31 @@ export function AdminUserDetailDrawer({
                       </div>
                     </div>
 
-                    <div className="rounded-xl border border-[#E5E7EB] bg-white p-4">
+                    <div className="rounded-xl border border-hairline bg-white p-4">
                       <div className="flex items-center justify-between">
-                        <h4 className="text-xs font-bold uppercase tracking-wide text-[#5B6779]">
+                        <h4 className="text-xs font-bold uppercase tracking-wide text-ink-muted">
                           Pemakaian AI (30 Hari) &amp; Referral
                         </h4>
-                        <Cpu className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
+                        <Cpu className="h-4 w-4 text-crimson" aria-hidden="true" />
                       </div>
-                      <p className="tnum-strict mt-2 text-2xl font-extrabold text-[#111827]">
+                      <p className="tnum-strict mt-2 text-2xl font-extrabold text-ink">
                         {detail.aiStats30d.totalCalls}
                       </p>
-                      <p className="mt-1 text-xs text-[#5B6779]">
-                        <span className="tnum-strict text-[#15803D]">
+                      <p className="mt-1 text-xs text-ink-muted">
+                        <span className="tnum-strict text-match">
                           {detail.aiStats30d.successCalls}
                         </span>{" "}
                         sukses ·{" "}
-                        <span className="tnum-strict text-[#B45309]">
+                        <span className="tnum-strict text-accent-gap">
                           {detail.aiStats30d.rateLimitedCalls}
                         </span>{" "}
                         limit ·{" "}
-                        <span className="tnum-strict text-[#BE123C]">
+                        <span className="tnum-strict text-danger">
                           {detail.aiStats30d.fallbackOrErrorCalls}
                         </span>{" "}
                         fallback/error
                       </p>
-                      <div className="mt-2.5 border-t border-[#F1F5F9] pt-2.5 text-xs text-[#334155]">
+                      <div className="mt-2.5 border-t border-hairline pt-2.5 text-xs text-ink-secondary">
                         <p>
                           Undang teman:{" "}
                           <span className="tnum-strict font-bold">
@@ -660,7 +662,7 @@ export function AdminUserDetailDrawer({
                           klaim
                         </p>
                         {detail.referralInfo.referredBy ? (
-                          <p className="mt-0.5 text-[11px] text-[#5B6779]">
+                          <p className="mt-0.5 text-[11px] text-ink-muted">
                             Diundang oleh {detail.referralInfo.referredBy.inviterEmail} (
                             {detail.referralInfo.referredBy.referralCodeUsed})
                           </p>
@@ -676,29 +678,29 @@ export function AdminUserDetailDrawer({
                 <div className="space-y-4">
                   {/* Wallet KPIs */}
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                    <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3">
-                      <span className="text-[11px] font-medium text-[#5B6779]">Saldo Aktif</span>
-                      <p className="tnum-strict mt-1 text-lg font-extrabold text-[#0F766E]">
+                    <div className="rounded-xl border border-hairline bg-canvas/70 p-3">
+                      <span className="text-[11px] font-medium text-ink-muted">Saldo Aktif</span>
+                      <p className="tnum-strict mt-1 text-lg font-extrabold text-crimson">
                         {detail.wallet.balance}
                       </p>
                     </div>
-                    <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3">
-                      <span className="text-[11px] font-medium text-[#5B6779]">Total Masuk</span>
-                      <p className="tnum-strict mt-1 text-lg font-extrabold text-[#15803D]">
+                    <div className="rounded-xl border border-hairline bg-canvas/70 p-3">
+                      <span className="text-[11px] font-medium text-ink-muted">Total Masuk</span>
+                      <p className="tnum-strict mt-1 text-lg font-extrabold text-match">
                         +{detail.wallet.lifetimeEarned}
                       </p>
                     </div>
-                    <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3">
-                      <span className="text-[11px] font-medium text-[#5B6779]">Total Terpakai</span>
-                      <p className="tnum-strict mt-1 text-lg font-extrabold text-[#111827]">
+                    <div className="rounded-xl border border-hairline bg-canvas/70 p-3">
+                      <span className="text-[11px] font-medium text-ink-muted">Total Terpakai</span>
+                      <p className="tnum-strict mt-1 text-lg font-extrabold text-ink">
                         {detail.wallet.lifetimeSpent}
                       </p>
                     </div>
-                    <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3">
-                      <span className="text-[11px] font-medium text-[#5B6779]">
+                    <div className="rounded-xl border border-hairline bg-canvas/70 p-3">
+                      <span className="text-[11px] font-medium text-ink-muted">
                         Streak Check-in
                       </span>
-                      <p className="tnum-strict mt-1 text-lg font-extrabold text-[#B45309]">
+                      <p className="tnum-strict mt-1 text-lg font-extrabold text-accent-gap">
                         {detail.wallet.currentCheckinStreak} hari
                       </p>
                     </div>
@@ -707,19 +709,19 @@ export function AdminUserDetailDrawer({
                   {/* Admin Credit Adjustment Form */}
                   <form
                     onSubmit={handleAdjustCredits}
-                    className="rounded-xl border border-[#99F6E4] bg-[#F0FDFA] p-4 space-y-3"
+                    className="rounded-xl border border-crimson-border bg-crimson-soft p-4 space-y-3"
                   >
                     <div className="flex items-center justify-between">
                       <div>
-                        <h4 className="text-sm font-bold text-[#115E59]">
+                        <h4 className="text-sm font-bold text-crimson-dark">
                           Penyesuaian Saldo Kredit Manual
                         </h4>
-                        <p className="text-xs text-[#0F766E]">
+                        <p className="text-xs text-crimson">
                           Tambah atau kurangi saldo kredit pengguna secara instan &amp; tercatat di
                           audit log.
                         </p>
                       </div>
-                      <Coins className="h-5 w-5 text-[#0F766E]" aria-hidden="true" />
+                      <Coins className="h-5 w-5 text-crimson" aria-hidden="true" />
                     </div>
 
                     <div className="flex flex-wrap gap-1.5">
@@ -728,7 +730,7 @@ export function AdminUserDetailDrawer({
                           key={preset}
                           type="button"
                           onClick={() => setCreditDeltaInput(preset.replace("+", ""))}
-                          className="min-h-[32px] cursor-pointer rounded-lg border border-[#99F6E4] bg-white px-2.5 text-xs font-bold text-[#0F766E] hover:bg-[#CCFBF1]"
+                          className="min-h-[32px] cursor-pointer rounded-lg border border-crimson-border bg-white px-2.5 text-xs font-bold text-crimson hover:bg-crimson-tint"
                         >
                           {preset}
                         </button>
@@ -739,7 +741,7 @@ export function AdminUserDetailDrawer({
                       <div>
                         <label
                           htmlFor="admin-credit-delta"
-                          className="block text-xs font-semibold text-[#115E59]"
+                          className="block text-xs font-semibold text-crimson-dark"
                         >
                           Delta Kredit (+/-) *
                         </label>
@@ -749,14 +751,14 @@ export function AdminUserDetailDrawer({
                           required
                           value={creditDeltaInput}
                           onChange={(e) => setCreditDeltaInput(e.target.value)}
-                          className="mt-1 min-h-[40px] w-full rounded-lg border border-[#99F6E4] bg-white px-3 text-sm font-bold text-[#111827]"
+                          className="mt-1 min-h-[40px] w-full rounded-lg border border-crimson-border bg-white px-3 text-sm font-bold text-ink"
                         />
                       </div>
 
                       <div className="sm:col-span-2">
                         <label
                           htmlFor="admin-credit-reason"
-                          className="block text-xs font-semibold text-[#115E59]"
+                          className="block text-xs font-semibold text-crimson-dark"
                         >
                           Alasan Penyesuaian (wajib, min 4 karakter) *
                         </label>
@@ -769,7 +771,7 @@ export function AdminUserDetailDrawer({
                           value={creditReason}
                           onChange={(e) => setCreditReason(e.target.value)}
                           placeholder="Contoh: Kompensasi kendala OCR PDF atau bonus promo"
-                          className="mt-1 min-h-[40px] w-full rounded-lg border border-[#99F6E4] bg-white px-3 text-sm text-[#111827]"
+                          className="mt-1 min-h-[40px] w-full rounded-lg border border-crimson-border bg-white px-3 text-sm text-ink"
                         />
                       </div>
                     </div>
@@ -795,25 +797,25 @@ export function AdminUserDetailDrawer({
                   </form>
 
                   {/* Recent Credit Transactions */}
-                  <div className="rounded-xl border border-[#E5E7EB] bg-white p-4">
-                    <h4 className="text-xs font-bold uppercase tracking-wide text-[#5B6779]">
+                  <div className="rounded-xl border border-hairline bg-white p-4">
+                    <h4 className="text-xs font-bold uppercase tracking-wide text-ink-muted">
                       Riwayat Mutasi Kredit Terbaru
                     </h4>
                     {detail.recentTransactions.length === 0 ? (
-                      <p className="mt-3 text-xs text-[#5B6779]">Belum ada mutasi kredit.</p>
+                      <p className="mt-3 text-xs text-ink-muted">Belum ada mutasi kredit.</p>
                     ) : (
-                      <div className="mt-3 divide-y divide-[#F1F5F9]">
+                      <div className="mt-3 divide-y divide-hairline">
                         {detail.recentTransactions.map((tx) => (
                           <div
                             key={tx.id}
                             className="flex items-start justify-between gap-3 py-2.5 text-xs"
                           >
                             <div className="min-w-0">
-                              <p className="font-semibold text-[#111827]">
+                              <p className="font-semibold text-ink">
                                 {CREDIT_TX_TYPE_LABELS[tx.txType] ?? tx.txType}
                               </p>
-                              <p className="text-[#334155]">{tx.description}</p>
-                              <p className="mt-0.5 text-[11px] text-[#5B6779]">
+                              <p className="text-ink-secondary">{tx.description}</p>
+                              <p className="mt-0.5 text-[11px] text-ink-muted">
                                 {formatWibDateTime(tx.createdAt)}
                               </p>
                             </div>
@@ -821,12 +823,12 @@ export function AdminUserDetailDrawer({
                               <span
                                 className={cn(
                                   "tnum-strict font-extrabold",
-                                  tx.amount >= 0 ? "text-[#15803D]" : "text-[#BE123C]",
+                                  tx.amount >= 0 ? "text-match" : "text-danger",
                                 )}
                               >
                                 {tx.amount >= 0 ? `+${tx.amount}` : tx.amount}
                               </span>
-                              <p className="text-[11px] text-[#5B6779]">
+                              <p className="text-[11px] text-ink-muted">
                                 Saldo <span className="tnum-strict">{tx.balanceAfter}</span>
                               </p>
                             </div>
@@ -838,15 +840,15 @@ export function AdminUserDetailDrawer({
 
                   {/* Orders & Missions */}
                   <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                    <div className="rounded-xl border border-[#E5E7EB] bg-white p-4">
+                    <div className="rounded-xl border border-hairline bg-white p-4">
                       <div className="flex items-center justify-between">
-                        <h4 className="text-xs font-bold uppercase tracking-wide text-[#5B6779]">
+                        <h4 className="text-xs font-bold uppercase tracking-wide text-ink-muted">
                           Order Top-Up Midtrans
                         </h4>
-                        <CreditCard className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
+                        <CreditCard className="h-4 w-4 text-crimson" aria-hidden="true" />
                       </div>
                       {detail.recentOrders.length === 0 ? (
-                        <p className="mt-3 text-xs text-[#5B6779]">Belum ada transaksi top-up.</p>
+                        <p className="mt-3 text-xs text-ink-muted">Belum ada transaksi top-up.</p>
                       ) : (
                         <div className="mt-3 space-y-2.5">
                           {detail.recentOrders.map((order) => {
@@ -857,15 +859,15 @@ export function AdminUserDetailDrawer({
                             return (
                               <div
                                 key={order.id}
-                                className="rounded-lg border border-[#F1F5F9] bg-[#F9FAFB] p-2.5 text-xs"
+                                className="rounded-lg border border-hairline bg-canvas/70 p-2.5 text-xs"
                               >
                                 <div className="flex items-center justify-between gap-2">
-                                  <span className="font-mono text-[11px] font-bold text-[#111827]">
+                                  <span className="font-mono text-[11px] font-bold text-ink">
                                     {order.orderId}
                                   </span>
                                   <Chip variant={meta.variant}>{meta.label}</Chip>
                                 </div>
-                                <p className="mt-1 text-[#334155]">
+                                <p className="mt-1 text-ink-secondary">
                                   {order.packageName} (+
                                   <span className="tnum-strict">{order.creditsAmount}</span> cr) ·{" "}
                                   {formatRupiah(order.grossAmountIdr)}
@@ -877,16 +879,16 @@ export function AdminUserDetailDrawer({
                       )}
                     </div>
 
-                    <div className="rounded-xl border border-[#E5E7EB] bg-white p-4">
+                    <div className="rounded-xl border border-hairline bg-white p-4">
                       <div className="flex items-center justify-between">
-                        <h4 className="text-xs font-bold uppercase tracking-wide text-[#5B6779]">
+                        <h4 className="text-xs font-bold uppercase tracking-wide text-ink-muted">
                           Klaim &amp; Bukti Misi
                         </h4>
-                        <Award className="h-4 w-4 text-[#B45309]" aria-hidden="true" />
+                        <Award className="h-4 w-4 text-accent-gap" aria-hidden="true" />
                       </div>
                       {detail.missionClaims.length === 0 &&
                       detail.missionSubmissions.length === 0 ? (
-                        <p className="mt-3 text-xs text-[#5B6779]">
+                        <p className="mt-3 text-xs text-ink-muted">
                           Belum ada klaim atau submisi misi.
                         </p>
                       ) : (
@@ -894,12 +896,12 @@ export function AdminUserDetailDrawer({
                           {detail.missionClaims.map((claim) => (
                             <div
                               key={claim.id}
-                              className="flex items-center justify-between rounded-lg border border-[#F1F5F9] bg-[#F9FAFB] px-3 py-2"
+                              className="flex items-center justify-between rounded-lg border border-hairline bg-canvas/70 px-3 py-2"
                             >
                               <span>
                                 {claim.missionKey} ({claim.periodKey})
                               </span>
-                              <span className="tnum-strict font-bold text-[#15803D]">
+                              <span className="tnum-strict font-bold text-match">
                                 +{claim.creditsAwarded}
                               </span>
                             </div>
@@ -912,7 +914,7 @@ export function AdminUserDetailDrawer({
                             return (
                               <div
                                 key={sub.id}
-                                className="flex items-center justify-between rounded-lg border border-[#F1F5F9] bg-[#F9FAFB] px-3 py-2"
+                                className="flex items-center justify-between rounded-lg border border-hairline bg-canvas/70 px-3 py-2"
                               >
                                 <span>{sub.missionKey}</span>
                                 <Chip variant={sm.variant}>{sm.label}</Chip>
@@ -930,44 +932,44 @@ export function AdminUserDetailDrawer({
               {activeTab === "activity" ? (
                 <div className="space-y-4">
                   {/* CV Profiles */}
-                  <div className="rounded-xl border border-[#E5E7EB] bg-white p-4">
+                  <div className="rounded-xl border border-hairline bg-white p-4">
                     <div className="flex items-center justify-between">
-                      <h4 className="text-xs font-bold uppercase tracking-wide text-[#5B6779]">
+                      <h4 className="text-xs font-bold uppercase tracking-wide text-ink-muted">
                         Daftar CV Tersimpan ({detail.cvProfiles.length})
                       </h4>
-                      <FileText className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
+                      <FileText className="h-4 w-4 text-crimson" aria-hidden="true" />
                     </div>
                     {detail.cvProfiles.length === 0 ? (
-                      <p className="mt-3 text-xs text-[#5B6779]">Belum mengunggah CV.</p>
+                      <p className="mt-3 text-xs text-ink-muted">Belum mengunggah CV.</p>
                     ) : (
                       <div className="mt-3 space-y-2.5">
                         {detail.cvProfiles.map((cv) => (
                           <div
                             key={cv.id}
-                            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] p-3 text-xs"
+                            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-hairline bg-canvas/70 p-3 text-xs"
                           >
                             <div className="min-w-0">
                               <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="font-bold text-[#111827]">{cv.label}</span>
+                                <span className="font-bold text-ink">{cv.label}</span>
                                 {cv.isActive ? <Chip variant="match">CV Aktif</Chip> : null}
                                 {cv.shareUnlockedAt ? (
-                                  <Chip variant="teal">Share Terbuka</Chip>
+                                  <Chip variant="crimson">Share Terbuka</Chip>
                                 ) : null}
                               </div>
-                              <p className="mt-0.5 text-[#334155]">
+                              <p className="mt-0.5 text-ink-secondary">
                                 {cv.targetRole ? `Target: ${cv.targetRole} · ` : ""}
                                 {cv.fileName ?? "Tanpa nama file"}
                               </p>
-                              <p className="text-[11px] text-[#5B6779]">
+                              <p className="text-[11px] text-ink-muted">
                                 {formatWibDateTime(cv.createdAt)}
                               </p>
                             </div>
                             <div className="text-right">
-                              <p className="tnum-strict text-base font-extrabold text-[#0F766E]">
+                              <p className="tnum-strict text-base font-extrabold text-crimson">
                                 {cv.overallScore !== null ? `${cv.overallScore}/100` : "—"}
                               </p>
                               {cv.readinessLabel ? (
-                                <p className="text-[11px] text-[#5B6779]">{cv.readinessLabel}</p>
+                                <p className="text-[11px] text-ink-muted">{cv.readinessLabel}</p>
                               ) : null}
                             </div>
                           </div>
@@ -977,14 +979,14 @@ export function AdminUserDetailDrawer({
                   </div>
 
                   {/* Recent Tracker Applications */}
-                  <div className="rounded-xl border border-[#E5E7EB] bg-white p-4">
-                    <h4 className="text-xs font-bold uppercase tracking-wide text-[#5B6779]">
+                  <div className="rounded-xl border border-hairline bg-white p-4">
+                    <h4 className="text-xs font-bold uppercase tracking-wide text-ink-muted">
                       Lamaran Tracker Terbaru
                     </h4>
                     {detail.recentApplications.length === 0 ? (
-                      <p className="mt-3 text-xs text-[#5B6779]">Belum ada lamaran tersimpan.</p>
+                      <p className="mt-3 text-xs text-ink-muted">Belum ada lamaran tersimpan.</p>
                     ) : (
-                      <div className="mt-3 divide-y divide-[#F1F5F9]">
+                      <div className="mt-3 divide-y divide-hairline">
                         {detail.recentApplications.map((app) => {
                           const meta = TRACKER_STATUS_META[app.status] ?? {
                             label: app.status,
@@ -999,11 +1001,11 @@ export function AdminUserDetailDrawer({
                                 <Link
                                   href={`/jobs/${app.jobId}`}
                                   target="_blank"
-                                  className="block truncate font-bold text-[#111827] hover:text-[#0F766E] hover:underline"
+                                  className="block truncate font-bold text-ink hover:text-crimson hover:underline"
                                 >
                                   {app.jobTitle}
                                 </Link>
-                                <p className="text-[#5B6779]">
+                                <p className="text-ink-muted">
                                   {app.companyName} · {getPortalDisplayLabel(app.sourcePortal)}
                                 </p>
                               </div>
@@ -1016,22 +1018,22 @@ export function AdminUserDetailDrawer({
                   </div>
 
                   {/* Recent Cover Letters & AI Logs */}
-                  <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                    <div className="rounded-xl border border-[#E5E7EB] bg-white p-4">
-                      <h4 className="text-xs font-bold uppercase tracking-wide text-[#5B6779]">
+                  <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+                    <div className="rounded-xl border border-hairline bg-white p-4">
+                      <h4 className="text-xs font-bold uppercase tracking-wide text-ink-muted">
                         Surat Lamaran ({detail.coverLettersCount})
                       </h4>
                       {detail.recentCoverLetters.length === 0 ? (
-                        <p className="mt-3 text-xs text-[#5B6779]">Belum ada surat lamaran.</p>
+                        <p className="mt-3 text-xs text-ink-muted">Belum ada surat lamaran.</p>
                       ) : (
                         <div className="mt-3 space-y-2 text-xs">
                           {detail.recentCoverLetters.map((cl) => (
                             <div
                               key={cl.id}
-                              className="rounded-lg border border-[#F1F5F9] bg-[#F9FAFB] p-2.5"
+                              className="rounded-lg border border-hairline bg-canvas/70 p-2.5"
                             >
-                              <p className="truncate font-bold text-[#111827]">{cl.jobTitle}</p>
-                              <p className="text-[#5B6779]">
+                              <p className="truncate font-bold text-ink">{cl.jobTitle}</p>
+                              <p className="text-ink-muted">
                                 {cl.companyName} · {cl.tone} · {cl.language.toUpperCase()}
                               </p>
                             </div>
@@ -1040,40 +1042,46 @@ export function AdminUserDetailDrawer({
                       )}
                     </div>
 
-                    <div className="rounded-xl border border-[#E5E7EB] bg-white p-4">
+                    <div className="rounded-xl border border-hairline bg-white p-4">
                       <div className="flex items-center justify-between">
-                        <h4 className="text-xs font-bold uppercase tracking-wide text-[#5B6779]">
+                        <h4 className="text-xs font-bold uppercase tracking-wide text-ink-muted">
                           Log AI Terbaru
                         </h4>
-                        <Sparkles className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
+                        <Sparkles className="h-4 w-4 text-crimson" aria-hidden="true" />
                       </div>
                       {detail.recentAiLogs.length === 0 ? (
-                        <p className="mt-3 text-xs text-[#5B6779]">Belum ada riwayat AI.</p>
+                        <p className="mt-3 text-xs text-ink-muted">Belum ada riwayat AI.</p>
                       ) : (
                         <div className="mt-3 space-y-2 text-xs">
-                          {detail.recentAiLogs.map((log) => (
-                            <div
-                              key={log.id}
-                              className="flex items-center justify-between gap-2 rounded-lg border border-[#F1F5F9] bg-[#F9FAFB] px-3 py-2"
-                            >
-                              <div>
-                                <p className="font-semibold text-[#111827]">{log.actionType}</p>
-                                <p className="text-[11px] text-[#5B6779]">
-                                  {formatWibDateTime(log.createdAt)}
-                                </p>
-                              </div>
-                              <div className="text-right">
-                                <Chip variant={log.status === "success" ? "match" : "amber"}>
-                                  {log.status}
-                                </Chip>
-                                {log.latencyMs !== null ? (
-                                  <p className="mt-0.5 text-[11px] text-[#5B6779]">
-                                    {log.latencyMs} ms
+                          {detail.recentAiLogs.map((log) => {
+                            const actionMeta = AI_ACTION_BADGES[log.actionType];
+                            const statusMeta = AI_USAGE_STATUS_BADGES[log.status];
+                            return (
+                              <div
+                                key={log.id}
+                                className="flex items-center justify-between gap-2 rounded-lg border border-hairline bg-canvas/70 px-3 py-2"
+                              >
+                                <div className="min-w-0">
+                                  <p className="font-semibold text-ink">
+                                    {actionMeta?.label ?? log.actionType}
                                   </p>
-                                ) : null}
+                                  <p className="text-[11px] text-ink-muted">
+                                    {formatWibDateTime(log.createdAt)}
+                                  </p>
+                                </div>
+                                <div className="shrink-0 text-right">
+                                  <Chip variant={statusMeta?.variant ?? "amber"}>
+                                    {statusMeta?.label ?? log.status}
+                                  </Chip>
+                                  {log.latencyMs !== null ? (
+                                    <p className="mt-0.5 text-[11px] text-ink-muted">
+                                      {log.latencyMs} ms
+                                    </p>
+                                  ) : null}
+                                </div>
                               </div>
-                            </div>
-                          ))}
+                            );
+                          })}
                         </div>
                       )}
                     </div>
@@ -1087,23 +1095,21 @@ export function AdminUserDetailDrawer({
                   {/* Role Update Card */}
                   <form
                     onSubmit={handleRoleSubmit}
-                    className="rounded-xl border border-[#E5E7EB] bg-white p-4 space-y-3"
+                    className="rounded-xl border border-hairline bg-white p-4 space-y-3"
                   >
                     <div className="flex items-center justify-between">
                       <div>
-                        <h4 className="text-sm font-bold text-[#111827]">
-                          Manajemen Peran Akun (Role)
-                        </h4>
-                        <p className="text-xs text-[#5B6779]">
+                        <h4 className="text-sm font-bold text-ink">Manajemen Peran Akun (Role)</h4>
+                        <p className="text-xs text-ink-muted">
                           Promosikan pengguna terverifikasi menjadi admin atau turunkan kembali ke
                           user biasa.
                         </p>
                       </div>
-                      <ShieldCheck className="h-5 w-5 text-[#0F766E]" aria-hidden="true" />
+                      <ShieldCheck className="h-5 w-5 text-crimson" aria-hidden="true" />
                     </div>
 
                     {isSelf ? (
-                      <div className="flex items-start gap-2 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] p-3 text-xs text-[#B45309]">
+                      <div className="flex items-start gap-2 rounded-lg border border-accent-gap-border bg-accent-gap-soft p-3 text-xs text-accent-gap">
                         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                         <span>
                           Demi keamanan, kamu tidak dapat menurunkan peran akun milikmu sendiri.
@@ -1115,7 +1121,7 @@ export function AdminUserDetailDrawer({
                       <div>
                         <label
                           htmlFor="admin-user-role-select"
-                          className="block text-xs font-semibold text-[#334155]"
+                          className="block text-xs font-semibold text-ink-secondary"
                         >
                           Peran Target
                         </label>
@@ -1123,7 +1129,7 @@ export function AdminUserDetailDrawer({
                           id="admin-user-role-select"
                           value={nextRole}
                           onChange={(e) => setNextRole(e.target.value as "user" | "admin")}
-                          className="mt-1 min-h-[40px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm font-semibold text-[#111827]"
+                          className="mt-1 min-h-[40px] w-full rounded-lg border border-input-border bg-white px-3 text-sm font-semibold text-ink"
                         >
                           <option value="user">User Biasa</option>
                           <option value="admin">Administrator</option>
@@ -1133,7 +1139,7 @@ export function AdminUserDetailDrawer({
                       <div className="sm:col-span-2">
                         <label
                           htmlFor="admin-user-role-reason"
-                          className="block text-xs font-semibold text-[#334155]"
+                          className="block text-xs font-semibold text-ink-secondary"
                         >
                           Alasan Perubahan Peran *
                         </label>
@@ -1145,8 +1151,8 @@ export function AdminUserDetailDrawer({
                           maxLength={240}
                           value={roleReason}
                           onChange={(e) => setRoleReason(e.target.value)}
-                          placeholder="Contoh: Penambahan anggota tim operasional LamarIn"
-                          className="mt-1 min-h-[40px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-[#111827]"
+                          placeholder="Contoh: Penambahan anggota tim operasional Latih Karir"
+                          className="mt-1 min-h-[40px] w-full rounded-lg border border-input-border bg-white px-3 text-sm text-ink"
                         />
                       </div>
                     </div>
@@ -1156,7 +1162,11 @@ export function AdminUserDetailDrawer({
                         type="submit"
                         variant="secondary"
                         size="sm"
-                        disabled={isUpdatingRole || (isSelf && nextRole !== "admin")}
+                        disabled={
+                          isUpdatingRole ||
+                          nextRole === detail.profile.role ||
+                          (isSelf && nextRole !== "admin")
+                        }
                         className="min-h-[40px]"
                       >
                         {isUpdatingRole ? (
@@ -1170,48 +1180,48 @@ export function AdminUserDetailDrawer({
                   </form>
 
                   {/* Auth Moderation Card */}
-                  <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 space-y-4">
+                  <div className="rounded-xl border border-hairline bg-white p-4 space-y-4">
                     <div className="flex items-center justify-between">
                       <div>
-                        <h4 className="text-sm font-bold text-[#111827]">
+                        <h4 className="text-sm font-bold text-ink">
                           Moderasi Autentikasi &amp; Sesi (Supabase Auth)
                         </h4>
-                        <p className="text-xs text-[#5B6779]">
+                        <p className="text-xs text-ink-muted">
                           Status sesi login, verifikasi email darurat, pencabutan sesi, dan
                           penangguhan akun.
                         </p>
                       </div>
-                      <KeyRound className="h-5 w-5 text-[#0F766E]" aria-hidden="true" />
+                      <KeyRound className="h-5 w-5 text-crimson" aria-hidden="true" />
                     </div>
 
                     {authStatus?.available ? (
-                      <dl className="grid grid-cols-1 gap-3 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] p-3 text-xs sm:grid-cols-2">
+                      <dl className="grid grid-cols-1 gap-3 rounded-lg border border-hairline bg-canvas/70 p-3 text-xs sm:grid-cols-2">
                         <div>
-                          <dt className="text-[#5B6779]">Login Terakhir</dt>
-                          <dd className="font-semibold text-[#111827]">
+                          <dt className="text-ink-muted">Login Terakhir</dt>
+                          <dd className="font-semibold text-ink">
                             {formatWibDateTime(authStatus.lastSignInAt)}
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-[#5B6779]">Provider Login</dt>
-                          <dd className="font-semibold text-[#111827]">
+                          <dt className="text-ink-muted">Provider Login</dt>
+                          <dd className="font-semibold text-ink">
                             {authStatus.providers.length > 0
                               ? authStatus.providers.join(", ")
                               : "email"}
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-[#5B6779]">Konfirmasi Email Auth</dt>
-                          <dd className="font-semibold text-[#111827]">
+                          <dt className="text-ink-muted">Konfirmasi Email Auth</dt>
+                          <dd className="font-semibold text-ink">
                             {formatWibDateTime(authStatus.emailConfirmedAt)}
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-[#5B6779]">Status Penangguhan</dt>
+                          <dt className="text-ink-muted">Status Penangguhan</dt>
                           <dd
                             className={cn(
                               "font-bold",
-                              authStatus.isBanned ? "text-[#BE123C]" : "text-[#15803D]",
+                              authStatus.isBanned ? "text-danger" : "text-match",
                             )}
                           >
                             {authStatus.isBanned
@@ -1221,7 +1231,7 @@ export function AdminUserDetailDrawer({
                         </div>
                       </dl>
                     ) : (
-                      <div className="rounded-lg border border-[#FDE68A] bg-[#FFFBEB] p-3 text-xs text-[#B45309]">
+                      <div className="rounded-lg border border-accent-gap-border bg-accent-gap-soft p-3 text-xs text-accent-gap">
                         Detail status Supabase Auth tidak tersedia di lingkungan saat ini (periksa
                         service role key atau koneksi auth).
                       </div>
@@ -1230,7 +1240,7 @@ export function AdminUserDetailDrawer({
                     <div>
                       <label
                         htmlFor="admin-auth-reason"
-                        className="block text-xs font-semibold text-[#334155]"
+                        className="block text-xs font-semibold text-ink-secondary"
                       >
                         Alasan Tindakan Moderasi (wajib diisi sebelum mengeksekusi) *
                       </label>
@@ -1241,7 +1251,7 @@ export function AdminUserDetailDrawer({
                         value={authReason}
                         onChange={(e) => setAuthReason(e.target.value)}
                         placeholder="Contoh: Aktivitas spam terdeteksi atau permintaan reset sesi dari pengguna"
-                        className="mt-1 min-h-[40px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-[#111827]"
+                        className="mt-1 min-h-[40px] w-full rounded-lg border border-input-border bg-white px-3 text-sm text-ink"
                       />
                     </div>
 
@@ -1304,7 +1314,7 @@ export function AdminUserDetailDrawer({
                             onChange={(e) =>
                               setBanDuration(e.target.value as "24h" | "168h" | "720h" | "876000h")
                             }
-                            className="min-h-[40px] rounded-lg border border-[#FECDD3] bg-white px-2.5 text-xs font-semibold text-[#111827]"
+                            className="min-h-[40px] rounded-lg border border-danger-border bg-white px-2.5 text-xs font-semibold text-ink"
                           >
                             <option value="24h">24 Jam</option>
                             <option value="168h">7 Hari</option>

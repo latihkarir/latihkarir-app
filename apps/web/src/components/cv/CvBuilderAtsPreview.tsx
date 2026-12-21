@@ -2,6 +2,7 @@
 
 import { getSectionHeadingLabel } from "@lamarin/ai/cv-builder-client";
 import type { CvBuilderDocument, CvBuilderSectionKey } from "@lamarin/db";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { cn } from "@/components/ui/cn";
 
 export interface CvBuilderAtsPreviewProps {
@@ -9,6 +10,12 @@ export interface CvBuilderAtsPreviewProps {
   onHighlightUnverified?: () => void;
   className?: string;
 }
+
+const A4_WIDTH_PT = 595.28;
+const A4_HEIGHT_PT = 841.89;
+const PT_TO_PX = 96 / 72;
+const A4_WIDTH_PX = A4_WIDTH_PT * PT_TO_PX; // ~793.7px
+const A4_HEIGHT_PX = A4_HEIGHT_PT * PT_TO_PX; // ~1122.5px
 
 const PLACEHOLDER_TOKEN_REGEX = /(\[(?:isi\s+angka[^\]]*|fill\s+in\s+metric[^\]]*|X%)\])/gi;
 
@@ -41,7 +48,7 @@ function renderBulletTextWithHighlight(
               type="button"
               onClick={onHighlightClick}
               title="Klik untuk mengisi atau menghapus angka ini di editor"
-              className="mx-0.5 inline-block cursor-pointer rounded bg-[#FEF3C7] px-1 py-0.5 font-semibold text-[#92400E] underline decoration-dashed hover:bg-[#FDE68A]"
+              className="mx-0.5 inline-block cursor-pointer rounded bg-accent-gap-soft px-1 py-0.5 font-semibold text-accent-gap underline decoration-dashed hover:bg-accent-gap-border"
             >
               {part}
             </button>
@@ -58,9 +65,64 @@ export function CvBuilderAtsPreview({
   onHighlightUnverified,
   className,
 }: CvBuilderAtsPreviewProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const paperRef = useRef<HTMLDivElement | null>(null);
+  const [scale, setScale] = useState<number>(1);
+  const [paperHeightPx, setPaperHeightPx] = useState<number | null>(null);
+
+  useEffect(() => {
+    const containerEl = containerRef.current;
+    const paperEl = paperRef.current;
+    if (!containerEl || !paperEl) {
+      return;
+    }
+
+    const updateMetrics = () => {
+      const availableWidth = containerEl.clientWidth;
+      if (availableWidth > 0) {
+        setScale(Math.min(1, availableWidth / A4_WIDTH_PX));
+      }
+      const nextHeight = paperEl.scrollHeight;
+      if (nextHeight > 0) {
+        setPaperHeightPx(nextHeight);
+      }
+    };
+
+    updateMetrics();
+
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", updateMetrics);
+      return () => window.removeEventListener("resize", updateMetrics);
+    }
+
+    const observer = new ResizeObserver(updateMetrics);
+    observer.observe(containerEl);
+    observer.observe(paperEl);
+    return () => observer.disconnect();
+  }, []);
+
   const isCompact = doc.density === "compact";
   const isClassic = doc.templateKey === "classic-ats";
   const isModern = doc.templateKey === "modern-minimal";
+
+  // Exact pt metrics synced 1:1 with packages/ai/src/cv/builder-pdf.ts
+  const marginPt = isCompact ? 38 : 46;
+  const bodySizePt = isCompact ? 9.2 : 10;
+  const lineMult = isCompact ? 1.26 : 1.34;
+  const nameSizePt = isModern ? (isCompact ? 16 : 17.5) : isCompact ? 15.5 : 17;
+  const contactSizePt = isCompact ? 8.6 : 9;
+  const roleSizePt = contactSizePt + 0.8;
+  const headingSizePt = isCompact ? 9.8 : 10.5;
+  const subheadingSizePt = isCompact ? 9.5 : 10.2;
+  const sectionGapPt = isCompact ? 9 : isModern ? 13 : 12;
+  const entryGapPt = isCompact ? (isModern ? 6 : 5.5) : isModern ? 8.5 : 8;
+  const bulletGapPt = isCompact ? 2 : isModern ? 3 : 2.5;
+
+  const inkColor = "#141414";
+  const mutedColor = "#475569";
+  const accentColor = isModern ? "#C50000" : "#141414";
+  const ruleColor = isModern ? "#C50000" : "#334054";
+  const ruleWidthPt = isModern ? 1 : 0.75;
 
   const contactItems = [
     doc.identity.city.trim(),
@@ -70,29 +132,70 @@ export function CvBuilderAtsPreview({
     doc.identity.portfolioUrl?.trim() ?? "",
   ].filter(Boolean);
 
+  const headingStyle: CSSProperties = {
+    fontSize: `${headingSizePt}pt`,
+    lineHeight: lineMult,
+    fontWeight: 700,
+    textTransform: "uppercase",
+    letterSpacing: "0.02em",
+    color: accentColor,
+    borderBottom: `${ruleWidthPt}pt solid ${ruleColor}`,
+    paddingBottom: "3pt",
+    marginBottom: "6pt",
+  };
+
+  const bodyStyle: CSSProperties = {
+    fontSize: `${bodySizePt}pt`,
+    lineHeight: lineMult,
+    color: inkColor,
+  };
+
+  const renderBulletList = (
+    bullets: ReadonlyArray<{
+      id: string;
+      text: string;
+      provenance: "user" | "ai_grounded" | "ai_needs_review";
+      verifiedByUser: boolean;
+    }>,
+  ) => (
+    <div style={{ marginTop: `${bulletGapPt}pt` }}>
+      {bullets.map((b, idx) => (
+        <div
+          key={b.id}
+          style={{
+            display: "flex",
+            alignItems: "flex-start",
+            paddingLeft: "6pt",
+            marginTop: idx > 0 ? `${bulletGapPt}pt` : 0,
+            ...bodyStyle,
+          }}
+        >
+          <span aria-hidden="true" style={{ flexShrink: 0, whiteSpace: "pre" }}>
+            {"•  "}
+          </span>
+          <span style={{ minWidth: 0, flex: 1, overflowWrap: "anywhere" }}>
+            {renderBulletTextWithHighlight(
+              b.text,
+              b.provenance === "ai_needs_review" && !b.verifiedByUser,
+              onHighlightUnverified,
+            )}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+
   const renderSection = (sectionKey: CvBuilderSectionKey) => {
     const headingLabel = getSectionHeadingLabel(sectionKey, doc.language);
-    const headingClass = cn(
-      "border-b pb-0.5 font-extrabold uppercase tracking-wider",
-      isCompact ? "text-[10.5px]" : "text-[11.5px]",
-      isModern ? "border-[#0F766E] text-[#0F766E]" : "border-[#334155] text-[#111827]",
-    );
 
     if (sectionKey === "summary") {
       if (!doc.summary.visible || !doc.summary.text.trim()) {
         return null;
       }
       return (
-        <section key="summary" className={isCompact ? "mt-2.5" : "mt-3.5"}>
-          <h3 className={headingClass}>{headingLabel}</h3>
-          <p
-            className={cn(
-              "mt-1.5 break-words text-[#111827]",
-              isCompact ? "text-[10.5px] leading-[1.34]" : "text-[11.5px] leading-[1.45]",
-            )}
-          >
-            {doc.summary.text}
-          </p>
+        <section key="summary" style={{ marginTop: `${sectionGapPt}pt` }}>
+          <h3 style={headingStyle}>{headingLabel}</h3>
+          <p style={{ ...bodyStyle, overflowWrap: "anywhere" }}>{doc.summary.text}</p>
         </section>
       );
     }
@@ -106,10 +209,10 @@ export function CvBuilderAtsPreview({
       }
 
       return (
-        <section key="experience" className={isCompact ? "mt-2.5" : "mt-3.5"}>
-          <h3 className={headingClass}>{headingLabel}</h3>
-          <div className={cn("mt-1.5", isCompact ? "space-y-2" : "space-y-2.5")}>
-            {populated.map((exp) => {
+        <section key="experience" style={{ marginTop: `${sectionGapPt}pt` }}>
+          <h3 style={headingStyle}>{headingLabel}</h3>
+          <div>
+            {populated.map((exp, idx) => {
               const period = [
                 exp.startDate.trim(),
                 exp.isCurrent
@@ -140,22 +243,33 @@ export function CvBuilderAtsPreview({
                     : [];
 
               return (
-                <div key={exp.id}>
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+                <div key={exp.id} style={{ marginTop: idx > 0 ? `${entryGapPt}pt` : 0 }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "baseline",
+                      justifyContent: "space-between",
+                      gap: "12pt",
+                    }}
+                  >
                     <p
-                      className={cn(
-                        "font-bold text-[#111827]",
-                        isCompact ? "text-[11px]" : "text-[12px]",
-                      )}
+                      style={{
+                        fontSize: `${subheadingSizePt}pt`,
+                        lineHeight: lineMult,
+                        fontWeight: 700,
+                        color: inkColor,
+                      }}
                     >
                       {exp.role.trim() || exp.company.trim()}
                     </p>
                     {period ? (
                       <span
-                        className={cn(
-                          "shrink-0 text-[#475569]",
-                          isCompact ? "text-[10px]" : "text-[11px]",
-                        )}
+                        style={{
+                          flexShrink: 0,
+                          fontSize: `${subheadingSizePt - 0.5}pt`,
+                          lineHeight: lineMult,
+                          color: mutedColor,
+                        }}
                       >
                         {period}
                       </span>
@@ -163,34 +277,17 @@ export function CvBuilderAtsPreview({
                   </div>
                   {companyLine ? (
                     <p
-                      className={cn(
-                        "italic text-[#475569]",
-                        isCompact ? "text-[10px]" : "text-[11px]",
-                      )}
+                      style={{
+                        fontSize: `${bodySizePt - 0.3}pt`,
+                        lineHeight: lineMult,
+                        fontStyle: "italic",
+                        color: mutedColor,
+                      }}
                     >
                       {companyLine}
                     </p>
                   ) : null}
-                  {displayBullets.length > 0 ? (
-                    <ul
-                      className={cn(
-                        "mt-1 list-disc pl-4 text-[#111827]",
-                        isCompact
-                          ? "space-y-0.5 text-[10.5px] leading-[1.34]"
-                          : "space-y-1 text-[11.5px] leading-[1.42]",
-                      )}
-                    >
-                      {displayBullets.map((b) => (
-                        <li key={b.id} className="break-words">
-                          {renderBulletTextWithHighlight(
-                            b.text,
-                            b.provenance === "ai_needs_review" && !b.verifiedByUser,
-                            onHighlightUnverified,
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
+                  {displayBullets.length > 0 ? renderBulletList(displayBullets) : null}
                 </div>
               );
             })}
@@ -208,10 +305,10 @@ export function CvBuilderAtsPreview({
       }
 
       return (
-        <section key="projects" className={isCompact ? "mt-2.5" : "mt-3.5"}>
-          <h3 className={headingClass}>{headingLabel}</h3>
-          <div className={cn("mt-1.5", isCompact ? "space-y-2" : "space-y-2.5")}>
-            {populated.map((proj) => {
+        <section key="projects" style={{ marginTop: `${sectionGapPt}pt` }}>
+          <h3 style={headingStyle}>{headingLabel}</h3>
+          <div>
+            {populated.map((proj, idx) => {
               const titleLeft = [proj.name.trim(), proj.role?.trim() ?? ""]
                 .filter(Boolean)
                 .join(" — ");
@@ -230,22 +327,33 @@ export function CvBuilderAtsPreview({
                     : [];
 
               return (
-                <div key={proj.id}>
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+                <div key={proj.id} style={{ marginTop: idx > 0 ? `${entryGapPt}pt` : 0 }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "baseline",
+                      justifyContent: "space-between",
+                      gap: "12pt",
+                    }}
+                  >
                     <p
-                      className={cn(
-                        "font-bold text-[#111827]",
-                        isCompact ? "text-[11px]" : "text-[12px]",
-                      )}
+                      style={{
+                        fontSize: `${subheadingSizePt}pt`,
+                        lineHeight: lineMult,
+                        fontWeight: 700,
+                        color: inkColor,
+                      }}
                     >
                       {titleLeft}
                     </p>
                     {proj.period?.trim() ? (
                       <span
-                        className={cn(
-                          "shrink-0 text-[#475569]",
-                          isCompact ? "text-[10px]" : "text-[11px]",
-                        )}
+                        style={{
+                          flexShrink: 0,
+                          fontSize: `${subheadingSizePt - 0.5}pt`,
+                          lineHeight: lineMult,
+                          color: mutedColor,
+                        }}
                       >
                         {proj.period.trim()}
                       </span>
@@ -253,34 +361,18 @@ export function CvBuilderAtsPreview({
                   </div>
                   {proj.url?.trim() ? (
                     <p
-                      className={cn(
-                        "break-all italic text-[#475569]",
-                        isCompact ? "text-[10px]" : "text-[10.5px]",
-                      )}
+                      style={{
+                        fontSize: `${bodySizePt - 0.5}pt`,
+                        lineHeight: lineMult,
+                        fontStyle: "italic",
+                        color: mutedColor,
+                        overflowWrap: "anywhere",
+                      }}
                     >
                       {proj.url.trim()}
                     </p>
                   ) : null}
-                  {displayBullets.length > 0 ? (
-                    <ul
-                      className={cn(
-                        "mt-1 list-disc pl-4 text-[#111827]",
-                        isCompact
-                          ? "space-y-0.5 text-[10.5px] leading-[1.34]"
-                          : "space-y-1 text-[11.5px] leading-[1.42]",
-                      )}
-                    >
-                      {displayBullets.map((b) => (
-                        <li key={b.id} className="break-words">
-                          {renderBulletTextWithHighlight(
-                            b.text,
-                            b.provenance === "ai_needs_review" && !b.verifiedByUser,
-                            onHighlightUnverified,
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
+                  {displayBullets.length > 0 ? renderBulletList(displayBullets) : null}
                 </div>
               );
             })}
@@ -296,10 +388,10 @@ export function CvBuilderAtsPreview({
       }
 
       return (
-        <section key="education" className={isCompact ? "mt-2.5" : "mt-3.5"}>
-          <h3 className={headingClass}>{headingLabel}</h3>
-          <div className={cn("mt-1.5", isCompact ? "space-y-1.5" : "space-y-2")}>
-            {populated.map((edu) => {
+        <section key="education" style={{ marginTop: `${sectionGapPt}pt` }}>
+          <h3 style={headingStyle}>{headingLabel}</h3>
+          <div>
+            {populated.map((edu, idx) => {
               const years = [edu.startYear?.trim() ?? "", edu.endYear?.trim() ?? ""]
                 .filter(Boolean)
                 .join(" – ");
@@ -313,46 +405,61 @@ export function CvBuilderAtsPreview({
                 .join("  |  ");
 
               return (
-                <div key={edu.id}>
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+                <div
+                  key={edu.id}
+                  style={{ marginTop: idx > 0 ? `${Math.max(3, entryGapPt - 1)}pt` : 0 }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "baseline",
+                      justifyContent: "space-between",
+                      gap: "12pt",
+                    }}
+                  >
                     <p
-                      className={cn(
-                        "font-bold text-[#111827]",
-                        isCompact ? "text-[11px]" : "text-[12px]",
-                      )}
+                      style={{
+                        fontSize: `${subheadingSizePt}pt`,
+                        lineHeight: lineMult,
+                        fontWeight: 700,
+                        color: inkColor,
+                      }}
                     >
                       {edu.institution.trim()}
                     </p>
                     {years ? (
                       <span
-                        className={cn(
-                          "shrink-0 text-[#475569]",
-                          isCompact ? "text-[10px]" : "text-[11px]",
-                        )}
+                        style={{
+                          flexShrink: 0,
+                          fontSize: `${subheadingSizePt - 0.5}pt`,
+                          lineHeight: lineMult,
+                          color: mutedColor,
+                        }}
                       >
                         {years}
                       </span>
                     ) : null}
                   </div>
-                  {degreeLine ? (
-                    <p
-                      className={cn(
-                        "text-[#111827]",
-                        isCompact ? "text-[10.5px]" : "text-[11.5px]",
-                      )}
-                    >
-                      {degreeLine}
-                    </p>
-                  ) : null}
+                  {degreeLine ? <p style={bodyStyle}>{degreeLine}</p> : null}
                   {edu.achievements?.trim() ? (
-                    <ul
-                      className={cn(
-                        "mt-0.5 list-disc pl-4 text-[#475569]",
-                        isCompact ? "text-[10px]" : "text-[11px]",
-                      )}
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "flex-start",
+                        paddingLeft: "6pt",
+                        marginTop: `${bulletGapPt}pt`,
+                        fontSize: `${bodySizePt - 0.3}pt`,
+                        lineHeight: lineMult,
+                        color: mutedColor,
+                      }}
                     >
-                      <li className="break-words">{edu.achievements.trim()}</li>
-                    </ul>
+                      <span aria-hidden="true" style={{ flexShrink: 0, whiteSpace: "pre" }}>
+                        {"•  "}
+                      </span>
+                      <span style={{ minWidth: 0, flex: 1, overflowWrap: "anywhere" }}>
+                        {edu.achievements.trim()}
+                      </span>
+                    </div>
                   ) : null}
                 </div>
               );
@@ -393,17 +500,19 @@ export function CvBuilderAtsPreview({
       }
 
       return (
-        <section key="skills" className={isCompact ? "mt-2.5" : "mt-3.5"}>
-          <h3 className={headingClass}>{headingLabel}</h3>
-          <div
-            className={cn(
-              "mt-1.5 space-y-1 text-[#111827]",
-              isCompact ? "text-[10.5px] leading-[1.34]" : "text-[11.5px] leading-[1.42]",
-            )}
-          >
-            {groups.map((group) => (
-              <p key={group.label} className="break-words">
-                <span className="font-semibold">{group.label}:</span> {group.items.join(", ")}
+        <section key="skills" style={{ marginTop: `${sectionGapPt}pt` }}>
+          <h3 style={headingStyle}>{headingLabel}</h3>
+          <div>
+            {groups.map((group, idx) => (
+              <p
+                key={group.label}
+                style={{
+                  ...bodyStyle,
+                  marginTop: idx > 0 ? `${bulletGapPt}pt` : 0,
+                  overflowWrap: "anywhere",
+                }}
+              >
+                {group.label}: {group.items.join(", ")}
               </p>
             ))}
           </div>
@@ -417,25 +526,32 @@ export function CvBuilderAtsPreview({
         return null;
       }
       return (
-        <section key="certifications" className={isCompact ? "mt-2.5" : "mt-3.5"}>
-          <h3 className={headingClass}>{headingLabel}</h3>
-          <ul
-            className={cn(
-              "mt-1.5 list-disc space-y-0.5 pl-4 text-[#111827]",
-              isCompact ? "text-[10.5px]" : "text-[11.5px]",
-            )}
-          >
-            {populated.map((cert) => {
+        <section key="certifications" style={{ marginTop: `${sectionGapPt}pt` }}>
+          <h3 style={headingStyle}>{headingLabel}</h3>
+          <div>
+            {populated.map((cert, idx) => {
               const line = [cert.name.trim(), cert.issuer?.trim() ?? "", cert.year?.trim() ?? ""]
                 .filter(Boolean)
                 .join(" — ");
               return (
-                <li key={cert.id} className="break-words">
-                  {line}
-                </li>
+                <div
+                  key={cert.id}
+                  style={{
+                    display: "flex",
+                    alignItems: "flex-start",
+                    paddingLeft: "6pt",
+                    marginTop: idx > 0 ? `${bulletGapPt}pt` : 0,
+                    ...bodyStyle,
+                  }}
+                >
+                  <span aria-hidden="true" style={{ flexShrink: 0, whiteSpace: "pre" }}>
+                    {"•  "}
+                  </span>
+                  <span style={{ minWidth: 0, flex: 1, overflowWrap: "anywhere" }}>{line}</span>
+                </div>
               );
             })}
-          </ul>
+          </div>
         </section>
       );
     }
@@ -443,52 +559,100 @@ export function CvBuilderAtsPreview({
     return null;
   };
 
-  return (
-    <div
-      data-testid="cv-builder-ats-sheet"
-      className={cn(
-        "mx-auto w-full max-w-[794px] rounded-xl border border-[#CBD5E1] bg-white text-[#111827] shadow-card",
-        isCompact ? "px-5 py-5 sm:px-7 sm:py-6" : "px-6 py-6 sm:px-9 sm:py-8",
-        className,
-      )}
-    >
-      {/* Document Header */}
-      <header className={cn(isClassic ? "text-center" : "text-left")}>
-        <h2
-          className={cn(
-            "break-words font-extrabold tracking-tight text-[#111827]",
-            isCompact ? "text-[19px]" : "text-[22px]",
-          )}
-        >
-          {doc.identity.fullName.trim() || "Nama Lengkap Kandidat"}
-        </h2>
-        {doc.targetRole?.trim() ? (
-          <p
-            className={cn(
-              "mt-0.5 font-bold",
-              isCompact ? "text-[11.5px]" : "text-[12.5px]",
-              isModern ? "text-[#0F766E]" : "text-[#111827]",
-            )}
-          >
-            {doc.targetRole.trim()}
-          </p>
-        ) : null}
-        {contactItems.length > 0 ? (
-          <p
-            className={cn(
-              "mt-1 break-words text-[#475569]",
-              isCompact ? "text-[10px]" : "text-[11px]",
-            )}
-          >
-            {contactItems.join("  |  ")}
-          </p>
-        ) : (
-          <p className="mt-1 text-[10.5px] italic text-[#94A3B8]">Kota | No. HP | Email aktif</p>
-        )}
-      </header>
+  const showPageBreakIndicator = paperHeightPx !== null && paperHeightPx > A4_HEIGHT_PX + 12;
 
-      {/* Sections rendered strictly in 1-column order */}
-      {doc.sectionOrder.map((key) => renderSection(key))}
+  return (
+    <div ref={containerRef} className={cn("w-full overflow-hidden", className)}>
+      <div
+        className="relative mx-auto"
+        style={{
+          width: scale < 1 ? "100%" : `${A4_WIDTH_PT}pt`,
+          maxWidth: `${A4_WIDTH_PT}pt`,
+          height: paperHeightPx && scale < 1 ? `${Math.ceil(paperHeightPx * scale)}px` : undefined,
+        }}
+      >
+        <div
+          ref={paperRef}
+          data-testid="cv-builder-ats-sheet"
+          data-cv-a4-paper="true"
+          className="relative rounded-[10px] border border-[#D4D7DD] bg-white shadow-[0_6px_22px_rgba(20,20,20,0.08)]"
+          style={{
+            width: `${A4_WIDTH_PT}pt`,
+            minHeight: `${A4_HEIGHT_PT}pt`,
+            padding: `${marginPt}pt`,
+            fontFamily: '"Liberation Sans", Arial, Helvetica, sans-serif',
+            color: inkColor,
+            transform: scale < 1 ? `scale(${scale})` : undefined,
+            transformOrigin: "top left",
+          }}
+        >
+          {/* Document Header */}
+          <header style={{ textAlign: isClassic ? "center" : "left" }}>
+            <h2
+              style={{
+                fontSize: `${nameSizePt}pt`,
+                lineHeight: lineMult,
+                fontWeight: 700,
+                color: inkColor,
+                overflowWrap: "anywhere",
+              }}
+            >
+              {doc.identity.fullName.trim() || "Nama Lengkap Kandidat"}
+            </h2>
+            {doc.targetRole?.trim() ? (
+              <p
+                style={{
+                  fontSize: `${roleSizePt}pt`,
+                  lineHeight: lineMult,
+                  fontWeight: 700,
+                  color: accentColor,
+                }}
+              >
+                {doc.targetRole.trim()}
+              </p>
+            ) : null}
+            {contactItems.length > 0 ? (
+              <p
+                style={{
+                  fontSize: `${contactSizePt}pt`,
+                  lineHeight: lineMult,
+                  color: mutedColor,
+                  overflowWrap: "anywhere",
+                }}
+              >
+                {contactItems.join("  |  ")}
+              </p>
+            ) : (
+              <p
+                style={{
+                  fontSize: `${contactSizePt}pt`,
+                  lineHeight: lineMult,
+                  fontStyle: "italic",
+                  color: "#78787E",
+                }}
+              >
+                Kota | No. HP | Email aktif
+              </p>
+            )}
+          </header>
+
+          {/* Sections rendered strictly in 1-column order */}
+          {doc.sectionOrder.map((key) => renderSection(key))}
+
+          {/* Visual Page 1 A4 Boundary Guide (matches 841.89pt PDF page break) */}
+          {showPageBreakIndicator ? (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute right-0 left-0 flex items-center justify-center border-t border-dashed border-crimson/55"
+              style={{ top: `${A4_HEIGHT_PT}pt` }}
+            >
+              <span className="-translate-y-1/2 rounded-full border border-crimson-border bg-crimson-soft px-2.5 py-0.5 text-[10px] font-bold text-crimson">
+                Batas Halaman 1 (A4 &middot; 297 mm)
+              </span>
+            </div>
+          ) : null}
+        </div>
+      </div>
     </div>
   );
 }

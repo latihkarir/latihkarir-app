@@ -5,7 +5,7 @@ import { getAuthSessionContext } from "@/lib/auth";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Pencarian Pintar AI | LamarIn",
+  title: "Pencarian Pintar AI | Latih Karir",
   robots: { index: false, follow: false },
 };
 

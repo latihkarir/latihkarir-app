@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
   BRAND_MARK_ARROW_PATH,
+  BRAND_MARK_K_PATH,
   BRAND_MARK_L_PATH,
   BrandLogo,
   BrandMark,
@@ -15,7 +16,7 @@ const WEB_PUBLIC_DIR = path.resolve(__dirname, "../../public");
 const EMAIL_TEMPLATES_DIR = path.resolve(__dirname, "../../../../docs/email-templates");
 
 describe("BrandLogo & BrandMark", () => {
-  it("renders primary and dark gradient marks with shared vector geometry and unique gradient IDs", () => {
+  it("renders primary and dark Latih Karir LK marks with shared vector geometry", () => {
     const html = renderToStaticMarkup(
       createElement(
         "div",
@@ -26,16 +27,15 @@ describe("BrandLogo & BrandMark", () => {
     );
 
     expect(html).toContain(BRAND_MARK_L_PATH);
+    expect(html).toContain(BRAND_MARK_K_PATH);
     expect(html).toContain(BRAND_MARK_ARROW_PATH);
     expect(html).toContain('role="img"');
-    expect(html).toContain('aria-label="LamarIn"');
-
-    const gradientIds = Array.from(html.matchAll(/<linearGradient id="([^"]+)"/g), (m) => m[1]);
-    expect(gradientIds.length).toBe(4);
-    expect(new Set(gradientIds).size).toBe(4);
+    expect(html).toContain('aria-label="Latih Karir"');
+    expect(html).toContain('fill="#DC2626"');
+    expect(html).toContain('fill="#FFFFFF"');
   });
 
-  it("renders decorative marks as aria-hidden and supports monochrome knockout variants", () => {
+  it("renders decorative marks as aria-hidden and supports monochrome variants", () => {
     const monoDark = renderToStaticMarkup(
       createElement(BrandMark, { size: 24, variant: "mono-dark", decorative: true }),
     );
@@ -44,12 +44,11 @@ describe("BrandLogo & BrandMark", () => {
     );
 
     expect(monoDark).toContain('aria-hidden="true"');
-    expect(monoDark).toContain('fill="#111827"');
-    expect(monoDark).toContain('fill-rule="evenodd"');
+    expect(monoDark).toContain('fill="#141414"');
     expect(monoWhite).toContain('fill="#FFFFFF"');
   });
 
-  it("renders BrandWordmark and BrandLogo lockup with dual-tone LamarIn text and optional badge", () => {
+  it("renders BrandWordmark and BrandLogo lockup with dual-tone Latih Karir text and optional badge", () => {
     const lightLockup = renderToStaticMarkup(
       createElement(BrandLogo, { markSize: 36, wordmarkSize: "md", showBadge: true }),
     );
@@ -57,12 +56,11 @@ describe("BrandLogo & BrandMark", () => {
       createElement(BrandWordmark, { surface: "dark", size: "lg" }),
     );
 
-    expect(lightLockup).toContain("Lamar");
-    expect(lightLockup).toContain("In");
+    expect(lightLockup).toContain("Latih");
+    expect(lightLockup).toContain("Karir");
     expect(lightLockup).toContain("AI Karir");
-    expect(lightLockup).toContain("text-[#0F766E]");
+    expect(lightLockup).toContain("text-crimson");
     expect(darkWordmark).toContain("text-white");
-    expect(darkWordmark).toContain("text-[#2DD4BF]");
   });
 });
 
@@ -106,15 +104,16 @@ describe("Brand static assets & email templates", () => {
       icons: Array<{ src: string }>;
     };
 
-    expect(manifest.short_name).toBe("LamarIn");
-    expect(manifest.theme_color).toBe("#0F766E");
+    expect(manifest.short_name).toBe("Latih Karir");
+    expect(manifest.theme_color).toBe("#C50000");
     for (const icon of manifest.icons) {
       const iconPath = path.join(WEB_PUBLIC_DIR, icon.src.replace(/^\//, ""));
       expect(existsSync(iconPath), `Manifest icon missing: ${icon.src}`).toBe(true);
     }
   });
 
-  it("ships Supabase email templates using the hosted PNG logo and valid confirm links", () => {
+  it("ships Supabase email templates using the hosted Latih Karir PNG logo and valid confirm links", () => {
+    const expectedLogo = "{{ .SiteURL }}/brand/lk-png/lk-logo-navbar-dark-2000.png";
     const tokenHashTemplates = [
       { file: "confirm-signup.html", expectedType: "type=signup" },
       { file: "reset-password.html", expectedType: "type=recovery" },
@@ -122,7 +121,11 @@ describe("Brand static assets & email templates", () => {
 
     for (const { file, expectedType } of tokenHashTemplates) {
       const html = readFileSync(path.join(EMAIL_TEMPLATES_DIR, file), "utf8");
-      expect(html).toContain("{{ .SiteURL }}/brand/lamarin-email-dark.png");
+      expect(html).toContain(expectedLogo);
+      expect(html).toContain("Latih Karir");
+      expect(html).toContain("#C50000");
+      expect(html).not.toContain("LamarIn");
+      expect(html).not.toContain("#0F766E");
       expect(html).toContain("{{ .TokenHash }}");
       expect(html).toContain(expectedType);
       expect(html).not.toContain("<svg");
@@ -132,7 +135,11 @@ describe("Brand static assets & email templates", () => {
       path.join(EMAIL_TEMPLATES_DIR, "change-email.html"),
       "utf8",
     );
-    expect(changeEmailHtml).toContain("{{ .SiteURL }}/brand/lamarin-email-dark.png");
+    expect(changeEmailHtml).toContain(expectedLogo);
+    expect(changeEmailHtml).toContain("Latih Karir");
+    expect(changeEmailHtml).toContain("#C50000");
+    expect(changeEmailHtml).not.toContain("LamarIn");
+    expect(changeEmailHtml).not.toContain("#0F766E");
     expect(changeEmailHtml).toContain("{{ .ConfirmationURL }}");
     expect(changeEmailHtml).not.toContain("type=email_change");
     expect(changeEmailHtml).not.toContain("<svg");

@@ -19,8 +19,8 @@ import {
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Status & Sinkronisasi Scraper Admin — LamarIn",
-  description: `Panel administrasi LamarIn untuk memantau status kesehatan ${PORTAL_COUNT} portal lowongan, riwayat sinkronisasi, dan memicu sinkronisasi manual.`,
+  title: "Status & Sinkronisasi Scraper Admin — Latih Karir",
+  description: `Panel administrasi Latih Karir untuk memantau status kesehatan ${PORTAL_COUNT} portal lowongan, riwayat sinkronisasi, dan memicu sinkronisasi manual.`,
   robots: {
     index: false,
     follow: false,

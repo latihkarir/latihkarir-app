@@ -123,7 +123,7 @@ describe("Google Identity Services auth helpers & button", () => {
     expect(bannedRes).toEqual({
       ok: false,
       message:
-        "Akun kamu sedang dinonaktifkan sementara oleh administrator. Hubungi tim LamarIn jika butuh bantuan.",
+        "Akun kamu sedang dinonaktifkan sementara oleh administrator. Hubungi tim Latih Karir jika butuh bantuan.",
     });
 
     signInWithIdTokenMock.mockResolvedValueOnce({

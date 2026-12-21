@@ -25,7 +25,6 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { AdminSubnav } from "@/components/admin/AdminSubnav";
 import { Button } from "@/components/ui/Button";
 import { Chip, type ChipVariant } from "@/components/ui/Chip";
 import { cn } from "@/components/ui/cn";
@@ -55,18 +54,18 @@ const PACKAGE_DISPLAY_NAMES: Readonly<Record<string, string>> = {
 const TRACKER_STATUS_LABELS: Readonly<
   Record<string, { label: string; barColor: string; variant: ChipVariant }>
 > = {
-  saved: { label: "Disimpan", barColor: "#64748B", variant: "neutral" },
-  applied: { label: "Sudah Melamar", barColor: "#0F766E", variant: "teal" },
-  interview: { label: "Wawancara", barColor: "#F59E0B", variant: "amber" },
-  offer: { label: "Penawaran", barColor: "#15803D", variant: "match" },
-  rejected: { label: "Ditolak", barColor: "#BE123C", variant: "rose" },
+  saved: { label: "Disimpan", barColor: "#78787e", variant: "neutral" },
+  applied: { label: "Sudah Melamar", barColor: "#c50000", variant: "crimson" },
+  interview: { label: "Wawancara", barColor: "#f59e0b", variant: "amber" },
+  offer: { label: "Penawaran", barColor: "#15803d", variant: "match" },
+  rejected: { label: "Ditolak", barColor: "#991b1b", variant: "rose" },
 };
 
 const MISSION_KEY_LABELS: Readonly<Record<string, string>> = {
   signup_verified: "Bonus Daftar & Verifikasi",
   complete_profile: "Lengkapi Preferensi Profil",
   share_cv_score: "Bagikan Skor CV",
-  youtube_engagement: "Misi YouTube LamarIn",
+  youtube_engagement: "Misi YouTube Latih Karir",
   daily_checkin: "Check-In Harian",
 };
 
@@ -127,12 +126,12 @@ function getQuotaStatusTone(pct: number): {
   label: string;
 } {
   if (pct >= 92) {
-    return { variant: "rose", barColor: "#BE123C", label: "Kritis" };
+    return { variant: "rose", barColor: "#c50000", label: "Kritis" };
   }
   if (pct >= 80) {
-    return { variant: "amber", barColor: "#F59E0B", label: "Waspada" };
+    return { variant: "amber", barColor: "#f59e0b", label: "Waspada" };
   }
-  return { variant: "match", barColor: "#15803D", label: "Aman" };
+  return { variant: "match", barColor: "#15803d", label: "Aman" };
 }
 
 function QuotaProgressCard({
@@ -152,9 +151,9 @@ function QuotaProgressCard({
   const barWidth = unavailable ? 0 : Math.min(100, Math.max(pct > 0 ? 2 : 0, pct));
 
   return (
-    <div className="rounded-lg border border-[#E5E7EB] bg-white p-3">
+    <div className="rounded-[12px] border border-hairline bg-surface p-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-semibold text-[#111827]">{title}</span>
+        <span className="text-xs font-bold text-ink">{title}</span>
         <Chip variant={unavailable ? "neutral" : tone.variant}>
           <span>{unavailable ? "N/A" : tone.label}</span>
           {!unavailable ? (
@@ -162,8 +161,8 @@ function QuotaProgressCard({
           ) : null}
         </Chip>
       </div>
-      <p className="mt-1.5 text-xs font-bold text-[#334155]">{valueText}</p>
-      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#E5E7EB]">
+      <p className="mt-1.5 text-xs font-bold text-ink-secondary">{valueText}</p>
+      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-hairline">
         <div
           className="h-full rounded-full transition-all"
           style={{
@@ -172,7 +171,7 @@ function QuotaProgressCard({
           }}
         />
       </div>
-      {subtext ? <p className="mt-1.5 text-[11px] text-[#5B6779]">{subtext}</p> : null}
+      {subtext ? <p className="mt-1.5 text-[11px] text-ink-muted">{subtext}</p> : null}
     </div>
   );
 }
@@ -445,82 +444,78 @@ export function AdminOverviewWorkspace({
   const salaryCoverageRate = computePercent(jobs.salaryDisclosed, jobs.active);
 
   return (
-    <div className="bg-[#F5F7FA] pb-14">
-      {/* Header */}
-      <section className="border-b border-[#E5E7EB] bg-white">
-        <div className="mx-auto w-full max-w-[1640px] px-4 py-5 sm:px-5 lg:px-6">
-          <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
-            <div className="max-w-2xl min-w-0">
-              <Chip variant="teal">Executive Control Center</Chip>
-              <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-[#111827] sm:text-3xl">
-                Dashboard Analitik &amp; Operasional LamarIn
-              </h1>
-              <p className="mt-2 text-sm leading-relaxed text-[#5B6779]">
-                Pantau pertumbuhan pengguna, kesehatan katalog lowongan, funnel AI &amp; CV, ekonomi
-                kredit, serta sinyal operasional lintas modul dalam satu layar.
-              </p>
-            </div>
-
-            <div className="flex flex-col items-start gap-2 sm:items-end">
-              <div className="flex flex-wrap items-center gap-2">
-                <fieldset
-                  aria-label="Rentang waktu analitik"
-                  className="m-0 inline-flex rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] p-1"
-                >
-                  <legend className="sr-only">Rentang waktu analitik</legend>
-                  {([7, 30] as const).map((days) => (
-                    <button
-                      key={days}
-                      type="button"
-                      onClick={() => void fetchAnalytics(days)}
-                      disabled={isRefreshing}
-                      className={cn(
-                        "min-h-[36px] cursor-pointer rounded-md px-3 text-xs font-semibold transition-colors",
-                        rangeDays === days
-                          ? "bg-[#0F766E] text-white"
-                          : "text-[#334155] hover:bg-white hover:text-[#111827]",
-                      )}
-                    >
-                      <span className="tnum-strict">{days}</span> Hari
-                    </button>
-                  ))}
-                </fieldset>
-
-                <Button
-                  variant="secondary"
-                  size="md"
-                  onClick={() => void fetchAnalytics(rangeDays, true)}
-                  disabled={isRefreshing}
-                  className="min-h-[44px]"
-                >
-                  <RefreshCw
-                    className={cn("h-4 w-4", isRefreshing && "animate-spin")}
-                    aria-hidden="true"
-                  />
-                  <span>{isRefreshing ? "Memuat..." : "Muat Ulang"}</span>
-                </Button>
-              </div>
-              {generatedWib ? (
-                <p className="text-xs text-[#5B6779]">Diperbarui: {generatedWib}</p>
-              ) : null}
-            </div>
+    <div className="space-y-6">
+      {/* Unified Command Header */}
+      <section className="rounded-[22px] border border-hairline bg-surface p-5 shadow-card tablet:p-6">
+        <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
+          <div className="max-w-2xl min-w-0">
+            <Chip variant="crimson">Executive Control Center</Chip>
+            <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+              Dashboard Analitik &amp; Operasional Latih Karir
+            </h1>
+            <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
+              Pantau pertumbuhan pengguna, kesehatan katalog lowongan, funnel AI &amp; CV, ekonomi
+              kredit, serta sinyal operasional lintas modul dalam satu layar.
+            </p>
           </div>
 
-          <AdminSubnav />
+          <div className="flex flex-col items-start gap-2 sm:items-end">
+            <div className="flex flex-wrap items-center gap-2">
+              <fieldset
+                aria-label="Rentang waktu analitik"
+                className="m-0 inline-flex rounded-full border border-hairline bg-canvas p-1"
+              >
+                <legend className="sr-only">Rentang waktu analitik</legend>
+                {([7, 30] as const).map((days) => (
+                  <button
+                    key={days}
+                    type="button"
+                    onClick={() => void fetchAnalytics(days)}
+                    disabled={isRefreshing}
+                    className={cn(
+                      "min-h-[34px] cursor-pointer rounded-full px-3.5 text-xs font-bold transition-all",
+                      rangeDays === days
+                        ? "bg-obsidian text-cream shadow-sm"
+                        : "text-ink-secondary hover:bg-surface hover:text-ink",
+                    )}
+                  >
+                    <span className="tnum-strict">{days}</span> Hari
+                  </button>
+                ))}
+              </fieldset>
 
-          {errorMessage ? (
-            <div
-              role="alert"
-              className="mt-5 flex items-center gap-2.5 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] px-4 py-3 text-sm font-medium text-[#BE123C]"
-            >
-              <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{errorMessage}</span>
+              <Button
+                variant="secondary"
+                size="md"
+                onClick={() => void fetchAnalytics(rangeDays, true)}
+                disabled={isRefreshing}
+                className="min-h-[42px]"
+              >
+                <RefreshCw
+                  className={cn("h-4 w-4", isRefreshing && "animate-spin")}
+                  aria-hidden="true"
+                />
+                <span>{isRefreshing ? "Memuat..." : "Muat Ulang"}</span>
+              </Button>
             </div>
-          ) : null}
+            {generatedWib ? (
+              <p className="text-xs font-medium text-ink-muted">Diperbarui: {generatedWib}</p>
+            ) : null}
+          </div>
         </div>
+
+        {errorMessage ? (
+          <div
+            role="alert"
+            className="mt-5 flex items-center gap-2.5 rounded-[20px] border border-danger-border bg-danger-soft px-4 py-3 text-sm font-semibold text-danger"
+          >
+            <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{errorMessage}</span>
+          </div>
+        ) : null}
       </section>
 
-      <div className="mx-auto mt-6 w-full max-w-[1640px] space-y-6 px-4 sm:px-5 lg:px-6">
+      <div className="space-y-6">
         {/* Operational Alerts */}
         {(() => {
           const ackedSet = new Set(ackedAlertKeys);
@@ -537,40 +532,42 @@ export function AdminOverviewWorkspace({
                   <div
                     key={alert.id}
                     className={cn(
-                      "flex items-start justify-between gap-3 rounded-xl border p-4 shadow-card",
+                      "flex items-start justify-between gap-3 rounded-[16px] border p-4 shadow-card",
                       alert.tone === "rose"
-                        ? "border-[#FECDD3] bg-[#FFF1F2]"
+                        ? "border-danger-border bg-danger-soft"
                         : alert.tone === "amber"
-                          ? "border-[#FDE68A] bg-[#FFFBEB]"
-                          : "border-[#99F6E4] bg-[#F0FDFA]",
+                          ? "border-accent-gap-border bg-accent-gap-soft"
+                          : "border-crimson-border bg-crimson-soft",
                     )}
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
                         {alert.tone === "rose" ? (
                           <ShieldAlert
-                            className="h-4 w-4 shrink-0 text-[#BE123C]"
+                            className="h-4 w-4 shrink-0 text-danger"
                             aria-hidden="true"
                           />
                         ) : (
                           <AlertTriangle
                             className={cn(
                               "h-4 w-4 shrink-0",
-                              alert.tone === "amber" ? "text-[#B45309]" : "text-[#0F766E]",
+                              alert.tone === "amber" ? "text-accent-gap" : "text-crimson",
                             )}
                             aria-hidden="true"
                           />
                         )}
-                        <h2 className="text-sm font-bold text-[#111827]">{alert.title}</h2>
+                        <h2 className="text-sm font-bold text-ink">{alert.title}</h2>
                       </div>
-                      <p className="mt-1 text-xs leading-relaxed text-[#334155]">{alert.detail}</p>
+                      <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
+                        {alert.detail}
+                      </p>
                     </div>
 
                     <div className="flex shrink-0 items-center gap-1.5">
                       <Link
                         href={alert.href}
                         prefetch={false}
-                        className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-[#D1D5DB] bg-white px-2.5 text-xs font-semibold text-[#111827] transition-colors hover:bg-[#F9FAFB]"
+                        className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-border bg-surface px-3 text-xs font-bold text-ink transition-colors hover:bg-canvas"
                       >
                         <span>{alert.cta}</span>
                         <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -579,7 +576,7 @@ export function AdminOverviewWorkspace({
                         type="button"
                         onClick={() => acknowledgeAlert(alert)}
                         title="Tandai sudah dicek (Ack)"
-                        className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-[#D1D5DB] bg-white/80 px-2 text-xs font-medium text-[#475569] transition-colors hover:bg-white hover:text-[#111827]"
+                        className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-full border border-border bg-surface/80 px-2.5 text-xs font-semibold text-ink-secondary transition-colors hover:bg-surface hover:text-ink"
                       >
                         <Check className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Ack</span>
@@ -592,7 +589,7 @@ export function AdminOverviewWorkspace({
           }
 
           return (
-            <section className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[#86EFAC] bg-[#DCFCE7] px-4 py-3 text-sm font-medium text-[#15803D]">
+            <section className="flex flex-wrap items-center justify-between gap-2.5 rounded-[16px] border border-match-border bg-match-soft px-4 py-3 text-sm font-semibold text-match">
               <div className="flex items-center gap-2.5">
                 <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>
@@ -604,7 +601,7 @@ export function AdminOverviewWorkspace({
                 <button
                   type="button"
                   onClick={resetAcknowledgedAlerts}
-                  className="text-xs font-semibold underline hover:text-[#14532D]"
+                  className="cursor-pointer text-xs font-bold underline hover:opacity-80"
                 >
                   Tampilkan {hiddenAckedCount} alert yang di-ack
                 </button>
@@ -616,87 +613,85 @@ export function AdminOverviewWorkspace({
         {/* Executive KPI Cards */}
         <section
           aria-label="Ringkasan metrik utama"
-          className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6"
+          className="grid grid-cols-2 gap-3.5 tablet:grid-cols-3 xl:grid-cols-6"
         >
-          <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-card">
+          <div className="rounded-xl border border-hairline bg-white p-4 shadow-card">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#5B6779]">Total Pengguna</span>
-              <Users className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
+              <span className="text-xs font-semibold text-ink-muted">Total Pengguna</span>
+              <Users className="h-4 w-4 text-crimson" aria-hidden="true" />
             </div>
-            <p className="tnum-strict mt-2 text-2xl font-extrabold text-[#111827]">{users.total}</p>
-            <p className="mt-1 text-xs text-[#5B6779]">
-              <span className="tnum-strict font-semibold text-[#15803D]">{verifiedRate}%</span>{" "}
+            <p className="tnum-strict mt-2 text-2xl font-extrabold text-ink">{users.total}</p>
+            <p className="mt-1 text-xs text-ink-muted">
+              <span className="tnum-strict font-semibold text-match">{verifiedRate}%</span>{" "}
               terverifikasi · +<span className="tnum-strict">{users.new7d}</span> (7h)
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-card">
+          <div className="rounded-xl border border-hairline bg-white p-4 shadow-card">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#5B6779]">Lowongan Aktif</span>
-              <BriefcaseBusiness className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
+              <span className="text-xs font-semibold text-ink-muted">Lowongan Aktif</span>
+              <BriefcaseBusiness className="h-4 w-4 text-crimson" aria-hidden="true" />
             </div>
-            <p className="tnum-strict mt-2 text-2xl font-extrabold text-[#111827]">{jobs.active}</p>
-            <p className="mt-1 text-xs text-[#5B6779]">
-              <span className="tnum-strict font-semibold text-[#0F766E]">
-                {vectorCoverageRate}%
-              </span>{" "}
+            <p className="tnum-strict mt-2 text-2xl font-extrabold text-ink">{jobs.active}</p>
+            <p className="mt-1 text-xs text-ink-muted">
+              <span className="tnum-strict font-semibold text-crimson">{vectorCoverageRate}%</span>{" "}
               vektor · <span className="tnum-strict">{jobs.featured}</span> unggulan
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-card">
+          <div className="rounded-xl border border-hairline bg-white p-4 shadow-card">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#5B6779]">Pendapatan Top-Up</span>
-              <CreditCard className="h-4 w-4 text-[#15803D]" aria-hidden="true" />
+              <span className="text-xs font-semibold text-ink-muted">Pendapatan Top-Up</span>
+              <CreditCard className="h-4 w-4 text-match" aria-hidden="true" />
             </div>
-            <p className="mt-2 text-xl font-extrabold tracking-tight text-[#111827]">
+            <p className="mt-2 text-xl font-extrabold tracking-tight text-ink">
               {formatRupiah(creditsAndRevenue.totalRevenueIdr)}
             </p>
-            <p className="mt-1 text-xs text-[#5B6779]">
+            <p className="mt-1 text-xs text-ink-muted">
               <span className="tnum-strict font-semibold">{creditsAndRevenue.totalPaidOrders}</span>{" "}
               order lunas · 30h {formatRupiah(creditsAndRevenue.revenue30dIdr)}
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-card">
+          <div className="rounded-xl border border-hairline bg-white p-4 shadow-card">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#5B6779]">Kredit Beredar</span>
-              <Coins className="h-4 w-4 text-[#B45309]" aria-hidden="true" />
+              <span className="text-xs font-semibold text-ink-muted">Kredit Beredar</span>
+              <Coins className="h-4 w-4 text-accent-gap" aria-hidden="true" />
             </div>
-            <p className="tnum-strict mt-2 text-2xl font-extrabold text-[#111827]">
+            <p className="tnum-strict mt-2 text-2xl font-extrabold text-ink">
               {creditsAndRevenue.totalCirculatingCredits}
             </p>
-            <p className="mt-1 text-xs text-[#5B6779]">
-              Earned <span className="tnum-strict">{creditsAndRevenue.totalLifetimeEarned}</span> ·
-              Spent <span className="tnum-strict">{creditsAndRevenue.totalLifetimeSpent}</span>
+            <p className="mt-1 text-xs text-ink-muted">
+              Masuk <span className="tnum-strict">{creditsAndRevenue.totalLifetimeEarned}</span> ·
+              Keluar <span className="tnum-strict">{creditsAndRevenue.totalLifetimeSpent}</span>
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-card">
+          <div className="rounded-xl border border-hairline bg-white p-4 shadow-card">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#5B6779]">Aktivitas AI (24j)</span>
-              <Cpu className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
+              <span className="text-xs font-semibold text-ink-muted">Aktivitas AI (24j)</span>
+              <Cpu className="h-4 w-4 text-crimson" aria-hidden="true" />
             </div>
-            <p className="tnum-strict mt-2 text-2xl font-extrabold text-[#111827]">
+            <p className="tnum-strict mt-2 text-2xl font-extrabold text-ink">
               {systemAndFeedback.aiCalls24h}
             </p>
-            <p className="mt-1 text-xs text-[#5B6779]">
-              <span className="tnum-strict font-semibold text-[#15803D]">
+            <p className="mt-1 text-xs text-ink-muted">
+              <span className="tnum-strict font-semibold text-match">
                 {systemAndFeedback.aiSuccessRate24h}%
               </span>{" "}
               sukses · <span className="tnum-strict">{systemAndFeedback.aiCalls7d}</span> (7h)
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-card">
+          <div className="rounded-xl border border-hairline bg-white p-4 shadow-card">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#5B6779]">Pipeline &amp; CV</span>
-              <FileText className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
+              <span className="text-xs font-semibold text-ink-muted">Pipeline &amp; CV</span>
+              <FileText className="h-4 w-4 text-crimson" aria-hidden="true" />
             </div>
-            <p className="tnum-strict mt-2 text-2xl font-extrabold text-[#111827]">
+            <p className="tnum-strict mt-2 text-2xl font-extrabold text-ink">
               {productFunnel.trackerTotal}
             </p>
-            <p className="mt-1 text-xs text-[#5B6779]">
+            <p className="mt-1 text-xs text-ink-muted">
               <span className="tnum-strict">{productFunnel.totalCvProfiles}</span> CV ·{" "}
               <span className="tnum-strict">{productFunnel.totalCoverLetters}</span> surat
             </p>
@@ -706,16 +701,16 @@ export function AdminOverviewWorkspace({
         {/* Trend Chart + Product Funnel */}
         <section className="grid grid-cols-1 gap-6 xl:grid-cols-12">
           {/* Native SVG Trend Chart */}
-          <div className="rounded-[14px] border border-[#E5E7EB] bg-white p-5 shadow-card xl:col-span-7">
-            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div className="rounded-[20px] border border-hairline bg-white p-5 shadow-card xl:col-span-7">
+            <div className="flex flex-col gap-3">
               <div>
                 <div className="flex items-center gap-2">
-                  <TrendingUp className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
-                  <h2 className="text-base font-bold text-[#111827]">
+                  <TrendingUp className="h-4 w-4 text-crimson" aria-hidden="true" />
+                  <h2 className="text-base font-bold text-ink">
                     Tren Harian ({rangeDays} Hari Terakhir)
                   </h2>
                 </div>
-                <p className="mt-0.5 text-xs text-[#5B6779]">
+                <p className="mt-0.5 text-xs text-ink-muted">
                   Arahkan kursor atau pilih titik tanggal untuk melihat rincian metrik harian.
                 </p>
               </div>
@@ -735,8 +730,8 @@ export function AdminOverviewWorkspace({
                     className={cn(
                       "min-h-[36px] cursor-pointer rounded-lg border px-2.5 text-xs font-semibold transition-colors",
                       trendView === item.key
-                        ? "border-[#0F766E] bg-[#F0FDFA] text-[#0F766E]"
-                        : "border-[#E5E7EB] bg-white text-[#5B6779] hover:text-[#111827]",
+                        ? "border-crimson bg-crimson-soft text-crimson"
+                        : "border-hairline bg-white text-ink-muted hover:text-ink",
                     )}
                   >
                     {item.label}
@@ -747,19 +742,17 @@ export function AdminOverviewWorkspace({
 
             {/* Active Date Readout */}
             {activePoint ? (
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 py-2.5 text-xs">
-                <span className="font-bold text-[#111827]">
-                  {formatShortDateId(activePoint.date)}
-                </span>
-                <div className="flex flex-wrap items-center gap-3 text-[#334155]">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-hairline bg-canvas/70 px-3.5 py-2.5 text-xs">
+                <span className="font-bold text-ink">{formatShortDateId(activePoint.date)}</span>
+                <div className="flex flex-wrap items-center gap-3 text-ink-secondary">
                   {trendView === "engagement" ? (
                     <>
                       <span className="inline-flex items-center gap-1.5">
-                        <span className="h-2.5 w-2.5 rounded-full bg-[#0F766E]" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-crimson" />
                         AI Calls: <strong className="tnum-strict">{activePoint.aiCalls}</strong>
                       </span>
                       <span className="inline-flex items-center gap-1.5">
-                        <span className="h-2.5 w-2.5 rounded-full bg-[#F59E0B]" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-accent-gap-bar" />
                         Lamaran Disimpan:{" "}
                         <strong className="tnum-strict">{activePoint.savedApps}</strong>
                       </span>
@@ -767,11 +760,11 @@ export function AdminOverviewWorkspace({
                   ) : trendView === "growth" ? (
                     <>
                       <span className="inline-flex items-center gap-1.5">
-                        <span className="h-2.5 w-2.5 rounded-full bg-[#0F766E]" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-crimson" />
                         User Baru: <strong className="tnum-strict">{activePoint.newUsers}</strong>
                       </span>
                       <span className="inline-flex items-center gap-1.5">
-                        <span className="h-2.5 w-2.5 rounded-full bg-[#15803D]" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-match" />
                         CV Direview:{" "}
                         <strong className="tnum-strict">{activePoint.cvReviews}</strong>
                       </span>
@@ -779,7 +772,7 @@ export function AdminOverviewWorkspace({
                   ) : (
                     <>
                       <span className="inline-flex items-center gap-1.5">
-                        <span className="h-2.5 w-2.5 rounded-full bg-[#15803D]" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-match" />
                         Pendapatan: <strong>{formatRupiah(activePoint.revenueIdr)}</strong>
                       </span>
                       <span className="inline-flex items-center gap-1.5">
@@ -801,15 +794,15 @@ export function AdminOverviewWorkspace({
                   role="img"
                   aria-label={`Grafik tren harian ${rangeDays} hari terakhir`}
                 >
-                  <title>Grafik Tren Harian LamarIn</title>
+                  <title>Grafik Tren Harian Latih Karir</title>
                   <defs>
                     <linearGradient id="adminPrimaryGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#0F766E" stopOpacity="0.22" />
-                      <stop offset="100%" stopColor="#0F766E" stopOpacity="0.01" />
+                      <stop offset="0%" stopColor="#c50000" stopOpacity="0.22" />
+                      <stop offset="100%" stopColor="#c50000" stopOpacity="0.01" />
                     </linearGradient>
                     <linearGradient id="adminRevenueGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#15803D" stopOpacity="0.24" />
-                      <stop offset="100%" stopColor="#15803D" stopOpacity="0.01" />
+                      <stop offset="0%" stopColor="#15803d" stopOpacity="0.24" />
+                      <stop offset="100%" stopColor="#15803d" stopOpacity="0.01" />
                     </linearGradient>
                   </defs>
 
@@ -823,14 +816,14 @@ export function AdminOverviewWorkspace({
                           y1={y}
                           x2={chartWidth - padRight}
                           y2={y}
-                          stroke="#E5E7EB"
+                          stroke="#e4e6eb"
                           strokeDasharray={step === 0 ? undefined : "4 4"}
                         />
                         <text
                           x={padLeft - 8}
                           y={y + 4}
                           textAnchor="end"
-                          fill="#5B6779"
+                          fill="#78787e"
                           fontSize="10"
                         >
                           {trendView === "revenue" && val >= 1000
@@ -851,7 +844,7 @@ export function AdminOverviewWorkspace({
                           />
                           <polyline
                             fill="none"
-                            stroke="#15803D"
+                            stroke="#15803d"
                             strokeWidth="2.5"
                             strokeLinejoin="round"
                             strokeLinecap="round"
@@ -866,7 +859,7 @@ export function AdminOverviewWorkspace({
                           />
                           <polyline
                             fill="none"
-                            stroke="#0F766E"
+                            stroke="#c50000"
                             strokeWidth="2.5"
                             strokeLinejoin="round"
                             strokeLinecap="round"
@@ -874,7 +867,7 @@ export function AdminOverviewWorkspace({
                           />
                           <polyline
                             fill="none"
-                            stroke="#15803D"
+                            stroke="#15803d"
                             strokeWidth="2"
                             strokeDasharray="5 3"
                             strokeLinejoin="round"
@@ -890,7 +883,7 @@ export function AdminOverviewWorkspace({
                           />
                           <polyline
                             fill="none"
-                            stroke="#0F766E"
+                            stroke="#c50000"
                             strokeWidth="2.5"
                             strokeLinejoin="round"
                             strokeLinecap="round"
@@ -898,7 +891,7 @@ export function AdminOverviewWorkspace({
                           />
                           <polyline
                             fill="none"
-                            stroke="#F59E0B"
+                            stroke="#141414"
                             strokeWidth="2"
                             strokeLinejoin="round"
                             strokeLinecap="round"
@@ -914,7 +907,7 @@ export function AdminOverviewWorkspace({
                           y1={padTop}
                           x2={getPointX(activePointIndex)}
                           y2={padTop + plotHeight}
-                          stroke="#99F6E4"
+                          stroke="#fcd5d5"
                           strokeWidth="2"
                         />
                       ) : null}
@@ -943,7 +936,7 @@ export function AdminOverviewWorkspace({
                                 x={x}
                                 y={chartHeight - 8}
                                 textAnchor="middle"
-                                fill="#5B6779"
+                                fill="#78787e"
                                 fontSize="10"
                               >
                                 {formatShortDateId(pt.date)}
@@ -953,8 +946,8 @@ export function AdminOverviewWorkspace({
                               cx={x}
                               cy={yPrimary}
                               r={isHovered ? 5 : 2.5}
-                              fill={trendView === "revenue" ? "#15803D" : "#0F766E"}
-                              stroke="#FFFFFF"
+                              fill={trendView === "revenue" ? "#15803d" : "#c50000"}
+                              stroke="#ffffff"
                               strokeWidth="1.5"
                             />
                           </g>
@@ -980,7 +973,7 @@ export function AdminOverviewWorkspace({
                         onMouseEnter={() => setHoveredIdx(idx)}
                         onFocus={() => setHoveredIdx(idx)}
                         onClick={() => setHoveredIdx(idx)}
-                        className="h-full flex-1 cursor-pointer bg-transparent focus-visible:outline-2 focus-visible:outline-[#0F766E]"
+                        className="h-full flex-1 cursor-pointer bg-transparent focus-visible:outline-2 focus-visible:outline-crimson"
                       />
                     ))}
                   </div>
@@ -990,17 +983,17 @@ export function AdminOverviewWorkspace({
           </div>
 
           {/* Product Adoption Funnel */}
-          <div className="rounded-[14px] border border-[#134E4A] bg-midnight-petrol p-5 text-white shadow-proof xl:col-span-5">
+          <div className="rounded-[20px] border border-obsidian-700 bg-obsidian-surface p-5 text-white shadow-proof xl:col-span-5">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#2DD4BF]">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-crimson-border">
                   Funnel Adopsi Produk
                 </p>
                 <h2 className="mt-1 text-lg font-extrabold text-white">Perjalanan Pencari Kerja</h2>
               </div>
               <div className="rounded-xl border border-white/15 bg-white/10 px-3 py-1.5 text-right">
-                <p className="text-[11px] text-[#CCFBF1]">Rata-rata Skor CV</p>
-                <p className="tnum-strict text-lg font-extrabold text-[#4ADE80]">
+                <p className="text-[11px] text-white/75">Rata-rata Skor CV</p>
+                <p className="tnum-strict text-lg font-extrabold text-match-light">
                   {productFunnel.avgCvScore}
                 </p>
               </div>
@@ -1012,17 +1005,17 @@ export function AdminOverviewWorkspace({
                 return (
                   <div key={step.label}>
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-medium text-[#E2E8F0]">{step.label}</span>
+                      <span className="font-medium text-white/85">{step.label}</span>
                       <span className="font-semibold text-white">
                         <span className="tnum-strict">{step.count}</span>{" "}
-                        <span className="text-[#99F6E4]">
+                        <span className="text-crimson-border">
                           (<span className="tnum-strict">{pct}%</span>)
                         </span>
                       </span>
                     </div>
                     <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-white/15">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-[#2DD4BF] to-[#4ADE80]"
+                        className="h-full rounded-full bg-gradient-to-r from-crimson to-crimson-bright"
                         style={{ width: `${Math.max(pct, step.count > 0 ? 4 : 0)}%` }}
                       />
                     </div>
@@ -1033,20 +1026,20 @@ export function AdminOverviewWorkspace({
 
             <div className="mt-5 grid grid-cols-3 gap-2.5 border-t border-white/15 pt-4 text-center">
               <div className="rounded-lg bg-white/10 p-2.5">
-                <p className="text-[11px] text-[#CCFBF1]">Match Review</p>
+                <p className="text-[11px] text-white/75">Match Review</p>
                 <p className="tnum-strict mt-0.5 text-base font-extrabold text-white">
                   {productFunnel.totalMatchReviews}
                 </p>
               </div>
               <div className="rounded-lg bg-white/10 p-2.5">
-                <p className="text-[11px] text-[#CCFBF1]">Saran Taktis</p>
-                <p className="tnum-strict mt-0.5 text-base font-extrabold text-[#2DD4BF]">
+                <p className="text-[11px] text-white/75">Saran Taktis</p>
+                <p className="tnum-strict mt-0.5 text-base font-extrabold text-crimson-border">
                   {productFunnel.deepAdviceCount}
                 </p>
               </div>
               <div className="rounded-lg bg-white/10 p-2.5">
-                <p className="text-[11px] text-[#CCFBF1]">Avg Match</p>
-                <p className="tnum-strict mt-0.5 text-base font-extrabold text-[#4ADE80]">
+                <p className="text-[11px] text-white/75">Avg Match</p>
+                <p className="tnum-strict mt-0.5 text-base font-extrabold text-match-light">
                   {productFunnel.avgMatchScore}%
                 </p>
               </div>
@@ -1057,16 +1050,16 @@ export function AdminOverviewWorkspace({
         {/* Catalog Health & Distribution */}
         <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {/* Portal & Cluster Breakdown */}
-          <div className="rounded-[14px] border border-[#E5E7EB] bg-white p-5 shadow-card">
+          <div className="rounded-[20px] border border-hairline bg-white p-5 shadow-card">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Layers className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
-                <h2 className="text-base font-bold text-[#111827]">Distribusi Katalog Aktif</h2>
+                <Layers className="h-4 w-4 text-crimson" aria-hidden="true" />
+                <h2 className="text-base font-bold text-ink">Distribusi Katalog Aktif</h2>
               </div>
               <Link
                 href="/admin/jobs"
                 prefetch={false}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F766E] hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-crimson hover:underline"
               >
                 <span>Kelola Loker</span>
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1074,27 +1067,25 @@ export function AdminOverviewWorkspace({
             </div>
 
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] p-3">
-                <p className="text-[11px] font-semibold text-[#5B6779]">Total Katalog</p>
-                <p className="tnum-strict mt-1 text-lg font-extrabold text-[#111827]">
-                  {jobs.total}
-                </p>
+              <div className="rounded-lg border border-hairline bg-canvas/70 p-3">
+                <p className="text-[11px] font-semibold text-ink-muted">Total Katalog</p>
+                <p className="tnum-strict mt-1 text-lg font-extrabold text-ink">{jobs.total}</p>
               </div>
-              <div className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] p-3">
-                <p className="text-[11px] font-semibold text-[#5B6779]">Diarsipkan</p>
-                <p className="tnum-strict mt-1 text-lg font-extrabold text-[#334155]">
+              <div className="rounded-lg border border-hairline bg-canvas/70 p-3">
+                <p className="text-[11px] font-semibold text-ink-muted">Diarsipkan</p>
+                <p className="tnum-strict mt-1 text-lg font-extrabold text-ink-secondary">
                   {jobs.archived}
                 </p>
               </div>
-              <div className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] p-3">
-                <p className="text-[11px] font-semibold text-[#5B6779]">Gaji Terbuka</p>
-                <p className="tnum-strict mt-1 text-lg font-extrabold text-[#15803D]">
+              <div className="rounded-lg border border-hairline bg-canvas/70 p-3">
+                <p className="text-[11px] font-semibold text-ink-muted">Gaji Terbuka</p>
+                <p className="tnum-strict mt-1 text-lg font-extrabold text-match">
                   {salaryCoverageRate}%
                 </p>
               </div>
-              <div className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] p-3">
-                <p className="text-[11px] font-semibold text-[#5B6779]">Manual / Partner</p>
-                <p className="tnum-strict mt-1 text-lg font-extrabold text-[#0F766E]">
+              <div className="rounded-lg border border-hairline bg-canvas/70 p-3">
+                <p className="text-[11px] font-semibold text-ink-muted">Manual / Partner</p>
+                <p className="tnum-strict mt-1 text-lg font-extrabold text-crimson">
                   {jobs.manualOrPartner}
                 </p>
               </div>
@@ -1102,7 +1093,7 @@ export function AdminOverviewWorkspace({
 
             <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#5B6779]">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-ink-muted">
                   Per Portal Sumber
                 </h3>
                 <div className="mt-2.5 space-y-2.5">
@@ -1111,14 +1102,16 @@ export function AdminOverviewWorkspace({
                     return (
                       <div key={item.key}>
                         <div className="flex items-center justify-between text-xs">
-                          <span className="font-medium text-[#111827]">
+                          <span className="font-medium text-ink">
                             {getPortalDisplayLabel(item.key)}
                           </span>
-                          <span className="tnum-strict font-bold text-[#334155]">{item.count}</span>
+                          <span className="tnum-strict font-bold text-ink-secondary">
+                            {item.count}
+                          </span>
                         </div>
-                        <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-[#EEF2F6]">
+                        <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-canvas">
                           <div
-                            className="h-full rounded-full bg-[#0F766E]"
+                            className="h-full rounded-full bg-crimson"
                             style={{ width: `${Math.max(widthPct, item.count > 0 ? 4 : 0)}%` }}
                           />
                         </div>
@@ -1129,7 +1122,7 @@ export function AdminOverviewWorkspace({
               </div>
 
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#5B6779]">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-ink-muted">
                   Per Klaster Bidang
                 </h3>
                 <div className="mt-2.5 space-y-2.5">
@@ -1138,14 +1131,16 @@ export function AdminOverviewWorkspace({
                     return (
                       <div key={item.key}>
                         <div className="flex items-center justify-between text-xs">
-                          <span className="font-medium text-[#111827]">
+                          <span className="font-medium text-ink">
                             {CLUSTER_META[item.key]?.label ?? item.key}
                           </span>
-                          <span className="tnum-strict font-bold text-[#334155]">{item.count}</span>
+                          <span className="tnum-strict font-bold text-ink-secondary">
+                            {item.count}
+                          </span>
                         </div>
-                        <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-[#EEF2F6]">
+                        <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-canvas">
                           <div
-                            className="h-full rounded-full bg-[#2DD4BF]"
+                            className="h-full rounded-full bg-obsidian"
                             style={{ width: `${Math.max(widthPct, item.count > 0 ? 4 : 0)}%` }}
                           />
                         </div>
@@ -1156,9 +1151,9 @@ export function AdminOverviewWorkspace({
               </div>
             </div>
 
-            <div className="mt-5 grid grid-cols-1 gap-4 border-t border-[#E5E7EB] pt-4 sm:grid-cols-3">
+            <div className="mt-5 grid grid-cols-1 gap-4 border-t border-hairline pt-4 sm:grid-cols-3">
               <div>
-                <p className="text-xs font-bold text-[#5B6779]">Sistem Kerja</p>
+                <p className="text-xs font-bold text-ink-muted">Sistem Kerja</p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {jobs.byWorkMode.map((wm) => (
                     <Chip key={wm.key} variant="neutral">
@@ -1169,7 +1164,7 @@ export function AdminOverviewWorkspace({
                 </div>
               </div>
               <div>
-                <p className="text-xs font-bold text-[#5B6779]">Tipe Pekerjaan</p>
+                <p className="text-xs font-bold text-ink-muted">Tipe Pekerjaan</p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {jobs.byEmploymentType.map((et) => (
                     <Chip key={et.key} variant="neutral">
@@ -1180,7 +1175,7 @@ export function AdminOverviewWorkspace({
                 </div>
               </div>
               <div>
-                <p className="text-xs font-bold text-[#5B6779]">Level Pengalaman</p>
+                <p className="text-xs font-bold text-ink-muted">Level Pengalaman</p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {jobs.byExperienceLevel.map((lvl) => (
                     <Chip key={lvl.key} variant="neutral">
@@ -1193,14 +1188,14 @@ export function AdminOverviewWorkspace({
             </div>
 
             {jobs.topCities.length > 0 ? (
-              <div className="mt-4 border-t border-[#E5E7EB] pt-4">
-                <p className="flex items-center gap-1.5 text-xs font-bold text-[#5B6779]">
-                  <MapPin className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
-                  <span>Top Kota Lowongan Aktif</span>
+              <div className="mt-4 border-t border-hairline pt-4">
+                <p className="flex items-center gap-1.5 text-xs font-bold text-ink-muted">
+                  <MapPin className="h-3.5 w-3.5 text-crimson" aria-hidden="true" />
+                  <span>Lokasi &amp; Mode Terbanyak</span>
                 </p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {jobs.topCities.map((c) => (
-                    <Chip key={c.city} variant="teal">
+                    <Chip key={c.city} variant="crimson">
                       <span>{c.city}</span>
                       <span className="tnum-strict font-bold">{c.count}</span>
                     </Chip>
@@ -1211,15 +1206,15 @@ export function AdminOverviewWorkspace({
           </div>
 
           {/* Tracker Pipeline & Top Saved Jobs */}
-          <div className="rounded-[14px] border border-[#E5E7EB] bg-white p-5 shadow-card">
+          <div className="rounded-[20px] border border-hairline bg-white p-5 shadow-card">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
-                <h2 className="text-base font-bold text-[#111827]">
+                <Sparkles className="h-4 w-4 text-crimson" aria-hidden="true" />
+                <h2 className="text-base font-bold text-ink">
                   Tracker Lamaran, Surat &amp; Lowongan Terpopuler
                 </h2>
               </div>
-              <Chip variant="teal">
+              <Chip variant="crimson">
                 <span className="tnum-strict font-bold">{productFunnel.trackerTotal}</span>{" "}
                 <span>total kartu</span>
               </Chip>
@@ -1229,17 +1224,17 @@ export function AdminOverviewWorkspace({
               {productFunnel.trackerByStatus.map((item) => {
                 const meta = TRACKER_STATUS_LABELS[item.key] ?? {
                   label: item.key,
-                  barColor: "#64748B",
+                  barColor: "#78787e",
                   variant: "neutral" as const,
                 };
                 const widthPct = Math.round((item.count / maxTrackerStatusCount) * 100);
                 return (
                   <div key={item.key}>
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-[#111827]">{meta.label}</span>
-                      <span className="tnum-strict font-bold text-[#334155]">{item.count}</span>
+                      <span className="font-semibold text-ink">{meta.label}</span>
+                      <span className="tnum-strict font-bold text-ink-secondary">{item.count}</span>
                     </div>
-                    <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-[#EEF2F6]">
+                    <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-canvas">
                       <div
                         className="h-full rounded-full"
                         style={{
@@ -1253,9 +1248,9 @@ export function AdminOverviewWorkspace({
               })}
             </div>
 
-            <div className="mt-5 grid grid-cols-1 gap-3 border-t border-[#E5E7EB] pt-4 sm:grid-cols-2">
+            <div className="mt-5 grid grid-cols-1 gap-3 border-t border-hairline pt-4 sm:grid-cols-2">
               <div>
-                <p className="text-xs font-bold text-[#5B6779]">Readiness Skor CV</p>
+                <p className="text-xs font-bold text-ink-muted">Readiness Skor CV</p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {productFunnel.readinessDistribution.length > 0 ? (
                     productFunnel.readinessDistribution.map((r) => (
@@ -1265,37 +1260,42 @@ export function AdminOverviewWorkspace({
                       </Chip>
                     ))
                   ) : (
-                    <span className="text-xs text-[#5B6779]">Belum ada data review CV.</span>
+                    <span className="text-xs text-ink-muted">Belum ada data review CV.</span>
                   )}
                 </div>
               </div>
               <div>
-                <p className="text-xs font-bold text-[#5B6779]">Draf Surat Lamaran</p>
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {productFunnel.coverLettersByTone.map((t) => (
-                    <Chip key={t.key} variant="teal">
-                      <span className="capitalize">{t.key}</span>
-                      <span className="tnum-strict font-bold">{t.count}</span>
-                    </Chip>
-                  ))}
-                  {productFunnel.coverLettersByLanguage.map((lang) => (
-                    <Chip key={lang.key} variant="neutral">
-                      <span className="uppercase">{lang.key}</span>
-                      <span className="tnum-strict font-bold">{lang.count}</span>
-                    </Chip>
-                  ))}
-                </div>
+                <p className="text-xs font-bold text-ink-muted">Draf Surat Lamaran</p>
+                {productFunnel.coverLettersByTone.length === 0 &&
+                productFunnel.coverLettersByLanguage.length === 0 ? (
+                  <p className="mt-2 text-xs text-ink-muted">Belum ada draf surat.</p>
+                ) : (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {productFunnel.coverLettersByTone.map((t) => (
+                      <Chip key={t.key} variant="crimson">
+                        <span className="capitalize">{t.key}</span>
+                        <span className="tnum-strict font-bold">{t.count}</span>
+                      </Chip>
+                    ))}
+                    {productFunnel.coverLettersByLanguage.map((lang) => (
+                      <Chip key={lang.key} variant="neutral">
+                        <span className="uppercase">{lang.key}</span>
+                        <span className="tnum-strict font-bold">{lang.count}</span>
+                      </Chip>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
 
-            <div className="mt-5 border-t border-[#E5E7EB] pt-4">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#5B6779]">
+            <div className="mt-5 border-t border-hairline pt-4">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-ink-muted">
                 Top Lowongan Paling Sering Disimpan
               </h3>
               {productFunnel.topSavedJobs.length === 0 ? (
-                <p className="mt-2 text-xs text-[#5B6779]">Belum ada lowongan tersimpan.</p>
+                <p className="mt-2 text-xs text-ink-muted">Belum ada lowongan tersimpan.</p>
               ) : (
-                <div className="mt-2.5 divide-y divide-[#E5E7EB] rounded-xl border border-[#E5E7EB]">
+                <div className="mt-2.5 divide-y divide-hairline rounded-xl border border-hairline">
                   {productFunnel.topSavedJobs.map((job) => (
                     <div
                       key={job.jobId}
@@ -1305,19 +1305,19 @@ export function AdminOverviewWorkspace({
                         <Link
                           href={`/jobs/${job.jobId}`}
                           prefetch={false}
-                          className="block truncate font-bold text-[#111827] hover:text-[#0F766E]"
+                          className="block truncate font-bold text-ink hover:text-crimson"
                         >
                           {job.title}
                         </Link>
-                        <p className="truncate text-[#5B6779]">
+                        <p className="truncate text-ink-muted">
                           {job.companyName} · {getPortalDisplayLabel(job.sourcePortal)}
                         </p>
                       </div>
                       <div className="shrink-0 text-right">
-                        <p className="font-bold text-[#0F766E]">
+                        <p className="font-bold text-crimson">
                           <span className="tnum-strict">{job.savedCount}</span> simpan
                         </p>
-                        <p className="text-[11px] text-[#5B6779]">
+                        <p className="text-[11px] text-ink-muted">
                           <span className="tnum-strict">{job.appliedOrFurtherCount}</span> melamar+
                         </p>
                       </div>
@@ -1332,18 +1332,16 @@ export function AdminOverviewWorkspace({
         {/* Credits Economy & System/Feedback Health */}
         <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {/* Credits Economy & Revenue */}
-          <div className="rounded-[14px] border border-[#E5E7EB] bg-white p-5 shadow-card">
+          <div className="rounded-[20px] border border-hairline bg-white p-5 shadow-card">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Coins className="h-4 w-4 text-[#B45309]" aria-hidden="true" />
-                <h2 className="text-base font-bold text-[#111827]">
-                  Ekonomi Kredit, Order &amp; Misi
-                </h2>
+                <Coins className="h-4 w-4 text-accent-gap" aria-hidden="true" />
+                <h2 className="text-base font-bold text-ink">Ekonomi Kredit, Order &amp; Misi</h2>
               </div>
               <Link
                 href="/admin/credits"
                 prefetch={false}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F766E] hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-crimson hover:underline"
               >
                 <span>Buka Kredit &amp; Order</span>
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1351,58 +1349,58 @@ export function AdminOverviewWorkspace({
             </div>
 
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] p-3">
-                <p className="text-[11px] font-semibold text-[#5B6779]">Revenue 7 Hari</p>
-                <p className="mt-1 text-sm font-extrabold text-[#15803D]">
+              <div className="rounded-lg border border-hairline bg-canvas/70 p-3">
+                <p className="text-[11px] font-semibold text-ink-muted">Revenue 7 Hari</p>
+                <p className="mt-1 text-sm font-extrabold text-match">
                   {formatRupiah(creditsAndRevenue.revenue7dIdr)}
                 </p>
               </div>
-              <div className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] p-3">
-                <p className="text-[11px] font-semibold text-[#5B6779]">Streak 3+ Hari</p>
-                <p className="tnum-strict mt-1 text-lg font-extrabold text-[#111827]">
+              <div className="rounded-lg border border-hairline bg-canvas/70 p-3">
+                <p className="text-[11px] font-semibold text-ink-muted">Streak 3+ Hari</p>
+                <p className="tnum-strict mt-1 text-lg font-extrabold text-ink">
                   {creditsAndRevenue.activeStreaks3Plus}
                 </p>
               </div>
-              <div className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] p-3">
-                <p className="text-[11px] font-semibold text-[#5B6779]">Misi Disetujui</p>
-                <p className="tnum-strict mt-1 text-lg font-extrabold text-[#0F766E]">
+              <div className="rounded-lg border border-hairline bg-canvas/70 p-3">
+                <p className="text-[11px] font-semibold text-ink-muted">Misi Disetujui</p>
+                <p className="tnum-strict mt-1 text-lg font-extrabold text-crimson">
                   {creditsAndRevenue.approvedMissionSubmissions}
                 </p>
               </div>
-              <div className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] p-3">
-                <p className="text-[11px] font-semibold text-[#5B6779]">Referral Rewarded</p>
-                <p className="tnum-strict mt-1 text-lg font-extrabold text-[#111827]">
+              <div className="rounded-lg border border-hairline bg-canvas/70 p-3">
+                <p className="text-[11px] font-semibold text-ink-muted">Referral Rewarded</p>
+                <p className="tnum-strict mt-1 text-lg font-extrabold text-ink">
                   {creditsAndRevenue.referralsRewarded}/{creditsAndRevenue.referralsTotal}
                 </p>
               </div>
             </div>
 
             <div className="mt-5">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#5B6779]">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-ink-muted">
                 Performa Paket Top-Up Lunas
               </h3>
               {creditsAndRevenue.ordersByPackage.length === 0 ? (
-                <p className="mt-2 text-xs text-[#5B6779]">Belum ada order top-up yang lunas.</p>
+                <p className="mt-2 text-xs text-ink-muted">Belum ada order top-up yang lunas.</p>
               ) : (
-                <div className="mt-2 overflow-x-auto rounded-xl border border-[#E5E7EB]">
+                <div className="mt-2 overflow-x-auto rounded-xl border border-hairline">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-[#F9FAFB] text-[#5B6779]">
+                    <thead className="bg-canvas/70 text-ink-muted">
                       <tr>
                         <th className="px-3 py-2 font-semibold">Paket</th>
                         <th className="px-3 py-2 text-right font-semibold">Order Lunas</th>
                         <th className="px-3 py-2 text-right font-semibold">Revenue</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E5E7EB]">
+                    <tbody className="divide-y divide-hairline">
                       {creditsAndRevenue.ordersByPackage.map((pkg) => (
                         <tr key={pkg.packageKey}>
-                          <td className="px-3 py-2 font-semibold text-[#111827]">
+                          <td className="px-3 py-2 font-semibold text-ink">
                             {PACKAGE_DISPLAY_NAMES[pkg.packageKey] ?? pkg.packageKey}
                           </td>
-                          <td className="tnum-strict px-3 py-2 text-right font-bold text-[#334155]">
+                          <td className="tnum-strict px-3 py-2 text-right font-bold text-ink-secondary">
                             {pkg.paidCount}
                           </td>
-                          <td className="px-3 py-2 text-right font-bold text-[#15803D]">
+                          <td className="px-3 py-2 text-right font-bold text-match">
                             {formatRupiah(pkg.revenueIdr)}
                           </td>
                         </tr>
@@ -1413,9 +1411,9 @@ export function AdminOverviewWorkspace({
               )}
             </div>
 
-            <div className="mt-4 grid grid-cols-1 gap-4 border-t border-[#E5E7EB] pt-4 sm:grid-cols-2">
+            <div className="mt-4 grid grid-cols-1 gap-4 border-t border-hairline pt-4 sm:grid-cols-2">
               <div>
-                <p className="text-xs font-bold text-[#5B6779]">Status Pesanan Midtrans</p>
+                <p className="text-xs font-bold text-ink-muted">Status Pesanan Midtrans</p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {creditsAndRevenue.ordersByStatus.map((st) => {
                     const meta = CREDIT_ORDER_STATUS_META[st.key] ?? {
@@ -1433,10 +1431,10 @@ export function AdminOverviewWorkspace({
               </div>
 
               <div>
-                <p className="text-xs font-bold text-[#5B6779]">Klaim Misi Gratis</p>
+                <p className="text-xs font-bold text-ink-muted">Klaim Misi Gratis</p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {creditsAndRevenue.missionClaimsByKey.map((mc) => (
-                    <Chip key={mc.key} variant="teal">
+                    <Chip key={mc.key} variant="crimson">
                       <span>{MISSION_KEY_LABELS[mc.key] ?? mc.key}</span>
                       <span className="tnum-strict font-bold">{mc.count}</span>
                     </Chip>
@@ -1446,8 +1444,8 @@ export function AdminOverviewWorkspace({
             </div>
 
             {creditsAndRevenue.txVolume30dByType.length > 0 ? (
-              <div className="mt-4 border-t border-[#E5E7EB] pt-4">
-                <p className="text-xs font-bold text-[#5B6779]">Arus Mutasi Kredit (30 Hari)</p>
+              <div className="mt-4 border-t border-hairline pt-4">
+                <p className="text-xs font-bold text-ink-muted">Arus Mutasi Kredit (30 Hari)</p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {creditsAndRevenue.txVolume30dByType.map((tx) => (
                     <Chip key={tx.txType} variant={tx.netCredits >= 0 ? "match" : "neutral"}>
@@ -1463,18 +1461,18 @@ export function AdminOverviewWorkspace({
           </div>
 
           {/* System Health & Feedback Summary */}
-          <div className="rounded-[14px] border border-[#E5E7EB] bg-white p-5 shadow-card">
+          <div className="rounded-[20px] border border-hairline bg-white p-5 shadow-card">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Database className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
-                <h2 className="text-base font-bold text-[#111827]">
+                <Database className="h-4 w-4 text-crimson" aria-hidden="true" />
+                <h2 className="text-base font-bold text-ink">
                   Kesehatan Infrastruktur, AI &amp; Masukan
                 </h2>
               </div>
               <Link
                 href="/admin/ai-usage"
                 prefetch={false}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F766E] hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-crimson hover:underline"
               >
                 <span>Detail AI</span>
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1482,53 +1480,51 @@ export function AdminOverviewWorkspace({
             </div>
 
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-              <div className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] p-3">
-                <p className="text-[11px] font-semibold text-[#5B6779]">
+              <div className="rounded-lg border border-hairline bg-canvas/70 p-3">
+                <p className="text-[11px] font-semibold text-ink-muted">
                   Latensi AI Rata-rata (7h)
                 </p>
-                <p className="mt-1 text-base font-extrabold text-[#111827]">
+                <p className="mt-1 text-base font-extrabold text-ink">
                   {systemAndFeedback.aiAvgLatencyMs7d !== null
                     ? `${Math.round(systemAndFeedback.aiAvgLatencyMs7d)} ms`
                     : "—"}
                 </p>
               </div>
-              <div className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] p-3">
-                <p className="text-[11px] font-semibold text-[#5B6779]">Latensi AI p95 (7h)</p>
-                <p className="mt-1 text-base font-extrabold text-[#111827]">
+              <div className="rounded-lg border border-hairline bg-canvas/70 p-3">
+                <p className="text-[11px] font-semibold text-ink-muted">Latensi AI p95 (7h)</p>
+                <p className="mt-1 text-base font-extrabold text-ink">
                   {systemAndFeedback.aiP95LatencyMs7d !== null
                     ? `${Math.round(systemAndFeedback.aiP95LatencyMs7d)} ms`
                     : "—"}
                 </p>
               </div>
-              <div className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] p-3">
-                <p className="text-[11px] font-semibold text-[#5B6779]">Cache L2 Aktif</p>
-                <p className="tnum-strict mt-1 text-base font-extrabold text-[#0F766E]">
+              <div className="rounded-lg border border-hairline bg-canvas/70 p-3">
+                <p className="text-[11px] font-semibold text-ink-muted">Cache L2 Aktif</p>
+                <p className="tnum-strict mt-1 text-base font-extrabold text-crimson">
                   {systemAndFeedback.queryCacheActiveEntries}
                 </p>
-                <p className="text-[11px] text-[#5B6779]">
+                <p className="text-[11px] text-ink-muted">
                   <span className="tnum-strict">{systemAndFeedback.queryCacheTotalHits}</span> hits
                 </p>
               </div>
-              <div className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] p-3">
-                <p className="text-[11px] font-semibold text-[#5B6779]">Bucket Rate Limit</p>
-                <p className="tnum-strict mt-1 text-base font-extrabold text-[#111827]">
+              <div className="rounded-lg border border-hairline bg-canvas/70 p-3">
+                <p className="text-[11px] font-semibold text-ink-muted">Bucket Rate Limit</p>
+                <p className="tnum-strict mt-1 text-base font-extrabold text-ink">
                   {systemAndFeedback.activeRateLimitBuckets}
                 </p>
               </div>
-              <div className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] p-3">
-                <p className="text-[11px] font-semibold text-[#5B6779]">Scraper 24j Sukses</p>
-                <p className="tnum-strict mt-1 text-base font-extrabold text-[#15803D]">
+              <div className="rounded-lg border border-hairline bg-canvas/70 p-3">
+                <p className="text-[11px] font-semibold text-ink-muted">Scraper 24j Sukses</p>
+                <p className="tnum-strict mt-1 text-base font-extrabold text-match">
                   {systemAndFeedback.recentScrapeRuns24hSuccess}
                 </p>
               </div>
-              <div className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] p-3">
-                <p className="text-[11px] font-semibold text-[#5B6779]">Scraper 24j Gagal</p>
+              <div className="rounded-lg border border-hairline bg-canvas/70 p-3">
+                <p className="text-[11px] font-semibold text-ink-muted">Scraper 24j Gagal</p>
                 <p
                   className={cn(
                     "tnum-strict mt-1 text-base font-extrabold",
-                    systemAndFeedback.recentScrapeRuns24hFailed > 0
-                      ? "text-[#BE123C]"
-                      : "text-[#111827]",
+                    systemAndFeedback.recentScrapeRuns24hFailed > 0 ? "text-danger" : "text-ink",
                   )}
                 >
                   {systemAndFeedback.recentScrapeRuns24hFailed}
@@ -1537,31 +1533,27 @@ export function AdminOverviewWorkspace({
             </div>
 
             {/* Platform Capacity & Quota Monitor */}
-            <div className="mt-5 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4">
+            <div className="mt-5 rounded-xl border border-hairline bg-canvas/70 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Cpu className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
-                  <h3 className="text-sm font-bold text-[#111827]">
-                    Monitor Kapasitas &amp; Kuota
-                  </h3>
+                  <Cpu className="h-4 w-4 text-crimson" aria-hidden="true" />
+                  <h3 className="text-sm font-bold text-ink">Monitor Kapasitas &amp; Kuota</h3>
                 </div>
-                <span className="text-[11px] font-medium text-[#5B6779]">
+                <span className="text-[11px] font-medium text-ink-muted">
                   Alert disk VM &amp; DB di Grafana
                 </span>
               </div>
 
               <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {/* PostgreSQL DB Size */}
-                <div className="rounded-lg border border-[#E5E7EB] bg-white p-3">
+                <div className="rounded-lg border border-hairline bg-white p-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-[#111827]">
-                      Database PostgreSQL
-                    </span>
+                    <span className="text-xs font-semibold text-ink">Database PostgreSQL</span>
                     <Chip variant="neutral">
                       <span>Self-Hosted</span>
                     </Chip>
                   </div>
-                  <p className="mt-1.5 text-xs font-bold text-[#334155]">
+                  <p className="mt-1.5 text-xs font-bold text-ink-secondary">
                     {dbSizeMb !== null ? (
                       <>
                         <span className="tnum-strict">{dbSizeMb.toFixed(1)}</span> MB
@@ -1570,32 +1562,32 @@ export function AdminOverviewWorkspace({
                       "Ukuran DB belum tersedia"
                     )}
                   </p>
-                  <p className="mt-1 text-[11px] text-[#5B6779]">
+                  <p className="mt-1 text-[11px] text-ink-muted">
                     Alert ukuran DB &amp; disk VM dipantau di Grafana.
                   </p>
                 </div>
 
                 {/* Object Storage Usage */}
-                <div className="rounded-lg border border-[#E5E7EB] bg-white p-3">
+                <div className="rounded-lg border border-hairline bg-white p-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-[#111827]">Object Storage</span>
+                    <span className="text-xs font-semibold text-ink">Object Storage</span>
                     <Chip variant="neutral">
                       <span>OCI S3</span>
                     </Chip>
                   </div>
-                  <p className="mt-1.5 text-xs font-bold text-[#334155]">
+                  <p className="mt-1.5 text-xs font-bold text-ink-secondary">
                     <span className="tnum-strict">{storageSizeMb.toFixed(1)}</span> MB
                   </p>
-                  <p className="mt-1 text-[11px] text-[#5B6779]">
+                  <p className="mt-1 text-[11px] text-ink-muted">
                     CV <span className="tnum-strict">{cvStorageMb.toFixed(1)}</span> MB · Bukti misi{" "}
                     <span className="tnum-strict">{missionStorageMb.toFixed(1)}</span> MB
                   </p>
                 </div>
 
                 {/* Gemini 429 / Auth Events 24h */}
-                <div className="rounded-lg border border-[#E5E7EB] bg-white p-3">
+                <div className="rounded-lg border border-hairline bg-white p-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-[#111827]">Gemini API (24j)</span>
+                    <span className="text-xs font-semibold text-ink">Gemini API (24j)</span>
                     <Chip
                       variant={
                         systemAndFeedback.geminiAuthErrors24h > 0
@@ -1608,24 +1600,24 @@ export function AdminOverviewWorkspace({
                       <span>{geminiIssues24h === 0 ? "Lancar" : "Terdeteksi Limit"}</span>
                     </Chip>
                   </div>
-                  <p className="mt-1.5 text-xs font-bold text-[#334155]">
+                  <p className="mt-1.5 text-xs font-bold text-ink-secondary">
                     <span className="tnum-strict">{systemAndFeedback.gemini429_24h}</span> event 429
                     {systemAndFeedback.geminiAuthErrors24h > 0 ? (
                       <>
                         {" · "}
-                        <span className="tnum-strict text-[#BE123C]">
+                        <span className="tnum-strict text-danger">
                           {systemAndFeedback.geminiAuthErrors24h}
                         </span>{" "}
                         error key
                       </>
                     ) : null}
                   </p>
-                  <p className="mt-1 text-[11px] text-[#5B6779]">
+                  <p className="mt-1 text-[11px] text-ink-muted">
                     Pantau status tiap API key di{" "}
                     <Link
                       href="/admin/ai-usage"
                       prefetch={false}
-                      className="text-[#0F766E] underline"
+                      className="whitespace-nowrap text-crimson underline"
                     >
                       Kontrol AI
                     </Link>
@@ -1637,22 +1629,22 @@ export function AdminOverviewWorkspace({
                   title="Proxy Email Brevo (24j)"
                   pct={brevoProxyPct}
                   valueText={`${users.new24h} / ${BREVO_FREE_DAILY_SIGNUP_PROXY} pendaftar baru`}
-                  subtext="Bandwidth Vercel & Egress/MAU Supabase tetap dicek via dashboard vendor."
+                  subtext="Kapasitas server, trafik jaringan, & penggunaan disk dipantau melalui panel monitoring."
                 />
               </div>
             </div>
 
             {/* Feedback Summary Card */}
-            <div className="mt-5 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4">
+            <div className="mt-5 rounded-xl border border-hairline bg-canvas/70 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <MessageSquareText className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
-                  <h3 className="text-sm font-bold text-[#111827]">Masukan Pengguna</h3>
+                  <MessageSquareText className="h-4 w-4 text-crimson" aria-hidden="true" />
+                  <h3 className="text-sm font-bold text-ink">Masukan Pengguna</h3>
                 </div>
                 <Link
                   href="/admin/feedback"
                   prefetch={false}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F766E] hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-crimson hover:underline"
                 >
                   <span>Moderasi Masukan</span>
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1661,27 +1653,27 @@ export function AdminOverviewWorkspace({
 
               <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <div>
-                  <p className="text-[11px] text-[#5B6779]">Total Responden</p>
-                  <p className="tnum-strict mt-0.5 text-lg font-extrabold text-[#111827]">
+                  <p className="text-[11px] text-ink-muted">Total Responden</p>
+                  <p className="tnum-strict mt-0.5 text-lg font-extrabold text-ink">
                     {systemAndFeedback.totalFeedbackCount}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[11px] text-[#5B6779]">Usability</p>
-                  <p className="mt-0.5 text-lg font-extrabold text-[#0F766E]">
+                  <p className="text-[11px] text-ink-muted">Usability</p>
+                  <p className="mt-0.5 text-lg font-extrabold text-crimson">
                     <span className="tnum-strict">{systemAndFeedback.avgUsability.toFixed(1)}</span>
                     /5
                   </p>
                 </div>
                 <div>
-                  <p className="text-[11px] text-[#5B6779]">UI/UX</p>
-                  <p className="mt-0.5 text-lg font-extrabold text-[#0F766E]">
+                  <p className="text-[11px] text-ink-muted">UI/UX</p>
+                  <p className="mt-0.5 text-lg font-extrabold text-crimson">
                     <span className="tnum-strict">{systemAndFeedback.avgUi.toFixed(1)}</span>/5
                   </p>
                 </div>
                 <div>
-                  <p className="text-[11px] text-[#5B6779]">Business Value</p>
-                  <p className="mt-0.5 text-lg font-extrabold text-[#0F766E]">
+                  <p className="text-[11px] text-ink-muted">Business Value</p>
+                  <p className="mt-0.5 text-lg font-extrabold text-crimson">
                     <span className="tnum-strict">
                       {systemAndFeedback.avgBusinessValue.toFixed(1)}
                     </span>
@@ -1692,29 +1684,29 @@ export function AdminOverviewWorkspace({
             </div>
 
             {/* Quick Navigation Shortcuts */}
-            <div className="mt-4 flex flex-wrap gap-2 border-t border-[#E5E7EB] pt-4">
+            <div className="mt-4 flex flex-wrap gap-2 border-t border-hairline pt-4">
               <Link
                 href="/admin/jobs"
                 prefetch={false}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 text-xs font-semibold text-[#111827] hover:bg-[#F8FAFC]"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-hairline bg-white px-3 text-xs font-semibold text-ink hover:bg-canvas"
               >
-                <BriefcaseBusiness className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
+                <BriefcaseBusiness className="h-3.5 w-3.5 text-crimson" aria-hidden="true" />
                 <span>Tambah / Kelola Loker</span>
               </Link>
               <Link
                 href="/admin/users"
                 prefetch={false}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 text-xs font-semibold text-[#111827] hover:bg-[#F8FAFC]"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-hairline bg-white px-3 text-xs font-semibold text-ink hover:bg-canvas"
               >
-                <Users className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
+                <Users className="h-3.5 w-3.5 text-crimson" aria-hidden="true" />
                 <span>Kelola Pengguna &amp; Kredit</span>
               </Link>
               <Link
                 href="/admin/scraper"
                 prefetch={false}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 text-xs font-semibold text-[#111827] hover:bg-[#F8FAFC]"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-hairline bg-white px-3 text-xs font-semibold text-ink hover:bg-canvas"
               >
-                <Activity className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
+                <Activity className="h-3.5 w-3.5 text-crimson" aria-hidden="true" />
                 <span>Status Scraper</span>
               </Link>
             </div>

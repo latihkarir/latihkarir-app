@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { AdminSubnav } from "@/components/admin/AdminSubnav";
 import { Button } from "@/components/ui/Button";
 import { Chip, type ChipVariant } from "@/components/ui/Chip";
 import { cn } from "@/components/ui/cn";
@@ -424,24 +423,24 @@ export function AdminScraperWorkspace({
   const lastGlobalSyncWib = formatWibDateTime(statusSummary.lastGlobalSyncAt);
 
   return (
-    <div className="bg-[#F5F7FA] pb-14">
+    <div className="space-y-6">
       {/* Header */}
-      <section className="border-b border-[#E5E7EB] bg-white">
-        <div className="mx-auto w-full max-w-[1640px] px-4 py-5 sm:px-5 lg:px-6">
+      <section className="rounded-[22px] border border-hairline bg-surface p-5 shadow-card tablet:p-6">
+        <div>
           <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
             <div className="max-w-2xl min-w-0">
-              <Chip variant="teal">Monitor Scraper Portal</Chip>
-              <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-[#111827] sm:text-3xl">
+              <Chip variant="crimson">Monitor Scraper Portal</Chip>
+              <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
                 Status &amp; Sinkronisasi Scraper
               </h1>
-              <p className="mt-2 text-sm leading-relaxed text-[#5B6779]">
+              <p className="mt-2 text-sm leading-relaxed text-ink-muted">
                 Pantau kesehatan {PORTAL_COUNT} portal lowongan, picu sinkronisasi manual, dan
                 tinjau riwayat eksekusi scraper secara real-time.
               </p>
             </div>
 
-            <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
-              <div className="min-w-0 sm:w-48">
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center lg:shrink-0 lg:flex-nowrap">
+              <div className="min-w-0 sm:w-44">
                 <label htmlFor="admin-trigger-portal" className="sr-only">
                   Pilih portal untuk sinkronisasi manual
                 </label>
@@ -455,7 +454,7 @@ export function AdminScraperWorkspace({
                     }
                   }}
                   disabled={isTriggering}
-                  className="min-h-[44px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm font-medium text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] disabled:opacity-60"
+                  className="min-h-[44px] w-full rounded-lg border border-input-border bg-white px-3 text-sm font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson disabled:opacity-60"
                 >
                   {PORTAL_SELECT_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -470,7 +469,7 @@ export function AdminScraperWorkspace({
                 size="md"
                 onClick={() => void handleTriggerSync()}
                 disabled={isTriggering || cooldownSecondsLeft > 0}
-                className="min-h-[44px] w-full sm:w-auto"
+                className="min-h-[44px] w-full whitespace-nowrap sm:w-auto"
               >
                 {isTriggering ? (
                   <>
@@ -495,7 +494,7 @@ export function AdminScraperWorkspace({
                 size="md"
                 onClick={() => void handleRefreshAll()}
                 disabled={isRefreshingAll}
-                className="min-h-[44px] w-full sm:w-auto"
+                className="min-h-[44px] w-full whitespace-nowrap sm:w-auto"
               >
                 <RefreshCw
                   className={cn("h-4 w-4", isRefreshingAll && "animate-spin")}
@@ -506,17 +505,17 @@ export function AdminScraperWorkspace({
             </div>
           </div>
 
-          <AdminSubnav />
-
           {triggerNotice ? (
             <div
               role="status"
               aria-live="polite"
               className={cn(
                 "mt-5 flex items-start gap-2.5 rounded-xl border px-4 py-3 text-sm",
-                triggerNotice.tone === "success" && "border-[#99F6E4] bg-[#F0FDFA] text-[#115E59]",
-                triggerNotice.tone === "warning" && "border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]",
-                triggerNotice.tone === "error" && "border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C]",
+                triggerNotice.tone === "success" &&
+                  "border-crimson-border bg-crimson-soft text-crimson-dark",
+                triggerNotice.tone === "warning" &&
+                  "border-accent-gap-border bg-accent-gap-soft text-accent-gap",
+                triggerNotice.tone === "error" && "border-danger-border bg-danger-soft text-danger",
               )}
             >
               {triggerNotice.tone === "success" ? (
@@ -540,7 +539,7 @@ export function AdminScraperWorkspace({
           {dashboardError ? (
             <div
               role="alert"
-              className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] px-4 py-3 text-sm text-[#BE123C]"
+              className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-danger-border bg-danger-soft px-4 py-3 text-sm text-danger"
             >
               <div className="flex items-center gap-2">
                 <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -561,44 +560,44 @@ export function AdminScraperWorkspace({
       </section>
 
       {/* Main Content */}
-      <div className="mx-auto w-full max-w-[1640px] space-y-6 px-4 pt-5 sm:px-5 lg:px-6">
+      <div className="space-y-6">
         {/* Executive summary strip */}
         <section
           aria-label="Ringkasan katalog dan sinkronisasi"
           className="grid gap-4 sm:grid-cols-3"
         >
-          <div className="bg-midnight-petrol rounded-[14px] p-5 text-white shadow-proof">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#99F6E4]">
+          <div className="bg-obsidian-surface rounded-[20px] p-5 text-white shadow-proof">
+            <p className="text-xs font-semibold uppercase tracking-wider text-crimson-border">
               Lowongan Aktif
             </p>
             <p className="tnum-strict mt-2 text-3xl font-extrabold tracking-tight">
               {statusSummary.totalActiveJobs}
             </p>
-            <p className="mt-1 text-xs text-[#CCFBF1]">
+            <p className="mt-1 text-xs text-white/75">
               Tersebar di {statusSummary.portals.length} portal karier Indonesia
             </p>
           </div>
 
-          <div className="rounded-[14px] border border-[#E5E7EB] bg-white p-5 shadow-card">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#5B6779]">
+          <div className="rounded-[20px] border border-hairline bg-white p-5 shadow-card">
+            <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
               Siap Pencarian Pintar
             </p>
-            <p className="tnum-strict mt-2 text-3xl font-extrabold tracking-tight text-[#111827]">
+            <p className="tnum-strict mt-2 text-3xl font-extrabold tracking-tight text-ink">
               {statusSummary.totalVectorReadyJobs}
             </p>
-            <p className="mt-1 text-xs text-[#5B6779]">
+            <p className="mt-1 text-xs text-ink-muted">
               Lowongan yang telah terindeks untuk pencocokan AI
             </p>
           </div>
 
-          <div className="rounded-[14px] border border-[#E5E7EB] bg-white p-5 shadow-card">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#5B6779]">
+          <div className="rounded-[20px] border border-hairline bg-white p-5 shadow-card">
+            <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
               Sinkronisasi Terakhir
             </p>
-            <p className="mt-2 text-xl font-extrabold tracking-tight text-[#111827]">
+            <p className="mt-2 text-xl font-extrabold tracking-tight text-ink">
               {lastGlobalSyncRelative}
             </p>
-            <p className="mt-1 text-xs text-[#5B6779]">
+            <p className="mt-1 text-xs text-ink-muted">
               {lastGlobalSyncWib ?? "Menunggu jadwal pembaruan berikutnya"}
             </p>
           </div>
@@ -607,12 +606,12 @@ export function AdminScraperWorkspace({
         {/* Portal Health Overview Grid */}
         <section aria-label={`Kesehatan ${statusSummary.portals.length} portal lowongan`}>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-bold text-[#111827] sm:text-lg">
+            <h2 className="text-base font-bold text-ink sm:text-lg">
               Ringkasan Kesehatan {statusSummary.portals.length} Portal
             </h2>
             <Link
               href="/status"
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-[#0F766E] hover:underline"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-crimson hover:underline"
             >
               <span>Lihat halaman status publik</span>
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -630,16 +629,16 @@ export function AdminScraperWorkspace({
               return (
                 <article
                   key={portal.portal}
-                  className="rounded-[12px] border border-[#E5E7EB] bg-white p-5 shadow-card"
+                  className="rounded-[12px] border border-hairline bg-white p-5 shadow-card"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
                       <Monogram name={portal.displayName} size="sm" />
                       <div className="min-w-0">
-                        <h3 className="truncate text-sm font-bold text-[#111827]">
+                        <h3 className="truncate text-sm font-bold text-ink">
                           {portal.displayName}
                         </h3>
-                        <p className="mt-0.5 text-xs text-[#5B6779]">{portal.portal}</p>
+                        <p className="mt-0.5 text-xs text-ink-muted">{portal.portal}</p>
                       </div>
                     </div>
                     <Chip variant={badge.variant} className="shrink-0">
@@ -648,30 +647,30 @@ export function AdminScraperWorkspace({
                   </div>
 
                   <div className="mt-4 grid grid-cols-3 gap-2">
-                    <div className="rounded-lg border border-[#F1F5F9] bg-[#F9FAFB] px-2.5 py-2">
-                      <span className="block text-[11px] font-medium text-[#5B6779]">Aktif</span>
-                      <span className="tnum-strict mt-0.5 block text-sm font-extrabold text-[#111827]">
+                    <div className="rounded-lg border border-hairline bg-canvas/70 px-2.5 py-2">
+                      <span className="block text-[11px] font-medium text-ink-muted">Aktif</span>
+                      <span className="tnum-strict mt-0.5 block text-sm font-extrabold text-ink">
                         {portal.activeJobsCount}
                       </span>
                     </div>
-                    <div className="rounded-lg border border-[#F1F5F9] bg-[#F9FAFB] px-2.5 py-2">
-                      <span className="block text-[11px] font-medium text-[#5B6779]">
+                    <div className="rounded-lg border border-hairline bg-canvas/70 px-2.5 py-2">
+                      <span className="block text-[11px] font-medium text-ink-muted">
                         Ditemukan
                       </span>
-                      <span className="tnum-strict mt-0.5 block text-sm font-extrabold text-[#334155]">
+                      <span className="tnum-strict mt-0.5 block text-sm font-extrabold text-ink-secondary">
                         {portal.latestRun?.jobsFound ?? 0}
                       </span>
                     </div>
-                    <div className="rounded-lg border border-[#F1F5F9] bg-[#F9FAFB] px-2.5 py-2">
-                      <span className="block text-[11px] font-medium text-[#5B6779]">Baru</span>
-                      <span className="tnum-strict mt-0.5 block text-sm font-extrabold text-[#0F766E]">
+                    <div className="rounded-lg border border-hairline bg-canvas/70 px-2.5 py-2">
+                      <span className="block text-[11px] font-medium text-ink-muted">Baru</span>
+                      <span className="tnum-strict mt-0.5 block text-sm font-extrabold text-crimson">
                         {portal.latestRun?.jobsInserted ?? 0}
                       </span>
                     </div>
                   </div>
 
-                  <div className="mt-3.5 flex items-center gap-1.5 text-xs text-[#5B6779]">
-                    <Clock className="h-3.5 w-3.5 shrink-0 text-[#94A3B8]" aria-hidden="true" />
+                  <div className="mt-3.5 flex items-center gap-1.5 text-xs text-ink-muted">
+                    <Clock className="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
                     <span className="truncate">
                       Sinkron: {syncRel}
                       {syncWib ? ` (${syncWib})` : ""}
@@ -685,8 +684,8 @@ export function AdminScraperWorkspace({
                       className={cn(
                         "mt-2 line-clamp-2 rounded-lg border px-2.5 py-1.5 text-xs",
                         portal.latestRun.status === "failed"
-                          ? "border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C]"
-                          : "border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]",
+                          ? "border-danger-border bg-danger-soft text-danger"
+                          : "border-accent-gap-border bg-accent-gap-soft text-accent-gap",
                       )}
                     >
                       {portal.latestRun.errorSummary}
@@ -701,12 +700,12 @@ export function AdminScraperWorkspace({
         {/* Scrape Runs History */}
         <section
           aria-label="Riwayat proses sinkronisasi"
-          className="rounded-[14px] border border-[#E5E7EB] bg-white p-4 shadow-card sm:p-6"
+          className="rounded-[20px] border border-hairline bg-white p-4 shadow-card sm:p-6"
         >
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <div>
-              <h2 className="text-base font-bold text-[#111827]">Riwayat Proses Sinkronisasi</h2>
-              <p className="mt-0.5 text-xs text-[#5B6779]">
+              <h2 className="text-base font-bold text-ink">Riwayat Proses Sinkronisasi</h2>
+              <p className="mt-0.5 text-xs text-ink-muted">
                 Catatan eksekusi terjadwal dan pemicu manual dari seluruh portal.
               </p>
             </div>
@@ -725,7 +724,7 @@ export function AdminScraperWorkspace({
                       void handleRunsFilterChange(value, runsStatusFilter);
                     }
                   }}
-                  className="min-h-[44px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-[#111827] sm:w-44"
+                  className="min-h-[44px] w-full rounded-lg border border-input-border bg-white px-3 text-sm text-ink sm:w-44"
                 >
                   {PORTAL_SELECT_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -748,7 +747,7 @@ export function AdminScraperWorkspace({
                       void handleRunsFilterChange(runsPortalFilter, value);
                     }
                   }}
-                  className="min-h-[44px] w-full rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-[#111827] sm:w-40"
+                  className="min-h-[44px] w-full rounded-lg border border-input-border bg-white px-3 text-sm text-ink sm:w-40"
                 >
                   {RUN_STATUS_SELECT_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -762,12 +761,12 @@ export function AdminScraperWorkspace({
 
           {isLoadingRuns ? (
             <div role="status" aria-label="Memuat riwayat sinkronisasi" className="mt-5 space-y-3">
-              <div className="h-14 animate-pulse rounded-xl bg-[#F1F5F9]" />
-              <div className="h-14 animate-pulse rounded-xl bg-[#F1F5F9]" />
-              <div className="h-14 animate-pulse rounded-xl bg-[#F1F5F9]" />
+              <div className="h-14 animate-pulse rounded-xl bg-canvas" />
+              <div className="h-14 animate-pulse rounded-xl bg-canvas" />
+              <div className="h-14 animate-pulse rounded-xl bg-canvas" />
             </div>
           ) : dashboard.scrapeRuns.items.length === 0 ? (
-            <div className="mt-5 rounded-xl border border-dashed border-[#CBD5E1] bg-[#F9FAFB] px-5 py-10 text-center text-sm text-[#5B6779]">
+            <div className="mt-5 rounded-xl border border-dashed border-input-border bg-canvas/70 px-5 py-10 text-center text-sm text-ink-muted">
               Belum ada catatan riwayat sinkronisasi yang sesuai dengan filter.
             </div>
           ) : (
@@ -787,15 +786,15 @@ export function AdminScraperWorkspace({
                   return (
                     <article
                       key={run.id}
-                      className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4"
+                      className="rounded-xl border border-hairline bg-canvas/70 p-4"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-bold text-[#111827]">{portalName}</p>
-                          <p className="mt-0.5 text-xs text-[#5B6779]">
+                          <p className="truncate text-sm font-bold text-ink">{portalName}</p>
+                          <p className="mt-0.5 text-xs text-ink-muted">
                             {run.triggeredBy === "manual" ? "Manual" : "Otomatis"} · {relAge}
                           </p>
-                          {wibTime ? <p className="text-[11px] text-[#5B6779]">{wibTime}</p> : null}
+                          {wibTime ? <p className="text-[11px] text-ink-muted">{wibTime}</p> : null}
                         </div>
                         <Chip variant={statusMeta.variant} className="shrink-0">
                           {statusMeta.label}
@@ -803,21 +802,19 @@ export function AdminScraperWorkspace({
                       </div>
 
                       <div className="mt-3 grid grid-cols-3 gap-2 text-xs">
-                        <div className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-2">
-                          <span className="block text-[11px] text-[#5B6779]">Ditemukan</span>
-                          <span className="tnum-strict font-bold text-[#111827]">
-                            {run.jobsFound}
-                          </span>
+                        <div className="rounded-lg border border-hairline bg-white px-2.5 py-2">
+                          <span className="block text-[11px] text-ink-muted">Ditemukan</span>
+                          <span className="tnum-strict font-bold text-ink">{run.jobsFound}</span>
                         </div>
-                        <div className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-2">
-                          <span className="block text-[11px] text-[#5B6779]">Baru</span>
-                          <span className="tnum-strict font-bold text-[#0F766E]">
+                        <div className="rounded-lg border border-hairline bg-white px-2.5 py-2">
+                          <span className="block text-[11px] text-ink-muted">Baru</span>
+                          <span className="tnum-strict font-bold text-crimson">
                             {run.jobsInserted}
                           </span>
                         </div>
-                        <div className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-2">
-                          <span className="block text-[11px] text-[#5B6779]">Diperbarui</span>
-                          <span className="tnum-strict font-bold text-[#334155]">
+                        <div className="rounded-lg border border-hairline bg-white px-2.5 py-2">
+                          <span className="block text-[11px] text-ink-muted">Diperbarui</span>
+                          <span className="tnum-strict font-bold text-ink-secondary">
                             {run.jobsUpdated}
                           </span>
                         </div>
@@ -828,8 +825,8 @@ export function AdminScraperWorkspace({
                           className={cn(
                             "mt-2.5 break-words rounded-lg border px-2.5 py-1.5 text-xs",
                             run.status === "failed"
-                              ? "border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C]"
-                              : "border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]",
+                              ? "border-danger-border bg-danger-soft text-danger"
+                              : "border-accent-gap-border bg-accent-gap-soft text-accent-gap",
                           )}
                         >
                           {run.errorSummary}
@@ -844,7 +841,7 @@ export function AdminScraperWorkspace({
               <div className="mt-5 hidden overflow-x-auto md:block">
                 <table className="w-full border-collapse text-left text-sm">
                   <thead>
-                    <tr className="border-b border-[#E5E7EB] text-xs font-semibold text-[#5B6779]">
+                    <tr className="border-b border-hairline text-xs font-semibold text-ink-muted">
                       <th className="py-3 pr-4">Portal</th>
                       <th className="px-3 py-3">Pemicu</th>
                       <th className="px-3 py-3">Status</th>
@@ -854,7 +851,7 @@ export function AdminScraperWorkspace({
                       <th className="py-3 pl-3 text-right">Waktu</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#F1F5F9]">
+                  <tbody className="divide-y divide-hairline">
                     {dashboard.scrapeRuns.items.map((run) => {
                       const statusMeta = ADMIN_RUN_STATUS_META[run.status];
                       const portalName =
@@ -866,38 +863,38 @@ export function AdminScraperWorkspace({
                       const wibTime = formatWibDateTime(timeRef);
 
                       return (
-                        <tr key={run.id} className="hover:bg-[#F9FAFB]">
+                        <tr key={run.id} className="hover:bg-canvas/70">
                           <td className="py-3 pr-4">
-                            <span className="font-semibold text-[#111827]">{portalName}</span>
+                            <span className="font-semibold text-ink">{portalName}</span>
                             {run.errorSummary ? (
                               <p
                                 title={run.errorSummary}
                                 className={cn(
                                   "mt-1 max-w-xs break-words text-xs",
-                                  run.status === "failed" ? "text-[#BE123C]" : "text-[#B45309]",
+                                  run.status === "failed" ? "text-danger" : "text-accent-gap",
                                 )}
                               >
                                 {run.errorSummary}
                               </p>
                             ) : null}
                           </td>
-                          <td className="px-3 py-3 text-xs text-[#334155]">
+                          <td className="px-3 py-3 text-xs text-ink-secondary">
                             {run.triggeredBy === "manual" ? "Manual" : "Otomatis"}
                           </td>
                           <td className="px-3 py-3">
                             <Chip variant={statusMeta.variant}>{statusMeta.label}</Chip>
                           </td>
-                          <td className="tnum-strict px-3 py-3 text-right font-semibold text-[#111827]">
+                          <td className="tnum-strict px-3 py-3 text-right font-semibold text-ink">
                             {run.jobsFound}
                           </td>
-                          <td className="tnum-strict px-3 py-3 text-right font-semibold text-[#0F766E]">
+                          <td className="tnum-strict px-3 py-3 text-right font-semibold text-crimson">
                             {run.jobsInserted}
                           </td>
-                          <td className="tnum-strict px-3 py-3 text-right font-semibold text-[#334155]">
+                          <td className="tnum-strict px-3 py-3 text-right font-semibold text-ink-secondary">
                             {run.jobsUpdated}
                           </td>
-                          <td className="py-3 pl-3 text-right text-xs text-[#5B6779]">
-                            <span className="block font-medium text-[#334155]">{relAge}</span>
+                          <td className="py-3 pl-3 text-right text-xs text-ink-muted">
+                            <span className="block font-medium text-ink-secondary">{relAge}</span>
                             {wibTime ? <span className="block">{wibTime}</span> : null}
                           </td>
                         </tr>
@@ -914,7 +911,7 @@ export function AdminScraperWorkspace({
                     size="md"
                     onClick={() => void handleLoadMoreRuns()}
                     disabled={isLoadingMoreRuns}
-                    className="min-h-[44px] w-full sm:w-auto"
+                    className="min-h-[44px] w-full whitespace-nowrap sm:w-auto"
                   >
                     {isLoadingMoreRuns ? (
                       <>

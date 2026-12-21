@@ -8,7 +8,7 @@ import { getAuthSessionContext } from "@/lib/auth";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Pelacak Lamaran Kerja | LamarIn",
+  title: "Pelacak Lamaran Kerja | Latih Karir",
   description:
     "Pantau progres setiap lamaran kerjamu dari tersimpan, dilamar, wawancara, hingga penawaran masuk di satu papan terpadu.",
   robots: { index: false, follow: false },

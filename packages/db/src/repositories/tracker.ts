@@ -74,6 +74,9 @@ export interface TrackerApplicationDto {
   employmentType: EmploymentType;
   categoryCluster: CategoryCluster;
   jobStatus: JobStatus;
+  salaryMin?: number | null;
+  salaryMax?: number | null;
+  salaryCurrency?: string | null;
   matchOverallScore: number | null;
   hasCoverLetter: boolean;
 }
@@ -242,6 +245,9 @@ interface RawTrackerItemRow {
   employmentType: EmploymentType;
   categoryCluster: CategoryCluster;
   jobStatus: JobStatus;
+  salaryMin?: number | null;
+  salaryMax?: number | null;
+  salaryCurrency?: string | null;
   matchOverallScore: number | null;
   hasCoverLetter: boolean;
   updatedAtExact: string | null;
@@ -373,6 +379,9 @@ export async function listSavedApplicationsForUser(
         j.employment_type AS "employmentType",
         j.category_cluster AS "categoryCluster",
         j.status AS "jobStatus",
+        j.salary_min AS "salaryMin",
+        j.salary_max AS "salaryMax",
+        j.salary_currency AS "salaryCurrency",
         jmr.overall_score AS "matchOverallScore",
         EXISTS (
           SELECT 1
@@ -446,6 +455,11 @@ export async function listSavedApplicationsForUser(
     employmentType: row.employmentType,
     categoryCluster: row.categoryCluster,
     jobStatus: row.jobStatus,
+    salaryMin:
+      typeof row.salaryMin === "number" && Number.isFinite(row.salaryMin) ? row.salaryMin : null,
+    salaryMax:
+      typeof row.salaryMax === "number" && Number.isFinite(row.salaryMax) ? row.salaryMax : null,
+    salaryCurrency: row.salaryCurrency ?? "IDR",
     matchOverallScore:
       typeof row.matchOverallScore === "number" && Number.isFinite(row.matchOverallScore)
         ? row.matchOverallScore

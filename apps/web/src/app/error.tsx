@@ -13,21 +13,21 @@ export interface ErrorPageProps {
 
 export default function ErrorPage({ error, reset }: ErrorPageProps) {
   useEffect(() => {
-    console.error("[LamarInErrorBoundary]", error.digest ?? error.message);
+    console.error("[LatihKarirErrorBoundary]", error.digest ?? error.message);
     reportClientBoundaryError("route", error);
   }, [error]);
 
   return (
     <section className="mx-auto flex min-h-[calc(100vh-200px)] max-w-[600px] items-center justify-center px-4 py-12">
-      <div className="w-full rounded-2xl border border-[#E5E7EB] bg-white p-8 text-center shadow-card">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C]">
+      <div className="w-full rounded-[22px] border border-hairline bg-surface p-8 text-center shadow-card">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[14px] border border-crimson-border bg-crimson-soft text-crimson">
           <AlertTriangle className="h-6 w-6" />
         </div>
 
-        <h1 className="mt-5 text-xl font-bold tracking-tight text-[#111827]">
+        <h1 className="mt-5 text-xl font-extrabold tracking-tight text-ink">
           Terjadi Kendala Saat Memuat Halaman
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-[#5B6779]">
+        <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
           Sistem mengalami gangguan sementara ketika memproses permintaanmu. Kamu dapat mencoba
           memuat ulang halaman ini atau kembali ke beranda.
         </p>

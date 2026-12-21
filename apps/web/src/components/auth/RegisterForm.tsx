@@ -104,7 +104,7 @@ export function RegisterForm({
       return;
     }
     if (cleanedReferral.length > 0 && !isValidReferralCode(cleanedReferral)) {
-      onError("Format kode referral tidak valid. Gunakan format LMR-XXXXXX.");
+      onError("Format kode referral tidak valid. Gunakan format LKR-XXXXXX.");
       return;
     }
     if (password.length < MIN_PASSWORD_LENGTH) {
@@ -164,131 +164,123 @@ export function RegisterForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-4">
-      <div>
-        <label
-          htmlFor="auth-register-fullname"
-          className="block text-sm font-medium text-[#111827]"
-        >
-          Nama Lengkap <span className="font-normal text-[#5B6779]">(opsional)</span>
-        </label>
-        <input
-          id="auth-register-fullname"
-          name="fullName"
-          type="text"
-          autoComplete="name"
-          value={fullName}
-          onChange={(event) => setFullName(event.target.value)}
-          disabled={isBusy}
-          placeholder="Contoh: Nadia Kusuma"
-          className="mt-1.5 min-h-[44px] w-full rounded-[9px] border border-[#CBD5E1] bg-white px-3.5 text-sm text-[#111827] placeholder:text-[#5B6779]/80 focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 disabled:bg-[#F9FAFB]"
-        />
-      </div>
-
-      <div>
-        <label htmlFor="auth-register-email" className="block text-sm font-medium text-[#111827]">
-          Email Aktif
-        </label>
-        <input
-          id="auth-register-email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          required
-          value={email}
-          onChange={(event) => onEmailChange(event.target.value)}
-          disabled={isBusy}
-          placeholder="nama@email.com"
-          className="mt-1.5 min-h-[44px] w-full rounded-[9px] border border-[#CBD5E1] bg-white px-3.5 text-sm text-[#111827] placeholder:text-[#5B6779]/80 focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 disabled:bg-[#F9FAFB]"
-        />
-      </div>
-
-      <div>
-        <label
-          htmlFor="auth-register-password"
-          className="block text-sm font-medium text-[#111827]"
-        >
-          Kata Sandi
-        </label>
-        <div className="relative mt-1.5">
+    <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div>
+          <label htmlFor="auth-register-fullname" className="block text-xs font-bold text-ink">
+            Nama Lengkap <span className="font-normal text-ink-muted">(opsional)</span>
+          </label>
           <input
-            id="auth-register-password"
-            name="password"
-            type={showPassword ? "text" : "password"}
-            autoComplete="new-password"
-            minLength={MIN_PASSWORD_LENGTH}
-            required
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
+            id="auth-register-fullname"
+            name="fullName"
+            type="text"
+            autoComplete="name"
+            value={fullName}
+            onChange={(event) => setFullName(event.target.value)}
             disabled={isBusy}
-            placeholder={`Minimal ${MIN_PASSWORD_LENGTH} karakter`}
-            className="min-h-[44px] w-full rounded-[9px] border border-[#CBD5E1] bg-white pl-3.5 pr-11 text-sm text-[#111827] placeholder:text-[#5B6779]/80 focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 disabled:bg-[#F9FAFB]"
+            placeholder="Nadia Kusuma"
+            className="mt-1.5 min-h-[42px] w-full rounded-[12px] border border-input-border bg-surface-input px-3 text-sm text-ink placeholder:text-ink-muted/80 focus:border-crimson focus:bg-surface focus:outline-none focus:ring-2 focus:ring-crimson/15 disabled:bg-canvas"
           />
-          <button
-            type="button"
-            onClick={() => setShowPassword((prev) => !prev)}
-            aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
-            className="absolute right-0 top-0 flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-r-[9px] text-[#5B6779] hover:text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]"
-          >
-            {showPassword ? (
-              <EyeOff className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <Eye className="h-4 w-4" aria-hidden="true" />
-            )}
-          </button>
+        </div>
+
+        <div>
+          <label htmlFor="auth-register-email" className="block text-xs font-bold text-ink">
+            Email Aktif
+          </label>
+          <input
+            id="auth-register-email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(event) => onEmailChange(event.target.value)}
+            disabled={isBusy}
+            placeholder="nama@email.com"
+            className="mt-1.5 min-h-[42px] w-full rounded-[12px] border border-input-border bg-surface-input px-3 text-sm text-ink placeholder:text-ink-muted/80 focus:border-crimson focus:bg-surface focus:outline-none focus:ring-2 focus:ring-crimson/15 disabled:bg-canvas"
+          />
         </div>
       </div>
 
-      <div>
-        <label
-          htmlFor="auth-register-confirm-password"
-          className="block text-sm font-medium text-[#111827]"
-        >
-          Konfirmasi Kata Sandi
-        </label>
-        <div className="relative mt-1.5">
-          <input
-            id="auth-register-confirm-password"
-            name="confirmPassword"
-            type={showConfirmPassword ? "text" : "password"}
-            autoComplete="new-password"
-            minLength={MIN_PASSWORD_LENGTH}
-            required
-            value={confirmPassword}
-            onChange={(event) => setConfirmPassword(event.target.value)}
-            disabled={isBusy}
-            placeholder="Ulangi kata sandi"
-            className="min-h-[44px] w-full rounded-[9px] border border-[#CBD5E1] bg-white pl-3.5 pr-11 text-sm text-[#111827] placeholder:text-[#5B6779]/80 focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 disabled:bg-[#F9FAFB]"
-          />
-          <button
-            type="button"
-            onClick={() => setShowConfirmPassword((prev) => !prev)}
-            aria-label={
-              showConfirmPassword
-                ? "Sembunyikan konfirmasi kata sandi"
-                : "Tampilkan konfirmasi kata sandi"
-            }
-            className="absolute right-0 top-0 flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-r-[9px] text-[#5B6779] hover:text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]"
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div>
+          <label htmlFor="auth-register-password" className="block text-xs font-bold text-ink">
+            Kata Sandi
+          </label>
+          <div className="relative mt-1.5">
+            <input
+              id="auth-register-password"
+              name="password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="new-password"
+              minLength={MIN_PASSWORD_LENGTH}
+              required
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              disabled={isBusy}
+              placeholder={`Min. ${MIN_PASSWORD_LENGTH} karakter`}
+              className="min-h-[42px] w-full rounded-[12px] border border-input-border bg-surface-input pl-3 pr-10 text-sm text-ink placeholder:text-ink-muted/80 focus:border-crimson focus:bg-surface focus:outline-none focus:ring-2 focus:ring-crimson/15 disabled:bg-canvas"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+              className="absolute right-0 top-0 flex h-[42px] w-[40px] cursor-pointer items-center justify-center rounded-r-[12px] text-ink-muted hover:text-ink"
+            >
+              {showPassword ? (
+                <EyeOff className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Eye className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label
+            htmlFor="auth-register-confirm-password"
+            className="block text-xs font-bold text-ink"
           >
-            {showConfirmPassword ? (
-              <EyeOff className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <Eye className="h-4 w-4" aria-hidden="true" />
-            )}
-          </button>
+            Konfirmasi
+          </label>
+          <div className="relative mt-1.5">
+            <input
+              id="auth-register-confirm-password"
+              name="confirmPassword"
+              type={showConfirmPassword ? "text" : "password"}
+              autoComplete="new-password"
+              minLength={MIN_PASSWORD_LENGTH}
+              required
+              value={confirmPassword}
+              onChange={(event) => setConfirmPassword(event.target.value)}
+              disabled={isBusy}
+              placeholder="Ulangi sandi"
+              className="min-h-[42px] w-full rounded-[12px] border border-input-border bg-surface-input pl-3 pr-10 text-sm text-ink placeholder:text-ink-muted/80 focus:border-crimson focus:bg-surface focus:outline-none focus:ring-2 focus:ring-crimson/15 disabled:bg-canvas"
+            />
+            <button
+              type="button"
+              onClick={() => setShowConfirmPassword((prev) => !prev)}
+              aria-label={
+                showConfirmPassword
+                  ? "Sembunyikan konfirmasi kata sandi"
+                  : "Tampilkan konfirmasi kata sandi"
+              }
+              className="absolute right-0 top-0 flex h-[42px] w-[40px] cursor-pointer items-center justify-center rounded-r-[12px] text-ink-muted hover:text-ink"
+            >
+              {showConfirmPassword ? (
+                <EyeOff className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Eye className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+          </div>
         </div>
       </div>
 
       {!hideReferralField ? (
         <div>
-          <label
-            htmlFor="auth-register-referral"
-            className="block text-sm font-medium text-[#111827]"
-          >
-            Kode Referral{" "}
-            <span className="font-normal text-[#5B6779]">
-              (opsional · +5 kredit tambahan setelah review CV pertama)
-            </span>
+          <label htmlFor="auth-register-referral" className="block text-xs font-bold text-ink">
+            Kode Referral <span className="font-normal text-ink-muted">(opsional · +5 kredit)</span>
           </label>
           <input
             id="auth-register-referral"
@@ -298,11 +290,11 @@ export function RegisterForm({
             value={activeReferralCode}
             onChange={(event) => handleReferralInputChange(event.target.value)}
             disabled={isBusy}
-            placeholder="Contoh: LMR-AB12CD"
-            className="mt-1.5 min-h-[44px] w-full rounded-[9px] border border-[#CBD5E1] bg-white px-3.5 text-sm uppercase text-[#111827] placeholder:normal-case placeholder:text-[#5B6779]/80 focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 disabled:bg-[#F9FAFB]"
+            placeholder="Contoh: LKR-AB12CD"
+            className="mt-1.5 min-h-[42px] w-full rounded-[12px] border border-input-border bg-surface-input px-3 text-sm uppercase text-ink placeholder:normal-case placeholder:text-ink-muted/80 focus:border-crimson focus:bg-surface focus:outline-none focus:ring-2 focus:ring-crimson/15 disabled:bg-canvas"
           />
           {hasValidReferral ? (
-            <p className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-[#0F766E]">
+            <p className="mt-1.5 flex items-center gap-1.5 text-xs font-semibold text-match">
               <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>
                 Kode <strong>{normalizedReferral}</strong> siap ditautkan otomatis via Google maupun
@@ -310,18 +302,18 @@ export function RegisterForm({
               </span>
             </p>
           ) : normalizedReferral.length > 0 ? (
-            <p className="mt-1.5 text-xs text-[#B45309]">
-              Format kode harus seperti LMR-AB12CD (6–10 huruf/angka setelah LMR-).
+            <p className="mt-1.5 text-xs text-accent-gap">
+              Format kode harus seperti LKR-AB12CD (6–10 huruf/angka setelah LKR-).
             </p>
           ) : null}
         </div>
       ) : null}
 
-      <div className="flex items-start gap-2.5 rounded-[9px] border border-[#99F6E4] bg-[#F0FDFA] p-3.5 text-xs leading-relaxed text-[#134E4A]">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#0F766E]" aria-hidden="true" />
+      <div className="flex items-start gap-2.5 rounded-[12px] border border-crimson-border bg-crimson-soft p-3 text-xs leading-relaxed text-ink-secondary">
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-crimson" aria-hidden="true" />
         <span>
           Setelah email terkonfirmasi, kamu langsung memperoleh{" "}
-          <strong className="font-semibold">+20 kredit awal</strong> untuk mencoba AI CV Review
+          <strong className="font-bold text-ink">+20 kredit awal</strong> untuk mencoba AI CV Review
           &amp; Pencarian Pintar. Katalog &amp; pelacak lamaran tetap gratis 100%.
         </span>
       </div>
@@ -337,7 +329,7 @@ export function RegisterForm({
         variant="primary"
         size="lg"
         disabled={isBusy}
-        className="min-h-[44px] w-full rounded-[9px]"
+        className="min-h-[46px] w-full"
       >
         {isSubmitting ? (
           <>

@@ -11,8 +11,8 @@ export default function AdminCreditsError({
 }) {
   return (
     <div className="mx-auto flex min-h-[50vh] w-full max-w-xl flex-col items-center justify-center px-4 text-center">
-      <h1 className="text-xl font-bold text-[#111827]">Gagal memuat halaman Admin Kredit</h1>
-      <p className="mt-2 text-sm text-[#5B6779]">
+      <h1 className="text-xl font-extrabold text-ink">Gagal memuat halaman Admin Kredit</h1>
+      <p className="mt-2 text-sm text-ink-muted">
         Terjadi gangguan saat memuat antrean verifikasi misi dan transaksi kredit.
       </p>
       <div className="mt-5 flex flex-wrap gap-3">

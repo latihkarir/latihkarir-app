@@ -22,7 +22,7 @@ export function CopyJobLinkButton({ jobTitle, companyName, className }: CopyJobL
     if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
       try {
         await navigator.share({
-          title: `${jobTitle} — ${companyName} | LamarIn`,
+          title: `${jobTitle} — ${companyName} | Latih Karir`,
           url,
         });
         return;
@@ -52,7 +52,7 @@ export function CopyJobLinkButton({ jobTitle, companyName, className }: CopyJobL
     >
       {copied ? (
         <>
-          <Check className="h-4 w-4 text-[#15803D]" aria-hidden="true" />
+          <Check className="h-4 w-4 text-match" aria-hidden="true" />
           <span>Tautan Disalin</span>
         </>
       ) : (

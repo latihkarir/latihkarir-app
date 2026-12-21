@@ -293,42 +293,42 @@ export function AdminAiCvReviewsPanel() {
     <div className="space-y-5">
       {/* KPI Strip */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <div className="rounded-[14px] border border-[#E5E7EB] bg-white p-4 shadow-card">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#5B6779]">Total CV</p>
-          <p className="tnum-strict mt-1.5 text-2xl font-extrabold text-[#111827]">
+        <div className="rounded-[20px] border border-hairline bg-white p-4 shadow-card">
+          <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Total CV</p>
+          <p className="tnum-strict mt-1.5 text-2xl font-extrabold text-ink">
             {data?.summary.totalCvs ?? "—"}
           </p>
         </div>
-        <div className="rounded-[14px] border border-[#E5E7EB] bg-white p-4 shadow-card">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#5B6779]">CV Aktif</p>
-          <p className="tnum-strict mt-1.5 text-2xl font-extrabold text-[#0F766E]">
+        <div className="rounded-[20px] border border-hairline bg-white p-4 shadow-card">
+          <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">CV Aktif</p>
+          <p className="tnum-strict mt-1.5 text-2xl font-extrabold text-crimson">
             {data?.summary.activeCvs ?? "—"}
           </p>
         </div>
-        <div className="rounded-[14px] border border-[#E5E7EB] bg-white p-4 shadow-card">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#5B6779]">
+        <div className="rounded-[20px] border border-hairline bg-white p-4 shadow-card">
+          <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
             Share Terbuka
           </p>
-          <p className="tnum-strict mt-1.5 text-2xl font-extrabold text-[#111827]">
+          <p className="tnum-strict mt-1.5 text-2xl font-extrabold text-ink">
             {data?.summary.shareUnlockedCvs ?? "—"}
           </p>
         </div>
-        <div className="rounded-[14px] border border-[#E5E7EB] bg-white p-4 shadow-card">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#5B6779]">
+        <div className="rounded-[20px] border border-hairline bg-white p-4 shadow-card">
+          <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
             Rata-rata Skor
           </p>
-          <p className="tnum-strict mt-1.5 text-2xl font-extrabold text-[#15803D]">
+          <p className="tnum-strict mt-1.5 text-2xl font-extrabold text-match">
             {data ? `${data.summary.avgOverallScore}/100` : "—"}
           </p>
         </div>
-        <div className="rounded-[14px] border border-[#E5E7EB] bg-white p-4 shadow-card">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#5B6779]">
+        <div className="rounded-[20px] border border-hairline bg-white p-4 shadow-card">
+          <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
             Vektor Usang / Kosong
           </p>
           <p
             className={cn(
               "tnum-strict mt-1.5 text-2xl font-extrabold",
-              (data?.summary.missingVectorCvs ?? 0) > 0 ? "text-[#B45309]" : "text-[#111827]",
+              (data?.summary.missingVectorCvs ?? 0) > 0 ? "text-accent-gap" : "text-ink",
             )}
           >
             {data?.summary.missingVectorCvs ?? "—"}
@@ -339,7 +339,7 @@ export function AdminAiCvReviewsPanel() {
       {noticeMessage ? (
         <div
           role="status"
-          className="flex items-center gap-2 rounded-xl border border-[#86EFAC] bg-[#DCFCE7] px-4 py-3 text-xs font-semibold text-[#15803D]"
+          className="flex items-center gap-2 rounded-xl border border-match-border bg-match-soft px-4 py-3 text-xs font-semibold text-match"
         >
           <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{noticeMessage}</span>
@@ -349,7 +349,7 @@ export function AdminAiCvReviewsPanel() {
       {errorMessage ? (
         <div
           role="alert"
-          className="flex items-center gap-2 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] px-4 py-3 text-xs font-semibold text-[#BE123C]"
+          className="flex items-center gap-2 rounded-xl border border-danger-border bg-danger-soft px-4 py-3 text-xs font-semibold text-danger"
         >
           <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{errorMessage}</span>
@@ -357,11 +357,11 @@ export function AdminAiCvReviewsPanel() {
       ) : null}
 
       {/* Filter Bar */}
-      <section className="rounded-[14px] border border-[#E5E7EB] bg-white p-4 shadow-card sm:p-5">
+      <section className="rounded-[20px] border border-hairline bg-white p-4 shadow-card sm:p-5">
         <form onSubmit={handleSearchSubmit} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <div className="relative lg:col-span-2">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5B6779]"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
               aria-hidden="true"
             />
             <input
@@ -370,7 +370,7 @@ export function AdminAiCvReviewsPanel() {
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Cari email user, nama, target posisi, atau nama file..."
               aria-label="Cari hasil AI CV Review"
-              className="min-h-[42px] w-full rounded-lg border border-[#CBD5E1] bg-white pl-9 pr-3 text-sm text-[#111827]"
+              className="min-h-[42px] w-full rounded-lg border border-input-border bg-white pl-9 pr-3 text-sm text-ink"
             />
           </div>
 
@@ -380,7 +380,7 @@ export function AdminAiCvReviewsPanel() {
             onChange={(e) =>
               setFilters((prev) => ({ ...prev, readiness: e.target.value, page: 1 }))
             }
-            className="min-h-[42px] rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-[#111827]"
+            className="min-h-[42px] rounded-lg border border-input-border bg-white px-3 text-sm text-ink"
           >
             <option value="all">Semua Label Skor</option>
             <option value="Siap Melamar">Siap Melamar</option>
@@ -394,7 +394,7 @@ export function AdminAiCvReviewsPanel() {
             onChange={(e) =>
               setFilters((prev) => ({ ...prev, shareStatus: e.target.value, page: 1 }))
             }
-            className="min-h-[42px] rounded-lg border border-[#CBD5E1] bg-white px-3 text-sm text-[#111827]"
+            className="min-h-[42px] rounded-lg border border-input-border bg-white px-3 text-sm text-ink"
           >
             <option value="all">Semua Status Share</option>
             <option value="unlocked">Share Terbuka</option>
@@ -402,14 +402,14 @@ export function AdminAiCvReviewsPanel() {
           </select>
 
           <div className="flex items-center gap-2">
-            <label className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] px-3 text-xs font-semibold text-[#334155]">
+            <label className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg border border-hairline bg-canvas px-3 text-xs font-semibold text-ink-secondary">
               <input
                 type="checkbox"
                 checked={filters.activeOnly}
                 onChange={(e) =>
                   setFilters((prev) => ({ ...prev, activeOnly: e.target.checked, page: 1 }))
                 }
-                className="h-4 w-4 accent-[#0F766E]"
+                className="h-4 w-4 accent-crimson"
               />
               <span>CV Aktif Saja</span>
             </label>
@@ -422,36 +422,36 @@ export function AdminAiCvReviewsPanel() {
         {/* Table */}
         <div className="mt-4 overflow-x-auto">
           {isLoading ? (
-            <div className="flex items-center gap-2 py-8 text-sm text-[#5B6779]">
-              <LoaderCircle className="h-4 w-4 animate-spin text-[#0F766E]" aria-hidden="true" />
+            <div className="flex items-center gap-2 py-8 text-sm text-ink-muted">
+              <LoaderCircle className="h-4 w-4 animate-spin text-crimson" aria-hidden="true" />
               <span>Memuat data AI CV Review...</span>
             </div>
           ) : !data || data.items.length === 0 ? (
-            <div className="rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] p-6 text-center text-sm text-[#5B6779]">
+            <div className="rounded-xl border border-hairline bg-canvas p-6 text-center text-sm text-ink-muted">
               Tidak ada profil CV Review yang sesuai filter.
             </div>
           ) : (
-            <table className="w-full min-w-[820px] border-collapse text-left text-sm">
+            <table className="w-full min-w-[820px] border-collapse text-left text-sm [&_thead_th:first-child]:sticky [&_thead_th:first-child]:left-0 [&_thead_th:first-child]:z-10 [&_thead_th:first-child]:bg-canvas [&_tbody_td:first-child]:sticky [&_tbody_td:first-child]:left-0 [&_tbody_td:first-child]:z-10 [&_tbody_td:first-child]:bg-surface">
               <thead>
-                <tr className="border-b border-[#E5E7EB] text-xs font-semibold uppercase tracking-wider text-[#5B6779]">
-                  <th className="py-2.5 pr-3">Pengguna &amp; File</th>
+                <tr className="border-b border-hairline bg-canvas text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                  <th className="py-2.5 pr-3 pl-2">Pengguna &amp; File</th>
                   <th className="px-3 py-2.5">Target Posisi</th>
                   <th className="px-3 py-2.5 text-center">Skor</th>
                   <th className="px-3 py-2.5 text-center">Skill / Match</th>
                   <th className="px-3 py-2.5">Status</th>
                   <th className="px-3 py-2.5">Dibuat</th>
-                  <th className="pl-3 py-2.5 text-right">Aksi</th>
+                  <th className="min-w-[230px] pl-3 pr-2 py-2.5 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F1F5F9]">
+              <tbody className="divide-y divide-hairline">
                 {data.items.map((item) => {
                   const isBusy = busyCvId === item.id;
                   const confirmingDelete = confirmDeleteId === item.id;
                   return (
-                    <tr key={item.id} className="hover:bg-[#F9FAFB]">
+                    <tr key={item.id} className="hover:bg-canvas/70">
                       <td className="py-3 pr-3">
-                        <p className="font-semibold text-[#111827]">{item.userEmail}</p>
-                        <p className="text-xs text-[#5B6779]">
+                        <p className="font-semibold text-ink">{item.userEmail}</p>
+                        <p className="text-xs text-ink-muted">
                           {item.fileName ?? item.label}{" "}
                           {item.fileSizeBytes
                             ? `· ${Math.max(1, Math.round(item.fileSizeBytes / 1024))} KB`
@@ -459,13 +459,13 @@ export function AdminAiCvReviewsPanel() {
                         </p>
                       </td>
                       <td className="px-3 py-3 text-xs">
-                        <p className="font-medium text-[#111827]">{item.targetRole ?? "—"}</p>
-                        <p className="text-[11px] text-[#5B6779]">
+                        <p className="font-medium text-ink">{item.targetRole ?? "—"}</p>
+                        <p className="text-[11px] text-ink-muted">
                           {item.targetRoleSource === "user" ? "Pilihan User" : "Deteksi AI"}
                         </p>
                       </td>
                       <td className="px-3 py-3 text-center">
-                        <p className="tnum-strict font-extrabold text-[#111827]">
+                        <p className="tnum-strict font-extrabold text-ink">
                           {item.overallScore ?? "—"}/100
                         </p>
                         {item.readinessLabel ? (
@@ -476,7 +476,7 @@ export function AdminAiCvReviewsPanel() {
                           </div>
                         ) : null}
                       </td>
-                      <td className="tnum-strict px-3 py-3 text-center text-xs text-[#334155]">
+                      <td className="tnum-strict px-3 py-3 text-center text-xs text-ink-secondary">
                         {item.skillsCount} skill · {item.matchCount} match
                       </td>
                       <td className="px-3 py-3">
@@ -490,77 +490,81 @@ export function AdminAiCvReviewsPanel() {
                           </Chip>
                         </div>
                       </td>
-                      <td className="px-3 py-3 text-xs text-[#5B6779]">
+                      <td className="px-3 py-3 text-xs text-ink-muted">
                         {formatWibDateTime(item.createdAt)}
                       </td>
-                      <td className="pl-3 py-3 text-right">
-                        <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
-                          <Button
-                            type="button"
-                            variant="secondary"
-                            size="sm"
-                            disabled={isBusy}
-                            onClick={() => void openDetail(item)}
-                          >
-                            <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Inspeksi</span>
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="soft"
-                            size="sm"
-                            disabled={isBusy}
-                            onClick={() => void runAction(item.id, "reembed")}
-                            title="Buat ulang vektor embedding CV"
-                          >
-                            <Cpu className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Re-embed</span>
-                          </Button>
-                          {!item.isShareUnlocked ? (
+                      <td className="min-w-[230px] pl-3 pr-2 py-3 text-right">
+                        <div className="ml-auto flex flex-col items-end gap-1.5">
+                          <div className="flex items-center justify-end gap-1.5">
                             <Button
                               type="button"
                               variant="secondary"
                               size="sm"
                               disabled={isBusy}
-                              onClick={() => void runAction(item.id, "unlock_share")}
+                              onClick={() => void openDetail(item)}
                             >
-                              <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-                              <span>Unlock</span>
+                              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>Inspeksi</span>
                             </Button>
-                          ) : null}
-                          {confirmingDelete ? (
-                            <>
-                              <Button
-                                type="button"
-                                variant="danger"
-                                size="sm"
-                                disabled={isBusy}
-                                onClick={() => void handleDelete(item.id)}
-                              >
-                                Konfirmasi Hapus
-                              </Button>
+                            <Button
+                              type="button"
+                              variant="soft"
+                              size="sm"
+                              disabled={isBusy}
+                              onClick={() => void runAction(item.id, "reembed")}
+                              title="Buat ulang vektor embedding CV"
+                            >
+                              <Cpu className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>Re-embed</span>
+                            </Button>
+                          </div>
+                          <div className="flex items-center justify-end gap-1.5">
+                            {!item.isShareUnlocked ? (
                               <Button
                                 type="button"
                                 variant="secondary"
                                 size="sm"
                                 disabled={isBusy}
-                                onClick={() => setConfirmDeleteId(null)}
+                                onClick={() => void runAction(item.id, "unlock_share")}
                               >
-                                Batal
+                                <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>Unlock</span>
                               </Button>
-                            </>
-                          ) : (
-                            <Button
-                              type="button"
-                              variant="danger"
-                              size="sm"
-                              disabled={isBusy}
-                              onClick={() => setConfirmDeleteId(item.id)}
-                              aria-label={`Hapus CV ${item.fileName ?? item.id}`}
-                            >
-                              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                            </Button>
-                          )}
+                            ) : null}
+                            {confirmingDelete ? (
+                              <>
+                                <Button
+                                  type="button"
+                                  variant="danger"
+                                  size="sm"
+                                  disabled={isBusy}
+                                  onClick={() => void handleDelete(item.id)}
+                                >
+                                  Konfirmasi Hapus
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant="secondary"
+                                  size="sm"
+                                  disabled={isBusy}
+                                  onClick={() => setConfirmDeleteId(null)}
+                                >
+                                  Batal
+                                </Button>
+                              </>
+                            ) : (
+                              <Button
+                                type="button"
+                                variant="danger"
+                                size="sm"
+                                disabled={isBusy}
+                                onClick={() => setConfirmDeleteId(item.id)}
+                                aria-label={`Hapus CV ${item.fileName ?? item.id}`}
+                              >
+                                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                              </Button>
+                            )}
+                          </div>
                         </div>
                       </td>
                     </tr>
@@ -573,7 +577,7 @@ export function AdminAiCvReviewsPanel() {
 
         {/* Pagination */}
         {data && data.totalPages > 1 ? (
-          <div className="mt-4 flex items-center justify-between border-t border-[#E5E7EB] pt-3 text-xs text-[#5B6779]">
+          <div className="mt-4 flex items-center justify-between border-t border-hairline pt-3 text-xs text-ink-muted">
             <span>
               Halaman <strong className="tnum-strict">{data.page}</strong> dari{" "}
               <strong className="tnum-strict">{data.totalPages}</strong> (
@@ -616,7 +620,7 @@ export function AdminAiCvReviewsPanel() {
           role="dialog"
           aria-modal="true"
           aria-label="Inspeksi Hasil AI CV Review"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#042F2E]/50 p-4 backdrop-blur-[1px]"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-obsidian/55 p-4 backdrop-blur-[1px]"
         >
           {(() => {
             const modalHeader = selectedDetail ?? selectedPreview;
@@ -624,13 +628,13 @@ export function AdminAiCvReviewsPanel() {
               return null;
             }
             return (
-              <div className="flex max-h-[90vh] w-full max-w-4xl flex-col rounded-2xl border border-[#E5E7EB] bg-white shadow-proof">
-                <div className="flex items-center justify-between border-b border-[#E5E7EB] px-5 py-4">
+              <div className="flex max-h-[90vh] w-full max-w-4xl flex-col rounded-2xl border border-hairline bg-white shadow-proof">
+                <div className="flex items-center justify-between border-b border-hairline px-5 py-4">
                   <div className="min-w-0">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#0F766E]">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-crimson">
                       Inspeksi AI CV Review
                     </p>
-                    <h3 className="truncate text-base font-extrabold text-[#111827]">
+                    <h3 className="truncate text-base font-extrabold text-ink">
                       {modalHeader.userEmail} · {modalHeader.fileName ?? modalHeader.label}
                     </h3>
                   </div>
@@ -638,7 +642,7 @@ export function AdminAiCvReviewsPanel() {
                     type="button"
                     onClick={closeDetailModal}
                     aria-label="Tutup modal detail CV Review"
-                    className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-[#5B6779] hover:bg-[#F1F5F9]"
+                    className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-ink-muted hover:bg-canvas"
                   >
                     <X className="h-5 w-5" aria-hidden="true" />
                   </button>
@@ -647,58 +651,58 @@ export function AdminAiCvReviewsPanel() {
                 {isLoadingDetail || !selectedDetail ? (
                   <div className="flex-1 space-y-4 overflow-y-auto p-5 text-sm">
                     <div className="grid gap-3 sm:grid-cols-4">
-                      <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3">
-                        <span className="text-xs text-[#5B6779]">Skor Keseluruhan</span>
-                        <p className="tnum-strict mt-1 text-xl font-extrabold text-[#0F766E]">
+                      <div className="rounded-xl border border-hairline bg-canvas/70 p-3">
+                        <span className="text-xs text-ink-muted">Skor Keseluruhan</span>
+                        <p className="tnum-strict mt-1 text-xl font-extrabold text-crimson">
                           {modalHeader.overallScore ?? 0}/100
                         </p>
                       </div>
-                      <div className="h-[74px] animate-pulse rounded-xl bg-[#F1F5F9]" />
-                      <div className="h-[74px] animate-pulse rounded-xl bg-[#F1F5F9]" />
-                      <div className="h-[74px] animate-pulse rounded-xl bg-[#F1F5F9]" />
+                      <div className="h-[74px] animate-pulse rounded-xl bg-canvas" />
+                      <div className="h-[74px] animate-pulse rounded-xl bg-canvas" />
+                      <div className="h-[74px] animate-pulse rounded-xl bg-canvas" />
                     </div>
-                    <div className="flex items-center gap-2 text-xs font-medium text-[#5B6779]">
+                    <div className="flex items-center gap-2 text-xs font-medium text-ink-muted">
                       <LoaderCircle
-                        className="h-4 w-4 animate-spin text-[#0F766E]"
+                        className="h-4 w-4 animate-spin text-crimson"
                         aria-hidden="true"
                       />
                       <span>Memuat detail ulasan AI &amp; ekstrak teks CV...</span>
                     </div>
-                    <div className="h-32 animate-pulse rounded-xl bg-[#F1F5F9]" />
-                    <div className="h-24 animate-pulse rounded-xl bg-[#F1F5F9]" />
+                    <div className="h-32 animate-pulse rounded-xl bg-canvas" />
+                    <div className="h-24 animate-pulse rounded-xl bg-canvas" />
                   </div>
                 ) : (
                   <div className="flex-1 space-y-4 overflow-y-auto p-5 text-sm">
                     <div className="grid gap-3 sm:grid-cols-4">
-                      <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3">
-                        <span className="text-xs text-[#5B6779]">Skor Keseluruhan</span>
-                        <p className="tnum-strict mt-1 text-xl font-extrabold text-[#0F766E]">
+                      <div className="rounded-xl border border-hairline bg-canvas/70 p-3">
+                        <span className="text-xs text-ink-muted">Skor Keseluruhan</span>
+                        <p className="tnum-strict mt-1 text-xl font-extrabold text-crimson">
                           {selectedDetail.overallScore ?? 0}/100
                         </p>
                       </div>
-                      <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3">
-                        <span className="text-xs text-[#5B6779]">Profil &amp; Kontak</span>
-                        <p className="tnum-strict mt-1 text-xl font-extrabold text-[#111827]">
+                      <div className="rounded-xl border border-hairline bg-canvas/70 p-3">
+                        <span className="text-xs text-ink-muted">Profil &amp; Kontak</span>
+                        <p className="tnum-strict mt-1 text-xl font-extrabold text-ink">
                           {selectedDetail.sectionScores.profile_contact}
                         </p>
                       </div>
-                      <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3">
-                        <span className="text-xs text-[#5B6779]">Pengalaman</span>
-                        <p className="tnum-strict mt-1 text-xl font-extrabold text-[#111827]">
+                      <div className="rounded-xl border border-hairline bg-canvas/70 p-3">
+                        <span className="text-xs text-ink-muted">Pengalaman</span>
+                        <p className="tnum-strict mt-1 text-xl font-extrabold text-ink">
                           {selectedDetail.sectionScores.work_experience}
                         </p>
                       </div>
-                      <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3">
-                        <span className="text-xs text-[#5B6779]">Skill &amp; Target</span>
-                        <p className="tnum-strict mt-1 text-xl font-extrabold text-[#111827]">
+                      <div className="rounded-xl border border-hairline bg-canvas/70 p-3">
+                        <span className="text-xs text-ink-muted">Skill &amp; Target</span>
+                        <p className="tnum-strict mt-1 text-xl font-extrabold text-ink">
                           {selectedDetail.sectionScores.skills_target_fit}
                         </p>
                       </div>
                     </div>
 
-                    <div className="rounded-xl border border-[#E5E7EB] bg-white p-4">
+                    <div className="rounded-xl border border-hairline bg-white p-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h4 className="text-xs font-bold uppercase tracking-wide text-[#5B6779]">
+                        <h4 className="text-xs font-bold uppercase tracking-wide text-ink-muted">
                           Ringkasan AI &amp; Metadata Vektor
                         </h4>
                         <div className="flex flex-wrap gap-2">
@@ -726,12 +730,12 @@ export function AdminAiCvReviewsPanel() {
                           ) : null}
                         </div>
                       </div>
-                      <ul className="mt-2.5 space-y-1.5 text-xs text-[#334155]">
+                      <ul className="mt-2.5 space-y-1.5 text-xs text-ink-secondary">
                         {selectedDetail.generalReview.map((line) => (
                           <li key={line}>• {line}</li>
                         ))}
                       </ul>
-                      <div className="mt-3 flex flex-wrap gap-2 border-t border-[#F1F5F9] pt-3 text-[11px] text-[#5B6779]">
+                      <div className="mt-3 flex flex-wrap gap-2 border-t border-hairline pt-3 text-[11px] text-ink-muted">
                         <span>Model: {selectedDetail.embeddingModel}</span>
                         <span>·</span>
                         <span>Deep Match: {selectedDetail.deepMatchCount}</span>
@@ -747,13 +751,13 @@ export function AdminAiCvReviewsPanel() {
                     </div>
 
                     {selectedDetail.parsedProfile.skills.length > 0 ? (
-                      <div className="rounded-xl border border-[#E5E7EB] bg-white p-4">
-                        <h4 className="text-xs font-bold uppercase tracking-wide text-[#5B6779]">
+                      <div className="rounded-xl border border-hairline bg-white p-4">
+                        <h4 className="text-xs font-bold uppercase tracking-wide text-ink-muted">
                           Skill Terdeteksi ({selectedDetail.parsedProfile.skills.length})
                         </h4>
                         <div className="mt-2 flex flex-wrap gap-1.5">
                           {selectedDetail.parsedProfile.skills.map((skill) => (
-                            <Chip key={skill} variant="teal">
+                            <Chip key={skill} variant="crimson">
                               {skill}
                             </Chip>
                           ))}
@@ -762,31 +766,31 @@ export function AdminAiCvReviewsPanel() {
                     ) : null}
 
                     {selectedDetail.rewrites.length > 0 ? (
-                      <div className="rounded-xl border border-[#E5E7EB] bg-white p-4">
-                        <h4 className="text-xs font-bold uppercase tracking-wide text-[#5B6779]">
+                      <div className="rounded-xl border border-hairline bg-white p-4">
+                        <h4 className="text-xs font-bold uppercase tracking-wide text-ink-muted">
                           Saran Penulisan Ulang ({selectedDetail.rewrites.length})
                         </h4>
                         <div className="mt-2.5 space-y-2.5 text-xs">
                           {selectedDetail.rewrites.map((rw) => (
                             <div
                               key={`${rw.section}:${rw.before.slice(0, 40)}`}
-                              className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] p-3"
+                              className="rounded-lg border border-hairline bg-canvas/70 p-3"
                             >
-                              <p className="font-bold text-[#0F766E]">{rw.section}</p>
-                              <p className="mt-1 text-[#BE123C]">Sebelum: {rw.before}</p>
-                              <p className="mt-1 text-[#15803D]">Sesudah: {rw.after}</p>
+                              <p className="font-bold text-crimson">{rw.section}</p>
+                              <p className="mt-1 text-danger">Sebelum: {rw.before}</p>
+                              <p className="mt-1 text-match">Sesudah: {rw.after}</p>
                             </div>
                           ))}
                         </div>
                       </div>
                     ) : null}
 
-                    <div className="rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] p-4">
-                      <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#5B6779]">
+                    <div className="rounded-xl border border-hairline bg-canvas p-4">
+                      <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-ink-muted">
                         <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Cuplikan Teks Ekstrak PDF</span>
                       </div>
-                      <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap font-mono text-[11px] leading-relaxed text-[#334155]">
+                      <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap font-mono text-[11px] leading-relaxed text-ink-secondary">
                         {selectedDetail.rawTextPreview || "Tidak ada teks tersimpan."}
                       </pre>
                     </div>

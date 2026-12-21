@@ -17,9 +17,9 @@ import { getAuthSessionContext } from "@/lib/auth";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Audit Log Admin — LamarIn",
+  title: "Audit Log Admin — Latih Karir",
   description:
-    "Jejak riwayat tindakan administrator LamarIn untuk transparansi dan keamanan operasional.",
+    "Jejak riwayat tindakan administrator Latih Karir untuk transparansi dan keamanan operasional.",
   robots: {
     index: false,
     follow: false,

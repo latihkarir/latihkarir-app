@@ -29,24 +29,26 @@ const TRANSPARENCY_STEPS = [
     title: "Tulis Keinginanmu",
     description:
       "Ketik posisi, keahlian, lokasi, atau cara kerja yang kamu incar dengan kalimat sehari-hari.",
+    sample: "“magang ui/ux remote”",
     icon: Sparkles,
   },
   {
     step: "02",
     title: "Deteksi Filter Otomatis",
     description:
-      "Sistem membaca peran, bidang karier, mode kerja, kota, dan skill menjadi chip filter yang bisa kamu lepas kapan saja.",
+      "Sistem memecah peran, bidang karier, mode kerja, kota, dan skill menjadi filter yang bisa kamu lepas kapan saja.",
+    sample: "Magang · UI/UX · Remote",
     icon: SlidersHorizontal,
   },
   {
     step: "03",
     title: "Urutan Paling Relevan",
     description:
-      "Lowongan disusun berdasarkan kedekatan makna pencarian, kesesuaian keahlian, dan kelengkapan informasi.",
+      "Lowongan diurutkan berdasarkan kedekatan makna pencarian, kecocokan skill, dan kelengkapan info.",
+    sample: "Cocok dengan profilmu",
     icon: Compass,
   },
 ] as const;
-
 export interface AiSearchResultsPanelProps {
   isAuthenticated: boolean;
   isVerifiedUser: boolean;
@@ -90,7 +92,6 @@ export function buildVerifyEmailHref(email?: string | null): string {
 export function AiSearchResultsPanel({
   isAuthenticated,
   isVerifiedUser,
-  userEmail = null,
   aiQueryInput,
   activeQuery,
   searchResult,
@@ -113,83 +114,133 @@ export function AiSearchResultsPanel({
   onSwitchToCatalog,
 }: AiSearchResultsPanelProps) {
   const loginHref = buildAiLoginHref(aiQueryInput);
-  const verifyEmailHref = buildVerifyEmailHref(userEmail);
-
   if (!isVerifiedUser) {
     return (
-      <div className="space-y-6">
-        <div className="rounded-[12px] border border-[#E5E7EB] bg-white p-6 shadow-card sm:p-8">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-            <div className="max-w-xl">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0F766E]">
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+      <section
+        aria-label="Cara Kerja Pencarian Pintar"
+        className="overflow-hidden rounded-[24px] bg-surface shadow-[0_14px_38px_rgba(20,20,20,0.06)] ring-1 ring-hairline"
+      >
+        <div className="grid grid-cols-1 lg:grid-cols-[330px_1fr] xl:grid-cols-[360px_1fr]">
+          {/* Left Obsidian Editorial Anchor — High Contrast, Zero Generic Top Border, Zero Duplicate CTA */}
+          <div className="bg-obsidian-surface relative flex flex-col justify-between gap-6 overflow-hidden p-6 text-white sm:p-8">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-20 -left-16 h-56 w-56 rounded-full bg-crimson-bright/22 blur-3xl"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.22)_1px,transparent_1px)] bg-[length:20px_20px] opacity-[0.07]"
+            />
+
+            <div className="relative z-10">
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/8 px-3 py-1 text-[10.5px] font-extrabold tracking-[0.11em] text-white/90 uppercase">
+                <span className="h-1.5 w-1.5 rounded-full bg-crimson-bright" aria-hidden="true" />
                 <span>Cara Kerja Pencarian Pintar</span>
               </span>
-              <h2 className="mt-1.5 text-lg font-bold tracking-tight text-[#111827] sm:text-xl">
+
+              <h2 className="mt-4 text-[21px] font-extrabold leading-[1.2] tracking-[-0.025em] text-white sm:text-[23px]">
                 {!isAuthenticated
-                  ? "Masuk gratis untuk mencari loker dengan bahasa alami"
-                  : "Verifikasi email untuk mengaktifkan Pencarian Pintar AI"}
+                  ? "Cari lowongan cukup lewat satu kalimat alami."
+                  : "Verifikasi email untuk membuka Pencarian Pintar AI."}
               </h2>
-              <p className="mt-1 text-sm leading-relaxed text-[#5B6779]">
+
+              <p className="mt-2.5 text-[13.5px] leading-relaxed text-white/70">
                 {!isAuthenticated
-                  ? "Dengan satu akun gratis (+20 kredit awal setelah verifikasi email), kamu bisa menulis kebutuhan kariermu seperti mengobrol dan langsung mendapat daftar lowongan paling relevan."
-                  : "Satu langkah lagi — konfirmasi alamat emailmu untuk mengklaim +20 kredit awal gratis dan mengaktifkan Pencarian Pintar AI."}
+                  ? "Tak perlu centang puluhan filter satu per satu — AI membaca niat kariermu dan langsung menyusun loker paling relevan."
+                  : "Konfirmasi alamat emailmu sekali saja untuk mengklaim +20 kredit awal dan mencari lowongan dengan bahasa sehari-hari."}
               </p>
             </div>
 
-            <div className="flex flex-col gap-2.5 sm:shrink-0 sm:flex-row sm:items-center">
-              <Link
-                href={!isAuthenticated ? loginHref : verifyEmailHref}
-                className={buttonVariants({
-                  variant: "primary",
-                  size: "md",
-                  className: "min-h-[44px]",
-                })}
-              >
-                <Sparkles className="h-4 w-4" aria-hidden="true" />
-                <span>
-                  {!isAuthenticated
-                    ? "Masuk Gratis & Mulai Mencari →"
-                    : "Verifikasi Email & Aktifkan →"}
-                </span>
-              </Link>
-
-              <Button
-                type="button"
-                variant="secondary"
-                size="md"
-                onClick={onSwitchToCatalog}
-                className="min-h-[44px]"
-              >
-                <span>Kembali ke Katalog Gratis</span>
-              </Button>
+            {/* Subtle Trust & Effort-Reduction Proof Pills */}
+            <div className="relative z-10 flex flex-wrap items-center gap-2 border-t border-white/10 pt-4 text-[11px] font-bold text-white/80">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/8 px-2.5 py-1">
+                <Sparkles className="h-3 w-3 text-crimson-bright" aria-hidden="true" />
+                <span>+20 Kredit (+10 profil)</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/8 px-2.5 py-1">
+                <SlidersHorizontal className="h-3 w-3 text-white/70" aria-hidden="true" />
+                <span>Filter Transparan</span>
+              </span>
             </div>
           </div>
 
-          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-            {TRANSPARENCY_STEPS.map((item) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.step}
-                  className="rounded-[10px] border border-[#E5E7EB] bg-[#F9FAFB] p-4"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E]">
-                      <Icon className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <span className="tnum-strict text-xs font-bold text-[#94A3B8]">
-                      {item.step}
-                    </span>
+          {/* Right Connected 3-Step Visual Progression Flow (Zero Overlap on Step Numbers) */}
+          <div className="relative flex flex-col justify-center bg-surface p-6 sm:p-8">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-5 lg:gap-6">
+              {TRANSPARENCY_STEPS.map((item, idx) => {
+                const Icon = item.icon;
+                const isMiddle = idx === 1;
+                const isLast = idx === 2;
+
+                return (
+                  <div key={item.step} className="relative flex flex-col justify-between gap-4">
+                    <div>
+                      {/* Clean Step Header: Icon + Pill Number + Non-overlapping Connector Rail */}
+                      <div className="flex items-center gap-2.5">
+                        <span
+                          className={cn(
+                            "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] shadow-xs",
+                            isLast
+                              ? "bg-obsidian text-white"
+                              : isMiddle
+                                ? "bg-crimson-soft text-crimson ring-1 ring-crimson-border"
+                                : "bg-canvas-alt text-ink ring-1 ring-hairline",
+                          )}
+                        >
+                          <Icon className="h-4.5 w-4.5" aria-hidden="true" />
+                        </span>
+
+                        <span
+                          className={cn(
+                            "tnum-strict inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-[11px] font-extrabold tracking-[0.04em]",
+                            isLast
+                              ? "bg-obsidian/8 text-obsidian"
+                              : isMiddle
+                                ? "bg-crimson-soft text-crimson"
+                                : "bg-canvas-alt text-ink-muted ring-1 ring-inset ring-hairline",
+                          )}
+                        >
+                          {item.step}
+                        </span>
+
+                        {!isLast ? (
+                          <span
+                            aria-hidden="true"
+                            className="hidden h-[1.5px] flex-1 rounded-full bg-gradient-to-r from-crimson-border/90 to-hairline sm:block"
+                          />
+                        ) : null}
+                      </div>
+
+                      <h3 className="mt-4 text-[14.5px] font-extrabold tracking-[-0.015em] text-ink">
+                        {item.title}
+                      </h3>
+                      <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-muted">
+                        {item.description}
+                      </p>
+                    </div>
+
+                    {/* Concrete Micro-Example Chip */}
+                    <div className="pt-1">
+                      <span
+                        className={cn(
+                          "inline-flex max-w-full items-center truncate rounded-[9px] px-2.5 py-1 text-[11px] font-bold",
+                          isLast
+                            ? "bg-obsidian/6 text-obsidian"
+                            : isMiddle
+                              ? "bg-crimson-soft text-crimson"
+                              : "bg-canvas-alt text-ink-secondary ring-1 ring-inset ring-hairline",
+                        )}
+                      >
+                        {item.sample}
+                      </span>
+                    </div>
                   </div>
-                  <h3 className="mt-3 text-sm font-bold text-[#111827]">{item.title}</h3>
-                  <p className="mt-1 text-xs leading-relaxed text-[#5B6779]">{item.description}</p>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         </div>
-      </div>
+      </section>
     );
   }
 
@@ -215,96 +266,105 @@ export function AiSearchResultsPanel({
         <div
           role="alert"
           className={cn(
-            "flex flex-col justify-between gap-3 rounded-[12px] border px-4 py-3.5 sm:flex-row sm:items-center",
-            errorState.isRateOrQuotaLimit
-              ? "border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]"
-              : "border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C]",
+            "relative overflow-hidden rounded-[22px] bg-surface shadow-[0_12px_30px_rgba(20,20,20,0.06)] ring-1",
+            errorState.isRateOrQuotaLimit ? "ring-accent-gap-border" : "ring-crimson-border",
           )}
         >
-          <div className="flex items-start gap-2.5">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            <div className="space-y-0.5 text-sm">
-              <p className="font-semibold">{errorState.message}</p>
-              {errorState.isInsufficientCredits ? (
-                <p className="text-xs opacity-90">
-                  Kumpulkan kredit gratis lewat check-in &amp; misi, top up instan via Midtrans,
-                  atau pakai Cari Katalog gratis kapan saja.
-                </p>
-              ) : errorState.isRateOrQuotaLimit ? (
-                <p className="text-xs opacity-90">
-                  Katalog lowongan reguler tetap bebas dipakai kapan saja tanpa batas.
-                </p>
-              ) : null}
+          <div className="flex flex-col items-center gap-4 p-5 text-center sm:flex-row sm:items-center sm:justify-between sm:text-left">
+            <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-start sm:gap-3.5">
+              <span
+                className={cn(
+                  "flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px]",
+                  errorState.isRateOrQuotaLimit
+                    ? "bg-accent-gap-soft text-accent-gap ring-1 ring-accent-gap-border"
+                    : "bg-gradient-to-br from-[#E70000] to-[#C50000] text-white shadow-[0_8px_18px_rgba(197,0,0,0.22)] ring-4 ring-crimson-soft sm:ring-0",
+                )}
+              >
+                <AlertTriangle className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div className="min-w-0 space-y-1 text-sm">
+                <p className="font-extrabold tracking-[-0.015em] text-ink">{errorState.message}</p>
+                {errorState.isInsufficientCredits ? (
+                  <p className="text-xs leading-relaxed text-ink-muted">
+                    Kumpulkan kredit gratis lewat check-in &amp; misi, top up instan, atau pakai
+                    Cari Katalog gratis kapan saja.
+                  </p>
+                ) : errorState.isRateOrQuotaLimit ? (
+                  <p className="text-xs leading-relaxed text-ink-muted">
+                    Katalog lowongan reguler tetap bebas dipakai kapan saja tanpa batas.
+                  </p>
+                ) : null}
+              </div>
             </div>
-          </div>
 
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
-            {errorState.isInsufficientCredits ? (
-              <>
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              {errorState.isInsufficientCredits ? (
+                <>
+                  <Link
+                    href="/credits#misi"
+                    className={buttonVariants({
+                      variant: "secondary",
+                      size: "sm",
+                      className: "min-h-[40px] rounded-[10px] sm:min-h-[36px]",
+                    })}
+                  >
+                    Klaim Misi Gratis
+                  </Link>
+                  <Link
+                    href="/credits#topup"
+                    className={buttonVariants({
+                      variant: "primary",
+                      size: "sm",
+                      className: "min-h-[40px] rounded-[10px] sm:min-h-[36px]",
+                    })}
+                  >
+                    Top Up Kredit
+                  </Link>
+                </>
+              ) : null}
+
+              {errorState.isAuthError ? (
                 <Link
-                  href="/credits#misi"
-                  className={buttonVariants({
-                    variant: "secondary",
-                    size: "sm",
-                    className: "min-h-[44px] sm:min-h-[36px]",
-                  })}
-                >
-                  Klaim Misi Gratis
-                </Link>
-                <Link
-                  href="/credits#topup"
+                  href={loginHref}
                   className={buttonVariants({
                     variant: "primary",
                     size: "sm",
-                    className: "min-h-[44px] sm:min-h-[36px]",
+                    className: "min-h-[40px] rounded-[10px] sm:min-h-[36px]",
                   })}
                 >
-                  Top Up Kredit
+                  Masuk Ulang
                 </Link>
-              </>
-            ) : null}
+              ) : null}
 
-            {errorState.isAuthError ? (
-              <Link
-                href={loginHref}
-                className={buttonVariants({
-                  variant: "primary",
-                  size: "sm",
-                  className: "min-h-[44px] sm:min-h-[36px]",
-                })}
-              >
-                Masuk Ulang
-              </Link>
-            ) : null}
+              {!errorState.isRateOrQuotaLimit &&
+              !errorState.isAuthError &&
+              activeQuery.length >= 3 ? (
+                <Button
+                  type="button"
+                  variant="danger"
+                  size="sm"
+                  onClick={onRetry}
+                  className="min-h-[40px] rounded-[10px] sm:min-h-[36px]"
+                >
+                  Coba Lagi
+                </Button>
+              ) : null}
 
-            {!errorState.isRateOrQuotaLimit &&
-            !errorState.isAuthError &&
-            activeQuery.length >= 3 ? (
               <Button
                 type="button"
-                variant="danger"
+                variant={
+                  errorState.isRateOrQuotaLimit && !errorState.isInsufficientCredits
+                    ? "primary"
+                    : "secondary"
+                }
                 size="sm"
-                onClick={onRetry}
-                className="min-h-[44px] sm:min-h-[36px]"
+                onClick={onSwitchToCatalog}
+                className="min-h-[40px] rounded-[10px] sm:min-h-[36px]"
               >
-                Coba Lagi
+                <span>Cari Katalog Gratis</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Button>
-            ) : null}
-
-            <Button
-              type="button"
-              variant={
-                errorState.isRateOrQuotaLimit && !errorState.isInsufficientCredits
-                  ? "primary"
-                  : "secondary"
-              }
-              size="sm"
-              onClick={onSwitchToCatalog}
-              className="min-h-[44px] sm:min-h-[36px]"
-            >
-              <span>Cari Katalog Gratis</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Button>
+            </div>
           </div>
         </div>
       ) : null}
@@ -312,19 +372,19 @@ export function AiSearchResultsPanel({
       {!isLoading && !errorState && searchResult?.relaxed && searchResult.relaxationMessage ? (
         <div
           role="status"
-          className="flex flex-wrap items-center gap-2.5 rounded-[12px] border border-[#FDE68A] bg-[#FFFBEB] px-4 py-3 text-sm text-[#B45309]"
+          className="flex flex-wrap items-center gap-2.5 rounded-[16px] border border-accent-gap-border bg-surface px-4 py-3 text-sm text-ink shadow-xs"
         >
           <Chip variant="amber" className="font-bold">
             LONGGAR
           </Chip>
-          <span className="font-medium">{searchResult.relaxationMessage}</span>
+          <span className="font-medium text-ink-secondary">{searchResult.relaxationMessage}</span>
         </div>
       ) : null}
 
       {!isLoading && !errorState && searchResult?.degradedMode && searchResult.degradedNotice ? (
         <div
           role="status"
-          className="flex flex-wrap items-center gap-2.5 rounded-[12px] border border-[#E5E7EB] bg-white px-4 py-3 text-sm text-[#334155] shadow-card"
+          className="flex flex-wrap items-center gap-2.5 rounded-[16px] border border-hairline bg-surface px-4 py-3 text-sm text-ink-secondary shadow-xs"
         >
           <Chip variant="amber" className="gap-1 font-bold">
             <Info className="h-3 w-3" aria-hidden="true" />
@@ -337,7 +397,7 @@ export function AiSearchResultsPanel({
       {/* Results / Loading / Empty States */}
       {isLoading ? (
         <div role="status" aria-live="polite" className="space-y-4">
-          <div className="flex items-center gap-2 text-sm font-medium text-[#0F766E]">
+          <div className="flex items-center gap-2 text-sm font-medium text-crimson">
             <Sparkles className="h-4 w-4 animate-pulse" aria-hidden="true" />
             <span>Mendeteksi filter &amp; mencocokkan lowongan paling relevan...</span>
           </div>
@@ -352,71 +412,122 @@ export function AiSearchResultsPanel({
           </div>
         </div>
       ) : !hasSearched && !errorState ? (
-        <div className="space-y-6">
-          <div className="rounded-[12px] border border-[#E5E7EB] bg-white p-6 shadow-card sm:p-8">
-            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-              <div className="max-w-xl">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0F766E]">
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+        <section
+          aria-label="Cara Kerja Pencarian Pintar"
+          className="overflow-hidden rounded-[24px] bg-surface shadow-[0_14px_38px_rgba(20,20,20,0.06)] ring-1 ring-hairline"
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-[330px_1fr] xl:grid-cols-[360px_1fr]">
+            <div className="bg-obsidian-surface relative flex flex-col justify-between gap-6 overflow-hidden p-6 text-white sm:p-8">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-20 -left-16 h-56 w-56 rounded-full bg-crimson-bright/22 blur-3xl"
+              />
+              <div className="relative z-10">
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/8 px-3 py-1 text-[10.5px] font-extrabold tracking-[0.11em] text-white/90 uppercase">
+                  <span className="h-1.5 w-1.5 rounded-full bg-crimson-bright" aria-hidden="true" />
                   <span>Cara Kerja Pencarian Pintar</span>
                 </span>
-                <h2 className="mt-1.5 text-lg font-bold tracking-tight text-[#111827] sm:text-xl">
-                  Mulai dengan satu kalimat pencarian alami
+                <h2 className="mt-4 text-[21px] font-extrabold leading-[1.2] tracking-[-0.025em] text-white sm:text-[23px]">
+                  Mulai dengan satu kalimat pencarian alami.
                 </h2>
-                <p className="mt-1 text-sm leading-relaxed text-[#5B6779]">
-                  Pilih salah satu contoh di atas atau ketik kebutuhan kariermu sendiri di kolom
+                <p className="mt-2.5 text-[13.5px] leading-relaxed text-white/70">
+                  Pilih salah satu contoh di atas atau tulis kebutuhan kariermu sendiri di kolom
                   pencarian.
                 </p>
               </div>
 
-              <Button
-                type="button"
-                variant="secondary"
-                size="md"
-                onClick={onSwitchToCatalog}
-                className="min-h-[44px] shrink-0"
-              >
-                <span>Lihat Semua Katalog</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Button>
+              <div className="relative z-10 border-t border-white/10 pt-4">
+                <button
+                  type="button"
+                  onClick={onSwitchToCatalog}
+                  className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-bold text-white/80 transition-colors hover:text-white"
+                >
+                  <span>Lihat Semua Katalog</span>
+                  <ArrowRight className="h-3.5 w-3.5 text-crimson-bright" aria-hidden="true" />
+                </button>
+              </div>
             </div>
 
-            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-              {TRANSPARENCY_STEPS.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <div
-                    key={item.step}
-                    className="rounded-[10px] border border-[#E5E7EB] bg-[#F9FAFB] p-4"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E]">
-                        <Icon className="h-4 w-4" aria-hidden="true" />
-                      </span>
-                      <span className="tnum-strict text-xs font-bold text-[#94A3B8]">
-                        {item.step}
-                      </span>
+            <div className="relative flex flex-col justify-center bg-surface p-6 sm:p-8">
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-5 lg:gap-6">
+                {TRANSPARENCY_STEPS.map((item, idx) => {
+                  const Icon = item.icon;
+                  const isMiddle = idx === 1;
+                  const isLast = idx === 2;
+
+                  return (
+                    <div key={item.step} className="relative flex flex-col justify-between gap-4">
+                      <div>
+                        <div className="flex items-center gap-2.5">
+                          <span
+                            className={cn(
+                              "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] shadow-xs",
+                              isLast
+                                ? "bg-obsidian text-white"
+                                : isMiddle
+                                  ? "bg-crimson-soft text-crimson ring-1 ring-crimson-border"
+                                  : "bg-canvas-alt text-ink ring-1 ring-hairline",
+                            )}
+                          >
+                            <Icon className="h-4.5 w-4.5" aria-hidden="true" />
+                          </span>
+                          <span
+                            className={cn(
+                              "tnum-strict inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-[11px] font-extrabold tracking-[0.04em]",
+                              isLast
+                                ? "bg-obsidian/8 text-obsidian"
+                                : isMiddle
+                                  ? "bg-crimson-soft text-crimson"
+                                  : "bg-canvas-alt text-ink-muted ring-1 ring-inset ring-hairline",
+                            )}
+                          >
+                            {item.step}
+                          </span>
+                          {!isLast ? (
+                            <span
+                              aria-hidden="true"
+                              className="hidden h-[1.5px] flex-1 rounded-full bg-gradient-to-r from-crimson-border/90 to-hairline sm:block"
+                            />
+                          ) : null}
+                        </div>
+                        <h3 className="mt-4 text-[14.5px] font-extrabold tracking-[-0.015em] text-ink">
+                          {item.title}
+                        </h3>
+                        <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-muted">
+                          {item.description}
+                        </p>
+                      </div>
+                      <div className="pt-1">
+                        <span
+                          className={cn(
+                            "inline-flex max-w-full items-center truncate rounded-[9px] px-2.5 py-1 text-[11px] font-bold",
+                            isLast
+                              ? "bg-obsidian/6 text-obsidian"
+                              : isMiddle
+                                ? "bg-crimson-soft text-crimson"
+                                : "bg-canvas-alt text-ink-secondary ring-1 ring-inset ring-hairline",
+                          )}
+                        >
+                          {item.sample}
+                        </span>
+                      </div>
                     </div>
-                    <h3 className="mt-3 text-sm font-bold text-[#111827]">{item.title}</h3>
-                    <p className="mt-1 text-xs leading-relaxed text-[#5B6779]">
-                      {item.description}
-                    </p>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
           </div>
-        </div>
+        </section>
       ) : hasSearched && !errorState && items.length === 0 ? (
-        <div className="rounded-[14px] border border-[#E5E7EB] bg-white px-5 py-10 text-center shadow-card sm:px-8 sm:py-12">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E]">
+        <div className="rounded-[20px] border border-hairline bg-white px-5 py-10 text-center shadow-card sm:px-8 sm:py-12">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-crimson-border bg-crimson-soft text-crimson">
             <Search className="h-6 w-6" aria-hidden="true" />
           </div>
 
-          <h2 className="mt-4 text-lg font-bold tracking-tight text-[#111827]">
+          <h2 className="mt-4 text-lg font-bold tracking-tight text-ink">
             Belum ada lowongan yang pas untuk pencarian ini
           </h2>
-          <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-[#5B6779]">
+          <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-ink-muted">
             Coba hapus sebagian filter yang terdeteksi, ubah kata kunci lebih umum, atau telusuri
             seluruh katalog lowongan aktif secara gratis.
           </p>
@@ -461,25 +572,22 @@ export function AiSearchResultsPanel({
       ) : !errorState && items.length > 0 ? (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm font-medium text-[#334155]">
+            <p className="text-sm font-medium text-ink-secondary">
               {resolvedTotalAvailable > items.length ? (
                 <>
-                  Menampilkan{" "}
-                  <span className="tnum-strict font-bold text-[#111827]">{items.length}</span> dari{" "}
-                  <span className="tnum-strict font-bold text-[#111827]">
-                    {resolvedTotalAvailable}
-                  </span>{" "}
+                  Menampilkan <span className="tnum-strict font-bold text-ink">{items.length}</span>{" "}
+                  dari{" "}
+                  <span className="tnum-strict font-bold text-ink">{resolvedTotalAvailable}</span>{" "}
                   lowongan paling relevan untuk{" "}
-                  <span className="font-semibold text-[#111827]">
+                  <span className="font-semibold text-ink">
                     &ldquo;{searchResult?.query}&rdquo;
                   </span>
                 </>
               ) : (
                 <>
-                  Menampilkan{" "}
-                  <span className="tnum-strict font-bold text-[#111827]">{items.length}</span>{" "}
+                  Menampilkan <span className="tnum-strict font-bold text-ink">{items.length}</span>{" "}
                   lowongan paling relevan untuk{" "}
-                  <span className="font-semibold text-[#111827]">
+                  <span className="font-semibold text-ink">
                     &ldquo;{searchResult?.query}&rdquo;
                   </span>
                 </>
@@ -487,7 +595,7 @@ export function AiSearchResultsPanel({
             </p>
 
             {currentFilters && detectedChips.length === 0 ? (
-              <span className="text-xs text-[#5B6779]">
+              <span className="text-xs text-ink-muted">
                 Pencarian bebas tanpa batas filter khusus
               </span>
             ) : null}
@@ -501,10 +609,10 @@ export function AiSearchResultsPanel({
               return (
                 <div
                   key={item.id}
-                  className="flex h-full flex-col overflow-hidden rounded-[12px] border border-[#E5E7EB] bg-white shadow-card transition hover:border-[#99F6E4] hover:shadow-[0_4px_14px_rgba(15,118,110,0.08)]"
+                  className="flex h-full flex-col overflow-hidden rounded-[16px] border border-hairline bg-white shadow-card transition hover:border-crimson-border hover:shadow-elevated"
                 >
-                  <div className="flex items-center justify-between gap-2.5 border-b border-[#F1F5F9] bg-[#F8FAFC] px-4 py-2.5">
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#99F6E4] bg-[#F0FDFA] px-2.5 py-0.5 text-xs font-semibold text-[#0F766E]">
+                  <div className="flex items-center justify-between gap-2.5 border-b border-hairline bg-canvas-alt px-4 py-2.5">
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-crimson-border bg-crimson-soft px-2.5 py-0.5 text-xs font-semibold text-crimson">
                       <span>Relevansi</span>
                       <span className="tnum-strict font-extrabold">{roundedRelevance}%</span>
                     </span>
@@ -512,10 +620,10 @@ export function AiSearchResultsPanel({
                     {highlightTerms.length > 0 ? (
                       <p
                         title={item.matchedTerms.join(", ")}
-                        className="min-w-0 truncate text-xs text-[#5B6779]"
+                        className="min-w-0 truncate text-xs text-ink-muted"
                       >
                         Cocok:{" "}
-                        <span className="font-semibold text-[#334155]">
+                        <span className="font-semibold text-ink-secondary">
                           {highlightTerms.join(" · ")}
                         </span>
                       </p>
@@ -540,18 +648,16 @@ export function AiSearchResultsPanel({
           </div>
 
           {canLoadMore ? (
-            <div className="flex flex-col gap-3 rounded-[12px] border border-[#E5E7EB] bg-white px-4 py-4 shadow-card sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 rounded-[16px] border border-hairline bg-white px-4 py-4 shadow-card sm:flex-row sm:items-center sm:justify-between">
               <div className="space-y-1">
-                <p className="text-xs font-medium text-[#5B6779]">
-                  Menampilkan{" "}
-                  <span className="tnum-strict font-bold text-[#111827]">{items.length}</span> dari{" "}
-                  <span className="tnum-strict font-bold text-[#111827]">
-                    {resolvedTotalAvailable}
-                  </span>{" "}
+                <p className="text-xs font-medium text-ink-muted">
+                  Menampilkan <span className="tnum-strict font-bold text-ink">{items.length}</span>{" "}
+                  dari{" "}
+                  <span className="tnum-strict font-bold text-ink">{resolvedTotalAvailable}</span>{" "}
                   lowongan teratas
                 </p>
                 {loadMoreError ? (
-                  <p role="alert" className="text-xs font-medium text-[#BE123C]">
+                  <p role="alert" className="text-xs font-medium text-danger">
                     {loadMoreError}
                   </p>
                 ) : null}
@@ -576,13 +682,13 @@ export function AiSearchResultsPanel({
               </Button>
             </div>
           ) : isNarrowExactResult ? (
-            <div className="flex flex-col gap-3 rounded-[12px] border border-[#E5E7EB] bg-white px-4 py-4 shadow-card lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-col gap-3 rounded-[16px] border border-hairline bg-white px-4 py-4 shadow-card lg:flex-row lg:items-center lg:justify-between">
               <div className="space-y-0.5">
-                <p className="text-sm font-semibold text-[#111827]">
+                <p className="text-sm font-semibold text-ink">
                   Hanya ada <span className="tnum-strict font-bold">{items.length}</span> kecocokan
                   persis untuk seluruh filter aktif
                 </p>
-                <p className="text-xs leading-relaxed text-[#5B6779]">
+                <p className="text-xs leading-relaxed text-ink-muted">
                   Lepas salah satu chip filter di atas (atau lepas semua filter sekaligus) untuk
                   menampilkan lebih banyak lowongan relevan, atau jelajahi katalog reguler.
                 </p>
@@ -613,13 +719,13 @@ export function AiSearchResultsPanel({
               </div>
             </div>
           ) : items.length < 12 ? (
-            <div className="flex flex-col gap-3 rounded-[12px] border border-[#E5E7EB] bg-white px-4 py-4 shadow-card lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-col gap-3 rounded-[16px] border border-hairline bg-white px-4 py-4 shadow-card lg:flex-row lg:items-center lg:justify-between">
               <div className="space-y-0.5">
-                <p className="text-sm font-semibold text-[#111827]">
+                <p className="text-sm font-semibold text-ink">
                   Menampilkan <span className="tnum-strict font-bold">{items.length}</span> lowongan
                   paling relevan yang tersedia saat ini
                 </p>
-                <p className="text-xs leading-relaxed text-[#5B6779]">
+                <p className="text-xs leading-relaxed text-ink-muted">
                   Coba kata kunci yang lebih umum atau telusuri seluruh lowongan aktif di katalog
                   gratis.
                 </p>
@@ -650,10 +756,9 @@ export function AiSearchResultsPanel({
               </div>
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-between gap-3 rounded-[12px] border border-[#E5E7EB] bg-white px-4 py-4 shadow-card sm:flex-row">
-              <p className="text-xs font-medium text-[#5B6779]">
-                Menampilkan{" "}
-                <span className="tnum-strict font-bold text-[#111827]">{items.length}</span>{" "}
+            <div className="flex flex-col items-center justify-between gap-3 rounded-[16px] border border-hairline bg-white px-4 py-4 shadow-card sm:flex-row">
+              <p className="text-xs font-medium text-ink-muted">
+                Menampilkan <span className="tnum-strict font-bold text-ink">{items.length}</span>{" "}
                 lowongan · Semua hasil teratas yang paling relevan sudah ditampilkan
               </p>
 

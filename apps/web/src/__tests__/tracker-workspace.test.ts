@@ -217,7 +217,7 @@ describe("Tracker utilities & workspace rendering", () => {
     expect(err).toEqual({ ok: false, code: "NOT_FOUND", message: "Tidak ada" });
   });
 
-  it("renders TrackerWorkspace in Kanban mode with 5 columns, drag-and-drop attributes, archived badge, and CSV export", () => {
+  it("renders TrackerWorkspace in Kanban mode with 4 default columns, focus hero, toolbar toggles, drag-and-drop attributes, and archived badge", () => {
     const html = renderToStaticMarkup(
       createElement(TrackerWorkspace, {
         initialItems: SAMPLE_ITEMS,
@@ -227,17 +227,18 @@ describe("Tracker utilities & workspace rendering", () => {
     );
 
     expect(html).toContain("Pelacak Lamaran Kerja");
-    expect(html).toContain("Ekspor CSV");
-    expect(html).toContain("Alur Pipeline Lamaran");
+    expect(html).toContain("FOKUS MINGGU INI");
+    expect(html).toContain("Ada Draf Surat");
+    expect(html).toContain("Arsip Ditolak");
     expect(html).toContain('data-kanban-column="saved"');
     expect(html).toContain('data-kanban-column="applied"');
     expect(html).toContain('data-kanban-column="interview"');
     expect(html).toContain('data-kanban-column="offer"');
-    expect(html).toContain('data-kanban-column="rejected"');
+    expect(html).not.toContain('data-kanban-column="rejected"');
     expect(html).toContain('draggable="true"');
-    expect(html).toContain("Seret dan lepas kartu antar kolom");
     expect(html).toContain("Diarsipkan");
     expect(html).toContain("Draf Surat ✓");
+    expect(html).toContain("Tidak Ditampilkan");
   });
 
   it("renders empty state and TrackerSkeleton cleanly", () => {
@@ -290,7 +291,7 @@ describe("Tracker utilities & workspace rendering", () => {
     expect(kanbanCardHtml).toContain("Hubungi Bu Rina HR minggu depan");
     expect(kanbanCardHtml).toContain("Detail &amp; Surat");
     expect(kanbanCardHtml).not.toContain(">Catatan<");
-    expect(kanbanCardHtml).toContain("bg-[#DCFCE7]");
+    expect(kanbanCardHtml).toContain("bg-match-soft");
 
     const lowMatchKanbanHtml = renderToStaticMarkup(
       createElement(TrackerCard, {
@@ -305,7 +306,7 @@ describe("Tracker utilities & workspace rendering", () => {
       }),
     );
     expect(lowMatchKanbanHtml).toContain("42%");
-    expect(lowMatchKanbanHtml).toContain("bg-[#F1F5F9]");
+    expect(lowMatchKanbanHtml).toContain("bg-canvas");
 
     const listCardHtml = renderToStaticMarkup(
       createElement(TrackerCard, {

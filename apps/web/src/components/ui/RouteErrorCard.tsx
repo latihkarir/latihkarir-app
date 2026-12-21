@@ -21,18 +21,18 @@ export function RouteErrorCard({
   description,
 }: RouteErrorCardProps) {
   useEffect(() => {
-    console.error("[LamarInRouteError]", contextLabel, error.digest ?? error.message);
+    console.error("[LatihKarirRouteError]", contextLabel, error.digest ?? error.message);
   }, [contextLabel, error]);
 
   return (
     <section className="mx-auto flex min-h-[calc(100vh-200px)] max-w-[600px] items-center justify-center px-4 py-12">
-      <div className="w-full rounded-2xl border border-[#E5E7EB] bg-white p-8 text-center shadow-card">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C]">
+      <div className="w-full rounded-[22px] border border-border bg-surface p-8 text-center shadow-card">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[14px] border border-crimson-border bg-crimson-soft text-crimson">
           <AlertTriangle className="h-6 w-6" aria-hidden="true" />
         </div>
 
-        <h1 className="mt-5 text-xl font-bold tracking-tight text-[#111827]">{title}</h1>
-        <p className="mt-2 text-sm leading-relaxed text-[#5B6779]">{description}</p>
+        <h1 className="mt-5 text-xl font-extrabold tracking-tight text-ink">{title}</h1>
+        <p className="mt-2 text-sm leading-relaxed text-ink-secondary">{description}</p>
 
         <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Button

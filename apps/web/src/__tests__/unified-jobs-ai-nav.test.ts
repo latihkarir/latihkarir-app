@@ -136,9 +136,10 @@ describe("Unified navbar & Lowongan + AI Search integration", () => {
     expect(PRIMARY_NAV_ITEMS.map((item) => item.href)).toEqual([
       "/jobs",
       "/cv",
+      "/interview",
       "/tracker",
-      "/cara-kerja",
-      "/status",
+      "/how-it-works",
+      "/pricing",
     ]);
 
     const lowonganItem = PRIMARY_NAV_ITEMS[0];
@@ -152,7 +153,7 @@ describe("Unified navbar & Lowongan + AI Search integration", () => {
 
     const html = renderToStaticMarkup(createElement(Masthead, { session: null }));
     expect(html).toContain('href="/jobs"');
-    expect(html).toContain("Lowongan");
+    expect(html).toContain("Loker");
     expect(html).not.toContain('href="/ai-search"');
     expect(html).not.toContain("Cari AI");
   });
@@ -178,12 +179,14 @@ describe("Unified navbar & Lowongan + AI Search integration", () => {
       }),
     );
 
-    expect(guestAiHtml).toContain("Cari Katalog · Gratis");
+    expect(guestAiHtml).toContain("Cari Katalog");
+    expect(guestAiHtml).toContain("· Gratis");
     expect(guestAiHtml).toContain("Pencarian Pintar AI");
     expect(guestAiHtml).toContain(
       'href="/login?next=%2Fjobs%3Ftab%3Dai%26q%3Dmagang%2520backend%2520remote"',
     );
-    expect(guestAiHtml).toContain("Pratinjau deteksi otomatis dari kalimat:");
+    expect(guestAiHtml).toContain("+20 Kredit Gratis");
+    expect(guestAiHtml).not.toContain("Pratinjau deteksi otomatis dari kalimat:");
 
     const unverifiedAiHtml = renderToStaticMarkup(
       createElement(SearchCapsule, {

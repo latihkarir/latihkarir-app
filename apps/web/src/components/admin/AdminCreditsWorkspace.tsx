@@ -29,7 +29,6 @@ import {
   XCircle,
 } from "lucide-react";
 import { type SyntheticEvent, useCallback, useEffect, useRef, useState } from "react";
-import { AdminSubnav } from "@/components/admin/AdminSubnav";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import { Chip, type ChipVariant } from "@/components/ui/Chip";
 import { cn } from "@/components/ui/cn";
@@ -501,16 +500,16 @@ export function AdminCreditsWorkspace({
   const isAnyBusy = isRefreshing || ordersLoading || txLoading || referralsLoading;
 
   return (
-    <div className="bg-[#F5F7FA] pb-14">
-      <section className="border-b border-[#E5E7EB] bg-white">
-        <div className="mx-auto w-full max-w-[1640px] px-4 py-5 sm:px-5 lg:px-6">
+    <div className="space-y-6">
+      <section className="rounded-[22px] border border-hairline bg-surface p-5 shadow-card tablet:p-6">
+        <div>
           <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
             <div className="max-w-2xl min-w-0">
-              <Chip variant="teal">Operasional Kredit, Order &amp; Referral</Chip>
-              <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-[#111827] sm:text-3xl">
+              <Chip variant="crimson">Operasional Kredit, Order &amp; Referral</Chip>
+              <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
                 Review Misi, Order Midtrans, Ledger &amp; Referral
               </h1>
-              <p className="mt-2 text-sm leading-relaxed text-[#5B6779]">
+              <p className="mt-2 text-sm leading-relaxed text-ink-muted">
                 Verifikasi bukti misi YouTube, telusuri seluruh transaksi pembayaran Midtrans, audit
                 ledger mutasi kredit global, dan pantau klaim referral.
               </p>
@@ -529,24 +528,22 @@ export function AdminCreditsWorkspace({
                   className={cn("h-4 w-4", isAnyBusy ? "animate-spin" : "")}
                   aria-hidden="true"
                 />
-                <span>{isAnyBusy ? "Menyegarkan..." : "Segarkan Data"}</span>
+                <span>{isAnyBusy ? "Memuat..." : "Muat Ulang"}</span>
               </Button>
             </div>
           </div>
-
-          <AdminSubnav />
         </div>
       </section>
 
-      <div className="mx-auto mt-6 w-full max-w-[1640px] space-y-6 px-4 sm:px-5 lg:px-6">
+      <div className="space-y-6">
         {feedback ? (
           <div
             role={feedback.tone === "danger" ? "alert" : "status"}
             className={cn(
               "flex items-start gap-2.5 rounded-xl border p-4 text-sm font-medium",
               feedback.tone === "match"
-                ? "border-[#86EFAC] bg-[#DCFCE7] text-[#15803D]"
-                : "border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C]",
+                ? "border-match-border bg-match-soft text-match"
+                : "border-danger-border bg-danger-soft text-danger",
             )}
           >
             {feedback.tone === "match" ? (
@@ -560,57 +557,57 @@ export function AdminCreditsWorkspace({
 
         {/* Summary KPI Strip */}
         <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-card">
+          <div className="rounded-xl border border-hairline bg-white p-4 shadow-card">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#5B6779]">Antrean Menunggu</span>
-              <Clock className="h-4 w-4 text-[#B45309]" aria-hidden="true" />
+              <span className="text-xs font-semibold text-ink-muted">Antrean Menunggu</span>
+              <Clock className="h-4 w-4 text-accent-gap" aria-hidden="true" />
             </div>
-            <p className="tnum-strict mt-2 text-2xl font-extrabold text-[#111827]">
+            <p className="tnum-strict mt-2 text-2xl font-extrabold text-ink">
               {data.summary.pendingCount}
             </p>
-            <p className="mt-0.5 text-xs text-[#5B6779]">
+            <p className="mt-0.5 text-xs text-ink-muted">
               <span className="tnum-strict">{data.summary.approvedCount}</span> disetujui ·{" "}
               <span className="tnum-strict">{data.summary.rejectedCount}</span> ditolak
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-card">
+          <div className="rounded-xl border border-hairline bg-white p-4 shadow-card">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#5B6779]">Pesanan Top-Up Lunas</span>
-              <CreditCard className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
+              <span className="text-xs font-semibold text-ink-muted">Pesanan Top-Up Lunas</span>
+              <CreditCard className="h-4 w-4 text-crimson" aria-hidden="true" />
             </div>
-            <p className="tnum-strict mt-2 text-2xl font-extrabold text-[#111827]">
+            <p className="tnum-strict mt-2 text-2xl font-extrabold text-ink">
               {data.summary.totalOrdersPaidCount}
             </p>
-            <p className="mt-0.5 text-xs text-[#5B6779]">Transaksi settled Midtrans</p>
+            <p className="mt-0.5 text-xs text-ink-muted">Transaksi settled Midtrans</p>
           </div>
 
-          <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-card">
+          <div className="rounded-xl border border-hairline bg-white p-4 shadow-card">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#5B6779]">Pendapatan Top-Up</span>
-              <ShieldCheck className="h-4 w-4 text-[#15803D]" aria-hidden="true" />
+              <span className="text-xs font-semibold text-ink-muted">Pendapatan Top-Up</span>
+              <ShieldCheck className="h-4 w-4 text-match" aria-hidden="true" />
             </div>
-            <p className="mt-2 text-2xl font-extrabold text-[#15803D]">
+            <p className="mt-2 text-2xl font-extrabold text-match">
               {formatRupiah(data.summary.totalTopupRevenueIdr)}
             </p>
-            <p className="mt-0.5 text-xs text-[#5B6779]">Bruto sebelum biaya channel</p>
+            <p className="mt-0.5 text-xs text-ink-muted">Bruto sebelum biaya channel</p>
           </div>
 
-          <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-card">
+          <div className="rounded-xl border border-hairline bg-white p-4 shadow-card">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#5B6779]">Kredit Top-Up Terbit</span>
-              <Coins className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
+              <span className="text-xs font-semibold text-ink-muted">Kredit Top-Up Terbit</span>
+              <Coins className="h-4 w-4 text-crimson" aria-hidden="true" />
             </div>
-            <p className="tnum-strict mt-2 text-2xl font-extrabold text-[#111827]">
+            <p className="tnum-strict mt-2 text-2xl font-extrabold text-ink">
               {data.summary.totalTopupCreditsIssued}
             </p>
-            <p className="mt-0.5 text-xs text-[#5B6779]">Total kredit dibeli pengguna</p>
+            <p className="mt-0.5 text-xs text-ink-muted">Total kredit dibeli pengguna</p>
           </div>
         </section>
 
         {/* Main Tabbed Container */}
-        <section className="rounded-2xl border border-[#E5E7EB] bg-white shadow-card">
-          <div className="border-b border-[#E5E7EB] px-4 py-3 sm:px-6">
+        <section className="rounded-2xl border border-hairline bg-white shadow-card">
+          <div className="border-b border-hairline px-4 py-3 sm:px-6">
             <div
               role="tablist"
               aria-label="Sub-modul kredit admin"
@@ -641,8 +638,8 @@ export function AdminCreditsWorkspace({
                     className={cn(
                       "inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-lg px-3.5 text-xs font-semibold transition-colors sm:text-sm",
                       active
-                        ? "bg-[#0F766E] text-white"
-                        : "bg-[#F1F5F9] text-[#334155] hover:bg-[#E2E8F0]",
+                        ? "bg-crimson text-white"
+                        : "bg-canvas text-ink-secondary hover:bg-mist",
                     )}
                   >
                     <Icon className="h-4 w-4" aria-hidden="true" />
@@ -651,7 +648,7 @@ export function AdminCreditsWorkspace({
                       <span
                         className={cn(
                           "tnum-strict rounded-full px-2 py-0.5 text-[11px] font-bold",
-                          active ? "bg-white/20 text-white" : "bg-[#FFFBEB] text-[#B45309]",
+                          active ? "bg-white/20 text-white" : "bg-accent-gap-soft text-accent-gap",
                         )}
                       >
                         {tab.badge}
@@ -666,22 +663,22 @@ export function AdminCreditsWorkspace({
           {/* TAB 1: MISSIONS */}
           {activeTab === "missions" ? (
             <div className="space-y-6 p-5 sm:p-6">
-              <div className="flex flex-col justify-between gap-4 border-b border-[#E5E7EB] pb-4 sm:flex-row sm:items-center">
+              <div className="flex flex-col justify-between gap-4 border-b border-hairline pb-4 sm:flex-row sm:items-center">
                 <div className="flex items-center gap-2.5">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF1F2] text-[#BE123C]">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-danger-soft text-danger">
                     <Video className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <div>
-                    <h2 className="text-base font-bold text-[#111827]">
+                    <h2 className="text-base font-bold text-ink">
                       Antrean Bukti Screenshot YouTube
                     </h2>
-                    <p className="text-xs text-[#5B6779]">
+                    <p className="text-xs text-ink-muted">
                       Verifikasi visual agar komentar &amp; like video perkenalan benar-benar valid.
                     </p>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex shrink-0 flex-wrap gap-1.5 sm:flex-nowrap">
                   {(
                     [
                       { key: "pending", label: "Menunggu" },
@@ -697,8 +694,8 @@ export function AdminCreditsWorkspace({
                       className={cn(
                         "inline-flex min-h-[44px] cursor-pointer items-center rounded-lg border px-3 text-xs font-semibold transition-colors sm:min-h-[36px]",
                         statusFilter === tab.key
-                          ? "border-[#0F766E] bg-[#0F766E] text-white"
-                          : "border-[#E5E7EB] bg-[#F8FAFC] text-[#334155] hover:bg-[#F1F5F9]",
+                          ? "border-crimson bg-crimson text-white"
+                          : "border-hairline bg-canvas text-ink-secondary hover:bg-canvas",
                       )}
                     >
                       {tab.label}
@@ -708,8 +705,8 @@ export function AdminCreditsWorkspace({
               </div>
 
               {data.items.length === 0 ? (
-                <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-8 text-center">
-                  <p className="text-sm font-bold text-[#111827]">
+                <div className="rounded-xl border border-hairline bg-canvas/70 p-8 text-center">
+                  <p className="text-sm font-bold text-ink">
                     Tidak ada pengajuan pada filter &ldquo;
                     {statusFilter === "pending"
                       ? "Menunggu"
@@ -720,7 +717,7 @@ export function AdminCreditsWorkspace({
                           : "Semua"}
                     &rdquo;
                   </p>
-                  <p className="mt-1 text-xs text-[#5B6779]">
+                  <p className="mt-1 text-xs text-ink-muted">
                     Bukti screenshot baru dari pengguna akan langsung muncul di antrean ini.
                   </p>
                 </div>
@@ -735,14 +732,14 @@ export function AdminCreditsWorkspace({
                     return (
                       <article
                         key={sub.id}
-                        className="flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4"
+                        className="flex flex-col justify-between rounded-xl border border-hairline bg-canvas/70 p-4"
                       >
                         <div className="flex flex-col gap-4 sm:flex-row">
                           <button
                             type="button"
                             onClick={() => setPreviewSubmission(sub)}
                             aria-label={`Perbesar screenshot dari ${sub.userEmail}`}
-                            className="group relative h-40 w-full shrink-0 cursor-pointer overflow-hidden rounded-lg border border-[#CBD5E1] bg-white sm:h-32 sm:w-44"
+                            className="group relative h-40 w-full shrink-0 cursor-pointer overflow-hidden rounded-lg border border-input-border bg-white sm:h-32 sm:w-44"
                           >
                             {/* biome-ignore lint/performance/noImgElement: admin-authenticated binary proof stream */}
                             <img
@@ -760,17 +757,17 @@ export function AdminCreditsWorkspace({
                           <div className="min-w-0 flex-1 space-y-1.5">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <Chip variant={statusMeta.variant}>{statusMeta.label}</Chip>
-                              <span className="text-[11px] text-[#5B6779]">
+                              <span className="text-[11px] text-ink-muted">
                                 {formatWibDateTime(sub.createdAt)}
                               </span>
                             </div>
 
-                            <p className="truncate text-sm font-bold text-[#111827]">
-                              {sub.userFullName?.trim() || "Pengguna LamarIn"}
+                            <p className="truncate text-sm font-bold text-ink">
+                              {sub.userFullName?.trim() || "Pengguna Latih Karir"}
                             </p>
-                            <p className="truncate text-xs text-[#5B6779]">{sub.userEmail}</p>
+                            <p className="truncate text-xs text-ink-muted">{sub.userEmail}</p>
 
-                            <p className="text-[11px] text-[#5B6779]">
+                            <p className="text-[11px] text-ink-muted">
                               {sub.proofMimeType} · {formatBytesKb(sub.proofSizeBytes)} · SHA{" "}
                               <code className="rounded bg-white px-1 py-0.5 text-[10px]">
                                 {sub.proofSha256.slice(0, 12)}
@@ -778,14 +775,14 @@ export function AdminCreditsWorkspace({
                             </p>
 
                             {sub.userNote ? (
-                              <div className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-xs text-[#334155]">
-                                <span className="font-semibold text-[#111827]">Catatan: </span>
+                              <div className="rounded-lg border border-hairline bg-white px-2.5 py-1.5 text-xs text-ink-secondary">
+                                <span className="font-semibold text-ink">Catatan: </span>
                                 {sub.userNote}
                               </div>
                             ) : null}
 
                             {sub.status === "rejected" && sub.rejectionReason ? (
-                              <p className="text-xs font-medium text-[#BE123C]">
+                              <p className="text-xs font-medium text-danger">
                                 Alasan tolak: {sub.rejectionReason}
                               </p>
                             ) : null}
@@ -793,12 +790,12 @@ export function AdminCreditsWorkspace({
                         </div>
 
                         {sub.status === "pending" ? (
-                          <div className="mt-4 border-t border-[#E5E7EB] pt-3">
+                          <div className="mt-4 border-t border-hairline pt-3">
                             {isRejectFormOpen ? (
                               <div className="space-y-2.5">
                                 <label
                                   htmlFor={`reject-reason-${sub.id}`}
-                                  className="block text-xs font-semibold text-[#111827]"
+                                  className="block text-xs font-semibold text-ink"
                                 >
                                   Alasan Penolakan (tampil ke pengguna)
                                 </label>
@@ -809,7 +806,7 @@ export function AdminCreditsWorkspace({
                                   value={rejectReason}
                                   onChange={(e) => setRejectReason(e.target.value)}
                                   placeholder="Contoh: Komentar & tombol Like belum terlihat jelas di screenshot"
-                                  className="h-10 w-full rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs text-[#111827] focus:border-[#0F766E] focus:outline-none"
+                                  className="h-10 w-full rounded-lg border border-input-border bg-white px-3 text-xs text-ink focus:border-crimson focus:outline-none"
                                 />
                                 <div className="flex flex-wrap gap-2">
                                   <Button
@@ -820,7 +817,7 @@ export function AdminCreditsWorkspace({
                                     onClick={() =>
                                       void handleReviewDecision(sub.id, "reject", rejectReason)
                                     }
-                                    className="min-h-[44px] bg-[#BE123C] text-white hover:bg-[#9F1239] sm:min-h-[36px]"
+                                    className="min-h-[44px] bg-danger text-white hover:bg-crimson-dark sm:min-h-[36px]"
                                   >
                                     <span>{isBusy ? "Menolak..." : "Konfirmasi Tolak"}</span>
                                   </Button>
@@ -878,13 +875,13 @@ export function AdminCreditsWorkspace({
 
               {/* Quick Preview Recent Top-Ups */}
               {data.recentOrders.length > 0 ? (
-                <div className="border-t border-[#E5E7EB] pt-5">
+                <div className="border-t border-hairline pt-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <h3 className="text-sm font-bold text-[#111827]">
+                      <h3 className="text-sm font-bold text-ink">
                         Ringkasan Pesanan Top-Up Terbaru
                       </h3>
-                      <p className="text-xs text-[#5B6779]">
+                      <p className="text-xs text-ink-muted">
                         Buka tab Order Top-Up Midtrans untuk filter lengkap &amp; ekspor CSV.
                       </p>
                     </div>
@@ -908,17 +905,17 @@ export function AdminCreditsWorkspace({
             <div className="space-y-5 p-5 sm:p-6">
               <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                 <div>
-                  <h2 className="text-base font-bold text-[#111827]">
+                  <h2 className="text-base font-bold text-ink">
                     Semua Pesanan Top-Up Kredit (Midtrans)
                   </h2>
-                  <p className="mt-0.5 text-xs text-[#5B6779]">
+                  <p className="mt-0.5 text-xs text-ink-muted">
                     Pantau status settlement pembayaran, filter per paket, dan unduh laporan CSV.
                   </p>
                 </div>
 
                 <a
                   href={ordersCsvHref}
-                  download="lamarin-credit-orders.csv"
+                  download="latihkarir-credit-orders.csv"
                   className={buttonVariants({
                     variant: "primary",
                     size: "sm",
@@ -932,27 +929,27 @@ export function AdminCreditsWorkspace({
 
               {ordersData ? (
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3">
-                    <span className="text-[11px] font-medium text-[#5B6779]">Total Pesanan</span>
-                    <p className="tnum-strict mt-1 text-lg font-extrabold text-[#111827]">
+                  <div className="rounded-xl border border-hairline bg-canvas/70 p-3">
+                    <span className="text-[11px] font-medium text-ink-muted">Total Pesanan</span>
+                    <p className="tnum-strict mt-1 text-lg font-extrabold text-ink">
                       {ordersData.summary.totalOrders}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3">
-                    <span className="text-[11px] font-medium text-[#5B6779]">Lunas</span>
-                    <p className="tnum-strict mt-1 text-lg font-extrabold text-[#15803D]">
+                  <div className="rounded-xl border border-hairline bg-canvas/70 p-3">
+                    <span className="text-[11px] font-medium text-ink-muted">Lunas</span>
+                    <p className="tnum-strict mt-1 text-lg font-extrabold text-match">
                       {ordersData.summary.paidOrders}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3">
-                    <span className="text-[11px] font-medium text-[#5B6779]">Menunggu</span>
-                    <p className="tnum-strict mt-1 text-lg font-extrabold text-[#B45309]">
+                  <div className="rounded-xl border border-hairline bg-canvas/70 p-3">
+                    <span className="text-[11px] font-medium text-ink-muted">Menunggu</span>
+                    <p className="tnum-strict mt-1 text-lg font-extrabold text-accent-gap">
                       {ordersData.summary.pendingOrders}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3">
-                    <span className="text-[11px] font-medium text-[#5B6779]">Total Revenue</span>
-                    <p className="mt-1 text-lg font-extrabold text-[#15803D]">
+                  <div className="rounded-xl border border-hairline bg-canvas/70 p-3">
+                    <span className="text-[11px] font-medium text-ink-muted">Total Pendapatan</span>
+                    <p className="mt-1 text-lg font-extrabold text-match">
                       {formatRupiah(ordersData.summary.totalRevenueIdr)}
                     </p>
                   </div>
@@ -968,7 +965,7 @@ export function AdminCreditsWorkspace({
               >
                 <div className="relative min-w-0 flex-1">
                   <Search
-                    className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#94A3B8]"
+                    className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-muted"
                     aria-hidden="true"
                   />
                   <input
@@ -977,7 +974,7 @@ export function AdminCreditsWorkspace({
                     value={ordersSearchInput}
                     onChange={(e) => setOrdersSearchInput(e.target.value)}
                     placeholder="Cari Order ID, email, atau nama pengguna..."
-                    className="min-h-[42px] w-full rounded-lg border border-[#CBD5E1] bg-white pr-3 pl-10 text-sm text-[#111827]"
+                    className="min-h-[42px] w-full rounded-lg border border-input-border bg-white pr-3 pl-10 text-sm text-ink"
                   />
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -987,7 +984,7 @@ export function AdminCreditsWorkspace({
                     onChange={(e) =>
                       void fetchOrders({ ...ordersFilters, status: e.target.value, page: 1 })
                     }
-                    className="min-h-[42px] rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs font-medium text-[#111827]"
+                    className="min-h-[42px] rounded-lg border border-input-border bg-white px-3 text-xs font-medium text-ink"
                   >
                     <option value="all">Semua Status</option>
                     {Object.entries(CREDIT_ORDER_STATUS_META).map(([key, meta]) => (
@@ -1003,7 +1000,7 @@ export function AdminCreditsWorkspace({
                     onChange={(e) =>
                       void fetchOrders({ ...ordersFilters, packageKey: e.target.value, page: 1 })
                     }
-                    className="min-h-[42px] rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs font-medium text-[#111827]"
+                    className="min-h-[42px] rounded-lg border border-input-border bg-white px-3 text-xs font-medium text-ink"
                   >
                     <option value="all">Semua Paket</option>
                     {Object.values(CREDIT_PACKAGES).map((pkg) => (
@@ -1022,7 +1019,7 @@ export function AdminCreditsWorkspace({
               {ordersError ? (
                 <div
                   role="alert"
-                  className="rounded-xl border border-[#FECDD3] bg-[#FFF1F2] p-4 text-xs text-[#BE123C]"
+                  className="rounded-xl border border-danger-border bg-danger-soft p-4 text-xs text-danger"
                 >
                   {ordersError}
                 </div>
@@ -1030,20 +1027,20 @@ export function AdminCreditsWorkspace({
 
               {ordersLoading ? (
                 <div className="space-y-2.5">
-                  <div className="h-14 animate-pulse rounded-xl bg-[#F1F5F9]" />
-                  <div className="h-14 animate-pulse rounded-xl bg-[#F1F5F9]" />
-                  <div className="h-14 animate-pulse rounded-xl bg-[#F1F5F9]" />
+                  <div className="h-14 animate-pulse rounded-xl bg-canvas" />
+                  <div className="h-14 animate-pulse rounded-xl bg-canvas" />
+                  <div className="h-14 animate-pulse rounded-xl bg-canvas" />
                 </div>
               ) : !ordersData || ordersData.items.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-[#CBD5E1] bg-[#F9FAFB] p-8 text-center text-xs text-[#5B6779]">
+                <div className="rounded-xl border border-dashed border-input-border bg-canvas/70 p-8 text-center text-xs text-ink-muted">
                   Tidak ada order top-up yang cocok dengan filter saat ini.
                 </div>
               ) : (
                 <>
                   <div className="overflow-x-auto">
-                    <table className="w-full min-w-[780px] border-collapse text-left text-xs">
+                    <table className="w-full min-w-[780px] border-collapse text-left text-xs [&_thead_th:first-child]:sticky [&_thead_th:first-child]:left-0 [&_thead_th:first-child]:z-10 [&_thead_th:first-child]:bg-canvas [&_tbody_td:first-child]:sticky [&_tbody_td:first-child]:left-0 [&_tbody_td:first-child]:z-10 [&_tbody_td:first-child]:bg-surface">
                       <thead>
-                        <tr className="border-b border-[#E5E7EB] text-[11px] font-bold uppercase tracking-wide text-[#5B6779]">
+                        <tr className="border-b border-hairline bg-canvas text-[11px] font-bold uppercase tracking-wide text-ink-muted">
                           <th className="py-2.5 pr-4">Order ID</th>
                           <th className="py-2.5 pr-4">Pengguna</th>
                           <th className="py-2.5 pr-4">Paket</th>
@@ -1054,7 +1051,7 @@ export function AdminCreditsWorkspace({
                           <th className="py-2.5 text-right">Aksi</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#F1F5F9]">
+                      <tbody className="divide-y divide-hairline">
                         {ordersData.items.map((order) => {
                           const meta = CREDIT_ORDER_STATUS_META[order.status] ?? {
                             label: order.status,
@@ -1063,32 +1060,30 @@ export function AdminCreditsWorkspace({
                           const canSync = order.status === "created" || order.status === "pending";
                           const isSyncing = syncingOrderId === order.orderId;
                           return (
-                            <tr key={order.id} className="text-[#334155]">
-                              <td className="py-3 pr-4 font-mono text-[11px] font-semibold text-[#111827]">
+                            <tr key={order.id} className="text-ink-secondary">
+                              <td className="py-3 pr-4 font-mono text-[11px] font-semibold text-ink">
                                 {order.orderId}
                               </td>
                               <td className="py-3 pr-4">
-                                <div className="font-semibold text-[#111827]">
+                                <div className="font-semibold text-ink">
                                   {order.userFullName?.trim() || "Pengguna"}
                                 </div>
-                                <div className="text-[11px] text-[#5B6779]">{order.userEmail}</div>
+                                <div className="text-[11px] text-ink-muted">{order.userEmail}</div>
                               </td>
                               <td className="py-3 pr-4">
-                                <span className="font-semibold text-[#111827]">
-                                  {order.packageName}
-                                </span>{" "}
-                                <span className="text-[#0F766E]">
+                                <span className="font-semibold text-ink">{order.packageName}</span>{" "}
+                                <span className="text-crimson">
                                   (+<span className="tnum-strict">{order.creditsAmount}</span> cr)
                                 </span>
                               </td>
-                              <td className="py-3 pr-4 font-semibold text-[#111827]">
+                              <td className="py-3 pr-4 font-semibold text-ink">
                                 {formatRupiah(order.grossAmountIdr)}
                               </td>
                               <td className="py-3 pr-4 uppercase">{order.paymentType ?? "—"}</td>
                               <td className="py-3 pr-4">
                                 <Chip variant={meta.variant}>{meta.label}</Chip>
                               </td>
-                              <td className="py-3 pr-4 text-[#5B6779]">
+                              <td className="py-3 pr-4 text-ink-muted">
                                 {formatWibDateTime(order.paidAt ?? order.createdAt)}
                               </td>
                               <td className="py-3 text-right">
@@ -1108,7 +1103,7 @@ export function AdminCreditsWorkspace({
                                     <span>{isSyncing ? "Sync..." : "Sync Midtrans"}</span>
                                   </Button>
                                 ) : (
-                                  <span className="text-[11px] text-[#94A3B8]">—</span>
+                                  <span className="text-[11px] text-ink-muted">—</span>
                                 )}
                               </td>
                             </tr>
@@ -1119,14 +1114,11 @@ export function AdminCreditsWorkspace({
                   </div>
 
                   {ordersData.totalPages > 1 ? (
-                    <div className="flex items-center justify-between border-t border-[#E5E7EB] pt-3 text-xs text-[#5B6779]">
+                    <div className="flex items-center justify-between border-t border-hairline pt-3 text-xs text-ink-muted">
                       <span>
                         Halaman{" "}
-                        <span className="tnum-strict font-bold text-[#111827]">
-                          {ordersData.page}
-                        </span>{" "}
-                        /{" "}
-                        <span className="tnum-strict font-bold text-[#111827]">
+                        <span className="tnum-strict font-bold text-ink">{ordersData.page}</span> /{" "}
+                        <span className="tnum-strict font-bold text-ink">
                           {ordersData.totalPages}
                         </span>{" "}
                         (<span className="tnum-strict">{ordersData.totalCount}</span> order)
@@ -1170,8 +1162,8 @@ export function AdminCreditsWorkspace({
           {activeTab === "transactions" ? (
             <div className="space-y-5 p-5 sm:p-6">
               <div>
-                <h2 className="text-base font-bold text-[#111827]">Ledger Mutasi Kredit Global</h2>
-                <p className="mt-0.5 text-xs text-[#5B6779]">
+                <h2 className="text-base font-bold text-ink">Ledger Mutasi Kredit Global</h2>
+                <p className="mt-0.5 text-xs text-ink-muted">
                   Jejak setiap perubahan saldo kredit: bonus verifikasi, misi, check-in, referral,
                   top-up, pemakaian AI, dan penyesuaian admin.
                 </p>
@@ -1186,7 +1178,7 @@ export function AdminCreditsWorkspace({
               >
                 <div className="relative min-w-0 flex-1">
                   <Search
-                    className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#94A3B8]"
+                    className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-muted"
                     aria-hidden="true"
                   />
                   <input
@@ -1195,7 +1187,7 @@ export function AdminCreditsWorkspace({
                     value={txSearchInput}
                     onChange={(e) => setTxSearchInput(e.target.value)}
                     placeholder="Cari email pengguna, nama, atau keterangan transaksi..."
-                    className="min-h-[42px] w-full rounded-lg border border-[#CBD5E1] bg-white pr-3 pl-10 text-sm text-[#111827]"
+                    className="min-h-[42px] w-full rounded-lg border border-input-border bg-white pr-3 pl-10 text-sm text-ink"
                   />
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -1205,7 +1197,7 @@ export function AdminCreditsWorkspace({
                     onChange={(e) =>
                       void fetchTransactions({ ...txFilters, txType: e.target.value, page: 1 })
                     }
-                    className="min-h-[42px] rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs font-medium text-[#111827]"
+                    className="min-h-[42px] rounded-lg border border-input-border bg-white px-3 text-xs font-medium text-ink"
                   >
                     <option value="all">Semua Tipe Mutasi</option>
                     {Object.entries(CREDIT_TX_TYPE_LABELS).map(([key, label]) => (
@@ -1223,7 +1215,7 @@ export function AdminCreditsWorkspace({
               {txError ? (
                 <div
                   role="alert"
-                  className="rounded-xl border border-[#FECDD3] bg-[#FFF1F2] p-4 text-xs text-[#BE123C]"
+                  className="rounded-xl border border-danger-border bg-danger-soft p-4 text-xs text-danger"
                 >
                   {txError}
                 </div>
@@ -1231,20 +1223,20 @@ export function AdminCreditsWorkspace({
 
               {txLoading ? (
                 <div className="space-y-2.5">
-                  <div className="h-14 animate-pulse rounded-xl bg-[#F1F5F9]" />
-                  <div className="h-14 animate-pulse rounded-xl bg-[#F1F5F9]" />
-                  <div className="h-14 animate-pulse rounded-xl bg-[#F1F5F9]" />
+                  <div className="h-14 animate-pulse rounded-xl bg-canvas" />
+                  <div className="h-14 animate-pulse rounded-xl bg-canvas" />
+                  <div className="h-14 animate-pulse rounded-xl bg-canvas" />
                 </div>
               ) : !txData || txData.items.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-[#CBD5E1] bg-[#F9FAFB] p-8 text-center text-xs text-[#5B6779]">
+                <div className="rounded-xl border border-dashed border-input-border bg-canvas/70 p-8 text-center text-xs text-ink-muted">
                   Belum ada mutasi kredit yang cocok dengan filter.
                 </div>
               ) : (
                 <>
                   <div className="overflow-x-auto">
-                    <table className="w-full min-w-[760px] border-collapse text-left text-xs">
+                    <table className="w-full min-w-[760px] border-collapse text-left text-xs [&_thead_th:first-child]:sticky [&_thead_th:first-child]:left-0 [&_thead_th:first-child]:z-10 [&_thead_th:first-child]:bg-canvas [&_tbody_td:first-child]:sticky [&_tbody_td:first-child]:left-0 [&_tbody_td:first-child]:z-10 [&_tbody_td:first-child]:bg-surface">
                       <thead>
-                        <tr className="border-b border-[#E5E7EB] text-[11px] font-bold uppercase tracking-wide text-[#5B6779]">
+                        <tr className="border-b border-hairline bg-canvas text-[11px] font-bold uppercase tracking-wide text-ink-muted">
                           <th className="py-2.5 pr-4">Waktu</th>
                           <th className="py-2.5 pr-4">Pengguna</th>
                           <th className="py-2.5 pr-4">Tipe</th>
@@ -1253,35 +1245,37 @@ export function AdminCreditsWorkspace({
                           <th className="py-2.5 text-right">Saldo Akhir</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#F1F5F9]">
+                      <tbody className="divide-y divide-hairline">
                         {txData.items.map((tx) => (
-                          <tr key={tx.id} className="text-[#334155]">
-                            <td className="py-3 pr-4 whitespace-nowrap text-[#5B6779]">
+                          <tr key={tx.id} className="text-ink-secondary">
+                            <td className="py-3 pr-4 whitespace-nowrap text-ink-muted">
                               {formatWibDateTime(tx.createdAt)}
                             </td>
                             <td className="py-3 pr-4">
-                              <div className="font-semibold text-[#111827]">
+                              <div className="font-semibold text-ink">
                                 {tx.userFullName?.trim() || "Pengguna"}
                               </div>
-                              <div className="text-[11px] text-[#5B6779]">{tx.userEmail}</div>
+                              <div className="text-[11px] text-ink-muted">{tx.userEmail}</div>
                             </td>
                             <td className="py-3 pr-4">
                               <Chip variant={tx.amount >= 0 ? "teal" : "neutral"}>
                                 {CREDIT_TX_TYPE_LABELS[tx.txType] ?? tx.txType}
                               </Chip>
                             </td>
-                            <td className="max-w-xs py-3 pr-4 text-[#334155]">{tx.description}</td>
+                            <td className="max-w-xs py-3 pr-4 text-ink-secondary">
+                              {tx.description}
+                            </td>
                             <td className="py-3 pr-4 text-right">
                               <span
                                 className={cn(
                                   "tnum-strict font-extrabold",
-                                  tx.amount >= 0 ? "text-[#15803D]" : "text-[#BE123C]",
+                                  tx.amount >= 0 ? "text-match" : "text-danger",
                                 )}
                               >
                                 {tx.amount >= 0 ? `+${tx.amount}` : tx.amount}
                               </span>
                             </td>
-                            <td className="tnum-strict py-3 text-right font-bold text-[#111827]">
+                            <td className="tnum-strict py-3 text-right font-bold text-ink">
                               {tx.balanceAfter}
                             </td>
                           </tr>
@@ -1291,14 +1285,11 @@ export function AdminCreditsWorkspace({
                   </div>
 
                   {txData.totalPages > 1 ? (
-                    <div className="flex items-center justify-between border-t border-[#E5E7EB] pt-3 text-xs text-[#5B6779]">
+                    <div className="flex items-center justify-between border-t border-hairline pt-3 text-xs text-ink-muted">
                       <span>
                         Halaman{" "}
-                        <span className="tnum-strict font-bold text-[#111827]">{txData.page}</span>{" "}
-                        /{" "}
-                        <span className="tnum-strict font-bold text-[#111827]">
-                          {txData.totalPages}
-                        </span>
+                        <span className="tnum-strict font-bold text-ink">{txData.page}</span> /{" "}
+                        <span className="tnum-strict font-bold text-ink">{txData.totalPages}</span>
                       </span>
                       <div className="flex gap-2">
                         <Button
@@ -1337,38 +1328,36 @@ export function AdminCreditsWorkspace({
           {activeTab === "referrals" ? (
             <div className="space-y-5 p-5 sm:p-6">
               <div>
-                <h2 className="text-base font-bold text-[#111827]">
-                  Audit Klaim Kode Referral Pengguna
-                </h2>
-                <p className="mt-0.5 text-xs text-[#5B6779]">
-                  Pantau undangan antar-pengguna, status pencairan reward, dan deteksi kanonik email
-                  ganda.
+                <h2 className="text-base font-bold text-ink">Audit Klaim Kode Referral Pengguna</h2>
+                <p className="mt-0.5 text-xs text-ink-muted">
+                  Pantau undangan antar-pengguna, status pencairan reward, dan deteksi email ganda
+                  secara otomatis.
                 </p>
               </div>
 
               {referralsData ? (
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3">
-                    <span className="text-[11px] font-medium text-[#5B6779]">Total Referral</span>
-                    <p className="tnum-strict mt-1 text-lg font-extrabold text-[#111827]">
+                  <div className="rounded-xl border border-hairline bg-canvas/70 p-3">
+                    <span className="text-[11px] font-medium text-ink-muted">Total Referral</span>
+                    <p className="tnum-strict mt-1 text-lg font-extrabold text-ink">
                       {referralsData.summary.total}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3">
-                    <span className="text-[11px] font-medium text-[#5B6779]">Reward Cair</span>
-                    <p className="tnum-strict mt-1 text-lg font-extrabold text-[#15803D]">
+                  <div className="rounded-xl border border-hairline bg-canvas/70 p-3">
+                    <span className="text-[11px] font-medium text-ink-muted">Reward Cair</span>
+                    <p className="tnum-strict mt-1 text-lg font-extrabold text-match">
                       {referralsData.summary.rewarded}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3">
-                    <span className="text-[11px] font-medium text-[#5B6779]">Menunggu</span>
-                    <p className="tnum-strict mt-1 text-lg font-extrabold text-[#B45309]">
+                  <div className="rounded-xl border border-hairline bg-canvas/70 p-3">
+                    <span className="text-[11px] font-medium text-ink-muted">Menunggu</span>
+                    <p className="tnum-strict mt-1 text-lg font-extrabold text-accent-gap">
                       {referralsData.summary.pending}
                     </p>
                   </div>
-                  <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3">
-                    <span className="text-[11px] font-medium text-[#5B6779]">Ditolak</span>
-                    <p className="tnum-strict mt-1 text-lg font-extrabold text-[#BE123C]">
+                  <div className="rounded-xl border border-hairline bg-canvas/70 p-3">
+                    <span className="text-[11px] font-medium text-ink-muted">Ditolak</span>
+                    <p className="tnum-strict mt-1 text-lg font-extrabold text-danger">
                       {referralsData.summary.rejected}
                     </p>
                   </div>
@@ -1388,7 +1377,7 @@ export function AdminCreditsWorkspace({
               >
                 <div className="relative min-w-0 flex-1">
                   <Search
-                    className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#94A3B8]"
+                    className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-muted"
                     aria-hidden="true"
                   />
                   <input
@@ -1397,7 +1386,7 @@ export function AdminCreditsWorkspace({
                     value={referralsSearchInput}
                     onChange={(e) => setReferralsSearchInput(e.target.value)}
                     placeholder="Cari kode referral, email pengundang, atau email terundang..."
-                    className="min-h-[42px] w-full rounded-lg border border-[#CBD5E1] bg-white pr-3 pl-10 text-sm text-[#111827]"
+                    className="min-h-[42px] w-full rounded-lg border border-input-border bg-white pr-3 pl-10 text-sm text-ink"
                   />
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -1407,7 +1396,7 @@ export function AdminCreditsWorkspace({
                     onChange={(e) =>
                       void fetchReferrals({ ...referralsFilters, status: e.target.value, page: 1 })
                     }
-                    className="min-h-[42px] rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs font-medium text-[#111827]"
+                    className="min-h-[42px] rounded-lg border border-input-border bg-white px-3 text-xs font-medium text-ink"
                   >
                     <option value="all">Semua Status</option>
                     <option value="rewarded">Reward Cair</option>
@@ -1423,7 +1412,7 @@ export function AdminCreditsWorkspace({
               {referralsError ? (
                 <div
                   role="alert"
-                  className="rounded-xl border border-[#FECDD3] bg-[#FFF1F2] p-4 text-xs text-[#BE123C]"
+                  className="rounded-xl border border-danger-border bg-danger-soft p-4 text-xs text-danger"
                 >
                   {referralsError}
                 </div>
@@ -1431,19 +1420,19 @@ export function AdminCreditsWorkspace({
 
               {referralsLoading ? (
                 <div className="space-y-2.5">
-                  <div className="h-14 animate-pulse rounded-xl bg-[#F1F5F9]" />
-                  <div className="h-14 animate-pulse rounded-xl bg-[#F1F5F9]" />
+                  <div className="h-14 animate-pulse rounded-xl bg-canvas" />
+                  <div className="h-14 animate-pulse rounded-xl bg-canvas" />
                 </div>
               ) : !referralsData || referralsData.items.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-[#CBD5E1] bg-[#F9FAFB] p-8 text-center text-xs text-[#5B6779]">
+                <div className="rounded-xl border border-dashed border-input-border bg-canvas/70 p-8 text-center text-xs text-ink-muted">
                   Belum ada catatan referral yang cocok dengan filter.
                 </div>
               ) : (
                 <>
                   <div className="overflow-x-auto">
-                    <table className="w-full min-w-[760px] border-collapse text-left text-xs">
+                    <table className="w-full min-w-[760px] border-collapse text-left text-xs [&_thead_th:first-child]:sticky [&_thead_th:first-child]:left-0 [&_thead_th:first-child]:z-10 [&_thead_th:first-child]:bg-canvas [&_tbody_td:first-child]:sticky [&_tbody_td:first-child]:left-0 [&_tbody_td:first-child]:z-10 [&_tbody_td:first-child]:bg-surface">
                       <thead>
-                        <tr className="border-b border-[#E5E7EB] text-[11px] font-bold uppercase tracking-wide text-[#5B6779]">
+                        <tr className="border-b border-hairline bg-canvas text-[11px] font-bold uppercase tracking-wide text-ink-muted">
                           <th className="py-2.5 pr-4">Kode</th>
                           <th className="py-2.5 pr-4">Pengundang (Inviter)</th>
                           <th className="py-2.5 pr-4">Terundang (Invitee)</th>
@@ -1452,35 +1441,35 @@ export function AdminCreditsWorkspace({
                           <th className="py-2.5">Waktu</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#F1F5F9]">
+                      <tbody className="divide-y divide-hairline">
                         {referralsData.items.map((refItem) => {
                           const meta = REFERRAL_STATUS_META[refItem.status] ?? {
                             label: refItem.status,
                             variant: "neutral" as const,
                           };
                           return (
-                            <tr key={refItem.id} className="text-[#334155]">
-                              <td className="py-3 pr-4 font-mono text-[11px] font-bold text-[#0F766E]">
+                            <tr key={refItem.id} className="text-ink-secondary">
+                              <td className="py-3 pr-4 font-mono text-[11px] font-bold text-crimson">
                                 {refItem.referralCodeUsed}
                               </td>
                               <td className="py-3 pr-4">
-                                <div className="font-semibold text-[#111827]">
+                                <div className="font-semibold text-ink">
                                   {refItem.inviterFullName?.trim() || "Pengguna"}
                                 </div>
-                                <div className="text-[11px] text-[#5B6779]">
+                                <div className="text-[11px] text-ink-muted">
                                   {refItem.inviterEmail}
                                 </div>
                               </td>
                               <td className="py-3 pr-4">
-                                <div className="font-semibold text-[#111827]">
+                                <div className="font-semibold text-ink">
                                   {refItem.inviteeFullName?.trim() || "Pengguna"}
                                 </div>
-                                <div className="text-[11px] text-[#5B6779]">
+                                <div className="text-[11px] text-ink-muted">
                                   {refItem.inviteeEmail}
                                 </div>
                               </td>
                               <td className="py-3 pr-4">
-                                <span className="font-semibold text-[#15803D]">
+                                <span className="font-semibold text-match">
                                   +<span className="tnum-strict">{refItem.inviterCredits}</span>
                                 </span>{" "}
                                 / +<span className="tnum-strict">{refItem.inviteeCredits}</span> cr
@@ -1488,7 +1477,7 @@ export function AdminCreditsWorkspace({
                               <td className="py-3 pr-4">
                                 <Chip variant={meta.variant}>{meta.label}</Chip>
                               </td>
-                              <td className="py-3 text-[#5B6779]">
+                              <td className="py-3 text-ink-muted">
                                 {formatWibDateTime(refItem.rewardedAt ?? refItem.createdAt)}
                               </td>
                             </tr>
@@ -1499,14 +1488,12 @@ export function AdminCreditsWorkspace({
                   </div>
 
                   {referralsData.totalPages > 1 ? (
-                    <div className="flex items-center justify-between border-t border-[#E5E7EB] pt-3 text-xs text-[#5B6779]">
+                    <div className="flex items-center justify-between border-t border-hairline pt-3 text-xs text-ink-muted">
                       <span>
                         Halaman{" "}
-                        <span className="tnum-strict font-bold text-[#111827]">
-                          {referralsData.page}
-                        </span>{" "}
+                        <span className="tnum-strict font-bold text-ink">{referralsData.page}</span>{" "}
                         /{" "}
-                        <span className="tnum-strict font-bold text-[#111827]">
+                        <span className="tnum-strict font-bold text-ink">
                           {referralsData.totalPages}
                         </span>
                       </span>
@@ -1560,12 +1547,12 @@ export function AdminCreditsWorkspace({
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
         >
           <div className="relative max-h-[90vh] w-full max-w-3xl overflow-hidden rounded-2xl bg-white shadow-proof">
-            <div className="flex items-center justify-between border-b border-[#E5E7EB] px-4 py-3">
+            <div className="flex items-center justify-between border-b border-hairline px-4 py-3">
               <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-[#111827]">
+                <p className="truncate text-sm font-bold text-ink">
                   Bukti Screenshot · {previewSubmission.userEmail}
                 </p>
-                <p className="text-xs text-[#5B6779]">
+                <p className="text-xs text-ink-muted">
                   {formatWibDateTime(previewSubmission.createdAt)}
                 </p>
               </div>
@@ -1573,12 +1560,12 @@ export function AdminCreditsWorkspace({
                 type="button"
                 onClick={() => setPreviewSubmission(null)}
                 aria-label="Tutup pratinjau screenshot"
-                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-[#334155] hover:bg-[#F1F5F9]"
+                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-ink-secondary hover:bg-canvas"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
-            <div className="flex max-h-[75vh] items-center justify-center overflow-auto bg-[#0F172A] p-4">
+            <div className="flex max-h-[75vh] items-center justify-center overflow-auto bg-obsidian p-4">
               {/* biome-ignore lint/performance/noImgElement: admin-authenticated binary proof stream */}
               <img
                 src={`/api/admin/credits/missions/${encodeURIComponent(previewSubmission.id)}/proof`}

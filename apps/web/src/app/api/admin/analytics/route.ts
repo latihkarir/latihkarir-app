@@ -118,7 +118,7 @@ export async function GET(req: Request) {
     return apiError({
       code: "INTERNAL_ERROR",
       status: 500,
-      message: "Gagal memuat data analitik platform LamarIn.",
+      message: "Gagal memuat data analitik platform Latih Karir.",
       requestId,
       timing,
     });
