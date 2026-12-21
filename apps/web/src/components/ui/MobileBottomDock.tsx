@@ -83,7 +83,7 @@ export function MobileBottomDock({ session, creditBalance = null }: MobileBottom
                 <span className="relative">
                   <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
                   {"badge" in tab && tab.badge ? (
-                    <span className="absolute -top-1.5 -right-4 rounded-full bg-crimson px-1 py-[1px] text-[8px] font-extrabold leading-none text-white">
+                    <span className="absolute -top-1.5 -right-4 rounded-full bg-crimson px-1 py-[1px] text-[9.5px] font-extrabold leading-none text-white">
                       {tab.badge}
                     </span>
                   ) : null}

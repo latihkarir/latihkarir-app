@@ -519,29 +519,31 @@ export function InterviewStudioClient() {
 
     const avgLen = answeredList.reduce((sum, text) => sum + text.trim().length, 0) / answeredCount;
     const hasNumbersCount = answeredList.filter((t) => /\d+/.test(t)).length;
+    const completionRatio = answeredCount / questionBank.length;
 
-    const starScore = Math.min(
-      96,
-      Math.round(70 + (answeredCount / 5) * 14 + (hasNumbersCount / answeredCount) * 12),
-    );
-    const clarityScore = Math.min(95, Math.round(72 + Math.min(18, avgLen / 12) + answeredCount));
-    const relScore = Math.min(
-      96,
-      Math.round(74 + (answeredCount / 5) * 15 + (hasNumbersCount > 0 ? 5 : 0)),
-    );
+    const rawStar = 55 + (hasNumbersCount / answeredCount) * 20 + Math.min(20, avgLen / 10);
+    const rawClarity = 58 + Math.min(26, avgLen / 9);
+    const rawRel = 60 + (hasNumbersCount > 0 ? 14 : 0) + Math.min(18, avgLen / 12);
+    const scale = 0.55 + 0.45 * completionRatio;
+
+    const starScore = Math.min(96, Math.round(rawStar * scale));
+    const clarityScore = Math.min(95, Math.round(rawClarity * scale));
+    const relScore = Math.min(96, Math.round(rawRel * scale));
     const finalScore = Math.round((starScore + clarityScore + relScore) / 3);
 
     const verdictBadge =
-      finalScore >= 85
+      answeredCount >= 3 && finalScore >= 82
         ? "Siap Hadapi HRD"
-        : finalScore >= 75
+        : answeredCount >= 2 && finalScore >= 65
           ? "Cukup Kuat"
           : "Perlu Latihan Tambahan";
 
     const verdictSummary =
-      finalScore >= 85
-        ? `Alur ceritamu untuk posisi ${effectiveRole} sudah terstruktur rapi dengan indikator dampak yang jelas.`
-        : `Pondasi jawabanmu untuk posisi ${effectiveRole} sudah baik — pertajam angka hasil akhir agar lebih meyakinkan.`;
+      answeredCount < 3
+        ? `Kamu baru menjawab ${answeredCount} dari ${questionBank.length} pertanyaan. Selesaikan minimal 3 pertanyaan agar evaluasi lebih representatif untuk posisi ${effectiveRole}.`
+        : finalScore >= 82
+          ? `Alur ceritamu untuk posisi ${effectiveRole} sudah terstruktur rapi dengan indikator dampak yang jelas.`
+          : `Pondasi jawabanmu untuk posisi ${effectiveRole} sudah baik — pertajam angka hasil akhir agar lebih meyakinkan.`;
 
     const strengthText =
       hasNumbersCount > 0
@@ -564,7 +566,7 @@ export function InterviewStudioClient() {
       strengthText,
       improveText,
     };
-  }, [answers, effectiveRole]);
+  }, [answers, effectiveRole, questionBank.length]);
 
   const liveReadiness = useMemo(() => {
     const answered = answers.filter((a) => a && a.trim().length > 0).length;
@@ -1105,8 +1107,8 @@ export function InterviewStudioClient() {
                 </div>
               </div>
 
-              {/* Bottom Live Subtitle Glass Card */}
-              <div className="absolute inset-x-3.5 bottom-3.5 rounded-[16px] border border-white/20 bg-obsidian/80 p-3.5 text-white backdrop-blur-md sm:p-4">
+              {/* Bottom Live Subtitle Glass Card (Overlay on sm+, stacked below on mobile so face stays clear) */}
+              <div className="absolute inset-x-3.5 bottom-3.5 hidden rounded-[16px] border border-white/20 bg-obsidian/80 p-4 text-white backdrop-blur-md sm:block">
                 <div className="flex items-center justify-between gap-2 text-[10px] font-extrabold tracking-wider uppercase">
                   <span className="text-primary-mint">
                     Pertanyaan <span className="tnum-strict">{currentIdx + 1}</span> /{" "}
@@ -1116,10 +1118,26 @@ export function InterviewStudioClient() {
                     {lang}
                   </span>
                 </div>
-                <p className="mt-1.5 text-xs leading-relaxed font-medium text-white sm:text-sm">
+                <p className="mt-1.5 text-sm leading-relaxed font-medium text-white">
                   {currentQuestionText}
                 </p>
               </div>
+            </div>
+
+            {/* Mobile-Only Subtitle Card Below Video */}
+            <div className="rounded-[16px] border border-hairline bg-obsidian p-3.5 text-white shadow-card sm:hidden">
+              <div className="flex items-center justify-between gap-2 text-[10px] font-extrabold tracking-wider uppercase">
+                <span className="text-primary-mint">
+                  Pertanyaan <span className="tnum-strict">{currentIdx + 1}</span> /{" "}
+                  <span className="tnum-strict">{questionBank.length}</span>
+                </span>
+                <span className="rounded bg-white/15 px-1.5 py-0.5 text-white uppercase">
+                  {lang}
+                </span>
+              </div>
+              <p className="mt-1.5 text-xs leading-relaxed font-medium text-white">
+                {currentQuestionText}
+              </p>
             </div>
 
             {/* Studio Control Dock */}
@@ -1508,7 +1526,7 @@ export function InterviewStudioClient() {
               <h2 className="text-lg font-extrabold tracking-tight text-ink sm:text-xl">
                 Ringkasan Kekuatan &amp; Fokus Perbaikan
               </h2>
-              <span className="rounded-full border border-hairline bg-canvas-alt px-3 py-1 text-xs font-bold text-ink-secondary">
+              <span className="shrink-0 whitespace-nowrap rounded-full border border-hairline bg-canvas-alt px-3 py-1 text-xs font-bold text-ink-secondary">
                 Analisis STAR
               </span>
             </div>

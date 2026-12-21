@@ -155,7 +155,7 @@ export function AiSearchResultsPanel({
             <div className="relative z-10 flex flex-wrap items-center gap-2 border-t border-white/10 pt-4 text-[11px] font-bold text-white/80">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/8 px-2.5 py-1">
                 <Sparkles className="h-3 w-3 text-crimson-bright" aria-hidden="true" />
-                <span>+20 Kredit Awal</span>
+                <span>+20 Kredit (+10 profil)</span>
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/8 px-2.5 py-1">
                 <SlidersHorizontal className="h-3 w-3 text-white/70" aria-hidden="true" />

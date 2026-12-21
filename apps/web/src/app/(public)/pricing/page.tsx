@@ -185,7 +185,7 @@ export default async function HargaPage() {
                       <strong className="font-extrabold text-[#141414]">
                         3x Cari Bahasa Sendiri
                       </strong>{" "}
-                      ({creditCosts.NL_SEARCH * 3} Kredit)
+                      ({creditCosts.NL_SEARCH * 3} Kredit) — atau
                     </span>
                   </li>
                   <li className="flex items-start gap-[9px]">
@@ -382,9 +382,9 @@ export default async function HargaPage() {
                     </span>
                     <span>
                       <strong className="font-extrabold text-white">
-                        2x Perbaiki CV / Tips HRD
+                        Sisa {pejuangPkg.credits - creditCosts.CV_REVIEW * 2} Kredit
                       </strong>{" "}
-                      (20 Kredit)
+                      untuk AI Search &amp; Saran Taktis
                     </span>
                   </li>
                   <li className="flex items-start gap-[9px]">
@@ -438,7 +438,7 @@ export default async function HargaPage() {
                   <div className="flex items-center justify-between text-[11.5px] font-bold text-[#52525B]">
                     <span>Paling Hemat</span>
                     <strong className="tnum-strict font-extrabold text-[#C50000]">
-                      {(baseUnitPrice / alloutPkg.pricePerCreditIdr).toFixed(2)}x
+                      {(baseUnitPrice / alloutPkg.pricePerCreditIdr).toFixed(1)}x
                     </strong>
                   </div>
                   <div className="mt-[7px] h-[5px] overflow-hidden rounded-full bg-[rgba(197,0,0,0.14)]">
@@ -530,13 +530,17 @@ export default async function HargaPage() {
                       </span>
                       <span>
                         <strong className="font-extrabold text-[#141414]">
-                          10x Cek &amp; Bedah CV Lengkap
+                          10x Cek &amp; Bedah CV
                         </strong>{" "}
-                        (250 Kredit) +{" "}
+                        ({creditCosts.CV_REVIEW * 10} cr) +{" "}
                         <strong className="font-extrabold text-[#141414]">
-                          3x AI CV Builder ATS
+                          2x AI CV Builder ATS
                         </strong>{" "}
-                        (90 Kredit)
+                        ({creditCosts.CV_BUILDER * 2} cr) +{" "}
+                        <strong className="font-extrabold text-[#141414]">
+                          {350 - creditCosts.CV_REVIEW * 10 - creditCosts.CV_BUILDER * 2} cr
+                        </strong>{" "}
+                        AI Search / Saran Taktis
                       </span>
                     </li>
                     <li className="flex items-start gap-[9px]">

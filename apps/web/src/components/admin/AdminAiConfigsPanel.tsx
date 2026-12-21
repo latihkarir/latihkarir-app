@@ -444,7 +444,7 @@ export function AdminAiConfigsPanel({
         </div>
       ) : null}
 
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="grid gap-5 xl:grid-cols-2">
         {initialConfigs.map((cfg) => (
           <SingleFeatureConfigCard
             key={cfg.featureKey}

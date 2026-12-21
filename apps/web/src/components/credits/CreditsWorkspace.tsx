@@ -1492,6 +1492,13 @@ export function CreditsWorkspace({
                     &middot;
                   </span>
                   <span>
+                    AI CV Builder{" "}
+                    <strong className="tnum-strict font-bold text-ink">{cvBuilderCost}</strong> cr
+                  </span>
+                  <span aria-hidden="true" className="text-border-strong">
+                    &middot;
+                  </span>
+                  <span>
                     AI Search{" "}
                     <strong className="tnum-strict font-bold text-ink">{nlSearchCost}</strong> cr
                   </span>
@@ -2392,7 +2399,9 @@ export function CreditsWorkspace({
                 <div className="h-2 w-full overflow-hidden rounded-full bg-canvas">
                   <div
                     className="h-full rounded-full bg-crimson transition-all duration-500"
-                    style={{ width: `${Math.max(4, referralProgressPct)}%` }}
+                    style={{
+                      width: `${overview.referrals.rewardedCount > 0 ? Math.max(4, referralProgressPct) : 0}%`,
+                    }}
                   />
                 </div>
 
