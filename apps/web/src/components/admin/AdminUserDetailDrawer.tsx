@@ -613,7 +613,7 @@ export function AdminUserDetailDrawer({
                           </span>
                         </Chip>
                         <Chip variant="match">
-                          Offer{" "}
+                          Penawaran{" "}
                           <span className="tnum-strict">{detail.applicationBreakdown.offer}</span>
                         </Chip>
                         <Chip variant="rose">

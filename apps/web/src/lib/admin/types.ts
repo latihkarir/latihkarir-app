@@ -245,7 +245,7 @@ export const ADMIN_AUDIT_ACTION_META: Readonly<
   "job.delete": { label: "Hapus Loker", variant: "rose" },
   "job.bulk_update": { label: "Aksi Massal Loker", variant: "amber" },
   "job.bulk_delete": { label: "Hapus Massal Loker", variant: "rose" },
-  "job.reembed": { label: "Index Vektor Loker", variant: "teal" },
+  "job.reembed": { label: "Indeks Vektor Loker", variant: "teal" },
   "user.credit_adjust": { label: "Ubah Kredit User", variant: "amber" },
   "user.role_change": { label: "Ubah Peran User", variant: "rose" },
   "user.auth_moderate": { label: "Moderasi Akun", variant: "amber" },

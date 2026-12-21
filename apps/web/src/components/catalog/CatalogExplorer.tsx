@@ -1735,7 +1735,7 @@ export function CatalogExplorer({
               {/* Clean Lightweight Feed Toolbar (No Heavy Box Nesting) */}
               <div className="flex flex-col gap-3 border-b border-hairline pb-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-                  <p className="text-[13px] font-semibold text-ink-muted">
+                  <p className="w-full text-[13px] font-semibold text-ink-muted sm:w-auto">
                     {knownFilteredTotal !== null ? (
                       <>
                         Menampilkan{" "}
