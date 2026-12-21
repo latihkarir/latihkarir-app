@@ -5,24 +5,17 @@ import { Suspense } from "react";
 import { CatalogSectionServer } from "@/components/catalog/CatalogSectionServer";
 import { CatalogSectionSkeleton } from "@/components/catalog/CatalogSkeletons";
 import { formatPortalNamesList, PORTAL_COUNT } from "@/lib/catalog/format";
+import { buildPublicMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPublicMetadata({
   title: "Katalog Lowongan Kerja — Latih Karir",
   description: `Jelajahi lowongan kerja lintas jenjang dari ${formatPortalNamesList("dan")}.`,
-  alternates: { canonical: "/jobs" },
-  openGraph: {
-    title: "Katalog Lowongan Kerja — Latih Karir",
-    description: `Filter ribuan lowongan aktif atau gunakan Pencarian Pintar AI dari ${PORTAL_COUNT} portal karier Indonesia.`,
-    url: "/jobs",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Katalog Lowongan Kerja — Latih Karir",
-    description: `Filter lowongan aktif atau gunakan Pencarian Pintar AI dari ${PORTAL_COUNT} portal karier Indonesia.`,
-  },
-};
+  path: "/jobs",
+  ogDescription: `Filter ribuan lowongan aktif atau gunakan Pencarian Pintar AI dari ${PORTAL_COUNT} portal karier Indonesia.`,
+  twitterDescription: `Filter lowongan aktif atau gunakan Pencarian Pintar AI dari ${PORTAL_COUNT} portal karier Indonesia.`,
+});
 
 export interface JobsCatalogPageProps {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;

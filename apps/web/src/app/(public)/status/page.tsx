@@ -30,24 +30,18 @@ import {
   PORTAL_KEYS,
 } from "@/lib/catalog/format";
 import { getCachedPortalStatus } from "@/lib/catalog/query";
+import { buildPublicMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPublicMetadata({
   title: "Status Portal & Kesehatan Katalog — Latih Karir",
   description: `Pantau kesehatan ${PORTAL_COUNT} portal lowongan kerja Indonesia, sebaran bidang karier aktif, dan riwayat sinkronisasi terbaru di Latih Karir.`,
-  alternates: { canonical: "/status" },
-  openGraph: {
-    title: "Status Portal & Kesehatan Katalog — Latih Karir",
-    description: `Pantau ketersediaan ${PORTAL_COUNT} portal lowongan kerja Indonesia dan pembaruan katalog berkala di Latih Karir.`,
-    url: "/status",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Status Portal & Kesehatan Katalog — Latih Karir",
-    description: `Pantau kesehatan ${PORTAL_COUNT} portal lowongan kerja resmi Indonesia di Latih Karir.`,
-  },
-};
+  path: "/status",
+  robots: { index: false, follow: true },
+  ogDescription: `Pantau ketersediaan ${PORTAL_COUNT} portal lowongan kerja Indonesia dan pembaruan katalog berkala di Latih Karir.`,
+  twitterDescription: `Pantau kesehatan ${PORTAL_COUNT} portal lowongan kerja resmi Indonesia di Latih Karir.`,
+});
 
 const EMPTY_STATUS_SUMMARY: PublicPortalStatusSummaryDto = {
   totalActiveJobs: 0,
