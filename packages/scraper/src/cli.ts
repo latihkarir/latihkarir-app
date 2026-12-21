@@ -6,8 +6,6 @@ import {
   getPlatformQuotaSnapshot,
   PLATFORM_QUOTA_WARNING_RATIO,
   type PlatformQuotaSnapshot,
-  SUPABASE_FREE_DB_BYTES,
-  SUPABASE_FREE_STORAGE_BYTES,
 } from "@lamarin/db";
 import { type MonitoringAlertEvent, sendTelegramMonitoringAlert } from "@lamarin/db/telegram";
 import { parsePortalList } from "./adapters/index";
@@ -292,13 +290,6 @@ function formatMiB(bytes: number): string {
   return (bytes / (1024 * 1024)).toFixed(1);
 }
 
-function formatPct(value: number, limit: number): number {
-  if (limit <= 0) {
-    return 0;
-  }
-  return Math.round((value / limit) * 100);
-}
-
 function buildGithubRunUrl(): string | undefined {
   const runId = process.env.GITHUB_RUN_ID?.trim();
   const repo = process.env.GITHUB_REPOSITORY?.trim();
@@ -328,35 +319,6 @@ export async function checkPlatformQuotasAndSendDigest(
 
   let hasWarning = false;
 
-  if (
-    snapshot.dbSizeBytes !== null &&
-    snapshot.dbSizeBytes >= snapshot.dbLimitBytes * PLATFORM_QUOTA_WARNING_RATIO
-  ) {
-    hasWarning = true;
-    const sizeMb = formatMiB(snapshot.dbSizeBytes);
-    const limitMb = Math.round(snapshot.dbLimitBytes / (1024 * 1024));
-    const pct = formatPct(snapshot.dbSizeBytes, snapshot.dbLimitBytes);
-    await sendAlert({
-      category: "db_storage",
-      title: `Supabase DB Storage ${pct}% (${sizeMb} MB / ${limitMb} MB)`,
-      fingerprint: "supabase-db-storage-warning",
-      detail: `Ukuran DB saat ini ${sizeMb} MB mendekati batas ${limitMb} MB Free Tier. Pertimbangkan housekeeping/arsip lebih agresif.`,
-    });
-  }
-
-  if (snapshot.storageTrackedBytes >= snapshot.storageLimitBytes * PLATFORM_QUOTA_WARNING_RATIO) {
-    hasWarning = true;
-    const sizeMb = formatMiB(snapshot.storageTrackedBytes);
-    const limitMb = Math.round(snapshot.storageLimitBytes / (1024 * 1024));
-    const pct = formatPct(snapshot.storageTrackedBytes, snapshot.storageLimitBytes);
-    await sendAlert({
-      category: "db_storage",
-      title: `Supabase Object Storage ${pct}% (${sizeMb} MB / ${limitMb} MB)`,
-      fingerprint: "supabase-object-storage-warning",
-      detail: `Total file CV (${formatMiB(snapshot.cvStorageBytes)} MB) + bukti misi (${formatMiB(snapshot.missionProofStorageBytes)} MB) mendekati batas ${limitMb} MB Free Tier.`,
-    });
-  }
-
   if (snapshot.newSignups24h >= snapshot.brevoDailyLimitEstimate * PLATFORM_QUOTA_WARNING_RATIO) {
     hasWarning = true;
     await sendAlert({
@@ -372,10 +334,8 @@ export async function checkPlatformQuotasAndSendDigest(
   }
 
   const dbSummary =
-    snapshot.dbSizeBytes !== null
-      ? `${formatMiB(snapshot.dbSizeBytes)}/${Math.round(snapshot.dbLimitBytes / (1024 * 1024))} MB (${formatPct(snapshot.dbSizeBytes, snapshot.dbLimitBytes)}%)`
-      : `tidak terbaca/${Math.round(SUPABASE_FREE_DB_BYTES / (1024 * 1024))} MB`;
-  const storageSummary = `${formatMiB(snapshot.storageTrackedBytes)}/${Math.round(SUPABASE_FREE_STORAGE_BYTES / (1024 * 1024))} MB (${formatPct(snapshot.storageTrackedBytes, snapshot.storageLimitBytes)}%)`;
+    snapshot.dbSizeBytes !== null ? `${formatMiB(snapshot.dbSizeBytes)} MB` : "tidak terbaca";
+  const storageSummary = `${formatMiB(snapshot.storageTrackedBytes)} MB`;
   const geminiSummary =
     snapshot.geminiAuthErrors24h > 0
       ? `${snapshot.gemini429_24h} (auth err: ${snapshot.geminiAuthErrors24h})`
@@ -388,7 +348,7 @@ export async function checkPlatformQuotasAndSendDigest(
       : "Ringkasan Kuota Platform Harian",
     fingerprint: "daily-platform-quota-digest",
     detail: [
-      `DB Supabase: ${dbSummary}`,
+      `DB Postgres: ${dbSummary}`,
       `Storage (CV+Misi): ${storageSummary}`,
       `Gemini 429 (24j): ${geminiSummary}`,
       `Signup 24j (proxy Brevo): ${snapshot.newSignups24h}/${snapshot.brevoDailyLimitEstimate}`,

@@ -41,7 +41,7 @@ const EMPTY_ANALYTICS: AdminAnalyticsDashboardDto = {
     vectorReady: 0,
     salaryDisclosed: 0,
     manualOrPartner: 0,
-    stale14d: 0,
+    stale30d: 0,
     byPortal: [],
     byCluster: [],
     byWorkMode: [],

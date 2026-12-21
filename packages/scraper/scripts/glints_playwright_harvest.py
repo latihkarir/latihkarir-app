@@ -166,33 +166,144 @@ EXTRACT_GLINTS_JS = """
           const id = node.id.trim();
           if (id && !seen.has(id)) {
             seen.add(id);
+            const firstNonEmpty = (...vals) => {
+              for (const v of vals) {
+                if (typeof v === "string" && v.trim()) return v.trim();
+              }
+              return null;
+            };
+            const parents = Array.isArray(node.location && node.location.parents)
+              ? node.location.parents
+              : [];
+            const cityParent = parents.find((p) => p && p.level === 3);
+            const provinceParent = parents.find((p) => p && p.level === 2);
+            const locCandidates = [
+              firstNonEmpty(
+                cityParent && cityParent.formattedName,
+                cityParent && cityParent.name,
+                node.city && node.city.name,
+                node.location && node.location.formattedName,
+                node.location && node.location.name,
+                node.citySubDivision && node.citySubDivision.name
+              ),
+              firstNonEmpty(
+                provinceParent && provinceParent.formattedName,
+                provinceParent && provinceParent.name,
+                node.country && node.country.name
+              ),
+            ].filter(Boolean);
             const locParts = [];
-            if (node.city && node.city.name) locParts.push(node.city.name);
-            if (node.country && node.country.name) locParts.push(node.country.name);
-            const locationRaw = locParts.join(", ") || "Indonesia";
-            let salaryText = null;
-            if (node.salaries && Array.isArray(node.salaries) && node.salaries.length > 0) {
-              const s = node.salaries[0];
-              if (s && s.minAmount && s.maxAmount) {
-                salaryText = `${s.currencyCode || "IDR"} ${s.minAmount} - ${s.maxAmount}`;
+            const seenLoc = new Set();
+            for (const part of locCandidates) {
+              const key = part.toLowerCase();
+              if (!seenLoc.has(key)) {
+                seenLoc.add(key);
+                locParts.push(part);
               }
             }
-            const slug = (node.title || "job")
+            const locationRaw = locParts.join(", ") || "Indonesia";
+
+            const empMap = {
+              FULL_TIME: "Penuh Waktu",
+              PART_TIME: "Paruh Waktu",
+              CONTRACT: "Kontrak",
+              INTERNSHIP: "Magang",
+              FREELANCE: "Freelance",
+            };
+            const wmMap = {
+              REMOTE: "Remote",
+              HYBRID: "Hybrid",
+              ONSITE: "On-site",
+              ON_SITE: "On-site",
+            };
+            const eduMap = {
+              HIGHSCHOOL: "SMA/SMK",
+              HIGH_SCHOOL: "SMA/SMK",
+              DIPLOMA: "Diploma (D3/D4)",
+              BACHELOR: "Sarjana (S1)",
+              BACHELORS: "Sarjana (S1)",
+              MASTER: "Magister (S2)",
+              MASTERS: "Magister (S2)",
+              DOCTORATE: "Doktor (S3)",
+            };
+            const rawType = typeof node.type === "string" ? node.type.trim().toUpperCase() : "";
+            const rawWm = firstNonEmpty(node.workArrangementOption, node.workArrangement);
+            const rawWmKey = rawWm ? rawWm.toUpperCase() : "";
+            const rawEdu = typeof node.educationLevel === "string" ? node.educationLevel.trim().toUpperCase() : "";
+            const employmentLabel = empMap[rawType] || null;
+            const workModeLabel = wmMap[rawWmKey] || rawWm || null;
+            const educationLabel = eduMap[rawEdu] || null;
+            let experienceLabel = null;
+            const minY = typeof node.minYearsOfExperience === "number" ? node.minYearsOfExperience : null;
+            const maxY = typeof node.maxYearsOfExperience === "number" ? node.maxYearsOfExperience : null;
+            if (minY !== null && maxY !== null) {
+              experienceLabel = minY === 0 && maxY === 0 ? "Fresh Graduate / Tanpa Pengalaman" : `${minY}-${maxY} tahun`;
+            } else if (minY !== null) {
+              experienceLabel = minY === 0 ? "Fresh Graduate / Tanpa Pengalaman" : `Minimal ${minY} tahun`;
+            } else if (maxY !== null) {
+              experienceLabel = `Maksimal ${maxY} tahun`;
+            }
+            const rawSkills = Array.isArray(node.skills)
+              ? node.skills
+                  .map((s) => firstNonEmpty(s && s.skill && s.skill.name, s && s.name))
+                  .filter(Boolean)
+                  .slice(0, 20)
+              : [];
+            const metaBullets = [];
+            if (employmentLabel) metaBullets.push(`- Tipe Pekerjaan: ${employmentLabel}`);
+            if (workModeLabel) metaBullets.push(`- Sistem Kerja: ${workModeLabel}`);
+            if (experienceLabel) metaBullets.push(`- Pengalaman: ${experienceLabel}`);
+            if (educationLabel) metaBullets.push(`- Pendidikan Minimal: ${educationLabel}`);
+            if (rawSkills.length > 0) metaBullets.push(`- Keahlian & Kategori: ${rawSkills.join(", ")}`);
+
+            let salaryText = null;
+            if (node.shouldShowSalary !== false && Array.isArray(node.salaries) && node.salaries.length > 0) {
+              const s =
+                node.salaries.find(
+                  (entry) => entry && (!entry.salaryMode || String(entry.salaryMode).trim().toUpperCase() === "MONTH")
+                ) || node.salaries[0];
+              if (s && s.minAmount && s.maxAmount) {
+                const curr = firstNonEmpty(s.CurrencyCode, s.currencyCode) || "IDR";
+                salaryText = `${curr.toUpperCase()} ${s.minAmount} - ${s.maxAmount}`;
+              }
+            }
+            const catParts = [];
+            if (node.hierarchicalJobCategory && typeof node.hierarchicalJobCategory.name === "string") {
+              catParts.push(node.hierarchicalJobCategory.name.trim());
+            }
+            if (node.hierarchicalJobCategory && Array.isArray(node.hierarchicalJobCategory.parents)) {
+              for (const p of node.hierarchicalJobCategory.parents) {
+                if (p && typeof p.name === "string" && p.name.trim()) catParts.push(p.name.trim());
+              }
+            }
+            const categoryHint =
+              catParts.join(" ").trim() ||
+              (node.category && node.category.name ? String(node.category.name).trim() : null);
+
+            const titleClean = node.title.trim();
+            const companyClean = node.company.name.trim();
+            const descriptionRaw = [
+              `Lowongan ${titleClean} di ${companyClean}, penempatan ${locationRaw}.`,
+              ...metaBullets,
+              "Informasi rincian tugas dan kualifikasi lengkap tersedia di halaman resmi Glints.",
+            ].join("\n");
+
+            const slug = (titleClean || "job")
               .toLowerCase()
               .replace(/[^a-z0-9]+/g, "-")
               .replace(/^-|-$/g, "") || "job";
             jobs.push({
               externalId: id,
               sourceUrl: `https://glints.com/id/opportunities/jobs/${encodeURIComponent(slug)}/${encodeURIComponent(id)}`,
-              title: node.title.trim(),
-              companyName: node.company.name.trim(),
-              companyLogoUrl: node.company.logo || null,
+              title: titleClean,
+              companyName: companyClean,
+              companyLogoUrl: (node.company.logo || node.company.logoUrl) || null,
               locationRaw,
               salaryText,
               workTypeText: node.type || null,
-              workModeHint: node.workArrangement || null,
-              categoryHint: node.category && node.category.name ? node.category.name : null,
-              descriptionRaw: `${node.title.trim()} at ${node.company.name.trim()} (${locationRaw})`,
+              workModeHint: `${titleClean} ${locationRaw} ${workModeLabel || ""}`.trim(),
+              categoryHint,
+              descriptionRaw,
               postedAt: node.updatedAt || node.createdAt || null,
               isFeatured: Boolean(node.isHot),
             });
@@ -221,6 +332,8 @@ EXTRACT_GLINTS_JS = """
       if (!title || title.length < 3) continue;
       const companyEl = card ? card.querySelector("a[href*='/companies/'], [class*='CompanyName']") : null;
       const companyName = companyEl ? (companyEl.textContent || "").trim() : "Perusahaan di Glints";
+      const locationEl = card ? card.querySelector("[class*='Location'], [class*='location'], [data-cy*='location']") : null;
+      const locationRaw = (locationEl && locationEl.textContent ? locationEl.textContent.trim() : "") || "Indonesia";
       seen.add(externalId);
       jobs.push({
         externalId,
@@ -228,12 +341,12 @@ EXTRACT_GLINTS_JS = """
         title,
         companyName,
         companyLogoUrl: null,
-        locationRaw: "Indonesia",
+        locationRaw,
         salaryText: null,
         workTypeText: null,
-        workModeHint: null,
+        workModeHint: `${title} ${locationRaw}`.trim(),
         categoryHint: null,
-        descriptionRaw: `${title} at ${companyName} (Indonesia)`,
+        descriptionRaw: `Lowongan ${title} di ${companyName}, penempatan ${locationRaw}.\nInformasi rincian tugas dan kualifikasi lengkap tersedia di halaman resmi Glints.`,
         postedAt: null,
         isFeatured: false,
       });

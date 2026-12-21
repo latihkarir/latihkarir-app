@@ -505,7 +505,7 @@ describe("Admin Suite Repositories (Jobs CRUD, Users, Analytics, Credits, Audit 
           vectorReady: 1090,
           salaryDisclosed: 500,
           manualOrPartner: 5,
-          stale14d: 10,
+          stale30d: 10,
           byPortalJson: [{ key: "glints", count: 400 }],
           byClusterJson: [{ key: "software-it", count: 500 }],
           byWorkModeJson: [{ key: "remote", count: 300 }],

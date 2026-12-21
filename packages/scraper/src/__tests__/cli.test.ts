@@ -276,7 +276,7 @@ describe("scraper CLI argument parsing and dispatch", () => {
     });
   });
 
-  it("sends daily quota digest and threshold warnings when DB, Storage, or signup proxy >= 80%", async () => {
+  it("skips DB/storage threshold warnings while still warning on signup proxy and Gemini events", async () => {
     const alerts: Array<{ category: string; title: string; fingerprint: string; detail?: string }> =
       [];
 
@@ -302,15 +302,46 @@ describe("scraper CLI argument parsing and dispatch", () => {
 
     expect(snapshot?.activeJobs).toBe(880);
     expect(alerts.map((a) => a.fingerprint)).toEqual([
-      "supabase-db-storage-warning",
-      "supabase-object-storage-warning",
       "brevo-daily-signup-proxy-warning",
       "daily-platform-quota-digest",
     ]);
-    expect(alerts[3]?.title).toContain("Perlu Perhatian");
-    expect(alerts[3]?.detail).toContain("DB Supabase: 420.0/500 MB (84%)");
-    expect(alerts[3]?.detail).toContain("Storage (CV+Misi): 850.0/1024 MB (83%)");
-    expect(alerts[3]?.detail).toContain("Gemini 429 (24j): 3");
-    expect(alerts[3]?.detail).toContain("Signup 24j (proxy Brevo): 250/300");
+    expect(alerts[1]?.title).toContain("Perlu Perhatian");
+    expect(alerts[1]?.detail).toContain("DB Postgres: 420.0 MB");
+    expect(alerts[1]?.detail).toContain("Storage (CV+Misi): 850.0 MB");
+    expect(alerts[1]?.detail).not.toContain("/500 MB");
+    expect(alerts[1]?.detail).not.toContain("/1024 MB");
+    expect(alerts[1]?.detail).toContain("Gemini 429 (24j): 3");
+    expect(alerts[1]?.detail).toContain("Signup 24j (proxy Brevo): 250/300");
+  });
+
+  it("sends informational digest without warning suffix when only DB/storage exceed legacy Free Tier sizes", async () => {
+    const alerts: Array<{ category: string; title: string; fingerprint: string; detail?: string }> =
+      [];
+
+    await checkPlatformQuotasAndSendDigest({
+      getQuotaSnapshot: async () => ({
+        dbSizeBytes: 418.2 * 1024 * 1024,
+        dbLimitBytes: 500 * 1024 * 1024,
+        storageTrackedBytes: 900 * 1024 * 1024,
+        cvStorageBytes: 850 * 1024 * 1024,
+        missionProofStorageBytes: 50 * 1024 * 1024,
+        storageLimitBytes: 1024 * 1024 * 1024,
+        gemini429_24h: 0,
+        geminiAuthErrors24h: 0,
+        newSignups24h: 0,
+        brevoDailyLimitEstimate: 300,
+        activeJobs: 25407,
+      }),
+      sendAlert: async (event) => {
+        alerts.push(event);
+        return true;
+      },
+    });
+
+    expect(alerts).toHaveLength(1);
+    expect(alerts[0]?.fingerprint).toBe("daily-platform-quota-digest");
+    expect(alerts[0]?.title).toBe("Ringkasan Kuota Platform Harian");
+    expect(alerts[0]?.detail).toContain("DB Postgres: 418.2 MB");
+    expect(alerts[0]?.detail).toContain("Storage (CV+Misi): 900.0 MB");
   });
 });

@@ -76,7 +76,7 @@ const SAMPLE_ANALYTICS: AdminAnalyticsDashboardDto = {
     vectorReady: 465,
     salaryDisclosed: 210,
     manualOrPartner: 6,
-    stale14d: 3,
+    stale30d: 3,
     byPortal: [
       { key: "glints", count: 220 },
       { key: "manual", count: 4 },
@@ -234,13 +234,17 @@ describe("Admin Suite UI Rendering & Navigation", () => {
     expect(markup).toContain("Grafik Tren Harian Latih Karir");
     expect(markup).toContain("Kurasi Latih Karir");
     expect(markup).toContain("Masukan Pengguna");
-    expect(markup).toContain("Monitor Kuota Free-Tier");
-    expect(markup).toContain("120.0 MB / 500 MB");
-    expect(markup).toContain("40.0 MB / 1024 MB");
+    expect(markup).toContain("Monitor Kapasitas &amp; Kuota");
+    expect(markup).toContain("Database PostgreSQL");
+    expect(markup).toContain("120.0</span> MB");
+    expect(markup).toContain("Object Storage");
+    expect(markup).toContain("40.0</span> MB");
+    expect(markup).not.toContain("/ 500 MB");
+    expect(markup).not.toContain("/ 1024 MB");
     expect(markup).not.toContain("Masukan Pengunjung Pameran");
   });
 
-  it("renders high-quota warning banners on /admin when DB or Storage >= 80%", () => {
+  it("does not render legacy Free Tier DB/Storage banners on /admin while keeping Gemini and Brevo warnings", () => {
     const highUsageAnalytics = {
       ...SAMPLE_ANALYTICS,
       users: { ...SAMPLE_ANALYTICS.users, new24h: 250 },
@@ -254,8 +258,8 @@ describe("Admin Suite UI Rendering & Navigation", () => {
     const markup = renderToStaticMarkup(
       createElement(AdminOverviewWorkspace, { initialAnalytics: highUsageAnalytics }),
     );
-    expect(markup).toContain("Database Supabase 85% (425.0 MB / 500 MB)");
-    expect(markup).toContain("Storage Supabase 84% (860.0 MB / 1024 MB)");
+    expect(markup).not.toContain("Database Supabase 85%");
+    expect(markup).not.toContain("Storage Supabase 84%");
     expect(markup).toContain("2 Gangguan Kuota / Auth Gemini (24j)");
     expect(markup).toContain("Pendaftaran 24j (250/300) Mendekati Batas Brevo");
   });

@@ -177,6 +177,48 @@ groups:
                   reducer: { params: [], type: last }
                   type: query
 
+      - uid: lamarin-postgres-db-size-high
+        title: PostgreSQL DB Size > 10 GB
+        condition: C
+        for: 15m
+        noDataState: OK
+        execErrState: Alerting
+        annotations:
+          summary: "Ukuran database PostgreSQL melewati 10 GB (periksa pertumbuhan tabel, index, atau bloat)."
+          unit: "GB"
+        labels:
+          severity: warning
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              datasource: { type: prometheus, uid: prometheus }
+              expr: 'pg_database_size_bytes{datname="postgres"} / 1024 / 1024 / 1024'
+              instant: true
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              datasource: { type: __expr__, uid: __expr__ }
+              expression: A
+              reducer: last
+              refId: B
+              type: reduce
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              datasource: { type: __expr__, uid: __expr__ }
+              expression: B
+              refId: C
+              type: threshold
+              conditions:
+                - evaluator: { params: [10], type: gt }
+                  operator: { type: and }
+                  query: { params: [C] }
+                  reducer: { params: [], type: last }
+                  type: query
+
       - uid: lamarin-tunnel-degraded
         title: Cloudflare Tunnel HA Conns < 2
         condition: C

@@ -72,7 +72,7 @@ export interface AdminAnalyticsDashboardDto {
     vectorReady: number;
     salaryDisclosed: number;
     manualOrPartner: number;
-    stale14d: number;
+    stale30d: number;
     byPortal: Array<CountBucketDto>;
     byCluster: Array<CountBucketDto<CategoryCluster>>;
     byWorkMode: Array<CountBucketDto<WorkMode>>;
@@ -322,7 +322,7 @@ export async function getAdminAnalyticsDashboard(
       vectorReady: number;
       salaryDisclosed: number;
       manualOrPartner: number;
-      stale14d: number;
+      stale30d: number;
       byPortalJson: unknown;
       byClusterJson: unknown;
       byWorkModeJson: unknown;
@@ -361,7 +361,7 @@ export async function getAdminAnalyticsDashboard(
         count(*) FILTER (WHERE status = 'active' AND has_embedding)::int AS "vectorReady",
         count(*) FILTER (WHERE status = 'active' AND has_salary)::int AS "salaryDisclosed",
         count(*) FILTER (WHERE source_portal IN ('manual', 'partner'))::int AS "manualOrPartner",
-        count(*) FILTER (WHERE status = 'active' AND last_seen_at < now() - interval '14 days')::int AS "stale14d"
+        count(*) FILTER (WHERE status = 'active' AND last_seen_at < now() - interval '30 days')::int AS "stale30d"
       FROM base
     ),
     gs AS (
@@ -718,7 +718,7 @@ export async function getAdminAnalyticsDashboard(
       vectorReady: toNonNegInt(jb?.vectorReady),
       salaryDisclosed: toNonNegInt(jb?.salaryDisclosed),
       manualOrPartner: toNonNegInt(jb?.manualOrPartner),
-      stale14d: toNonNegInt(jb?.stale14d),
+      stale30d: toNonNegInt(jb?.stale30d),
       byPortal: parseJsonArraySafe<CountBucketDto>(jb?.byPortalJson).map((item) => ({
         key: String(item.key ?? ""),
         count: toNonNegInt(item.count),
