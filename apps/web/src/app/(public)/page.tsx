@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -8,26 +9,22 @@ import { HomeEditorialModules } from "@/components/catalog/HomeEditorialModules"
 import { HomeFeaturedCatalogSection } from "@/components/catalog/HomeFeaturedCatalogSection";
 import { HomeHeroSearch } from "@/components/catalog/HomeHeroSearch";
 import { PORTAL_LOGO_MAP } from "@/components/ui/PortalBadge";
+import { resolvePublicAppOrigin } from "@/lib/auth/client-config";
 import { PORTAL_COUNT } from "@/lib/catalog/format";
 import { getCachedCatalogFacets, searchParamsRecordToUrlParams } from "@/lib/catalog/query";
+import { buildPublicMetadata, buildWebsiteJsonLd, serializeJsonLd } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPublicMetadata({
   title: "Latih Karir — Cari Lowongan Kerja Resmi 9 Portal Indonesia",
   description: `Temukan lowongan kerja resmi lintas jenjang dari ${PORTAL_COUNT} portal karier Indonesia, evaluasi CV berbasis AI, dan pantau lamaran dalam satu platform.`,
-  alternates: { canonical: "/" },
-  openGraph: {
-    title: "Latih Karir — Temukan Loker Resmi. Lebih Cepat, Tanpa Ribet.",
-    description: `Katalog lowongan kerja lintas jenjang dari ${PORTAL_COUNT} portal Indonesia, evaluasi CV AI 4 bagian, dan pelacak lamaran pribadi.`,
-    url: "/",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Latih Karir — Temukan Loker Resmi. Lebih Cepat, Tanpa Ribet.",
-    description: `Katalog lowongan kerja dari ${PORTAL_COUNT} portal Indonesia, AI CV Review, dan tracker lamaran.`,
-  },
-};
+  path: "/",
+  ogTitle: "Latih Karir — Temukan Loker Resmi. Lebih Cepat, Tanpa Ribet.",
+  ogDescription: `Katalog lowongan kerja lintas jenjang dari ${PORTAL_COUNT} portal Indonesia, evaluasi CV AI 4 bagian, dan pelacak lamaran pribadi.`,
+  twitterTitle: "Latih Karir — Temukan Loker Resmi. Lebih Cepat, Tanpa Ribet.",
+  twitterDescription: `Katalog lowongan kerja dari ${PORTAL_COUNT} portal Indonesia, AI CV Review, dan tracker lamaran.`,
+});
 
 const MARQUEE_PORTALS = Object.entries(PORTAL_LOGO_MAP);
 
@@ -64,8 +61,18 @@ export default async function PublicLandingPage({ searchParams }: PublicLandingP
   const facets = await getCachedCatalogFacets().catch(() => null);
   const totalActive = facets?.totalActive ?? 0;
 
+  const headerStore = await headers();
+  const cspNonce = headerStore.get("x-nonce") ?? undefined;
+  const websiteJsonLd = serializeJsonLd(buildWebsiteJsonLd(resolvePublicAppOrigin()));
+
   return (
     <div className="bg-canvas-alt">
+      <script
+        type="application/ld+json"
+        nonce={cspNonce}
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: serializeJsonLd escapes script-breaking characters
+        dangerouslySetInnerHTML={{ __html: websiteJsonLd }}
+      />
       {/* SECTION 1: CRIMSON EDITORIAL SPLIT-STAGE HERO */}
       <section aria-label="Pencarian Lowongan Kerja" className="bg-canvas-alt pb-3">
         <div className="relative overflow-hidden rounded-b-[28px] bg-[linear-gradient(155deg,#990000_0%,#D60000_42%,#E70000_76%,#AD0000_100%)] text-white shadow-[0_22px_46px_rgba(197,0,0,0.18)]">

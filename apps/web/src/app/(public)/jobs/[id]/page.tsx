@@ -16,6 +16,7 @@ import {
   Wallet,
 } from "lucide-react";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache, Suspense } from "react";
@@ -30,6 +31,7 @@ import { Chip } from "@/components/ui/Chip";
 import { Monogram } from "@/components/ui/Monogram";
 import { PortalBadge } from "@/components/ui/PortalBadge";
 import { getAuthSessionContext } from "@/lib/auth";
+import { resolvePublicAppOrigin } from "@/lib/auth/client-config";
 import {
   CLUSTER_META,
   dedupeDescriptionBlocksWithSummary,
@@ -46,6 +48,7 @@ import {
   WORK_MODE_LABELS,
 } from "@/lib/catalog/format";
 import { safeExternalUrl } from "@/lib/security/url";
+import { buildJobPostingJsonLd, buildPublicMetadata, serializeJsonLd } from "@/lib/seo";
 import { getCachedUserJobPreferences } from "@/lib/server/request-cache";
 
 export const dynamic = "force-dynamic";
@@ -72,22 +75,12 @@ export async function generateMetadata({ params }: JobDetailPageProps): Promise<
   const pageTitle = `${job.title} — ${job.companyName} | Latih Karir`;
   const pageDescription = sanitizeSummaryShortDisplay(job.summaryShort, metaFallback);
   const canonicalUrl = `/jobs/${id}`;
-  return {
+  return buildPublicMetadata({
+    type: "article",
     title: pageTitle,
     description: pageDescription,
-    alternates: { canonical: canonicalUrl },
-    openGraph: {
-      type: "article",
-      title: pageTitle,
-      description: pageDescription,
-      url: canonicalUrl,
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: pageTitle,
-      description: pageDescription,
-    },
-  };
+    path: canonicalUrl,
+  });
 }
 
 export default async function JobDetailPage({ params }: JobDetailPageProps) {
@@ -190,8 +183,18 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
     summaryDisplay,
   );
 
+  const headerStore = await headers();
+  const cspNonce = headerStore.get("x-nonce") ?? undefined;
+  const jobPostingJsonLd = serializeJsonLd(buildJobPostingJsonLd(job, resolvePublicAppOrigin()));
+
   return (
     <div className="bg-canvas-alt">
+      <script
+        type="application/ld+json"
+        nonce={cspNonce}
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: serializeJsonLd escapes script-breaking characters
+        dangerouslySetInnerHTML={{ __html: jobPostingJsonLd }}
+      />
       <section className="mx-auto w-full max-w-[1440px] px-4 pt-5 pb-28 tablet:px-6 desktop:px-10 desktop:pb-12">
         {/* Top Breadcrumb & Portal Origin */}
         <div className="flex flex-col justify-between gap-2 pb-4 tablet:flex-row tablet:items-center">

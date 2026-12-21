@@ -14,26 +14,20 @@ import { InterviewQaGuide } from "@/components/info/InterviewQaGuide";
 import { buttonVariants } from "@/components/ui/Button";
 import { resolveEffectiveAiCreditCosts } from "@/lib/ai/runtime-config";
 import { PORTAL_COUNT } from "@/lib/catalog/format";
+import { buildPublicMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPublicMetadata({
   title: "Panduan Karier, Cara Kerja AI & Strategi HRD — Latih Karir",
   description: `Pelajari alur 3 tahap AI CV Review, formula transparan kecocokan lowongan 45 / 35 / 20, contekan jawaban HRD, dan radar anti loker palsu di Latih Karir.`,
-  alternates: { canonical: "/how-it-works" },
-  openGraph: {
-    title: "Panduan Karier, Cara Kerja AI & Strategi HRD — Latih Karir",
-    description:
-      "Bekal lengkap pencari kerja: transparansi skor CV 45 / 35 / 20, contekan jawaban wawancara HRD, dan panduan keamanan melamar kerja.",
-    url: "/how-it-works",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Panduan Karier & Cara Kerja AI — Latih Karir",
-    description:
-      "Pahami alur seleksi HRD, skor kecocokan 45/35/20, dan contekan jawaban wawancara siap pakai di Latih Karir.",
-  },
-};
+  path: "/how-it-works",
+  ogDescription:
+    "Bekal lengkap pencari kerja: transparansi skor CV 45 / 35 / 20, contekan jawaban wawancara HRD, dan panduan keamanan melamar kerja.",
+  twitterTitle: "Panduan Karier & Cara Kerja AI — Latih Karir",
+  twitterDescription:
+    "Pahami alur seleksi HRD, skor kecocokan 45/35/20, dan contekan jawaban wawancara siap pakai di Latih Karir.",
+});
 
 const TOC_ITEMS = [
   {

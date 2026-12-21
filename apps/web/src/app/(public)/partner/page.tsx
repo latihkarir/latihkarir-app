@@ -12,25 +12,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/Button";
 import { PORTAL_COUNT } from "@/lib/catalog/format";
+import { buildPublicMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPublicMetadata({
   title: "Untuk Perusahaan & Kampus — Latih Karir",
   description:
     "Kolaborasi mitra perekrut perusahaan dan pusat karier bersama Latih Karir: kurasi lowongan terverifikasi lintas jenjang, sorotan Partner Unggulan, dan standar agregasi etis.",
-  alternates: { canonical: "/partner" },
-  openGraph: {
-    title: "Untuk Perusahaan & Kampus — Latih Karir",
-    description:
-      "Kolaborasi kemitraan kampus, pusat karier, dan perusahaan perekrut bersama Latih Karir.",
-    url: "/partner",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Untuk Perusahaan & Kampus — Latih Karir",
-    description:
-      "Bermitra membangun ekosistem karier terpercaya bagi talenta Indonesia bersama Latih Karir.",
-  },
-};
+  path: "/partner",
+  ogDescription:
+    "Kolaborasi kemitraan kampus, pusat karier, dan perusahaan perekrut bersama Latih Karir.",
+  twitterDescription:
+    "Bermitra membangun ekosistem karier terpercaya bagi talenta Indonesia bersama Latih Karir.",
+});
 
 const CAMPUS_BENEFITS = [
   {
