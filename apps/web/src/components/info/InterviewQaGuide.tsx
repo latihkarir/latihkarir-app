@@ -183,7 +183,7 @@ export function InterviewQaGuide() {
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-crimson-border bg-surface px-3 py-1 text-xs font-bold text-crimson transition-colors hover:bg-crimson hover:text-white"
+                className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-full border border-crimson-border bg-surface px-3 py-1.5 text-xs font-bold text-crimson transition-colors hover:bg-crimson hover:text-white"
               >
                 {copied ? (
                   <>

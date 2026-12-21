@@ -2793,18 +2793,23 @@ export function CvBuilderWorkspace({
                   Langkah <span className="tnum-strict text-ink">{activeStepIndex + 1}</span> /{" "}
                   <span className="tnum-strict">{builderSteps.length}</span>
                 </span>
-                <Button
-                  variant="dark"
-                  size="sm"
-                  disabled={activeStepIndex >= builderSteps.length - 1}
-                  onClick={() => {
-                    const next = builderSteps[activeStepIndex + 1];
-                    if (next) setActiveStep(next.id);
-                  }}
-                  className="min-h-[40px]"
-                >
-                  <span>Lanjut &rarr;</span>
-                </Button>
+                {activeStepIndex >= builderSteps.length - 1 ? (
+                  <span className="text-xs font-semibold text-crimson">
+                    Lanjut ke AI di bawah &darr;
+                  </span>
+                ) : (
+                  <Button
+                    variant="dark"
+                    size="sm"
+                    onClick={() => {
+                      const next = builderSteps[activeStepIndex + 1];
+                      if (next) setActiveStep(next.id);
+                    }}
+                    className="min-h-[40px]"
+                  >
+                    <span>Lanjut &rarr;</span>
+                  </Button>
+                )}
               </div>
 
               {/* Obsidian AI Generate CTA Card */}

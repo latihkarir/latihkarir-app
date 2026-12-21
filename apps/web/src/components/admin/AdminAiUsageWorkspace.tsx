@@ -376,7 +376,7 @@ export function AdminAiUsageWorkspace({
     <div className="space-y-6">
       <section className="rounded-[22px] border border-hairline bg-surface p-5 shadow-card tablet:p-6">
         <div>
-          <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
+          <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
             <div className="max-w-2xl min-w-0">
               <Chip variant="crimson">AI Control Center &amp; Kuota</Chip>
               <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
@@ -388,7 +388,7 @@ export function AdminAiUsageWorkspace({
               </p>
             </div>
 
-            <div className="flex flex-col items-start gap-2 sm:items-end">
+            <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
               <Button
                 variant="secondary"
                 size="md"
@@ -563,7 +563,7 @@ export function AdminAiUsageWorkspace({
                   className={buttonVariants({ variant: "soft", size: "sm" })}
                 >
                   <Cpu className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Index Vektor Loker Kosong</span>
+                  <span>Indeks Vektor Loker Kosong</span>
                 </Link>
               </div>
             </section>

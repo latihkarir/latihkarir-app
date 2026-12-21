@@ -1046,7 +1046,7 @@ export function ProfileWorkspace({
                   {overview.profile.role === "admin" ? (
                     <Link
                       href="/admin"
-                      className="inline-flex items-center rounded-full border border-crimson-border bg-crimson-soft px-2.5 py-0.5 text-[11px] font-bold text-crimson transition-colors hover:bg-crimson-tint"
+                      className="inline-flex min-h-[32px] items-center rounded-full border border-crimson-border bg-crimson-soft px-3 py-1 text-[11px] font-bold text-crimson transition-colors hover:bg-crimson-tint"
                     >
                       Panel Admin
                     </Link>

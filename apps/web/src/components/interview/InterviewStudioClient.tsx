@@ -840,7 +840,7 @@ export function InterviewStudioClient() {
                         type="button"
                         onClick={() => setLang(code)}
                         className={cn(
-                          "cursor-pointer rounded-full px-2.5 py-0.5 text-[11px] font-extrabold uppercase transition-colors",
+                          "min-h-[32px] min-w-[36px] cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-extrabold uppercase transition-colors",
                           lang === code
                             ? "bg-white text-crimson"
                             : "text-white/80 hover:text-white",

@@ -60,7 +60,7 @@ export async function HomeFeaturedCatalogSection() {
           prefetch={false}
           className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-crimson bg-crimson px-4 text-xs font-extrabold text-white shadow-crimson transition-colors hover:bg-crimson-bright"
         >
-          <span>Semua Bidang</span>
+          <span>Semua</span>
           <span className="tnum-strict rounded-full bg-white/20 px-1.5 py-0.5 text-[11px]">
             {totalActive}
           </span>

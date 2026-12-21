@@ -369,7 +369,7 @@ export function PricingCalculator({ tariffs }: PricingCalculatorProps) {
                   <button
                     type="button"
                     onClick={resetCalculator}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/18 bg-white/10 px-2.5 py-1 text-[11.5px] font-bold text-white/88 transition-colors hover:bg-white/20 hover:text-white"
+                    className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-full border border-white/18 bg-white/10 px-3 py-1.5 text-[11.5px] font-bold text-white/88 transition-colors hover:bg-white/20 hover:text-white"
                   >
                     <RotateCcw className="h-3 w-3" aria-hidden="true" />
                     <span>Atur Ulang</span>
