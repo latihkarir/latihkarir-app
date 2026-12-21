@@ -394,7 +394,7 @@ export function AdminAiDeepReviewsPanel() {
           ) : (
             <table className="w-full min-w-[820px] border-collapse text-left text-sm [&_thead_th:first-child]:sticky [&_thead_th:first-child]:left-0 [&_thead_th:first-child]:z-10 [&_thead_th:first-child]:bg-canvas [&_tbody_td:first-child]:sticky [&_tbody_td:first-child]:left-0 [&_tbody_td:first-child]:z-10 [&_tbody_td:first-child]:bg-surface">
               <thead>
-                <tr className="border-b border-hairline text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                <tr className="border-b border-hairline bg-canvas text-xs font-semibold uppercase tracking-wider text-ink-muted">
                   <th className="py-2.5 pr-3">Pengguna &amp; CV</th>
                   <th className="px-3 py-2.5">Lowongan</th>
                   <th className="px-3 py-2.5 text-center">Skor Match (V/S/F)</th>

@@ -570,8 +570,8 @@ export function InterviewStudioClient() {
 
   const liveReadiness = useMemo(() => {
     const answered = answers.filter((a) => a && a.trim().length > 0).length;
-    return Math.min(95, 76 + answered * 4);
-  }, [answers]);
+    return Math.round((answered / questionBank.length) * 100);
+  }, [answers, questionBank.length]);
 
   // =========================================================================
   // STAGE 1: CALM STUDIO LOBBY

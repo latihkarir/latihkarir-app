@@ -199,13 +199,13 @@ export function AdminAiLogsPanel() {
         ) : (
           <table className="w-full min-w-[780px] border-collapse text-left text-sm [&_thead_th:first-child]:sticky [&_thead_th:first-child]:left-0 [&_thead_th:first-child]:z-10 [&_thead_th:first-child]:bg-canvas [&_tbody_td:first-child]:sticky [&_tbody_td:first-child]:left-0 [&_tbody_td:first-child]:z-10 [&_tbody_td:first-child]:bg-surface">
             <thead>
-              <tr className="border-b border-hairline text-xs font-semibold uppercase tracking-wider text-ink-muted">
-                <th className="py-2.5 pr-3">Waktu</th>
+              <tr className="border-b border-hairline bg-canvas text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                <th className="py-2.5 pr-3 pl-2">Waktu</th>
                 <th className="px-3 py-2.5">Pengguna</th>
                 <th className="px-3 py-2.5">Fitur</th>
                 <th className="px-3 py-2.5">Status</th>
                 <th className="px-3 py-2.5 text-right">Latensi</th>
-                <th className="pl-3 py-2.5">Metadata</th>
+                <th className="pl-3 pr-2 py-2.5">Metadata</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-hairline">
@@ -229,8 +229,8 @@ export function AdminAiLogsPanel() {
                     <td className="py-2.5 pr-3 text-xs text-ink-muted">
                       {formatWibDateTime(item.createdAt)}
                     </td>
-                    <td className="px-3 py-2.5 text-xs">
-                      <p className="font-semibold text-ink">{item.userEmail}</p>
+                    <td className="min-w-[190px] px-3 py-2.5 text-xs">
+                      <p className="break-words font-semibold text-ink">{item.userEmail}</p>
                       {item.userFullName ? (
                         <p className="text-[11px] text-ink-muted">{item.userFullName}</p>
                       ) : null}
@@ -241,20 +241,25 @@ export function AdminAiLogsPanel() {
                     <td className="px-3 py-2.5">
                       <Chip variant={statusMeta.variant}>{statusMeta.label}</Chip>
                     </td>
-                    <td className="tnum-strict px-3 py-2.5 text-right text-xs font-semibold text-ink">
+                    <td className="tnum-strict whitespace-nowrap px-3 py-2.5 text-right text-xs font-semibold text-ink">
                       {item.latencyMs !== null ? `${item.latencyMs} ms` : "—"}
                     </td>
-                    <td className="pl-3 py-2.5">
+                    <td className="pl-3 pr-2 py-2.5">
                       {rawErrorMsg ? (
-                        <p className="mb-1.5 max-w-[360px] break-words rounded border border-danger-border bg-danger-soft px-2 py-1 text-[11px] font-medium text-danger">
+                        <p className="mb-1.5 max-w-[320px] break-words rounded border border-danger-border bg-danger-soft px-2 py-1 text-[11px] font-medium text-danger">
                           {rawHttpStatus !== null ? `HTTP ${rawHttpStatus} · ` : ""}
                           {rawErrorMsg}
                           {rawCauseMsg ? ` (${rawCauseMsg})` : ""}
                         </p>
                       ) : null}
-                      <code className="block max-w-[360px] break-all rounded bg-canvas px-2 py-1 font-mono text-[11px] text-ink-secondary">
-                        {JSON.stringify(item.metadataJson)}
-                      </code>
+                      <details className="group">
+                        <summary className="cursor-pointer select-none whitespace-nowrap text-[11px] font-semibold text-crimson hover:underline">
+                          Lihat JSON
+                        </summary>
+                        <code className="mt-1.5 block max-w-[320px] break-all rounded bg-canvas px-2 py-1.5 font-mono text-[11px] text-ink-secondary">
+                          {JSON.stringify(item.metadataJson, null, 2)}
+                        </code>
+                      </details>
                     </td>
                   </tr>
                 );

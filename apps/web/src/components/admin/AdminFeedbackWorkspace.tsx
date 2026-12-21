@@ -219,7 +219,7 @@ export function AdminFeedbackWorkspace({
                   className={cn("h-4 w-4", isRefreshing && "animate-spin")}
                   aria-hidden="true"
                 />
-                <span>Segarkan</span>
+                <span>Muat Ulang</span>
               </Button>
             </div>
           </div>

@@ -541,20 +541,24 @@ export function AdminAiSearchPanel() {
           ) : (
             <table className="w-full min-w-[760px] border-collapse text-left text-sm [&_thead_th:first-child]:sticky [&_thead_th:first-child]:left-0 [&_thead_th:first-child]:z-10 [&_thead_th:first-child]:bg-canvas [&_tbody_td:first-child]:sticky [&_tbody_td:first-child]:left-0 [&_tbody_td:first-child]:z-10 [&_tbody_td:first-child]:bg-surface">
               <thead>
-                <tr className="border-b border-hairline text-xs font-semibold uppercase tracking-wider text-ink-muted">
-                  <th className="py-2.5 pr-3">Cache Key</th>
+                <tr className="border-b border-hairline bg-canvas text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                  <th className="py-2.5 pr-3 pl-2">Cache Key</th>
                   <th className="px-3 py-2.5 text-right">Hits</th>
                   <th className="px-3 py-2.5">Model</th>
                   <th className="px-3 py-2.5">Status</th>
                   <th className="px-3 py-2.5">Hit Terakhir</th>
-                  <th className="pl-3 py-2.5 text-right">Aksi</th>
+                  <th className="pl-3 pr-2 py-2.5 text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-hairline">
                 {cacheData.items.map((item) => (
                   <tr key={item.cacheKey} className="hover:bg-canvas/70">
-                    <td className="py-2.5 pr-3 font-mono text-xs font-semibold text-ink">
-                      {item.cacheKey}
+                    <td className="py-2.5 pr-3 pl-2 font-mono text-xs font-semibold text-ink">
+                      <span title={item.cacheKey} className="whitespace-nowrap">
+                        {item.cacheKey.length > 22
+                          ? `${item.cacheKey.slice(0, 12)}…${item.cacheKey.slice(-6)}`
+                          : item.cacheKey}
+                      </span>
                     </td>
                     <td className="tnum-strict px-3 py-2.5 text-right font-bold text-crimson">
                       {item.hitCount}
