@@ -157,7 +157,7 @@ export default async function CaraKerjaPage() {
                     href="/interview"
                     className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-5.5 text-sm font-extrabold text-crimson shadow-card transition-all hover:bg-cream active:scale-[0.98]"
                   >
-                    <span>Latihan Video AI</span>
+                    <span>Pratinjau Wawancara</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
                   <Link href="/cv" className={buttonVariants({ variant: "glass", size: "lg" })}>

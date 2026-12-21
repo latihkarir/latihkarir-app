@@ -2,21 +2,21 @@ import type { Metadata } from "next";
 import { InterviewStudioClient } from "@/components/interview/InterviewStudioClient";
 
 export const metadata: Metadata = {
-  title: "Simulasi Wawancara Video AI — Latih Karir",
+  title: "Pratinjau Simulasi Wawancara — Latih Karir",
   description:
-    "Latihan wawancara kerja interaktif 2 arah bersama pewawancara AI (HRD, Hiring Manager, User Lead) lengkap dengan panduan STAR dan rapor kesiapan di Latih Karir.",
+    "Pratinjau interaktif studio simulasi wawancara kerja bersama pewawancara HRD, Hiring Manager, dan User Lead lengkap dengan panduan metode STAR di Latih Karir.",
   alternates: { canonical: "/interview" },
   openGraph: {
     title: "Pratinjau Simulasi Wawancara — Latih Karir",
     description:
-      "Atur posisi target dan pewawancara dalam 10 detik, latih jawaban dengan panduan STAR, dan dapatkan rapor kesiapan wawancara.",
+      "Atur posisi target dan pewawancara dalam 10 detik, latih jawaban dengan panduan STAR, dan coba pratinjau studio simulasi wawancara gratis (0 Kredit).",
     url: "/interview",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Simulasi Wawancara Video AI — Latih Karir",
+    title: "Pratinjau Simulasi Wawancara — Latih Karir",
     description:
-      "Latihan wawancara video AI tanpa deg-degan lengkap dengan evaluasi STAR di Latih Karir.",
+      "Pratinjau interaktif latihan wawancara kerja lengkap dengan panduan STAR di Latih Karir.",
   },
 };
 
