@@ -251,7 +251,7 @@ export default async function PortalStatusPage() {
               {summary.totalActiveJobs.toLocaleString("id-ID")}
             </strong>
             <p className="mt-1.5 text-xs font-semibold text-match">
-              Siap pencocokan AI &amp; filter cepat
+              Unik lintas portal · siap AI &amp; filter
             </p>
           </article>
 
@@ -287,7 +287,7 @@ export default async function PortalStatusPage() {
                 <Clock className="h-4 w-4" aria-hidden="true" />
               </span>
             </div>
-            <strong className="mt-2.5 block text-xl font-extrabold tracking-tight text-ink sm:text-[26px]">
+            <strong className="mt-2.5 block text-lg font-extrabold leading-snug tracking-tight text-ink sm:text-[21px]">
               {lastGlobalSyncRelative}
             </strong>
             <p className="mt-1.5 text-xs leading-snug text-ink-secondary">

@@ -1,9 +1,16 @@
 import { ArrowLeft, SearchX } from "lucide-react";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 
-export default function NotFound() {
+export const dynamic = "force-dynamic";
+
+export default async function NotFound() {
+  // Reading request headers opts /_not-found into dynamic SSR so Next.js injects
+  // the per-request CSP nonce emitted by src/proxy.ts onto all hydration scripts.
+  await headers();
+
   return (
     <section className="mx-auto flex min-h-[calc(100vh-200px)] max-w-[600px] items-center justify-center px-4 py-12">
       <div className="w-full rounded-[22px] border border-border bg-surface p-8 text-center shadow-card">

@@ -153,7 +153,11 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
   const updatedAge = formatRelativeAgeId(job.lastSeenAt, nowMs);
   const postedAge = job.postedAt ? formatRelativeAgeId(job.postedAt, nowMs) : null;
   const freshness = getJobFreshnessInfo(job, nowMs);
-  const locationDisplay = job.city?.trim() || job.locationRaw?.trim() || "Indonesia";
+  const rawLocationDisplay = job.city?.trim() || job.locationRaw?.trim() || "Indonesia";
+  const locationDisplay =
+    job.workMode === "remote"
+      ? rawLocationDisplay.replace(/^remote[\s·,-]*/i, "").trim() || "Indonesia"
+      : rawLocationDisplay;
   const portalLinks = getNormalizedJobPortalLinks(job, safeExternalUrl);
   const safeApplyUrl = safeExternalUrl(job.sourceUrl);
   const primaryPortalLink =

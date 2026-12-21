@@ -66,7 +66,7 @@ export function Footer({ session = null }: FooterProps) {
   return (
     <footer
       data-print-hide="true"
-      className="bg-canvas-alt px-3 pt-6 pb-24 tablet:px-6 tablet:pb-8 desktop:px-10"
+      className="bg-canvas-alt px-3 pt-6 pb-28 tablet:px-6 tablet:pb-8 desktop:px-10"
     >
       <div className="mx-auto max-w-[1440px]">
         <div className="relative overflow-hidden rounded-[28px] bg-crimson-hero text-white shadow-elevated">

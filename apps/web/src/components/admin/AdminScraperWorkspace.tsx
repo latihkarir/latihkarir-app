@@ -439,8 +439,8 @@ export function AdminScraperWorkspace({
               </p>
             </div>
 
-            <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
-              <div className="min-w-0 sm:w-48">
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center lg:shrink-0 lg:flex-nowrap">
+              <div className="min-w-0 sm:w-44">
                 <label htmlFor="admin-trigger-portal" className="sr-only">
                   Pilih portal untuk sinkronisasi manual
                 </label>
@@ -469,7 +469,7 @@ export function AdminScraperWorkspace({
                 size="md"
                 onClick={() => void handleTriggerSync()}
                 disabled={isTriggering || cooldownSecondsLeft > 0}
-                className="min-h-[44px] w-full sm:w-auto"
+                className="min-h-[44px] w-full whitespace-nowrap sm:w-auto"
               >
                 {isTriggering ? (
                   <>
@@ -494,7 +494,7 @@ export function AdminScraperWorkspace({
                 size="md"
                 onClick={() => void handleRefreshAll()}
                 disabled={isRefreshingAll}
-                className="min-h-[44px] w-full sm:w-auto"
+                className="min-h-[44px] w-full whitespace-nowrap sm:w-auto"
               >
                 <RefreshCw
                   className={cn("h-4 w-4", isRefreshingAll && "animate-spin")}
@@ -911,7 +911,7 @@ export function AdminScraperWorkspace({
                     size="md"
                     onClick={() => void handleLoadMoreRuns()}
                     disabled={isLoadingMoreRuns}
-                    className="min-h-[44px] w-full sm:w-auto"
+                    className="min-h-[44px] w-full whitespace-nowrap sm:w-auto"
                   >
                     {isLoadingMoreRuns ? (
                       <>

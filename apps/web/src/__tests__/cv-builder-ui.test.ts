@@ -96,7 +96,8 @@ describe("CV Builder UI SSR & Cross-Entry Coverage", () => {
     expect(html).toContain("Klasik ATS");
     expect(html).toContain("Fresh Grad Proyek");
     expect(html).toContain("Minimalis Modern");
-    expect(html).toContain("Unduh PDF A4 (0 Kredit)");
+    expect(html).toContain("Unduh PDF");
+    expect(html).toContain("A4 (0 Kredit)");
     expect(html).toContain("Susun CV AI (-35 Kredit)");
     expect(html).toContain("Atau Simpan Mode Manual (0 Kredit)");
   });

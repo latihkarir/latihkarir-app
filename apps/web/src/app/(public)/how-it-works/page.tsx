@@ -252,26 +252,26 @@ export default async function CaraKerjaPage() {
                 </span>
               </div>
 
-              {/* Stacked Bar */}
+              {/* Stacked Bar — Aligned with Job Detail Copilot (Semantik 45 / Skill 35 / Profil 20) */}
               <div
                 role="img"
-                aria-label="Proporsi 45 persen pengalaman, 35 persen skill, 20 persen lokasi"
+                aria-label="Proporsi 45 persen semantik, 35 persen skill, 20 persen profil"
                 className="mt-4 flex h-9 overflow-hidden rounded-[12px] text-xs font-extrabold text-white"
               >
                 <span
-                  className="tnum-strict flex items-center justify-center bg-crimson"
+                  className="tnum-strict flex items-center justify-center bg-crimson-bright"
                   style={{ width: "45%" }}
                 >
                   45%
                 </span>
                 <span
-                  className="tnum-strict flex items-center justify-center bg-obsidian"
+                  className="tnum-strict flex items-center justify-center bg-match"
                   style={{ width: "35%" }}
                 >
                   35%
                 </span>
                 <span
-                  className="tnum-strict flex items-center justify-center bg-ink-muted"
+                  className="tnum-strict flex items-center justify-center bg-accent-gap"
                   style={{ width: "20%" }}
                 >
                   20%
@@ -281,14 +281,17 @@ export default async function CaraKerjaPage() {
               <div className="mt-4 space-y-2.5">
                 <div className="flex items-center justify-between gap-3 text-sm">
                   <div className="flex items-center gap-2.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-crimson" aria-hidden="true" />
-                    <span className="text-ink-secondary">Pengalaman Kerja &amp; Dampak Proyek</span>
+                    <span
+                      className="h-2.5 w-2.5 rounded-full bg-crimson-bright"
+                      aria-hidden="true"
+                    />
+                    <span className="text-ink-secondary">Kecocokan Semantik &amp; Pengalaman</span>
                   </div>
                   <strong className="tnum-strict font-extrabold text-ink">45%</strong>
                 </div>
                 <div className="flex items-center justify-between gap-3 text-sm">
                   <div className="flex items-center gap-2.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-obsidian" aria-hidden="true" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-match" aria-hidden="true" />
                     <span className="text-ink-secondary">
                       Kecocokan Skill Teknis &amp; Alat Kerja
                     </span>
@@ -297,10 +300,8 @@ export default async function CaraKerjaPage() {
                 </div>
                 <div className="flex items-center justify-between gap-3 text-sm">
                   <div className="flex items-center gap-2.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-ink-muted" aria-hidden="true" />
-                    <span className="text-ink-secondary">
-                      Lokasi Kota &amp; Preferensi Sistem Kerja
-                    </span>
+                    <span className="h-2.5 w-2.5 rounded-full bg-accent-gap" aria-hidden="true" />
+                    <span className="text-ink-secondary">Profil, Lokasi &amp; Sistem Kerja</span>
                   </div>
                   <strong className="tnum-strict font-extrabold text-ink">20%</strong>
                 </div>

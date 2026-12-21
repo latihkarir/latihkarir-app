@@ -103,7 +103,7 @@ const HUB_TILES: readonly HubTile[] = [
   },
   {
     label: "Tracker",
-    subtitle: "Kanban 0 Kredit",
+    subtitle: "Pelacak lamaran gratis",
     href: "/tracker",
     icon: Kanban,
     prefetch: false,

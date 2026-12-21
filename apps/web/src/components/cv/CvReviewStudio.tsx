@@ -1330,7 +1330,7 @@ export function CvReviewStudio({
                     maxLength={120}
                     value={targetRoleInput}
                     onChange={(e) => setTargetRoleInput(e.target.value)}
-                    placeholder="Contoh: Backend Engineer, Data Analyst, Product Manager..."
+                    placeholder="Contoh: Backend Engineer, UI/UX..."
                     className="mt-1.5 h-11 min-h-[44px] w-full rounded-xl border border-input-border bg-surface px-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-crimson focus:outline-none sm:h-10 sm:min-h-[40px]"
                   />
 
@@ -1789,7 +1789,7 @@ export function CvReviewStudio({
                         variant="glass"
                         size="sm"
                         onClick={() => fileInputRef.current?.click()}
-                        className="min-h-[40px]"
+                        className="min-h-[40px] border-white/35 bg-white/15 font-bold text-white hover:bg-white/25"
                       >
                         <FileUp className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Pilih File PDF</span>

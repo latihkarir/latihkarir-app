@@ -493,9 +493,12 @@ export function AdminAiUsageWorkspace({
                           {cfg.isEnabled ? "Aktif" : "Maintenance"}
                         </Chip>
                       </div>
-                      <p className="tnum-strict mt-1 text-xs text-ink-muted">
-                        Tarif: <strong className="text-crimson">{cfg.creditCost} Kredit</strong> ·
-                        Burst {cfg.burstLimitPerMin}/mnt
+                      <p className="mt-1 text-xs text-ink-muted">
+                        Tarif:{" "}
+                        <strong className="text-crimson">
+                          <span className="tnum-strict">{cfg.creditCost}</span> Kredit
+                        </strong>{" "}
+                        · Burst <span className="tnum-strict">{cfg.burstLimitPerMin}</span>/mnt
                         {cfg.geminiModel ? ` · ${cfg.geminiModel}` : ""}
                       </p>
                     </div>
@@ -944,8 +947,27 @@ export function AdminAiUsageWorkspace({
                             </span>
                           </div>
                           {ev.errorMessage ? (
-                            <p className="mt-1.5 break-all rounded bg-white px-2 py-1 font-mono text-[11px] text-danger">
-                              {ev.errorMessage}
+                            <p className="mt-1.5 break-words rounded bg-white px-2.5 py-1.5 text-[11px] leading-relaxed text-danger">
+                              {(() => {
+                                const raw = ev.errorMessage.trim();
+                                if (raw.startsWith("{")) {
+                                  try {
+                                    const parsed = JSON.parse(raw) as {
+                                      error?: { message?: string; status?: string };
+                                      message?: string;
+                                    };
+                                    const msg = parsed.error?.message ?? parsed.message;
+                                    if (typeof msg === "string" && msg.length > 0) {
+                                      return parsed.error?.status
+                                        ? `${parsed.error.status}: ${msg}`
+                                        : msg;
+                                    }
+                                  } catch {
+                                    // Fallback to raw message
+                                  }
+                                }
+                                return raw;
+                              })()}
                             </p>
                           ) : null}
                         </li>

@@ -275,7 +275,7 @@ export default async function PublicLandingPage({ searchParams }: PublicLandingP
 
                   {/* Pure-White Dot-Grid Marquee Body */}
                   <div className="relative overflow-hidden rounded-[0_20px_20px_20px] border border-white bg-[radial-gradient(rgba(20,20,20,0.055)_1px,transparent_1px)] bg-[length:14px_14px] bg-white px-[10px] py-[11px] shadow-[0_20px_42px_rgba(60,0,0,0.24),inset_0_1px_0_#FFFFFF]">
-                    <div className="overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_6%,black_94%,transparent)]">
+                    <div className="overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_48px,black_calc(100%-48px),transparent)]">
                       <div className="flex w-max animate-marquee items-center">
                         {(["a", "b"] as const).flatMap((pass) =>
                           MARQUEE_PORTALS.map(([key, portal]) => (

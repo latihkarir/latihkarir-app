@@ -207,7 +207,7 @@ export function HomeHeroSearch() {
 
       {/* 5 Asymmetric Quick Discovery Chips: 1-Row Horizontal Swipe on Mobile (Zero Orphan), 1-Row Desktop */}
       <nav
-        className="no-scrollbar -mx-1 mt-3.5 flex flex-nowrap items-center gap-2 overflow-x-auto px-1 pb-0.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
+        className="no-scrollbar -mx-1 mt-3.5 flex flex-nowrap items-center gap-2 overflow-x-auto px-1 pb-0.5 [mask-image:linear-gradient(90deg,black_calc(100%-28px),transparent)] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 sm:[mask-image:none]"
         aria-label="Filter Cepat"
       >
         {QUICK_DISCOVERY_CHIPS.map((item) => {

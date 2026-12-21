@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Globe, Sparkles } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BrandMark } from "@/components/ui/BrandLogo";
@@ -75,7 +75,7 @@ export function AuthSplitShell({
 
             {/* Bottom Micro-Footer */}
             <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-hairline pt-4 text-[11.5px] text-ink-muted desktop:justify-start">
-              <span>Bonus +20 kredit awal</span>
+              <span>Bonus +20 daftar · +10 profil</span>
               <span aria-hidden="true">&middot;</span>
               <span>Data CV bisa dihapus 1-klik</span>
               <span aria-hidden="true">&middot;</span>
@@ -113,12 +113,12 @@ export function AuthSplitShell({
             </div>
 
             {/* Top-Right Inverted White Cutout Card */}
-            <div className="absolute top-0 right-0 max-w-[235px] rounded-bl-[24px] bg-surface p-4 text-ink shadow-card">
-              <div className="tnum-strict text-2xl font-extrabold tracking-tight text-crimson">
-                +20 Kredit
+            <div className="absolute -top-px -right-px max-w-[240px] rounded-tr-[22px] rounded-bl-[24px] bg-surface p-4 text-ink shadow-card">
+              <div className="text-2xl font-extrabold tracking-tight text-crimson">
+                +<span className="tnum-strict">20</span> Kredit
               </div>
               <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
-                Bonus akun baru untuk langsung mencoba AI CV Review &amp; Pencarian Pintar
+                Bonus daftar akun (+10 lengkapi profil) untuk coba AI CV Review &amp; AI Search
               </p>
               <Link
                 href="/jobs"
@@ -138,15 +138,17 @@ export function AuthSplitShell({
                 pantau setiap lamaran dalam satu ruang kerja modern.
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
-                {["AI CV Review", "9 Portal Resmi", "Katalog & Tracker Gratis"].map((tag) => (
+                {[
+                  { label: "AI CV Review", Icon: Sparkles },
+                  { label: "9 Portal Resmi", Icon: Globe },
+                  { label: "Katalog & Tracker Gratis", Icon: CheckCircle2 },
+                ].map(({ label, Icon }) => (
                   <span
-                    key={tag}
+                    key={label}
                     className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/12 px-2.5 py-1 text-[11px] font-bold text-white"
                   >
-                    <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-white text-[10px] font-extrabold text-crimson">
-                      #
-                    </span>
-                    <span>{tag}</span>
+                    <Icon className="h-3.5 w-3.5 text-crimson-border" aria-hidden="true" />
+                    <span>{label}</span>
                   </span>
                 ))}
               </div>

@@ -9,8 +9,8 @@ export interface TopAnnouncementBarProps {
 export function TopAnnouncementBar({ session }: TopAnnouncementBarProps) {
   const isVerified = Boolean(session?.isVerified);
   const message = isVerified
-    ? "Check-in harian & selesaikan misi gratis untuk tambah Kredit AI CV Review & Pencarian Pintar."
-    : "Daftar gratis pakai Google & klaim Kredit awal untuk AI CV Review, Pencarian AI, & Persiapan Karier.";
+    ? "Check-in harian & misi gratis untuk tambah Kredit AI CV & Search."
+    : "Daftar gratis via Google — bonus +20 Kredit (+10 profil) untuk fitur AI.";
 
   return (
     <aside

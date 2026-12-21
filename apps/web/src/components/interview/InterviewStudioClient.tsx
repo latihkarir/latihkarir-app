@@ -38,6 +38,7 @@ interface PersonaInfo {
   title: string;
   label: string;
   desc: string;
+  avatarSrc: string;
 }
 
 interface QuestionItem {
@@ -70,6 +71,7 @@ const PERSONA_INFO: Readonly<Record<PersonaKey, PersonaInfo>> = {
     title: "AI HRD Recruiter",
     label: "Rina (AI HRD)",
     desc: "Fokus pada pengenalan diri, budaya kerja, dan alur cerita metode STAR.",
+    avatarSrc: "/images/advisor-portrait.jpg",
   },
   manager: {
     name: "Bima",
@@ -77,6 +79,7 @@ const PERSONA_INFO: Readonly<Record<PersonaKey, PersonaInfo>> = {
     title: "AI Hiring Manager",
     label: "Bima (Hiring Manager)",
     desc: "Fokus pada studi kasus proyek, pemecahan masalah, dan dampak metrik.",
+    avatarSrc: "/images/user-avatar.jpg",
   },
   vp: {
     name: "Dian",
@@ -84,6 +87,7 @@ const PERSONA_INFO: Readonly<Record<PersonaKey, PersonaInfo>> = {
     title: "AI VP / User Lead",
     label: "Dian (User Lead)",
     desc: "Fokus pada pemikiran strategis, kolaborasi lintas tim, dan negosiasi gaji.",
+    avatarSrc: "/images/advisor-portrait.jpg",
   },
 };
 
@@ -499,11 +503,12 @@ export function InterviewStudioClient() {
     const answeredCount = answeredList.length;
     if (answeredCount === 0) {
       return {
-        finalScore: 68,
-        starScore: 65,
-        clarityScore: 70,
-        relScore: 69,
-        verdictBadge: "Perlu Latihan Tambahan",
+        hasScore: false,
+        finalScore: 0,
+        starScore: 0,
+        clarityScore: 0,
+        relScore: 0,
+        verdictBadge: "Belum Dinilai",
         verdictSummary:
           "Kamu belum sempat menjawab pertanyaan di sesi ini. Coba jawab minimal 3–5 pertanyaan dengan pola STAR.",
         strengthText: "Kamu sudah mengenal format ruang simulasi dan tipe pertanyaan pewawancara.",
@@ -549,6 +554,7 @@ export function InterviewStudioClient() {
         : "Jaga durasi tiap jawaban di kisaran 60–90 detik dan siapkan 1 pertanyaan balik strategis di akhir sesi.";
 
     return {
+      hasScore: true,
       finalScore,
       starScore,
       clarityScore,
@@ -601,9 +607,9 @@ export function InterviewStudioClient() {
                 <div className="flex min-w-0 items-center gap-3">
                   {/* biome-ignore lint/performance/noImgElement: static local portrait */}
                   <img
-                    src="/images/advisor-portrait.jpg"
+                    src={personaInfo.avatarSrc}
                     alt={personaInfo.name}
-                    className="h-9 w-9 shrink-0 rounded-full border border-white/30 object-cover"
+                    className="h-9 w-9 shrink-0 rounded-full border border-white/30 object-cover object-top"
                   />
                   <div className="min-w-0">
                     <strong className="block truncate text-xs font-extrabold text-white">
@@ -662,9 +668,9 @@ export function InterviewStudioClient() {
                   <div className="flex items-center gap-2.5 rounded-full border border-white/20 bg-obsidian/75 py-1.5 pr-3.5 pl-1.5 backdrop-blur-md">
                     {/* biome-ignore lint/performance/noImgElement: static local portrait */}
                     <img
-                      src="/images/advisor-portrait.jpg"
+                      src={personaInfo.avatarSrc}
                       alt={`Avatar ${personaInfo.name}`}
-                      className="h-8 w-8 rounded-full object-cover"
+                      className="h-8 w-8 rounded-full object-cover object-top"
                     />
                     <div className="leading-tight">
                       <strong className="block text-xs font-extrabold text-white">
@@ -1008,7 +1014,7 @@ export function InterviewStudioClient() {
                   ? "Merekam Suara..."
                   : "Giliran Kamu Menjawab"}
             </span>
-            <span className="tnum-strict rounded-full bg-obsidian px-3 py-1 text-xs font-extrabold text-white">
+            <span className="rounded-full bg-obsidian px-3 py-1 text-xs font-extrabold text-white">
               {formatTimer(seconds)}
             </span>
             <button
@@ -1028,9 +1034,9 @@ export function InterviewStudioClient() {
             <div className="relative aspect-[16/11] w-full overflow-hidden rounded-[22px] bg-obsidian shadow-elevated">
               {/* biome-ignore lint/performance/noImgElement: static local interviewer portrait */}
               <img
-                src="/images/advisor-portrait.jpg"
-                alt="Pewawancara AI Latih Karir"
-                className="h-full w-full object-cover"
+                src={personaInfo.avatarSrc}
+                alt={`Pewawancara ${personaInfo.name}`}
+                className="h-full w-full object-cover object-top"
               />
               <div
                 className="pointer-events-none absolute inset-0 bg-gradient-to-t from-obsidian/85 via-obsidian/15 to-obsidian/45"
@@ -1251,7 +1257,7 @@ export function InterviewStudioClient() {
                     >
                       <div className="mb-1 flex items-center justify-between gap-2 text-[10px] font-extrabold opacity-75">
                         <span>{entry.speaker === "ai" ? personaInfo.name : "Kamu"}</span>
-                        <span className="tnum-strict">{entry.time}</span>
+                        <span>{entry.time}</span>
                       </div>
                       <p>{entry.text}</p>
                     </div>
@@ -1450,14 +1456,23 @@ export function InterviewStudioClient() {
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
                   <strong className="tnum-strict text-3xl font-extrabold text-white">
-                    {evaluation.finalScore}
+                    {evaluation.hasScore ? evaluation.finalScore : "—"}
                   </strong>
-                  <span className="text-[11px] text-white/65">/ 100</span>
+                  <span className="text-[11px] text-white/65">
+                    {evaluation.hasScore ? "/ 100" : "belum dinilai"}
+                  </span>
                 </div>
               </div>
 
               <div>
-                <span className="inline-flex rounded-full border border-match-border/40 bg-match/20 px-3 py-1 text-xs font-extrabold text-match-light">
+                <span
+                  className={cn(
+                    "inline-flex rounded-full border px-3 py-1 text-xs font-extrabold",
+                    evaluation.hasScore
+                      ? "border-match-border/40 bg-match/20 text-match-light"
+                      : "border-white/20 bg-white/10 text-white/85",
+                  )}
+                >
                   {evaluation.verdictBadge}
                 </span>
                 <h1 className="mt-2.5 text-xl font-extrabold tracking-tight text-white">
@@ -1472,7 +1487,7 @@ export function InterviewStudioClient() {
 
           <div className="mt-6 flex flex-wrap gap-2 border-t border-white/12 pt-4 text-xs">
             <span className="rounded-full border border-white/15 bg-white/8 px-3 py-1 text-white/85">
-              Durasi: <strong className="tnum-strict text-white">{formatTimer(seconds)}</strong>
+              Durasi: <strong className="text-white">{formatTimer(seconds)}</strong>
             </span>
             <span className="rounded-full border border-white/15 bg-white/8 px-3 py-1 text-white/85">
               Dijawab:{" "}
@@ -1507,12 +1522,14 @@ export function InterviewStudioClient() {
                 <div key={m.label}>
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold text-ink-secondary">{m.label}</span>
-                    <strong className="tnum-strict font-extrabold text-ink">{m.val}%</strong>
+                    <strong className="tnum-strict font-extrabold text-ink">
+                      {evaluation.hasScore ? `${m.val}%` : "—"}
+                    </strong>
                   </div>
                   <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-canvas-alt">
                     <div
                       className="h-full rounded-full bg-crimson"
-                      style={{ width: `${m.val}%` }}
+                      style={{ width: `${evaluation.hasScore ? m.val : 0}%` }}
                     />
                   </div>
                 </div>
