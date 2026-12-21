@@ -1478,7 +1478,7 @@ export function TrackerWorkspace({
                 {statusCounts.offer > 0
                   ? `Selamat! Kamu punya ${statusCounts.offer} penawaran masuk — tinjau benefit & negosiasi gaji.`
                   : statusCounts.interview > 0
-                    ? `Ada ${statusCounts.interview} proses wawancara aktif — latih jawaban HRD langsung via simulasi video AI.`
+                    ? `Ada ${statusCounts.interview} proses wawancara aktif — latih jawaban HRD di studio pratinjau simulasi.`
                     : statusCounts.saved > 0
                       ? `Kamu punya ${statusCounts.saved} lowongan tersimpan — pilih 1 dan kirim lamaran hari ini.`
                       : "Jelajahi katalog lowongan resmi dan simpan posisi incaranmu ke Tracker."}
@@ -1487,7 +1487,7 @@ export function TrackerWorkspace({
                 <Link
                   href={
                     statusCounts.offer > 0 || statusCounts.interview > 0
-                      ? "/wawancara"
+                      ? "/interview"
                       : statusCounts.saved > 0
                         ? "/cv"
                         : "/jobs"
@@ -1497,7 +1497,7 @@ export function TrackerWorkspace({
                   {statusCounts.offer > 0
                     ? "Tips Negosiasi"
                     : statusCounts.interview > 0
-                      ? "Mulai Latihan AI"
+                      ? "Coba Simulasi"
                       : statusCounts.saved > 0
                         ? "Cek CV Dulu"
                         : "Jelajahi Loker"}{" "}

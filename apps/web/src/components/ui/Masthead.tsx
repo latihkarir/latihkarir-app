@@ -402,13 +402,13 @@ export function Masthead({ session, creditBalance = null }: MastheadProps) {
                         <span>Pelacak Lamaran</span>
                       </Link>
                       <Link
-                        href="/wawancara"
+                        href="/interview"
                         role="menuitem"
                         onClick={() => setAccountMenuOpen(false)}
                         className="flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-xs font-bold text-ink-secondary transition-colors hover:bg-canvas hover:text-ink"
                       >
                         <Video className="h-4 w-4 text-ink-muted" aria-hidden="true" />
-                        <span>Latihan Wawancara AI</span>
+                        <span>Pratinjau Wawancara</span>
                       </Link>
                       <Link
                         href="/credits"

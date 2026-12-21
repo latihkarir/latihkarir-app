@@ -38,10 +38,10 @@ export interface NavItem {
 export const PRIMARY_NAV_ITEMS: readonly NavItem[] = [
   { label: "Loker", href: "/jobs", matchHome: true, matchPrefixes: ["/ai-search"] },
   { label: "Cek CV", href: "/cv", badge: "AI" },
-  { label: "Wawancara", href: "/wawancara", badge: "AI" },
+  { label: "Wawancara", href: "/interview", badge: "Beta" },
   { label: "Tracker", href: "/tracker" },
-  { label: "Panduan", href: "/cara-kerja" },
-  { label: "Harga", href: "/harga" },
+  { label: "Panduan", href: "/how-it-works" },
+  { label: "Harga", href: "/pricing" },
 ] as const;
 
 export function isNavItemActive(pathname: string, item: NavItem): boolean {
@@ -95,11 +95,11 @@ const HUB_TILES: readonly HubTile[] = [
     prefetch: false,
   },
   {
-    label: "Wawancara AI",
-    subtitle: "Simulasi video HRD",
-    href: "/wawancara",
+    label: "Wawancara",
+    subtitle: "Pratinjau simulasi HRD",
+    href: "/interview",
     icon: Video,
-    badge: "AI",
+    badge: "Beta",
   },
   {
     label: "Tracker",
@@ -115,8 +115,8 @@ const HUB_TILES: readonly HubTile[] = [
     icon: Coins,
     prefetch: false,
   },
-  { label: "Panduan", subtitle: "Cara kerja & STAR", href: "/cara-kerja", icon: Compass },
-  { label: "Harga & Tarif", subtitle: "Kalkulator kredit", href: "/harga", icon: Tag },
+  { label: "Panduan", subtitle: "Cara kerja & STAR", href: "/how-it-works", icon: Compass },
+  { label: "Harga & Tarif", subtitle: "Kalkulator kredit", href: "/pricing", icon: Tag },
   {
     label: "Beri Masukan",
     subtitle: "Bantu kami tumbuh",
