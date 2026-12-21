@@ -433,14 +433,14 @@ export function AdminAiCvReviewsPanel() {
           ) : (
             <table className="w-full min-w-[820px] border-collapse text-left text-sm [&_thead_th:first-child]:sticky [&_thead_th:first-child]:left-0 [&_thead_th:first-child]:z-10 [&_thead_th:first-child]:bg-canvas [&_tbody_td:first-child]:sticky [&_tbody_td:first-child]:left-0 [&_tbody_td:first-child]:z-10 [&_tbody_td:first-child]:bg-surface">
               <thead>
-                <tr className="border-b border-hairline text-xs font-semibold uppercase tracking-wider text-ink-muted">
-                  <th className="py-2.5 pr-3">Pengguna &amp; File</th>
+                <tr className="border-b border-hairline bg-canvas text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                  <th className="py-2.5 pr-3 pl-2">Pengguna &amp; File</th>
                   <th className="px-3 py-2.5">Target Posisi</th>
                   <th className="px-3 py-2.5 text-center">Skor</th>
                   <th className="px-3 py-2.5 text-center">Skill / Match</th>
                   <th className="px-3 py-2.5">Status</th>
                   <th className="px-3 py-2.5">Dibuat</th>
-                  <th className="pl-3 py-2.5 text-right">Aksi</th>
+                  <th className="min-w-[190px] pl-3 pr-2 py-2.5 text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-hairline">
@@ -493,7 +493,7 @@ export function AdminAiCvReviewsPanel() {
                       <td className="px-3 py-3 text-xs text-ink-muted">
                         {formatWibDateTime(item.createdAt)}
                       </td>
-                      <td className="pl-3 py-3 text-right">
+                      <td className="min-w-[190px] pl-3 pr-2 py-3 text-right">
                         <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
                           <Button
                             type="button"

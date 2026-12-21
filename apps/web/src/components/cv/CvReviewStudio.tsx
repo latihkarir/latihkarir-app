@@ -1154,14 +1154,17 @@ export function CvReviewStudio({
         <div className="min-w-0 space-y-4">
           <section className="flex min-w-0 flex-col">
             {/* Folder-Tab Header */}
-            <div className="relative z-10 -mb-px flex items-end justify-between gap-2.5">
+            <div className="relative z-10 -mb-px flex flex-wrap items-end justify-between gap-x-2.5 gap-y-1">
               <div className="inline-flex items-end">
-                <div className="inline-flex h-[30px] items-center gap-[7px] rounded-t-[12px] bg-[#EDEDED] pr-[13px] pl-[11px] text-[11px] font-extrabold tracking-[0.05em] whitespace-nowrap text-crimson uppercase">
+                <div className="inline-flex h-[30px] items-center gap-[7px] rounded-t-[12px] bg-[#EDEDED] pr-[11px] pl-[10px] text-[10.5px] font-extrabold tracking-[0.05em] whitespace-nowrap text-crimson uppercase sm:pr-[13px] sm:pl-[11px] sm:text-[11px]">
                   <span
                     className="h-[7px] w-[7px] shrink-0 rounded-full bg-crimson-bright shadow-[0_0_0_3px_rgba(231,0,0,0.2)]"
                     aria-hidden="true"
                   />
-                  <span>UNGGAH CV PDF &middot; MAKS 3 MB</span>
+                  <span>
+                    UNGGAH CV PDF
+                    <span className="hidden sm:inline"> &middot; MAKS 3 MB</span>
+                  </span>
                 </div>
                 <svg
                   className="-ml-px block h-[14px] w-[14px] shrink-0 fill-[#EDEDED]"
@@ -1171,7 +1174,7 @@ export function CvReviewStudio({
                   <path d="M0 0C0 7.732 6.268 14 14 14H0V0Z" />
                 </svg>
               </div>
-              <span className="pb-1.5 text-[11.5px] font-bold whitespace-nowrap text-ink-secondary">
+              <span className="pb-1.5 text-[11px] font-bold whitespace-nowrap text-ink-secondary sm:text-[11.5px]">
                 <span className="tnum-strict">{liveCvReviewCost}</span> Kredit / Analisis
               </span>
             </div>

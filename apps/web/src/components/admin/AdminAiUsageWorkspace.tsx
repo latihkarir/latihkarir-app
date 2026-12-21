@@ -681,7 +681,7 @@ export function AdminAiUsageWorkspace({
               <div className="mt-4 overflow-x-auto">
                 <table className="w-full min-w-[740px] border-collapse text-left text-sm [&_thead_th:first-child]:sticky [&_thead_th:first-child]:left-0 [&_thead_th:first-child]:z-10 [&_thead_th:first-child]:bg-canvas [&_tbody_td:first-child]:sticky [&_tbody_td:first-child]:left-0 [&_tbody_td:first-child]:z-10 [&_tbody_td:first-child]:bg-surface">
                   <thead>
-                    <tr className="border-b border-hairline text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                    <tr className="border-b border-hairline bg-canvas text-xs font-semibold uppercase tracking-wider text-ink-muted">
                       <th className="min-w-[180px] py-2.5 pr-4">Fitur</th>
                       <th className="px-3 py-2.5 text-right">Total</th>
                       <th className="px-3 py-2.5 text-right">Sukses</th>
@@ -796,7 +796,7 @@ export function AdminAiUsageWorkspace({
                 <div className="mt-4 overflow-x-auto">
                   <table className="w-full min-w-[780px] border-collapse text-left text-sm [&_thead_th:first-child]:sticky [&_thead_th:first-child]:left-0 [&_thead_th:first-child]:z-10 [&_thead_th:first-child]:bg-canvas [&_tbody_td:first-child]:sticky [&_tbody_td:first-child]:left-0 [&_tbody_td:first-child]:z-10 [&_tbody_td:first-child]:bg-surface">
                     <thead>
-                      <tr className="border-b border-hairline text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                      <tr className="border-b border-hairline bg-canvas text-xs font-semibold uppercase tracking-wider text-ink-muted">
                         <th className="py-2.5 pr-3">Posisi</th>
                         <th className="px-3 py-2.5">Fingerprint</th>
                         <th className="px-3 py-2.5">Status</th>

@@ -227,7 +227,7 @@ export function SearchCapsule({
             <div
               role="tablist"
               aria-label="Mode pencarian lowongan"
-              className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-t-[16px] bg-surface px-1.5 pt-1.5 pb-1 shadow-[0_-6px_18px_rgba(60,0,0,0.08)]"
+              className="inline-flex max-w-full flex-nowrap items-center gap-1 rounded-t-[16px] bg-surface px-1.5 pt-1.5 pb-1 shadow-[0_-6px_18px_rgba(60,0,0,0.08)]"
             >
               <button
                 type="button"
@@ -235,14 +235,16 @@ export function SearchCapsule({
                 aria-selected={!isAiTab}
                 onClick={() => handleTabClick("catalog")}
                 className={cn(
-                  "inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-[10px] px-3.5 text-xs font-bold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson sm:min-h-[34px]",
+                  "inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[10px] px-2.5 text-[11.5px] font-bold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson sm:min-h-[34px] sm:px-3.5 sm:text-xs",
                   !isAiTab
                     ? "bg-gradient-to-br from-[#E70000] to-[#C50000] text-white shadow-[0_4px_12px_rgba(197,0,0,0.24)]"
                     : "text-ink-secondary hover:bg-canvas-alt hover:text-ink",
                 )}
               >
-                <Search className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Cari Katalog · Gratis</span>
+                <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>
+                  Cari Katalog<span className="hidden sm:inline"> &middot; Gratis</span>
+                </span>
               </button>
               <button
                 type="button"
@@ -250,14 +252,15 @@ export function SearchCapsule({
                 aria-selected={isAiTab}
                 onClick={() => handleTabClick("ai")}
                 className={cn(
-                  "inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-[10px] px-3.5 text-xs font-bold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson sm:min-h-[34px]",
+                  "inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[10px] px-2.5 text-[11.5px] font-bold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson sm:min-h-[34px] sm:px-3.5 sm:text-xs",
                   isAiTab
                     ? "bg-gradient-to-br from-[#E70000] to-[#C50000] text-white shadow-[0_4px_12px_rgba(197,0,0,0.24)]"
                     : "text-ink-secondary hover:bg-canvas-alt hover:text-ink",
                 )}
               >
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Pencarian Pintar AI</span>
+                <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="sm:hidden">Cari AI</span>
+                <span className="hidden sm:inline">Pencarian Pintar AI</span>
               </button>
             </div>
             <svg

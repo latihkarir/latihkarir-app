@@ -1792,7 +1792,7 @@ export function CvBuilderWorkspace({
                                 maxLength={160}
                                 value={exp.role}
                                 onChange={(e) => updateExperience(exp.id, { role: e.target.value })}
-                                placeholder="Contoh: Staff Operasional / Frontend Intern"
+                                placeholder="Contoh: Frontend Intern, Admin"
                                 className="mt-1 h-10 w-full rounded-xl border border-input-border bg-surface px-3 text-sm text-ink focus:border-crimson focus:outline-none"
                               />
                             </div>
@@ -1812,7 +1812,7 @@ export function CvBuilderWorkspace({
                                 onChange={(e) =>
                                   updateExperience(exp.id, { company: e.target.value })
                                 }
-                                placeholder="Contoh: PT Maju Bersama / Himpunan SI"
+                                placeholder="Contoh: PT Maju Bersama"
                                 className="mt-1 h-10 w-full rounded-xl border border-input-border bg-surface px-3 text-sm text-ink focus:border-crimson focus:outline-none"
                               />
                             </div>

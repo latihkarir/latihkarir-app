@@ -528,7 +528,7 @@ export function AdminCreditsWorkspace({
                   className={cn("h-4 w-4", isAnyBusy ? "animate-spin" : "")}
                   aria-hidden="true"
                 />
-                <span>{isAnyBusy ? "Menyegarkan..." : "Segarkan Data"}</span>
+                <span>{isAnyBusy ? "Memuat..." : "Muat Ulang"}</span>
               </Button>
             </div>
           </div>
@@ -1040,7 +1040,7 @@ export function AdminCreditsWorkspace({
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[780px] border-collapse text-left text-xs [&_thead_th:first-child]:sticky [&_thead_th:first-child]:left-0 [&_thead_th:first-child]:z-10 [&_thead_th:first-child]:bg-canvas [&_tbody_td:first-child]:sticky [&_tbody_td:first-child]:left-0 [&_tbody_td:first-child]:z-10 [&_tbody_td:first-child]:bg-surface">
                       <thead>
-                        <tr className="border-b border-hairline text-[11px] font-bold uppercase tracking-wide text-ink-muted">
+                        <tr className="border-b border-hairline bg-canvas text-[11px] font-bold uppercase tracking-wide text-ink-muted">
                           <th className="py-2.5 pr-4">Order ID</th>
                           <th className="py-2.5 pr-4">Pengguna</th>
                           <th className="py-2.5 pr-4">Paket</th>
@@ -1236,7 +1236,7 @@ export function AdminCreditsWorkspace({
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[760px] border-collapse text-left text-xs [&_thead_th:first-child]:sticky [&_thead_th:first-child]:left-0 [&_thead_th:first-child]:z-10 [&_thead_th:first-child]:bg-canvas [&_tbody_td:first-child]:sticky [&_tbody_td:first-child]:left-0 [&_tbody_td:first-child]:z-10 [&_tbody_td:first-child]:bg-surface">
                       <thead>
-                        <tr className="border-b border-hairline text-[11px] font-bold uppercase tracking-wide text-ink-muted">
+                        <tr className="border-b border-hairline bg-canvas text-[11px] font-bold uppercase tracking-wide text-ink-muted">
                           <th className="py-2.5 pr-4">Waktu</th>
                           <th className="py-2.5 pr-4">Pengguna</th>
                           <th className="py-2.5 pr-4">Tipe</th>
@@ -1432,7 +1432,7 @@ export function AdminCreditsWorkspace({
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[760px] border-collapse text-left text-xs [&_thead_th:first-child]:sticky [&_thead_th:first-child]:left-0 [&_thead_th:first-child]:z-10 [&_thead_th:first-child]:bg-canvas [&_tbody_td:first-child]:sticky [&_tbody_td:first-child]:left-0 [&_tbody_td:first-child]:z-10 [&_tbody_td:first-child]:bg-surface">
                       <thead>
-                        <tr className="border-b border-hairline text-[11px] font-bold uppercase tracking-wide text-ink-muted">
+                        <tr className="border-b border-hairline bg-canvas text-[11px] font-bold uppercase tracking-wide text-ink-muted">
                           <th className="py-2.5 pr-4">Kode</th>
                           <th className="py-2.5 pr-4">Pengundang (Inviter)</th>
                           <th className="py-2.5 pr-4">Terundang (Invitee)</th>

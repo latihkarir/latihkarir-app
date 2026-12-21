@@ -246,7 +246,7 @@ export function AdminUsersWorkspace({
                   className={cn("h-4 w-4", isLoading && "animate-spin")}
                   aria-hidden="true"
                 />
-                <span>Segarkan</span>
+                <span>Muat Ulang</span>
               </Button>
             </div>
           </div>

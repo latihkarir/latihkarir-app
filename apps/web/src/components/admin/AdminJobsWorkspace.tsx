@@ -538,7 +538,7 @@ export function AdminJobsWorkspace({
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center lg:shrink-0 lg:justify-end">
               <Button
                 type="button"
                 variant="primary"
@@ -598,7 +598,7 @@ export function AdminJobsWorkspace({
                   className={cn("h-4 w-4", isLoading && "animate-spin")}
                   aria-hidden="true"
                 />
-                <span>Segarkan</span>
+                <span>Muat Ulang</span>
               </Button>
             </div>
           </div>

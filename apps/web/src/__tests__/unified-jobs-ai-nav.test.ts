@@ -179,7 +179,8 @@ describe("Unified navbar & Lowongan + AI Search integration", () => {
       }),
     );
 
-    expect(guestAiHtml).toContain("Cari Katalog · Gratis");
+    expect(guestAiHtml).toContain("Cari Katalog");
+    expect(guestAiHtml).toContain("· Gratis");
     expect(guestAiHtml).toContain("Pencarian Pintar AI");
     expect(guestAiHtml).toContain(
       'href="/login?next=%2Fjobs%3Ftab%3Dai%26q%3Dmagang%2520backend%2520remote"',
