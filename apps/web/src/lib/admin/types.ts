@@ -7,6 +7,8 @@ import type {
   AdminJobCurationItemDto,
   AdminJobFullDetailDto,
   AdminJobManageItemDto,
+  AiActionType,
+  AiUsageStatus,
   CategoryCluster,
   JobStatus,
   PortalStatusSummaryDto,
@@ -327,6 +329,24 @@ export const CREDIT_ORDER_STATUS_META: Readonly<
   canceled: { label: "Dibatalkan", variant: "rose" },
   failed: { label: "Gagal", variant: "rose" },
   refunded: { label: "Dikembalikan", variant: "rose" },
+};
+
+export const AI_ACTION_BADGES: Readonly<
+  Record<AiActionType, { label: string; variant: "crimson" | "match" | "neutral" }>
+> = {
+  cv_review: { label: "AI CV Review", variant: "crimson" },
+  cv_builder: { label: "AI CV Builder", variant: "crimson" },
+  deep_match: { label: "AI Deep Review", variant: "match" },
+  nl_search: { label: "AI Search", variant: "neutral" },
+};
+
+export const AI_USAGE_STATUS_BADGES: Readonly<
+  Record<AiUsageStatus, { label: string; variant: "match" | "amber" | "rose" }>
+> = {
+  success: { label: "Sukses", variant: "match" },
+  fallback: { label: "Fallback", variant: "amber" },
+  rate_limited: { label: "Rate Limited", variant: "amber" },
+  error: { label: "Error", variant: "rose" },
 };
 
 export interface AdminUserAuthStatusDto {

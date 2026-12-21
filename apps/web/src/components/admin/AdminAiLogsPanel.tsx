@@ -1,10 +1,11 @@
 "use client";
 
-import type { AdminAiUsageLogItemDto, AiActionType, AiUsageStatus } from "@lamarin/db";
+import type { AdminAiUsageLogItemDto } from "@lamarin/db";
 import { AlertCircle, LoaderCircle, Search } from "lucide-react";
 import { type SyntheticEvent, useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { Chip, type ChipVariant } from "@/components/ui/Chip";
+import { Chip } from "@/components/ui/Chip";
+import { AI_ACTION_BADGES, AI_USAGE_STATUS_BADGES } from "@/lib/admin/types";
 
 interface SerializedAiLogItem extends Omit<AdminAiUsageLogItemDto, "createdAt"> {
   createdAt: string;
@@ -17,20 +18,6 @@ interface AiLogsListResponse {
   pageSize: number;
   totalPages: number;
 }
-
-const ACTION_BADGES: Readonly<Record<AiActionType, { label: string; variant: ChipVariant }>> = {
-  cv_review: { label: "AI CV Review", variant: "crimson" },
-  cv_builder: { label: "AI CV Builder", variant: "crimson" },
-  deep_match: { label: "AI Deep Review", variant: "match" },
-  nl_search: { label: "AI Search", variant: "neutral" },
-};
-
-const STATUS_BADGES: Readonly<Record<AiUsageStatus, { label: string; variant: ChipVariant }>> = {
-  success: { label: "Sukses", variant: "match" },
-  fallback: { label: "Fallback", variant: "amber" },
-  rate_limited: { label: "Rate Limited", variant: "amber" },
-  error: { label: "Error", variant: "rose" },
-};
 
 function formatWibDateTime(iso: string): string {
   const ts = Date.parse(iso);
@@ -210,8 +197,8 @@ export function AdminAiLogsPanel() {
             </thead>
             <tbody className="divide-y divide-hairline">
               {data.items.map((item) => {
-                const actionMeta = ACTION_BADGES[item.actionType];
-                const statusMeta = STATUS_BADGES[item.status];
+                const actionMeta = AI_ACTION_BADGES[item.actionType];
+                const statusMeta = AI_USAGE_STATUS_BADGES[item.status];
                 const rawErrorMsg =
                   typeof item.metadataJson.errorMessage === "string"
                     ? item.metadataJson.errorMessage

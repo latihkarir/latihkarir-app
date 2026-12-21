@@ -30,6 +30,8 @@ import { cn } from "@/components/ui/cn";
 import { Monogram } from "@/components/ui/Monogram";
 import {
   type AdminUserAuthStatusDto,
+  AI_ACTION_BADGES,
+  AI_USAGE_STATUS_BADGES,
   CREDIT_ORDER_STATUS_META,
   CREDIT_TX_TYPE_LABELS,
 } from "@/lib/admin/types";
@@ -1016,7 +1018,7 @@ export function AdminUserDetailDrawer({
                   </div>
 
                   {/* Recent Cover Letters & AI Logs */}
-                  <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                  <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
                     <div className="rounded-xl border border-hairline bg-white p-4">
                       <h4 className="text-xs font-bold uppercase tracking-wide text-ink-muted">
                         Surat Lamaran ({detail.coverLettersCount})
@@ -1051,29 +1053,35 @@ export function AdminUserDetailDrawer({
                         <p className="mt-3 text-xs text-ink-muted">Belum ada riwayat AI.</p>
                       ) : (
                         <div className="mt-3 space-y-2 text-xs">
-                          {detail.recentAiLogs.map((log) => (
-                            <div
-                              key={log.id}
-                              className="flex items-center justify-between gap-2 rounded-lg border border-hairline bg-canvas/70 px-3 py-2"
-                            >
-                              <div>
-                                <p className="font-semibold text-ink">{log.actionType}</p>
-                                <p className="text-[11px] text-ink-muted">
-                                  {formatWibDateTime(log.createdAt)}
-                                </p>
-                              </div>
-                              <div className="text-right">
-                                <Chip variant={log.status === "success" ? "match" : "amber"}>
-                                  {log.status}
-                                </Chip>
-                                {log.latencyMs !== null ? (
-                                  <p className="mt-0.5 text-[11px] text-ink-muted">
-                                    {log.latencyMs} ms
+                          {detail.recentAiLogs.map((log) => {
+                            const actionMeta = AI_ACTION_BADGES[log.actionType];
+                            const statusMeta = AI_USAGE_STATUS_BADGES[log.status];
+                            return (
+                              <div
+                                key={log.id}
+                                className="flex items-center justify-between gap-2 rounded-lg border border-hairline bg-canvas/70 px-3 py-2"
+                              >
+                                <div className="min-w-0">
+                                  <p className="font-semibold text-ink">
+                                    {actionMeta?.label ?? log.actionType}
                                   </p>
-                                ) : null}
+                                  <p className="text-[11px] text-ink-muted">
+                                    {formatWibDateTime(log.createdAt)}
+                                  </p>
+                                </div>
+                                <div className="shrink-0 text-right">
+                                  <Chip variant={statusMeta?.variant ?? "amber"}>
+                                    {statusMeta?.label ?? log.status}
+                                  </Chip>
+                                  {log.latencyMs !== null ? (
+                                    <p className="mt-0.5 text-[11px] text-ink-muted">
+                                      {log.latencyMs} ms
+                                    </p>
+                                  ) : null}
+                                </div>
                               </div>
-                            </div>
-                          ))}
+                            );
+                          })}
                         </div>
                       )}
                     </div>
@@ -1154,7 +1162,11 @@ export function AdminUserDetailDrawer({
                         type="submit"
                         variant="secondary"
                         size="sm"
-                        disabled={isUpdatingRole || (isSelf && nextRole !== "admin")}
+                        disabled={
+                          isUpdatingRole ||
+                          nextRole === detail.profile.role ||
+                          (isSelf && nextRole !== "admin")
+                        }
                         className="min-h-[40px]"
                       >
                         {isUpdatingRole ? (

@@ -96,7 +96,7 @@ export function CvStudioHeroBar({
               {typeof creditBalance === "number" ? (
                 <Link
                   href="/credits"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-obsidian/35 px-3 py-1 text-[11px] font-semibold text-cream transition-colors hover:bg-obsidian/55"
+                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-white/20 bg-obsidian/35 px-3 py-1.5 text-[11px] font-semibold text-cream transition-colors hover:bg-obsidian/55"
                 >
                   <Coins className="h-3.5 w-3.5 text-cream" aria-hidden="true" />
                   <span>Saldo:</span>

@@ -155,6 +155,8 @@ export function MonogramJobCard({
   const cityText = job.city?.trim();
   const locationFact = cityText ? `${workModeLabel} · ${cityText}` : workModeLabel;
   const skillBadges = buildSkillBadges(job);
+  const hasDuplicateClusterBadge =
+    skillBadges.length === 1 && skillBadges[0]?.label === clusterLabel;
   const portalLinks = getNormalizedJobPortalLinks(job, safeExternalUrl);
   const safeUrl = portalLinks[0]?.url ?? safeExternalUrl(job.sourceUrl);
   const extraPortalCount = Math.max(0, portalLinks.length - 1);
@@ -286,9 +288,11 @@ export function MonogramJobCard({
             <span className="truncate">{employmentExperienceText}</span>
           </span>
 
-          <span className="inline-flex min-w-0 items-center gap-1.5 text-[#6E6E75]">
-            <span className="truncate">{clusterLabel}</span>
-          </span>
+          {!hasDuplicateClusterBadge ? (
+            <span className="inline-flex min-w-0 items-center gap-1.5 text-[#6E6E75]">
+              <span className="truncate">{clusterLabel}</span>
+            </span>
+          ) : null}
         </div>
 
         {/* Skill Pills (max 2) */}

@@ -526,8 +526,8 @@ export function AdminJobsWorkspace({
       {/* Header */}
       <section className="rounded-[22px] border border-hairline bg-surface p-5 shadow-card tablet:p-6">
         <div>
-          <div className="flex flex-col justify-between gap-5 xl:flex-row xl:items-end">
-            <div className="max-w-2xl min-w-0">
+          <div className="flex flex-col gap-5">
+            <div className="max-w-3xl min-w-0">
               <Chip variant="crimson">Kelola Katalog Lowongan</Chip>
               <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
                 Manajemen Lowongan Lengkap (CRUD &amp; Vektor AI)
@@ -538,7 +538,7 @@ export function AdminJobsWorkspace({
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center xl:shrink-0 xl:justify-end">
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
               <Button
                 type="button"
                 variant="primary"
