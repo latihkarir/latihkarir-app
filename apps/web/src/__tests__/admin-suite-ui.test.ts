@@ -26,7 +26,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 import FeedbackPage from "@/app/(public)/feedback/page";
-import TimPage from "@/app/(public)/tim/page";
+import TimPage from "@/app/(public)/team/page";
 import { AdminAiUsageWorkspace } from "@/components/admin/AdminAiUsageWorkspace";
 import { AdminAuditLogsWorkspace } from "@/components/admin/AdminAuditLogsWorkspace";
 import { AdminCreditsWorkspace } from "@/components/admin/AdminCreditsWorkspace";

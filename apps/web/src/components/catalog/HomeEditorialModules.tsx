@@ -82,11 +82,11 @@ const TOOLKIT_STEPS = [
   },
   {
     num: "03",
-    title: "Panduan & Latihan Interview AI",
+    title: "Panduan & Simulasi Wawancara",
     description:
-      "Pelajari kisi-kisi pertanyaan wawancara HRD & user, struktur jawaban STAR, serta coba simulasi wawancara video AI interaktif.",
+      "Pelajari kisi-kisi pertanyaan wawancara HRD & user, struktur jawaban STAR, serta coba pratinjau studio simulasi wawancara interaktif.",
     ctaLabel: "Buka Panduan & Wawancara",
-    ctaHref: "/cara-kerja",
+    ctaHref: "/how-it-works",
     img: "/images/genz-interview.jpg",
     tag: "03 · PERSIAPAN INTERVIEW",
     caption: "Kisi-kisi pertanyaan HRD & studio simulasi wawancara",

@@ -80,7 +80,7 @@ export function AuthSplitShell({
               <span>Data CV bisa dihapus 1-klik</span>
               <span aria-hidden="true">&middot;</span>
               <Link
-                href="/harga#faq"
+                href="/pricing#faq"
                 className="font-semibold text-ink-secondary underline-offset-2 hover:text-crimson hover:underline"
               >
                 Syarat &amp; Privasi

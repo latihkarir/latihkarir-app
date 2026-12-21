@@ -762,11 +762,11 @@ export function InterviewStudioClient() {
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/12 px-3 py-1 text-[11px] font-extrabold tracking-wide">
                   <span className="h-2 w-2 rounded-full bg-match-light" aria-hidden="true" />
-                  <span>Ruang Latihan Privat · 100 Kredit / Sesi</span>
+                  <span>Pratinjau Interaktif · Gratis 0 Kredit</span>
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-full border border-white/30 bg-obsidian/50 px-3 py-1 text-[11px] font-bold text-cream backdrop-blur-sm">
                   <Sparkles className="h-3 w-3 text-accent-gap-light" aria-hidden="true" />
-                  <span>Mode Simulasi Frontend</span>
+                  <span>AI Live Segera Hadir</span>
                 </span>
               </div>
 
@@ -880,7 +880,8 @@ export function InterviewStudioClient() {
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
                 <p className="mt-2 text-center text-[11px] text-white/75">
-                  5 pertanyaan terstruktur · Pratinjau interaktif tanpa memotong saldo Kredit
+                  5 pertanyaan terstruktur · Simulasi lokal di browser (0 Kredit) — evaluasi suara
+                  AI segera hadir
                 </p>
               </div>
             </div>
@@ -898,7 +899,7 @@ export function InterviewStudioClient() {
                 Pratinjau Topik Sesi
               </span>
               <h2 className="mt-1 text-lg font-extrabold tracking-tight text-ink sm:text-xl">
-                Contoh Pertanyaan untuk {effectiveRole} ({personaInfo.label})
+                Contoh Pertanyaan untuk {effectiveRole} &middot; {personaInfo.label}
               </h2>
             </div>
             <span className="self-start rounded-full border border-hairline bg-canvas-alt px-3 py-1 text-xs font-semibold text-ink-secondary sm:self-center">
@@ -1677,7 +1678,7 @@ export function InterviewStudioClient() {
             title: "Pelajari Pola Jawaban HRD",
             desc: "Cek strategi negosiasi gaji dan teknik menjawab pertanyaan menjebak sebelum panggilan asli.",
             cta: "Lihat Panduan HRD",
-            href: "/cara-kerja#simulasi-wawancara",
+            href: "/how-it-works#simulasi-wawancara",
           },
         ].map((card) => (
           <article

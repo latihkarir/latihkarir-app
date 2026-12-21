@@ -136,10 +136,10 @@ describe("Unified navbar & Lowongan + AI Search integration", () => {
     expect(PRIMARY_NAV_ITEMS.map((item) => item.href)).toEqual([
       "/jobs",
       "/cv",
-      "/wawancara",
+      "/interview",
       "/tracker",
-      "/cara-kerja",
-      "/harga",
+      "/how-it-works",
+      "/pricing",
     ]);
 
     const lowonganItem = PRIMARY_NAV_ITEMS[0];

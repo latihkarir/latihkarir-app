@@ -229,7 +229,7 @@ export function InterviewQaGuide() {
 
         <div className="mt-6 border-t border-hairline pt-5">
           <Link
-            href="/wawancara"
+            href="/interview"
             className="group flex w-full items-center justify-between gap-3 rounded-[16px] bg-gradient-to-br from-[#E70000] to-[#C50000] px-4 py-3.5 text-left text-white shadow-[0_10px_24px_rgba(197,0,0,0.22)] transition-all hover:-translate-y-[1px] hover:from-[#C50000] hover:to-[#9E0000] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson sm:px-5"
           >
             <div className="flex min-w-0 items-center gap-3">
@@ -238,13 +238,13 @@ export function InterviewQaGuide() {
               </span>
               <div className="min-w-0">
                 <span className="block text-[13.5px] font-extrabold leading-snug tracking-[-0.01em] text-white sm:text-sm">
-                  Praktikkan Langsung di Simulasi Video AI
+                  Praktikkan di Pratinjau Simulasi Wawancara
                 </span>
                 <span className="mt-1 inline-flex flex-wrap items-center gap-1.5 text-[11.5px] font-semibold text-white/85">
                   <span className="inline-flex items-center rounded-full bg-white/18 px-2 py-0.5 text-[10.5px] font-extrabold text-white">
-                    100 Kredit
+                    Gratis &middot; Beta
                   </span>
-                  <span>Latihan 2 arah + evaluasi STAR</span>
+                  <span>Simulasi lokal + kisi-kisi STAR (AI Live segera hadir)</span>
                 </span>
               </div>
             </div>

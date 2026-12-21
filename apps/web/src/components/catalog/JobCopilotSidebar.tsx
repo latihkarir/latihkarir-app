@@ -124,11 +124,11 @@ export async function JobCopilotSidebar({ job }: JobCopilotSidebarProps) {
             </span>
           </Link>
           <Link
-            href="/wawancara"
+            href="/interview"
             className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-full border border-white/20 bg-white/8 px-4 text-xs font-bold text-white/90 transition-colors hover:bg-white/16"
           >
             <Video className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Latihan Wawancara untuk Posisi Ini</span>
+            <span>Simulasi Wawancara untuk Posisi Ini</span>
           </Link>
         </div>
       </div>
@@ -236,11 +236,11 @@ export async function JobCopilotSidebar({ job }: JobCopilotSidebarProps) {
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>
         <Link
-          href="/wawancara"
+          href="/interview"
           className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 text-xs font-bold text-white transition-colors hover:bg-white/20"
         >
           <Video className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Latihan Interview</span>
+          <span>Pratinjau Wawancara</span>
         </Link>
       </div>
     </div>

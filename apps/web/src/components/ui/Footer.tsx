@@ -31,10 +31,10 @@ const FOOTER_COLUMNS: readonly FooterColumn[] = [
     links: [
       { label: "Cek Kesiapan CV AI", href: "/cv" },
       { label: "Buat CV ATS Siap HRD", href: "/cv/builder" },
-      { label: "Latihan Wawancara AI", href: "/wawancara" },
+      { label: "Pratinjau Simulasi Wawancara", href: "/interview" },
       { label: "Pelacak Lamaran (0 Kredit)", href: "/tracker" },
-      { label: "Panduan & Strategi Karier", href: "/cara-kerja" },
-      { label: "Harga & Kalkulator Kredit", href: "/harga" },
+      { label: "Panduan & Strategi Karier", href: "/how-it-works" },
+      { label: "Harga & Kalkulator Kredit", href: "/pricing" },
     ],
   },
   {
@@ -43,8 +43,8 @@ const FOOTER_COLUMNS: readonly FooterColumn[] = [
     links: [
       { label: "Beri Masukan", href: "/feedback" },
       { label: "Untuk Perusahaan & Kampus", href: "/partner" },
-      { label: "Tim Pembuat", href: "/tim" },
-      { label: "Tanya Jawab (FAQ)", href: "/harga#faq" },
+      { label: "Tim Pembuat", href: "/team" },
+      { label: "Tanya Jawab (FAQ)", href: "/pricing#faq" },
       { label: "halo@latihkarir.id", href: "mailto:halo@latihkarir.id", external: true },
     ],
   },
@@ -295,19 +295,19 @@ export function Footer({ session = null }: FooterProps) {
               <span>&copy; 2026 Latih Karir. Seluruh hak cipta dilindungi.</span>
               <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 tablet:justify-end tablet:gap-x-5 desktop:gap-x-6">
                 <Link
-                  href="/cara-kerja"
+                  href="/how-it-works"
                   className="whitespace-nowrap transition-colors hover:text-white hover:underline"
                 >
                   Cara Kerja AI
                 </Link>
                 <Link
-                  href="/harga#faq"
+                  href="/pricing#faq"
                   className="whitespace-nowrap transition-colors hover:text-white hover:underline"
                 >
                   Syarat &amp; Ketentuan
                 </Link>
                 <Link
-                  href="/harga#faq"
+                  href="/pricing#faq"
                   className="whitespace-nowrap transition-colors hover:text-white hover:underline"
                 >
                   Kebijakan Privasi

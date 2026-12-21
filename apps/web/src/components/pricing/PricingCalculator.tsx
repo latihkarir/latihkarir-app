@@ -7,7 +7,7 @@ import { buttonVariants } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
 
 export interface PricingCalculatorTariffs {
-  interview: number;
+  cvBuilder: number;
   cvReview: number;
   deepMatch: number;
   nlSearch: number;
@@ -24,16 +24,16 @@ interface PricingCalculatorProps {
   tariffs: PricingCalculatorTariffs;
 }
 
-type FeatureKey = "interview" | "cvReview" | "deepMatch" | "nlSearch";
+type FeatureKey = "cvBuilder" | "cvReview" | "deepMatch" | "nlSearch";
 
 interface QuantMap {
-  interview: number;
+  cvBuilder: number;
   cvReview: number;
   deepMatch: number;
   nlSearch: number;
 }
 
-type PresetKey = "trial" | "apply" | "interview" | null;
+type PresetKey = "trial" | "apply" | "intensive" | null;
 
 const FAQ_ITEMS = [
   {
@@ -45,8 +45,8 @@ const FAQ_ITEMS = [
     a: "Tidak ada langganan bulanan dan tidak ada penagihan berulang. Kredit yang kamu beli atau dapatkan dari bonus aktif selamanya tanpa masa kedaluwarsa.",
   },
   {
-    q: "Kenapa Wawancara Video AI memakai 100 Kredit per sesi?",
-    a: "Satu sesi Wawancara Video AI mencakup 5 pertanyaan terstruktur dari pewawancara AI, transkrip suara dua arah secara real-time, serta evaluasi lengkap berbasis metode STAR. Membeli Paket All-Out Karier (160 Kredit) langsung mencukupi 1x wawancara penuh plus 2x bedah CV.",
+    q: "Apakah AI CV Review, AI CV Builder, dan Pratinjau Wawancara terpisah?",
+    a: "AI CV Builder menyusun CV ATS rapi secara otomatis dari data profilmu, sementara AI CV Review menilai 4 pilar kualitas CV dan mencocokkannya dengan lowongan. Adapun studio Simulasi Wawancara saat ini berstatus Pratinjau Interaktif gratis (0 Kredit) sambil menunggu modul AI Video Wawancara penuh.",
   },
   {
     q: "Bagaimana jika CV PDF dari Canva gagal terbaca atau sesi error?",
@@ -64,7 +64,7 @@ function formatIdr(amount: number): string {
 
 export function PricingCalculator({ tariffs }: PricingCalculatorProps) {
   const [quantities, setQuantities] = useState<QuantMap>({
-    interview: 0,
+    cvBuilder: 0,
     cvReview: 1,
     deepMatch: 0,
     nlSearch: 0,
@@ -81,11 +81,11 @@ export function PricingCalculator({ tariffs }: PricingCalculatorProps) {
   }> = useMemo(
     () => [
       {
-        key: "interview",
-        title: "Wawancara Video AI (5 Pertanyaan)",
-        subtitle: "Simulasi tatap muka 2 arah + transkrip live & rapor STAR",
-        unitLabel: "sesi",
-        cost: tariffs.interview,
+        key: "cvBuilder",
+        title: "AI CV Builder ATS",
+        subtitle: "Susun CV ATS siap HRD otomatis dari profil & riwayat kerjamu",
+        unitLabel: "draft",
+        cost: tariffs.cvBuilder,
       },
       {
         key: "cvReview",
@@ -114,7 +114,7 @@ export function PricingCalculator({ tariffs }: PricingCalculatorProps) {
 
   const totalCredits = useMemo(
     () =>
-      quantities.interview * tariffs.interview +
+      quantities.cvBuilder * tariffs.cvBuilder +
       quantities.cvReview * tariffs.cvReview +
       quantities.deepMatch * tariffs.deepMatch +
       quantities.nlSearch * tariffs.nlSearch,
@@ -126,7 +126,7 @@ export function PricingCalculator({ tariffs }: PricingCalculatorProps) {
       return {
         priceLabel: "Rp 0",
         title: "Seluruh Fitur Dasar Gratis · 0 Kredit",
-        remain: "Tambah fitur AI di sebelah kiri untuk simulasi kebutuhan Kredit",
+        remain: "Tambah fitur AI di daftar tarif untuk simulasi kebutuhan Kredit",
         ctaLabel: "Jelajahi Loker Gratis",
         ctaHref: "/jobs",
         isExternal: false,
@@ -197,22 +197,23 @@ export function PricingCalculator({ tariffs }: PricingCalculatorProps) {
   function applyPreset(preset: Exclude<PresetKey, null>) {
     setActivePreset(preset);
     if (preset === "trial") {
-      setQuantities({ interview: 0, cvReview: 1, deepMatch: 0, nlSearch: 0 });
+      setQuantities({ cvBuilder: 0, cvReview: 1, deepMatch: 0, nlSearch: 0 });
     } else if (preset === "apply") {
-      setQuantities({ interview: 0, cvReview: 2, deepMatch: 2, nlSearch: 1 });
+      setQuantities({ cvBuilder: 0, cvReview: 2, deepMatch: 2, nlSearch: 1 });
     } else {
-      setQuantities({ interview: 1, cvReview: 1, deepMatch: 0, nlSearch: 0 });
+      setQuantities({ cvBuilder: 1, cvReview: 4, deepMatch: 1, nlSearch: 1 });
     }
   }
 
   function resetCalculator() {
     setActivePreset(null);
-    setQuantities({ interview: 0, cvReview: 0, deepMatch: 0, nlSearch: 0 });
+    setQuantities({ cvBuilder: 0, cvReview: 0, deepMatch: 0, nlSearch: 0 });
   }
 
   const presetTrialPts = tariffs.cvReview;
   const presetApplyPts = tariffs.cvReview * 2 + tariffs.deepMatch * 2 + tariffs.nlSearch;
-  const presetInterviewPts = tariffs.interview + tariffs.cvReview;
+  const presetIntensivePts =
+    tariffs.cvBuilder + tariffs.cvReview * 4 + tariffs.deepMatch + tariffs.nlSearch;
 
   const activeItems = features.filter((f) => quantities[f.key] > 0);
 
@@ -229,8 +230,8 @@ export function PricingCalculator({ tariffs }: PricingCalculatorProps) {
               Tahu Persis Biaya Setiap Fitur Sebelum Pakai
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-ink-secondary sm:text-base">
-              Atur jumlah pemakaian di buku tarif sebelah kiri untuk melihat estimasi Kredit dan
-              paket paling hemat secara otomatis.
+              Atur jumlah pemakaian di daftar tarif untuk melihat estimasi Kredit dan paket paling
+              hemat secara otomatis.
             </p>
           </div>
 
@@ -460,17 +461,17 @@ export function PricingCalculator({ tariffs }: PricingCalculatorProps) {
                   </button>
                   <button
                     type="button"
-                    onClick={() => applyPreset("interview")}
+                    onClick={() => applyPreset("intensive")}
                     className={cn(
                       "cursor-pointer rounded-[12px] border p-2.5 text-left transition-all",
-                      activePreset === "interview"
+                      activePreset === "intensive"
                         ? "border-crimson bg-crimson-soft text-crimson"
                         : "border-hairline bg-canvas-alt text-ink hover:border-border-strong",
                     )}
                   >
-                    <strong className="block text-xs font-extrabold">Full Interview</strong>
+                    <strong className="block text-xs font-extrabold">Paket Intensif</strong>
                     <span className="mt-0.5 block text-[11px] font-semibold opacity-80">
-                      {presetInterviewPts} Kredit
+                      {presetIntensivePts} Kredit
                     </span>
                   </button>
                 </fieldset>
@@ -479,7 +480,7 @@ export function PricingCalculator({ tariffs }: PricingCalculatorProps) {
                 <div className="space-y-2 border-y border-hairline py-3.5">
                   {activeItems.length === 0 ? (
                     <p className="text-xs text-ink-muted">
-                      Belum ada fitur AI dipilih. Klik tombol + di sebelah kiri atau pilih skenario
+                      Belum ada fitur AI dipilih. Klik tombol + di daftar tarif atau pilih skenario
                       di atas.
                     </p>
                   ) : (
