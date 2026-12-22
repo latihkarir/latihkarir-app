@@ -571,7 +571,7 @@ export function InterviewStudioWorkspace({
     const durationMs = Math.max(0, Date.now() - recordStartedAtRef.current);
     setCallPhase("thinking");
     setCurrentClip("thinking_notes");
-    audioEngineRef.current?.playBackchannel(activeSession.personaKey, activeSession.language);
+    audioEngineRef.current?.playBackchannel(activeSession.personaKey, activeSession.language, 650);
     audioEngineRef.current?.startTypingSfx();
 
     // Stop live Web Speech recognition and allow a brief flush of the final phrase.
