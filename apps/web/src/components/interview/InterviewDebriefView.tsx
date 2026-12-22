@@ -73,7 +73,132 @@ function scoreBarColor(score: number): string {
   return "bg-[#BE123C]";
 }
 
-function downloadRoastCardPng(
+async function loadRobotBustImage(): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = "/interview-avatars/lk-robot-bust.webp";
+  });
+}
+
+function drawRoastRobotFace(
+  ctx: CanvasRenderingContext2D,
+  vx: number,
+  vy: number,
+  vw: number,
+  vh: number,
+  score: number,
+  personaKey: InterviewPersonaKey,
+) {
+  const s = (x: number, y: number): [number, number] => [vx + (x / 300) * vw, vy + (y / 220) * vh];
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  const isAngry = personaKey === "raka" || score < 45;
+  const isWarm = score >= 75 && personaKey !== "raka";
+  const color = isAngry
+    ? "#FF2A3D"
+    : personaKey === "bima"
+      ? "#38BDF8"
+      : personaKey === "dian"
+        ? "#FBBF24"
+        : "#FFFFFF";
+
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 16;
+  ctx.fillStyle = color;
+  ctx.strokeStyle = color;
+
+  if (isAngry) {
+    // V-cut angry eyes
+    const drawPoly = (pts: [number, number][]) => {
+      ctx.beginPath();
+      pts.forEach(([x, y], idx) => {
+        const [px, py] = s(x, y);
+        if (idx === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.closePath();
+      ctx.fill();
+    };
+    drawPoly([
+      [48, 60],
+      [124, 96],
+      [116, 120],
+      [56, 104],
+    ]);
+    drawPoly([
+      [252, 60],
+      [176, 96],
+      [184, 120],
+      [244, 104],
+    ]);
+    // Jagged mouth bars
+    const heights = [20, 44, 30, 52, 36, 46, 22];
+    const bw = (9 / 300) * vw;
+    const gap = (8 / 300) * vw;
+    const totalW = heights.length * bw + (heights.length - 1) * gap;
+    const [cx, cy] = s(150, 162);
+    heights.forEach((h, i) => {
+      const hh = (h / 220) * vh;
+      ctx.fillRect(cx - totalW / 2 + i * (bw + gap), cy - hh / 2, bw, hh);
+    });
+  } else if (isWarm) {
+    ctx.lineWidth = (15 / 300) * vw;
+    const drawArc = (x0: number, cx0: number, x1: number) => {
+      const [p0x, p0y] = s(x0, 98);
+      const [pcx, pcy] = s(cx0, 58);
+      const [p1x, p1y] = s(x1, 98);
+      ctx.beginPath();
+      ctx.moveTo(p0x, p0y);
+      ctx.quadraticCurveTo(pcx, pcy, p1x, p1y);
+      ctx.stroke();
+    };
+    drawArc(52, 84, 116);
+    drawArc(184, 216, 248);
+    // Warm smile
+    ctx.lineWidth = (9 / 300) * vw;
+    const [m0x, m0y] = s(112, 148);
+    const [mcx, mcy] = s(150, 178);
+    const [m1x, m1y] = s(188, 148);
+    ctx.beginPath();
+    ctx.moveTo(m0x, m0y);
+    ctx.quadraticCurveTo(mcx, mcy, m1x, m1y);
+    ctx.stroke();
+  } else {
+    // Analytical / skeptical smirk
+    ctx.lineWidth = (8 / 300) * vw;
+    const [lbx0, lby0] = s(52, 58);
+    const [lbx1, lby1] = s(118, 52);
+    ctx.beginPath();
+    ctx.moveTo(lbx0, lby0);
+    ctx.lineTo(lbx1, lby1);
+    ctx.stroke();
+    const [rbx0, rby0] = s(184, 62);
+    const [rbx1, rby1] = s(246, 58);
+    ctx.beginPath();
+    ctx.moveTo(rbx0, rby0);
+    ctx.lineTo(rbx1, rby1);
+    ctx.stroke();
+    const [ex1, ey1] = s(62, 82);
+    const [ex2, ey2] = s(188, 82);
+    ctx.fillRect(ex1, ey1, (48 / 300) * vw, (20 / 220) * vh);
+    ctx.fillRect(ex2, ey2, (48 / 300) * vw, (20 / 220) * vh);
+    const [m0x, m0y] = s(106, 158);
+    const [m1x, m1y] = s(196, 146);
+    ctx.beginPath();
+    ctx.moveTo(m0x, m0y);
+    ctx.lineTo(m1x, m1y);
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
+async function downloadRoastCardPng(
   report: InterviewDebriefReport,
   persona: DebriefPersonaMeta,
   targetRole: string,
@@ -84,14 +209,24 @@ function downloadRoastCardPng(
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
-  // Background gradient
-  const grad = ctx.createLinearGradient(0, 0, 1080, 1080);
+  // Dynamic persona studio background gradient
+  const grad = ctx.createRadialGradient(780, 260, 80, 540, 540, 860);
   if (persona.key === "raka") {
-    grad.addColorStop(0, "#1E0A10");
-    grad.addColorStop(1, "#4C0519");
+    grad.addColorStop(0, "#680A0A");
+    grad.addColorStop(0.55, "#260306");
+    grad.addColorStop(1, "#090203");
+  } else if (persona.key === "bima") {
+    grad.addColorStop(0, "#0C3554");
+    grad.addColorStop(0.55, "#071724");
+    grad.addColorStop(1, "#05080D");
+  } else if (persona.key === "dian") {
+    grad.addColorStop(0, "#5B2908");
+    grad.addColorStop(0.55, "#1E0E04");
+    grad.addColorStop(1, "#090605");
   } else {
-    grad.addColorStop(0, "#141414");
-    grad.addColorStop(1, "#991B1B");
+    grad.addColorStop(0, "#5A161A");
+    grad.addColorStop(0.55, "#1E0B0E");
+    grad.addColorStop(1, "#090608");
   }
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 1080, 1080);
@@ -101,36 +236,62 @@ function downloadRoastCardPng(
   ctx.lineWidth = 3;
   ctx.strokeRect(56, 56, 968, 968);
 
+  // Draw sleek transparent robot bust on top-right corner with score-reactive LED face
+  const robotImg = await loadRobotBustImage();
+  if (robotImg) {
+    const rw = 310;
+    const rh = Math.round(rw * (707 / 830));
+    const rx = 682;
+    const ry = 92;
+    ctx.drawImage(robotImg, rx, ry, rw, rh);
+    drawRoastRobotFace(
+      ctx,
+      rx + rw * 0.2843,
+      ry + rh * 0.1952,
+      rw * 0.4301,
+      rh * 0.3649,
+      report.executive.overallScore,
+      persona.key,
+    );
+  }
+
   // Header badge
   ctx.fillStyle = "rgba(255,255,255,0.14)";
-  ctx.fillRect(96, 104, 340, 48);
+  ctx.fillRect(96, 104, 360, 48);
   ctx.fillStyle = "#FFFFFF";
   ctx.font = "700 22px system-ui, sans-serif";
   ctx.fillText(`INTERVIEW · ${persona.badge.toUpperCase()}`, 122, 136);
 
-  // Score
-  ctx.font = "800 132px system-ui, sans-serif";
+  // Score + dynamic measured spacing before "/ 100 · verdict"
+  const scoreText = `${report.executive.overallScore}`;
+  ctx.font = "800 128px system-ui, sans-serif";
   ctx.fillStyle = "#FFFFFF";
-  ctx.fillText(`${report.executive.overallScore}`, 96, 300);
-  ctx.font = "600 32px system-ui, sans-serif";
-  ctx.fillStyle = "rgba(255,255,255,0.72)";
-  ctx.fillText(`/ 100 · ${report.executive.verdictLabel}`, 330, 286);
+  ctx.fillText(scoreText, 96, 294);
+  const scoreW = ctx.measureText(scoreText).width;
+  ctx.font = "600 28px system-ui, sans-serif";
+  ctx.fillStyle = "rgba(255,255,255,0.78)";
+  ctx.fillText(
+    `/ 100 · ${report.executive.verdictLabel}`,
+    96 + scoreW + 16,
+    282,
+    560 - scoreW - 16,
+  );
 
   // Role line
-  ctx.font = "600 28px system-ui, sans-serif";
+  ctx.font = "600 26px system-ui, sans-serif";
   ctx.fillStyle = "rgba(255,255,255,0.85)";
-  ctx.fillText(`Posisi: ${targetRole.slice(0, 40)} · Pewawancara: ${persona.name}`, 96, 360);
+  ctx.fillText(`Posisi: ${targetRole.slice(0, 32)} · ${persona.name}`, 96, 362, 560);
 
   // Divider
   ctx.fillStyle = "rgba(255,255,255,0.22)";
-  ctx.fillRect(96, 406, 888, 2);
+  ctx.fillRect(96, 412, 888, 2);
 
   // Roast Quote wrapped
   ctx.fillStyle = "#FFFFFF";
   ctx.font = "800 42px system-ui, sans-serif";
   const words = `“${report.executive.roastQuote}”`.split(/\s+/);
   let line = "";
-  let y = 500;
+  let y = 506;
   for (const word of words) {
     const test = line ? `${line} ${word}` : word;
     if (ctx.measureText(test).width > 880 && line) {
@@ -147,7 +308,7 @@ function downloadRoastCardPng(
   }
 
   // Footer branding
-  ctx.fillStyle = "rgba(255,255,255,0.7)";
+  ctx.fillStyle = "rgba(255,255,255,0.72)";
   ctx.font = "600 24px system-ui, sans-serif";
   ctx.fillText("Simulasi Wawancara AI · Latih Karir", 96, 970);
 
@@ -214,7 +375,7 @@ export function InterviewDebriefView({
           <Button
             type="button"
             variant="secondary"
-            onClick={() => downloadRoastCardPng(report, persona, targetRole)}
+            onClick={() => void downloadRoastCardPng(report, persona, targetRole)}
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             <span>Download Roast Card</span>
