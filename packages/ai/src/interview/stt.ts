@@ -6,6 +6,22 @@ import {
 } from "../provider/gemini";
 
 export const MAX_INTERVIEW_AUDIO_BYTES = 10 * 1024 * 1024; // 10 MB (~2 min WebM/MP4/WAV)
+export const MIN_INTERVIEW_AUDIO_BYTES = 1024; // Reject empty/header-only container fragments
+
+export class InterviewInvalidAudioError extends Error {
+  public readonly code = "INVALID_AUDIO" as const;
+  constructor(message = "Rekaman suara kosong atau rusak.") {
+    super(message);
+    this.name = "InterviewInvalidAudioError";
+  }
+}
+
+export function isMalformedMediaError(error: unknown): boolean {
+  const msg = error instanceof Error ? error.message : String(error ?? "");
+  return /media data is empty|corrupted, or malformed|invalid_argument.*media|empty, corrupted/i.test(
+    msg,
+  );
+}
 
 const FILLER_PATTERNS: ReadonlyArray<{ label: string; regex: RegExp }> = [
   { label: "eee", regex: /\b(?:e{2,}|eh+|ee+)\b/gi },
@@ -113,7 +129,10 @@ export async function transcribeInterviewAudio(
   input: TranscribeInterviewAudioInput,
 ): Promise<TranscribeInterviewAudioResult> {
   if (input.audioBuffer.length === 0) {
-    throw new Error("Audio buffer is empty.");
+    throw new InterviewInvalidAudioError("Audio buffer is empty.");
+  }
+  if (input.audioBuffer.length < MIN_INTERVIEW_AUDIO_BYTES) {
+    throw new InterviewInvalidAudioError("Audio buffer is too short or incomplete.");
   }
   if (input.audioBuffer.length > MAX_INTERVIEW_AUDIO_BYTES) {
     throw new Error("Audio exceeds maximum allowed size (10MB).");
@@ -151,38 +170,48 @@ export async function transcribeInterviewAudio(
         ? "Indonesian and English (code-switched)"
         : "Indonesian";
 
-  const response = await executeWithGeminiClient(
-    {
-      client: input.client,
-      apiKey: input.apiKey,
-      telemetryContext: { model, operation: "interview_stt" },
-    },
-    (client) =>
-      client.models.generateContent({
-        model,
-        contents: [
-          {
-            role: "user",
-            parts: [
-              {
-                inlineData: {
-                  mimeType,
-                  data: input.audioBuffer.toString("base64"),
+  let response: Awaited<ReturnType<typeof executeWithGeminiClient<{ text?: string }>>>;
+  try {
+    response = await executeWithGeminiClient(
+      {
+        client: input.client,
+        apiKey: input.apiKey,
+        telemetryContext: { model, operation: "interview_stt" },
+      },
+      (client) =>
+        client.models.generateContent({
+          model,
+          contents: [
+            {
+              role: "user",
+              parts: [
+                {
+                  inlineData: {
+                    mimeType,
+                    data: input.audioBuffer.toString("base64"),
+                  },
                 },
-              },
-              {
-                text: `Transcribe this ${langHint} spoken interview answer verbatim word for word, including filler words such as "eee", "hmm", "anu", "kayak", "uh", or "um" if spoken. Return ONLY the transcript text with no commentary. If there is literally no intelligible speech, return an empty string.`,
-              },
-            ],
+                {
+                  text: `Transcribe this ${langHint} spoken interview answer verbatim word for word, including filler words such as "eee", "hmm", "anu", "kayak", "uh", or "um" if spoken. Return ONLY the transcript text with no commentary. If there is literally no intelligible speech, return an empty string.`,
+                },
+              ],
+            },
+          ],
+          config: {
+            temperature: 0.0,
+            maxOutputTokens: 1200,
+            httpOptions: { timeout: timeoutMs },
           },
-        ],
-        config: {
-          temperature: 0.0,
-          maxOutputTokens: 1200,
-          httpOptions: { timeout: timeoutMs },
-        },
-      }),
-  );
+        }),
+    );
+  } catch (err) {
+    if (isMalformedMediaError(err)) {
+      throw new InterviewInvalidAudioError(
+        err instanceof Error ? err.message : "Audio media is empty or malformed.",
+      );
+    }
+    throw err;
+  }
 
   const rawText = (response.text ?? "").trim();
   const cleaned =

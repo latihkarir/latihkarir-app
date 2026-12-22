@@ -127,7 +127,10 @@ export {
 export {
   computeFillerWords,
   computeSpeakingWpm,
+  InterviewInvalidAudioError,
+  isMalformedMediaError,
   MAX_INTERVIEW_AUDIO_BYTES,
+  MIN_INTERVIEW_AUDIO_BYTES,
   normalizeInterviewAudioMimeType,
   type TranscribeInterviewAudioInput,
   type TranscribeInterviewAudioResult,
