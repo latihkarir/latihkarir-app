@@ -140,11 +140,13 @@ describe("admin-ai repository", () => {
 
     const res = await listAiFeatureConfigs();
     expect(res.tableMissing).toBe(true);
-    expect(res.items).toHaveLength(4);
+    expect(res.items).toHaveLength(5);
     expect(res.items[0]?.featureKey).toBe("cv_review");
     expect(res.items[0]?.creditCost).toBe(DEFAULT_AI_FEATURE_CONFIGS.cv_review.creditCost);
     expect(res.items[1]?.featureKey).toBe("cv_builder");
     expect(res.items[1]?.creditCost).toBe(DEFAULT_AI_FEATURE_CONFIGS.cv_builder.creditCost);
+    expect(res.items[2]?.featureKey).toBe("interview");
+    expect(res.items[2]?.creditCost).toBe(40);
 
     const runtime = await getAiFeatureRuntimeConfig("deep_match");
     expect(runtime.isEnabled).toBe(true);
@@ -164,6 +166,7 @@ describe("admin-ai repository", () => {
         dailyQuotaLimit: 20,
         maintenanceMessage: "Sedang upgrade model CV.",
         customGuidance: "Fokus pada metrik pencapaian.",
+        configJson: null,
         updatedByUserId: TEST_USER_ID,
         updatedAt: new Date("2026-12-08T10:00:00.000Z"),
       },
@@ -205,6 +208,7 @@ describe("admin-ai repository", () => {
         dailyQuotaLimit: null,
         maintenanceMessage: null,
         customGuidance: null,
+        configJson: null,
         updatedByUserId: TEST_USER_ID,
         updatedAt: new Date("2026-12-08T10:00:00.000Z"),
       },

@@ -67,6 +67,7 @@ export function buildContentSecurityPolicy(nonce: string): string {
     "https://api.midtrans.com",
     "https://api.sandbox.midtrans.com",
     "https://*.midtrans.com",
+    "wss://api.deepgram.com",
     ...(isProd
       ? []
       : ["http://localhost:*", "http://127.0.0.1:*", "ws://localhost:*", "ws://127.0.0.1:*"]),
@@ -75,6 +76,7 @@ export function buildContentSecurityPolicy(nonce: string): string {
   const directives = [
     "default-src 'self'",
     "img-src 'self' data: blob: https:",
+    "media-src 'self' data: blob:",
     "font-src 'self'",
     "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
     isProd

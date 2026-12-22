@@ -38,7 +38,7 @@ export interface NavItem {
 export const PRIMARY_NAV_ITEMS: readonly NavItem[] = [
   { label: "Loker", href: "/jobs", matchHome: true, matchPrefixes: ["/ai-search"] },
   { label: "Cek CV", href: "/cv", badge: "AI" },
-  { label: "Wawancara", href: "/interview", badge: "Beta" },
+  { label: "Wawancara", href: "/interview", badge: "AI" },
   { label: "Tracker", href: "/tracker" },
   { label: "Panduan", href: "/how-it-works" },
   { label: "Harga", href: "/pricing" },
@@ -99,7 +99,7 @@ const HUB_TILES: readonly HubTile[] = [
     subtitle: "Pratinjau simulasi HRD",
     href: "/interview",
     icon: Video,
-    badge: "Beta",
+    badge: "AI",
   },
   {
     label: "Tracker",

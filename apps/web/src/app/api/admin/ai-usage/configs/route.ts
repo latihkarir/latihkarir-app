@@ -1,3 +1,8 @@
+import {
+  extractInterviewBridgingOverrides,
+  MAX_BRIDGING_PHRASE_CHARS,
+  MAX_BRIDGING_PHRASES_PER_SLOT,
+} from "@lamarin/ai/interview-client";
 import { listAiFeatureConfigs, recordAdminAuditLog, updateAiFeatureConfig } from "@lamarin/db";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
@@ -21,17 +26,44 @@ const ADMIN_AI_CONFIG_RATE_LIMIT = 60 as const;
 const ADMIN_AI_CONFIG_WINDOW_SECONDS = 60 as const;
 
 const FEATURE_LABELS: Readonly<
-  Record<"cv_review" | "cv_builder" | "deep_match" | "nl_search", string>
+  Record<"cv_review" | "cv_builder" | "interview" | "deep_match" | "nl_search", string>
 > = {
   cv_review: "AI CV Review",
   cv_builder: "AI CV Builder",
+  interview: "Simulasi Wawancara AI",
   deep_match: "AI Deep Review",
   nl_search: "Pencarian Pintar AI",
 };
 
+const bridgingPhraseListSchema = z
+  .array(z.string().trim().min(1).max(MAX_BRIDGING_PHRASE_CHARS))
+  .max(MAX_BRIDGING_PHRASES_PER_SLOT);
+
+const bridgingByLangSchema = z
+  .object({
+    id: bridgingPhraseListSchema.optional(),
+    mix: bridgingPhraseListSchema.optional(),
+    en: bridgingPhraseListSchema.optional(),
+  })
+  .strict();
+
+const configJsonSchema = z
+  .object({
+    bridgingPhrases: z
+      .object({
+        rina: bridgingByLangSchema.optional(),
+        bima: bridgingByLangSchema.optional(),
+        dian: bridgingByLangSchema.optional(),
+        raka: bridgingByLangSchema.optional(),
+      })
+      .strict()
+      .optional(),
+  })
+  .strict();
+
 const updateConfigSchema = z
   .object({
-    featureKey: z.enum(["cv_review", "cv_builder", "deep_match", "nl_search"]),
+    featureKey: z.enum(["cv_review", "cv_builder", "interview", "deep_match", "nl_search"]),
     isEnabled: z.boolean(),
     creditCost: z.number().int().min(0).max(1000),
     geminiModel: z.string().trim().max(120).optional().nullable(),
@@ -41,6 +73,7 @@ const updateConfigSchema = z
     dailyQuotaLimit: z.number().int().min(1).max(5000).optional().nullable(),
     maintenanceMessage: z.string().trim().max(320).optional().nullable(),
     customGuidance: z.string().trim().max(1500).optional().nullable(),
+    configJson: configJsonSchema.optional().nullable(),
   })
   .strict();
 
@@ -139,17 +172,30 @@ export async function PATCH(req: Request) {
   }
 
   const parsed = await parseJsonBody(req, updateConfigSchema, {
-    maxBytes: 16_384,
+    maxBytes: 49_152,
     requestId,
   });
   if (!parsed.ok) {
     return parsed.response;
   }
 
+  let normalizedConfigJson: Record<string, unknown> | null | undefined;
+  if (parsed.data.configJson !== undefined) {
+    if (parsed.data.featureKey !== "interview" || parsed.data.configJson === null) {
+      normalizedConfigJson = null;
+    } else {
+      const sanitizedBridging = extractInterviewBridgingOverrides(
+        parsed.data.configJson as Record<string, unknown>,
+      );
+      normalizedConfigJson = sanitizedBridging ? { bridgingPhrases: sanitizedBridging } : null;
+    }
+  }
+
   try {
     const res = await timing.measure("db.admin.aiConfigs.update", () =>
       updateAiFeatureConfig({
         ...parsed.data,
+        ...(normalizedConfigJson !== undefined ? { configJson: normalizedConfigJson } : {}),
         updatedByUserId: auth.user.userId,
       }),
     );

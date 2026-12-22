@@ -84,6 +84,7 @@ export interface CreditsWorkspaceProps {
   costs?: {
     CV_REVIEW: number;
     CV_BUILDER?: number;
+    INTERVIEW?: number;
     NL_SEARCH: number;
     DEEP_MATCH: number;
   };
@@ -907,10 +908,12 @@ export function CreditsWorkspace({
   const currentBalance = overview.wallet.balance;
   const cvReviewCost = Math.max(0, costs.CV_REVIEW);
   const cvBuilderCost = Math.max(0, costs.CV_BUILDER ?? CREDIT_COSTS.CV_BUILDER);
+  const interviewCost = Math.max(0, costs.INTERVIEW ?? CREDIT_COSTS.INTERVIEW);
   const nlSearchCost = Math.max(0, costs.NL_SEARCH);
   const deepMatchCost = Math.max(0, costs.DEEP_MATCH);
   const cvReviewQuota = cvReviewCost > 0 ? Math.floor(currentBalance / cvReviewCost) : 99;
   const cvBuilderQuota = cvBuilderCost > 0 ? Math.floor(currentBalance / cvBuilderCost) : 99;
+  const interviewQuota = interviewCost > 0 ? Math.floor(currentBalance / interviewCost) : 99;
   const nlSearchQuota = nlSearchCost > 0 ? Math.floor(currentBalance / nlSearchCost) : 99;
   const deepMatchQuota = deepMatchCost > 0 ? Math.floor(currentBalance / deepMatchCost) : 99;
   const creditsShortForCv = Math.max(0, cvReviewCost - currentBalance);
@@ -1077,7 +1080,7 @@ export function CreditsWorkspace({
                   />
                 </div>
 
-                <div className="mt-3.5 grid grid-cols-1 gap-2 border-t border-white/10 pt-3 tablet:grid-cols-2 xl:grid-cols-4">
+                <div className="mt-3.5 grid grid-cols-1 gap-2 border-t border-white/10 pt-3 tablet:grid-cols-2 xl:grid-cols-5">
                   <div className="flex items-center justify-between rounded-[12px] border border-white/8 bg-white/5 px-3 py-2 tablet:block">
                     <div className="flex items-center gap-1.5 text-[11px] font-medium text-white/75">
                       <ScanText className="h-3.5 w-3.5 text-crimson-tint" aria-hidden="true" />
@@ -1097,6 +1100,17 @@ export function CreditsWorkspace({
                     <p className="mt-0.5 text-xs font-bold text-white">
                       <span className="tnum-strict text-sm text-match-light">{cvBuilderQuota}</span>
                       x <span className="font-normal text-white/60">({cvBuilderCost} cr)</span>
+                    </p>
+                  </div>
+
+                  <div className="flex items-center justify-between rounded-[12px] border border-white/8 bg-white/5 px-3 py-2 tablet:block">
+                    <div className="flex items-center gap-1.5 text-[11px] font-medium text-white/75">
+                      <Sparkles className="h-3.5 w-3.5 text-crimson-tint" aria-hidden="true" />
+                      <span>Wawancara AI</span>
+                    </div>
+                    <p className="mt-0.5 text-xs font-bold text-white">
+                      <span className="tnum-strict text-sm text-match-light">{interviewQuota}</span>
+                      x <span className="font-normal text-white/60">({interviewCost} cr)</span>
                     </p>
                   </div>
 
