@@ -127,6 +127,9 @@ export function InterviewStudioWorkspace({
   const [confirmEndOpen, setConfirmEndOpen] = useState(false);
   const [ttsDegraded, setTtsDegraded] = useState(false);
   const [emotionHeat, setEmotionHeat] = useState(35);
+  const [micStatus, setMicStatus] = useState<"unknown" | "granted" | "denied">("unknown");
+  const [micTesting, setMicTesting] = useState(false);
+  const [micTestLevel, setMicTestLevel] = useState(0);
 
   // Refs
   const lobbyVideoRef = useRef<HTMLVideoElement | null>(null);
@@ -137,10 +140,104 @@ export function InterviewStudioWorkspace({
   const recordStartedAtRef = useRef<number>(0);
   const audioEngineRef = useRef<InterviewAudioEngine | null>(null);
   const cvFileInputRef = useRef<HTMLInputElement | null>(null);
+  const micTestStreamRef = useRef<MediaStream | null>(null);
+  const micTestCtxRef = useRef<AudioContext | null>(null);
+  const micTestRafRef = useRef<number | null>(null);
 
   const selectedPersona = INTERVIEW_PERSONA_UI[activeSession?.personaKey ?? personaKey];
   const selectedTheme = ROBOT_PERSONA_THEMES[selectedPersona.key];
   const camMetrics = useLocalCameraMetrics(roomPipVideoRef, camEnabled, stage === "room");
+
+  const stopMicTest = useCallback(() => {
+    if (micTestRafRef.current !== null) {
+      cancelAnimationFrame(micTestRafRef.current);
+      micTestRafRef.current = null;
+    }
+    if (micTestCtxRef.current) {
+      void micTestCtxRef.current.close().catch(() => undefined);
+      micTestCtxRef.current = null;
+    }
+    if (micTestStreamRef.current) {
+      for (const track of micTestStreamRef.current.getTracks()) {
+        track.stop();
+      }
+      micTestStreamRef.current = null;
+    }
+    setMicTesting(false);
+    setMicTestLevel(0);
+  }, []);
+
+  // Quietly inspect existing mic permission on mount (no prompt dialog)
+  useEffect(() => {
+    if (typeof navigator === "undefined" || !navigator.permissions?.query) {
+      return;
+    }
+    let mounted = true;
+    let statusObj: PermissionStatus | null = null;
+    const sync = (state: PermissionState) => {
+      if (!mounted) return;
+      if (state === "granted") setMicStatus("granted");
+      else if (state === "denied") setMicStatus("denied");
+      else setMicStatus("unknown");
+    };
+    navigator.permissions
+      .query({ name: "microphone" as PermissionName })
+      .then((res) => {
+        statusObj = res;
+        sync(res.state);
+        res.onchange = () => sync(res.state);
+      })
+      .catch(() => undefined);
+    return () => {
+      mounted = false;
+      if (statusObj) statusObj.onchange = null;
+      stopMicTest();
+    };
+  }, [stopMicTest]);
+
+  const toggleMicTest = useCallback(async () => {
+    setErrorMsg(null);
+    if (micTesting) {
+      stopMicTest();
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      micTestStreamRef.current = stream;
+      setMicStatus("granted");
+      setMicTesting(true);
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) {
+        return;
+      }
+      const ctx = new AudioCtx();
+      micTestCtxRef.current = ctx;
+      const source = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 256;
+      source.connect(analyser);
+      const bins = new Uint8Array(analyser.frequencyBinCount);
+      const tick = () => {
+        analyser.getByteFrequencyData(bins);
+        let sum = 0;
+        for (let i = 0; i < bins.length; i += 1) {
+          sum += bins[i] ?? 0;
+        }
+        const avg = sum / Math.max(1, bins.length);
+        setMicTestLevel(Math.min(100, Math.round((avg / 90) * 100)));
+        micTestRafRef.current = requestAnimationFrame(tick);
+      };
+      micTestRafRef.current = requestAnimationFrame(tick);
+    } catch {
+      setMicStatus("denied");
+      stopMicTest();
+      setErrorMsg(
+        "Izin mikrofon ditolak atau perangkat tidak tersedia. Aktifkan izin mikrofon di browser terlebih dahulu.",
+      );
+    }
+  }, [micTesting, stopMicTest]);
 
   // Lazily initialize Web Audio engine
   useEffect(() => {
@@ -359,6 +456,21 @@ export function InterviewStudioWorkspace({
     if (personaKey === "raka" && !brutalConsent) {
       setErrorMsg("Centang persetujuan Mode Brutal terlebih dahulu.");
       return;
+    }
+
+    stopMicTest();
+    if (micStatus !== "granted") {
+      try {
+        const probeStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        for (const t of probeStream.getTracks()) t.stop();
+        setMicStatus("granted");
+      } catch {
+        setMicStatus("denied");
+        setErrorMsg(
+          "Izinkan akses mikrofon terlebih dahulu sebelum masuk ruang meeting (kredit belum dipotong).",
+        );
+        return;
+      }
     }
 
     audioEngineRef.current?.unlock();
@@ -1308,6 +1420,64 @@ export function InterviewStudioWorkspace({
             ) : (
               <p className="text-[11px] text-[#64748B]">
                 PDF berbasis teks (maks 3 MB), langsung dipakai tanpa kredit Review CV.
+              </p>
+            )}
+          </div>
+
+          <div className="space-y-2 rounded-[12px] border border-[#E5E7EB] bg-[#F9FAFB] p-3 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2">
+                {micStatus === "granted" ? (
+                  <Mic className="h-4 w-4 shrink-0 text-[#15803D]" aria-hidden="true" />
+                ) : micStatus === "denied" ? (
+                  <MicOff className="h-4 w-4 shrink-0 text-[#BE123C]" aria-hidden="true" />
+                ) : (
+                  <Mic className="h-4 w-4 shrink-0 text-[#5B6779]" aria-hidden="true" />
+                )}
+                <span className="font-bold text-[#111827]">
+                  {micStatus === "granted"
+                    ? "Mikrofon siap"
+                    : micStatus === "denied"
+                      ? "Izin mikrofon ditolak"
+                      : "Cek izin mikrofon"}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => void toggleMicTest()}
+                className={cn(
+                  "rounded-[8px] border px-2.5 py-1.5 text-[11px] font-bold transition-colors",
+                  micTesting
+                    ? "border-[#15803D] bg-[#DCFCE7] text-[#15803D]"
+                    : "border-[#CBD5E1] bg-white text-[#111827] hover:border-[#C50000] hover:text-[#C50000]",
+                )}
+              >
+                {micTesting
+                  ? "Selesai tes"
+                  : micStatus === "granted"
+                    ? "Tes suara"
+                    : "Izinkan & tes mic"}
+              </button>
+            </div>
+            {micTesting ? (
+              <div className="space-y-1">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#E2E8F0]">
+                  <div
+                    className="h-full rounded-full bg-[#16A34A] transition-all duration-75"
+                    style={{ width: `${Math.max(4, micTestLevel)}%` }}
+                  />
+                </div>
+                <p className="text-[11px] text-[#15803D]">
+                  Coba ngomong — pastikan bar hijau bergerak sebelum masuk meeting.
+                </p>
+              </div>
+            ) : micStatus === "denied" ? (
+              <p className="text-[11px] text-[#BE123C]">
+                Klik ikon gembok di address bar browser → izinkan Mikrofon, lalu coba lagi.
+              </p>
+            ) : (
+              <p className="text-[11px] text-[#64748B]">
+                Izin diminta sebelum masuk meeting supaya kredit nggak kepotong percuma.
               </p>
             )}
           </div>
