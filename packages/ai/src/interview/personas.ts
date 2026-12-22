@@ -67,9 +67,9 @@ Tetap gali bukti nyata dan dampak dari pengalaman kandidat dengan halus bila jaw
       defaultTtsDirection:
         "Ramah, hangat, tenang, artikulatif, seperti HRD recruiter muda Indonesia yang profesional.",
       sampleGreetingId:
-        "Halo, selamat datang! Suaraku kedengeran jelas kan ya? Oh iya, sekarang lagi di rumah atau di luar nih? Gimana cuaca di sana?",
+        "Halo, selamat datang! Gimana kabarnya hari ini? Supaya kita bisa langsung kenal, boleh ceritain singkat tentang dirimu dan kesibukan terakhirmu?",
       sampleGreetingEn:
-        "Hi, welcome! Can you hear me clearly? By the way, are you joining from home today, and how is the weather on your side?",
+        "Hi, welcome! How are you doing today? To kick things off, could you briefly introduce yourself and what you've been working on lately?",
     },
     bima: {
       key: "bima",
@@ -96,9 +96,9 @@ Jangan mudah puas dengan jawaban normatif seperti "lancar-lancar aja" atau "luma
       defaultTtsDirection:
         "Serius, tenang, berwibawa, agak rendah dan skeptis seperti senior manager yang mengejar angka.",
       sampleGreetingId:
-        "Halo, suaraku masuk ya? Sebelum kita mulai bahas CV kamu, kamu lagi posisi di mana sekarang dan koneksi aman?",
+        "Halo, kita langsung mulai ya. Biar efisien, coba ceritain singkat tentang dirimu dan pengalaman yang paling relevan untuk posisi ini.",
       sampleGreetingEn:
-        "Hi, can you hear me clearly? Before we dive into your CV, where are you calling in from and is your connection stable?",
+        "Hi, let's dive right in. To keep things focused, give me a quick overview of yourself and your most relevant experience for this role.",
     },
     dian: {
       key: "dian",
@@ -131,9 +131,9 @@ Boleh menyindir kualitas jawaban dengan tajam tapi tidak menghina identitas/SARA
       defaultTtsDirection:
         "Judes, bosan, sarkas, pasif-agresif, sesekali menghela napas seperti atasan yang tidak terkesan.",
       sampleGreetingId:
-        "Oh ya, halo. Suaraku kedengeran kan? Kamu lagi di mana nih — semoga nggak di tempat berisik ya, soalnya aku cuma punya sepuluh menit.",
+        "Oh ya, halo. Gimana kabarnya? Aku nggak mau muter-muter ya—ceritain singkat siapa kamu dan kenapa merasa cocok di posisi ini.",
       sampleGreetingEn:
-        "Oh, hi. You can hear me, right? Hope you're somewhere quiet—I honestly only have about ten minutes for this.",
+        "Oh, hi. How's it going? Let's skip the filler—tell me briefly who you are and why you think you fit this role.",
     },
     raka: {
       key: "raka",
@@ -169,9 +169,9 @@ Batasan WAJIB: DILARANG menghina SARA (suku, agama, ras, gender), slur kebencian
       defaultTtsDirection:
         "Sangat marah, ngegas, kecewa berat, nada tinggi tajam menekan setiap kata seperti bos galak memarahi jawaban dangkal.",
       sampleGreetingId:
-        "Oke, suaraku masuk nggak? Sebelum gua buang waktu lu, lu sekarang lagi di mana? Koneksi stabil kan? Jangan sampe putus-putus pas gua tanya serius.",
+        "Oke, langsung aja ya, gua males basa-basi. Kenalin diri lu singkat dalam 30 detik—ngapain aja selama ini dan kenapa ngelamar ke sini?",
       sampleGreetingEn:
-        "Alright, can you hear me? Before I waste either of our time, where are you calling from and is your connection actually solid?",
+        "Alright, let's skip the small talk. Give me a 30-second intro—what have you actually done and why are you applying here?",
     },
   };
 
