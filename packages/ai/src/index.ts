@@ -137,6 +137,7 @@ export {
   type GenerateInterviewTurnResult,
   generateNextInterviewTurn,
   generateOpeningInterviewTurn,
+  type InterviewProfileHints,
   type InterviewTurnHistoryEntry,
 } from "./interview/turn-engine";
 export {

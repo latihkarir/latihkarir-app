@@ -64,6 +64,7 @@ export interface InterviewStudioWorkspaceProps {
   initialCreditBalance: number | null;
   activeCvTitle: string | null;
   activeCvTargetRole: string | null;
+  preferredRoles?: readonly string[];
   initialHistory: InterviewSessionSummaryDto[];
   isFeatureEnabled: boolean;
   maintenanceMessage: string | null;
@@ -83,6 +84,7 @@ export function InterviewStudioWorkspace({
   initialCreditBalance: _initialCreditBalance,
   activeCvTitle,
   activeCvTargetRole,
+  preferredRoles = [],
   initialHistory,
   isFeatureEnabled,
   maintenanceMessage,
@@ -94,7 +96,12 @@ export function InterviewStudioWorkspace({
   const [personaKey, setPersonaKey] = useState<InterviewPersonaKey>("rina");
   const [language, setLanguage] = useState<InterviewLanguage>("id");
   const [durationPreset, setDurationPreset] = useState<"standard" | "quick">("standard");
-  const [targetRole, setTargetRole] = useState(activeCvTargetRole || "Backend Engineer");
+  const [targetRole, setTargetRole] = useState(
+    activeCvTargetRole || preferredRoles[0] || "Backend Engineer",
+  );
+  const rolePresets = Array.from(
+    new Set([...preferredRoles.filter((r) => r.trim().length > 0), ...ROLE_PRESETS]),
+  ).slice(0, 8);
   const [targetJdText, setTargetJdText] = useState("");
   const [useActiveCv, setUseActiveCv] = useState(Boolean(activeCvTitle));
   const [customCv, setCustomCv] = useState<{ fileName: string; text: string } | null>(null);
@@ -1044,7 +1051,7 @@ export function InterviewStudioWorkspace({
               className="mt-1.5 w-full rounded-[10px] border border-[#CBD5E1] bg-[#F9FAFB] px-3 py-2.5 text-sm text-[#111827] focus:border-[#C50000] focus:outline-none"
             />
             <div className="mt-2 flex flex-wrap gap-1.5">
-              {ROLE_PRESETS.map((preset) => (
+              {rolePresets.map((preset) => (
                 <button
                   key={preset}
                   type="button"

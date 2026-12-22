@@ -11,6 +11,7 @@ import {
   getActiveCvProfileForUser,
   getAiUsageQuotaStatus,
   getCreditBalanceForUser,
+  getUserProfileSettings,
   listInterviewSessionsForUser,
   markInterviewSessionRefunded,
   recordAiUsageLog,
@@ -223,10 +224,20 @@ export async function POST(req: Request) {
   };
 
   try {
-    const activeCv =
+    const [activeCv, profileSettings] = await Promise.all([
       !input.customCv && input.useActiveCv
-        ? await getActiveCvProfileForUser(userId).catch(() => null)
-        : null;
+        ? getActiveCvProfileForUser(userId).catch(() => null)
+        : Promise.resolve(null),
+      getUserProfileSettings(userId).catch(() => null),
+    ]);
+    const profileHints = profileSettings
+      ? {
+          preferredCity: profileSettings.preferredCity,
+          preferredWorkMode: profileSettings.preferredWorkMode,
+          preferredExperienceLevels: profileSettings.preferredExperienceLevels,
+          preferredSalaryMin: profileSettings.preferredSalaryMin,
+        }
+      : null;
     const cvSnapshot = input.customCv
       ? {
           targetRole: input.targetRole,
@@ -267,6 +278,7 @@ export async function POST(req: Request) {
         language: input.language,
         targetRole: input.targetRole,
         cvSnapshot,
+        profileHints,
         candidateFirstName: auth.user.fullName,
         model: runtimeConfig.geminiModel,
         temperature: runtimeConfig.temperature,

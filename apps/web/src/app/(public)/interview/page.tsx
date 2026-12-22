@@ -1,6 +1,7 @@
 import {
   getActiveCvProfileForUser,
   getCreditBalanceForUser,
+  getUserProfileSettings,
   listInterviewSessionsForUser,
 } from "@lamarin/db";
 import type { Metadata } from "next";
@@ -31,13 +32,15 @@ export default async function InterviewPage() {
   let creditBalance: number | null = null;
   let activeCvTitle: string | null = null;
   let activeCvTargetRole: string | null = null;
+  let preferredRoles: string[] = [];
   let initialHistory: Awaited<ReturnType<typeof listInterviewSessionsForUser>> = [];
 
   if (session?.isVerified) {
-    const [balRes, cvRes, histRes] = await Promise.allSettled([
+    const [balRes, cvRes, histRes, profRes] = await Promise.allSettled([
       getCreditBalanceForUser(session.userId),
       getActiveCvProfileForUser(session.userId),
       listInterviewSessionsForUser(session.userId, { limit: 10 }),
+      getUserProfileSettings(session.userId),
     ]);
     if (balRes.status === "fulfilled") {
       creditBalance = balRes.value;
@@ -48,6 +51,9 @@ export default async function InterviewPage() {
     }
     if (histRes.status === "fulfilled") {
       initialHistory = histRes.value;
+    }
+    if (profRes.status === "fulfilled" && profRes.value?.preferredRoles?.length) {
+      preferredRoles = profRes.value.preferredRoles;
     }
   }
 
@@ -60,6 +66,7 @@ export default async function InterviewPage() {
         initialCreditBalance={creditBalance}
         activeCvTitle={activeCvTitle}
         activeCvTargetRole={activeCvTargetRole}
+        preferredRoles={preferredRoles}
         initialHistory={initialHistory}
         isFeatureEnabled={config.isEnabled}
         maintenanceMessage={config.maintenanceMessage}
