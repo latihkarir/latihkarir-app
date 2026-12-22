@@ -363,4 +363,53 @@ describe("turn & debrief engines", () => {
     expect(res.provider).toBe("gemini_tts");
     expect(calledKeys).toEqual(["g1", "g2", "g3", "g4"]);
   });
+
+  it("cools down 402 ElevenLabs keys and jumps straight to healthy key on next call", async () => {
+    resetTtsKeyCooldownsForTests();
+    const calledKeys: string[] = [];
+    const fetchMock = vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
+      const headers = (init?.headers ?? {}) as Record<string, string>;
+      const key = headers["xi-api-key"] ?? "";
+      calledKeys.push(key);
+      if (key !== "el-creator") {
+        return new Response(
+          JSON.stringify({
+            detail: { code: "paid_plan_required", message: "Library voices need paid plan" },
+          }),
+          { status: 402, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      return new Response(Buffer.from("fake-mp3"), {
+        status: 200,
+        headers: { "Content-Type": "audio/mpeg" },
+      });
+    });
+
+    const first = await synthesizeInterviewSpeech({
+      text: "Tes satu dua tiga.",
+      personaKey: "raka",
+      elevenLabsKeys: ["el-free-1", "el-free-2", "el-creator"],
+      elevenLabsVoiceId: "MCbAOnEVCtn6noXdBIo0",
+      elevenLabsModelId: "eleven_v3",
+      geminiKeys: [],
+      openAiKey: "",
+      fetchFn: fetchMock as unknown as typeof fetch,
+    });
+    expect(first.provider).toBe("elevenlabs");
+    expect(calledKeys).toEqual(["el-free-1", "el-free-2", "el-creator"]);
+
+    calledKeys.length = 0;
+    const second = await synthesizeInterviewSpeech({
+      text: "Tes lanjutan.",
+      personaKey: "raka",
+      elevenLabsKeys: ["el-free-1", "el-free-2", "el-creator"],
+      elevenLabsVoiceId: "MCbAOnEVCtn6noXdBIo0",
+      elevenLabsModelId: "eleven_v3",
+      geminiKeys: [],
+      openAiKey: "",
+      fetchFn: fetchMock as unknown as typeof fetch,
+    });
+    expect(second.provider).toBe("elevenlabs");
+    expect(calledKeys).toEqual(["el-creator"]);
+  });
 });
