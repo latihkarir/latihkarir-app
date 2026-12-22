@@ -3,6 +3,8 @@ import {
   buildInterviewCvSnapshot,
   computeFillerWords,
   computeSpeakingWpm,
+  countConsecutiveFollowUps,
+  deriveInterviewAgendaSlot,
   deriveNextInterviewPhase,
   generateInterviewDebrief,
   generateNextInterviewTurn,
@@ -250,5 +252,57 @@ describe("turn & debrief engines", () => {
     expect(report.delivery.totalFillers).toBe(3);
     expect(report.delivery.eyeContactPercent).toBe(78);
     expect(report.actionPlan.days.length).toBe(7);
+  });
+
+  it("derives structured interview agenda slots and enforces anti-loop follow-up cap", async () => {
+    expect(deriveInterviewAgendaSlot(0, 14).key).toBe("small_talk");
+    expect(deriveInterviewAgendaSlot(1, 14).key).toBe("intro_motivation");
+    expect(deriveInterviewAgendaSlot(2, 14).key).toBe("cv_deep_dive");
+    expect(deriveInterviewAgendaSlot(6, 14).key).toBe("behavioral");
+    expect(deriveInterviewAgendaSlot(9, 14).key).toBe("case_study");
+    expect(deriveInterviewAgendaSlot(11, 14).key).toBe("logistics");
+    expect(deriveInterviewAgendaSlot(12, 14).key).toBe("candidate_qa");
+    expect(deriveInterviewAgendaSlot(13, 14).key).toBe("closing");
+
+    expect(
+      countConsecutiveFollowUps([
+        { phase: "core", speaker: "ai", transcriptText: "Ceritain proyek A." },
+        { phase: "core", speaker: "user", transcriptText: "Kita bikin API." },
+        { phase: "followup", speaker: "ai", transcriptText: "Bagian kamu apa?" },
+        { phase: "followup", speaker: "user", transcriptText: "Bantu endpoint." },
+        { phase: "followup", speaker: "ai", transcriptText: "Angka hasilnya?" },
+        { phase: "followup", speaker: "user", transcriptText: "Lumayan." },
+      ]),
+    ).toBe(2);
+
+    const loopClient = makeMockGeminiClient(
+      JSON.stringify({
+        reply_text: "Oke gua catat dulu. Nah sekarang geser ke kasus nyata ya.",
+        emotion_clip: "speaking_normal",
+        reaction_clip: null,
+        action: "followup_probe",
+        tts_direction: "Tegas dan natural",
+        should_end: false,
+      }),
+    );
+    const forcedMove = await generateNextInterviewTurn({
+      personaKey: "bima",
+      language: "id",
+      targetRole: "Backend Engineer",
+      cvSnapshot: null,
+      history: [
+        { phase: "core", speaker: "ai", transcriptText: "Ceritain proyek A." },
+        { phase: "core", speaker: "user", transcriptText: "Kita bikin API." },
+        { phase: "followup", speaker: "ai", transcriptText: "Bagian kamu apa?" },
+        { phase: "followup", speaker: "user", transcriptText: "Bantu endpoint." },
+        { phase: "followup", speaker: "ai", transcriptText: "Angka hasilnya?" },
+      ],
+      latestUserAnswer: "Lumayan aja sih pak.",
+      aiTurnsDone: 6,
+      maxTurns: 14,
+      client: loopClient,
+    });
+    expect(forcedMove.action).toBe("ask_cv");
+    expect(forcedMove.phase).toBe("core");
   });
 });

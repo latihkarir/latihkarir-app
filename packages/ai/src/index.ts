@@ -133,10 +133,13 @@ export {
 } from "./interview/tts-provider";
 export {
   buildInterviewCvSnapshot,
+  countConsecutiveFollowUps,
+  deriveInterviewAgendaSlot,
   deriveNextInterviewPhase,
   type GenerateInterviewTurnResult,
   generateNextInterviewTurn,
   generateOpeningInterviewTurn,
+  type InterviewAgendaKey,
   type InterviewProfileHints,
   type InterviewTurnHistoryEntry,
 } from "./interview/turn-engine";
