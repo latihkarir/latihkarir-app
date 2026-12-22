@@ -282,6 +282,7 @@ describe("ai-monitoring repository", () => {
         "nl_search",
         "cv_review",
         "cv_builder",
+        "interview",
         "deep_match",
       ]);
 

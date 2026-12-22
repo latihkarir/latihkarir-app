@@ -1,0 +1,196 @@
+import type { InterviewLanguage } from "@lamarin/db";
+import {
+  executeWithGeminiClient,
+  type GeminiClientLike,
+  getGeminiFlashModel,
+} from "../provider/gemini";
+
+export const MAX_INTERVIEW_AUDIO_BYTES = 10 * 1024 * 1024; // 10 MB (~2 min WebM/MP4/WAV)
+
+const FILLER_PATTERNS: ReadonlyArray<{ label: string; regex: RegExp }> = [
+  { label: "eee", regex: /\b(?:e{2,}|eh+|ee+)\b/gi },
+  { label: "emm", regex: /\b(?:em{2,}|hmm+|hm+|uh+|um+)\b/gi },
+  { label: "anu", regex: /\banu\b/gi },
+  { label: "kayak", regex: /\bkayak(?:nya)?\b/gi },
+  { label: "apa namanya", regex: /\bapa\s+namanya\b/gi },
+  { label: "ya kan", regex: /\bya\s+kan\b/gi },
+  { label: "gitu sih", regex: /\bgitu\s+sih\b/gi },
+  { label: "like", regex: /\blike\b/gi },
+  { label: "you know", regex: /\byou\s+know\b/gi },
+];
+
+export interface TranscribeInterviewAudioInput {
+  audioBuffer: Buffer;
+  mimeType: string;
+  language: InterviewLanguage;
+  client?: GeminiClientLike;
+  apiKey?: string;
+  model?: string | null;
+  timeoutMs?: number;
+}
+
+export interface TranscribeInterviewAudioResult {
+  transcript: string;
+  provider: "gemini_stt" | "deepgram_stt";
+  fillerWords: Record<string, number>;
+  wordCount: number;
+}
+
+export function normalizeInterviewAudioMimeType(rawMime: string): string {
+  const base = rawMime.split(";")[0]?.trim().toLowerCase() ?? "";
+  if (
+    base === "audio/webm" ||
+    base === "audio/wav" ||
+    base === "audio/x-wav" ||
+    base === "audio/mp4" ||
+    base === "audio/m4a" ||
+    base === "audio/mpeg" ||
+    base === "audio/ogg"
+  ) {
+    return base === "audio/x-wav" ? "audio/wav" : base === "audio/m4a" ? "audio/mp4" : base;
+  }
+  if (base === "video/webm") {
+    return "audio/webm";
+  }
+  return "audio/webm";
+}
+
+export function computeFillerWords(text: string): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const pattern of FILLER_PATTERNS) {
+    const matches = text.match(pattern.regex);
+    if (matches && matches.length > 0) {
+      counts[pattern.label] = matches.length;
+    }
+  }
+  return counts;
+}
+
+export function computeSpeakingWpm(
+  transcript: string,
+  durationMs: number | null | undefined,
+): number {
+  const words = transcript.trim().split(/\s+/).filter(Boolean).length;
+  if (words === 0 || !durationMs || durationMs < 2000) {
+    return 0;
+  }
+  const minutes = durationMs / 60_000;
+  return Math.max(0, Math.min(320, Math.round(words / minutes)));
+}
+
+async function transcribeViaDeepgram(
+  audioBuffer: Buffer,
+  mimeType: string,
+  language: InterviewLanguage,
+  timeoutMs: number,
+): Promise<string | null> {
+  const apiKey = process.env.DEEPGRAM_API_KEY?.trim();
+  if (!apiKey) {
+    return null;
+  }
+  const langParam = language === "en" ? "en" : "id";
+  const url = `https://api.deepgram.com/v1/listen?model=nova-3&smart_format=true&filler_words=true&language=${langParam}`;
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      Authorization: `Token ${apiKey}`,
+      "Content-Type": mimeType,
+    },
+    body: new Uint8Array(audioBuffer),
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  if (!response.ok) {
+    return null;
+  }
+  const payload = (await response.json()) as {
+    results?: { channels?: Array<{ alternatives?: Array<{ transcript?: string }> }> };
+  };
+  const transcript = payload?.results?.channels?.[0]?.alternatives?.[0]?.transcript?.trim() ?? "";
+  return transcript.length > 0 ? transcript : null;
+}
+
+export async function transcribeInterviewAudio(
+  input: TranscribeInterviewAudioInput,
+): Promise<TranscribeInterviewAudioResult> {
+  if (input.audioBuffer.length === 0) {
+    throw new Error("Audio buffer is empty.");
+  }
+  if (input.audioBuffer.length > MAX_INTERVIEW_AUDIO_BYTES) {
+    throw new Error("Audio exceeds maximum allowed size (10MB).");
+  }
+
+  const mimeType = normalizeInterviewAudioMimeType(input.mimeType);
+  const timeoutMs = input.timeoutMs ?? 25_000;
+
+  if (!input.client && process.env.DEEPGRAM_API_KEY?.trim()) {
+    try {
+      const dg = await transcribeViaDeepgram(
+        input.audioBuffer,
+        mimeType,
+        input.language,
+        timeoutMs,
+      );
+      if (dg) {
+        return {
+          transcript: dg,
+          provider: "deepgram_stt",
+          fillerWords: computeFillerWords(dg),
+          wordCount: dg.split(/\s+/).filter(Boolean).length,
+        };
+      }
+    } catch {
+      // Fall through cleanly to Gemini STT.
+    }
+  }
+
+  const model = input.model?.trim() || getGeminiFlashModel();
+  const langHint =
+    input.language === "en"
+      ? "Bahasa Inggris"
+      : input.language === "mix"
+        ? "campuran Bahasa Indonesia dan Inggris"
+        : "Bahasa Indonesia";
+
+  const response = await executeWithGeminiClient(
+    {
+      client: input.client,
+      apiKey: input.apiKey,
+      telemetryContext: { model, operation: "interview_stt" },
+    },
+    (client) =>
+      client.models.generateContent({
+        model,
+        contents: [
+          {
+            role: "user",
+            parts: [
+              {
+                text: `Transkripkan audio jawaban kandidat wawancara berikut dalam ${langHint} secara akurat APA ADANYA (termasuk filler words seperti "eee", "hmm", "anu", "kayak" bila memang diucapkan). Jika audio hampir kosong/hanya derau, balas tepat: [SUNYI]. Kembalikan teks transkrip saja tanpa penjelasan tambahan.`,
+              },
+              {
+                inlineData: {
+                  mimeType,
+                  data: input.audioBuffer.toString("base64"),
+                },
+              },
+            ],
+          },
+        ],
+        config: {
+          temperature: 0.0,
+          maxOutputTokens: 1200,
+          httpOptions: { timeout: timeoutMs },
+        },
+      }),
+  );
+
+  const rawText = (response.text ?? "").trim();
+  const cleaned = rawText === "[SUNYI]" ? "" : rawText.replace(/^["']|["']$/g, "").trim();
+
+  return {
+    transcript: cleaned,
+    provider: "gemini_stt",
+    fillerWords: computeFillerWords(cleaned),
+    wordCount: cleaned ? cleaned.split(/\s+/).filter(Boolean).length : 0,
+  };
+}

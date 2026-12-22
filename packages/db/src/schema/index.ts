@@ -61,7 +61,131 @@ export type ShareChannel = "png_download" | "linkedin" | "x" | "copy_text";
 export type CoverLetterTone = "formal" | "semi-formal" | "startup";
 export type CoverLetterLanguage = "id" | "en";
 export type ApplicationStatus = "saved" | "applied" | "interview" | "offer" | "rejected";
-export type AiActionType = "cv_review" | "nl_search" | "deep_match" | "cv_builder";
+export type AiActionType = "cv_review" | "nl_search" | "deep_match" | "cv_builder" | "interview";
+export type InterviewPersonaKey = "rina" | "bima" | "dian" | "raka";
+export type InterviewLanguage = "id" | "en" | "mix";
+export type InterviewSessionStatus =
+  | "active"
+  | "debriefing"
+  | "completed"
+  | "abandoned"
+  | "refunded";
+export type InterviewPhase = "small_talk" | "core" | "followup" | "closing";
+export type InterviewSpeaker = "ai" | "user";
+export type InterviewAction =
+  | "small_talk"
+  | "ask_cv"
+  | "followup_probe"
+  | "challenge_claim"
+  | "close";
+export type InterviewTtsProvider = "elevenlabs" | "gemini_tts" | "openai_tts";
+export type InterviewVerdict = "hire" | "consider" | "no_hire";
+export type InterviewClipKey =
+  | "idle_neutral"
+  | "listening_nod"
+  | "thinking_notes"
+  | "speaking_normal"
+  | "speaking_warm"
+  | "closing_wave"
+  | "reaction_impressed"
+  | "reaction_skeptical"
+  | "reaction_bored"
+  | "reaction_facepalm"
+  | "speaking_annoyed"
+  | "speaking_angry"
+  | "reaction_mock_laugh"
+  | "reaction_stop_hand";
+
+export interface InterviewCameraMetrics {
+  eyeContactPercent: number | null;
+  framingScore: number | null;
+  lightingScore: number | null;
+  cameraEnabledSeconds: number;
+  samplesCount: number;
+  lightingLabel: "too_dark" | "optimal" | "too_bright" | "unknown";
+  framingLabel: "centered" | "off_center" | "too_far" | "unknown";
+}
+
+export interface InterviewCvSnapshot {
+  targetRole: string | null;
+  headline: string | null;
+  skills: string[];
+  experiences: Array<{
+    role: string | null;
+    company: string | null;
+    period: string | null;
+    highlights: string | null;
+  }>;
+  educations: Array<{
+    institution: string | null;
+    degreeMajor: string | null;
+    period: string | null;
+  }>;
+  rawSummary: string | null;
+}
+
+export interface InterviewDimensionScore {
+  score: number;
+  note: string;
+}
+
+export interface InterviewTurnReview {
+  turnIndex: number;
+  question: string;
+  userAnswer: string;
+  score: number;
+  interviewerGoal: string;
+  strongPhrases: string[];
+  weakPhrases: string[];
+  starBreakdown: {
+    situation: "strong" | "weak" | "missing";
+    task: "strong" | "weak" | "missing";
+    action: "strong" | "weak" | "missing";
+    result: "strong" | "weak" | "missing";
+  };
+  idealRewrite60s: string;
+  tip: string;
+}
+
+export interface InterviewDebriefReport {
+  executive: {
+    overallScore: number;
+    verdict: InterviewVerdict;
+    verdictLabel: string;
+    summary: string;
+    topStrengths: string[];
+    topPriorities: string[];
+    roastQuote: string;
+  };
+  dimensions: {
+    relevanceDepth: InterviewDimensionScore;
+    starStructure: InterviewDimensionScore;
+    clarityCommunication: InterviewDimensionScore;
+    cvConsistency: InterviewDimensionScore;
+    confidenceBodyLanguage: InterviewDimensionScore;
+    attitudeSmallTalkClosing: InterviewDimensionScore;
+  };
+  turnReviews: InterviewTurnReview[];
+  delivery: {
+    avgWpm: number;
+    wpmVerdict: "too_slow" | "ideal" | "too_fast";
+    totalFillers: number;
+    topFillers: Array<{ word: string; count: number }>;
+    eyeContactPercent: number | null;
+    framingNote: string | null;
+    lightingNote: string | null;
+    actionableDeliveryTips: string[];
+  };
+  redFlags: Array<{
+    title: string;
+    evidence: string;
+    likelyRealFollowUp: string;
+  }>;
+  actionPlan: {
+    days: Array<{ day: number; task: string; focus: string }>;
+    smartClosingQuestions: string[];
+  };
+}
 export type AiUsageStatus = "success" | "fallback" | "rate_limited" | "error";
 export type GeminiKeyEventType = "ok" | "429_daily" | "429_rate" | "auth_error" | "error";
 
@@ -718,7 +842,7 @@ export const aiUsageLogs = pgTable(
   (table) => [
     check(
       "chk_ai_usage_logs_action_type",
-      sql`${table.actionType} IN ('cv_review', 'nl_search', 'deep_match', 'cv_builder')`,
+      sql`${table.actionType} IN ('cv_review', 'nl_search', 'deep_match', 'cv_builder', 'interview')`,
     ),
     check(
       "chk_ai_usage_logs_status",
@@ -1039,7 +1163,7 @@ export const aiFeatureConfigs = pgTable(
   (table) => [
     check(
       "chk_ai_feature_configs_key",
-      sql`${table.featureKey} IN ('cv_review', 'deep_match', 'nl_search', 'cv_builder')`,
+      sql`${table.featureKey} IN ('cv_review', 'deep_match', 'nl_search', 'cv_builder', 'interview')`,
     ),
     check("chk_ai_feature_configs_credit_cost", sql`${table.creditCost} BETWEEN 0 AND 1000`),
     check(
@@ -1129,6 +1253,113 @@ export const jobClosureReports = pgTable(
   ],
 );
 
+export const interviewSessions = pgTable(
+  "interview_sessions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    cvProfileId: uuid("cv_profile_id").references(() => cvProfiles.id, { onDelete: "set null" }),
+    cvSnapshotJson: jsonb("cv_snapshot_json").$type<InterviewCvSnapshot | null>(),
+    targetRole: text("target_role").notNull(),
+    targetJdText: text("target_jd_text"),
+    personaKey: text("persona_key").$type<InterviewPersonaKey>().notNull(),
+    language: text("language").$type<InterviewLanguage>().notNull(),
+    brutalConsentAt: timestamp("brutal_consent_at", { withTimezone: true }),
+    status: text("status").$type<InterviewSessionStatus>().notNull().default("active"),
+    currentTurnIndex: integer("current_turn_index").notNull().default(0),
+    maxTurns: integer("max_turns").notNull().default(14),
+    maxDurationSeconds: integer("max_duration_seconds").notNull().default(720),
+    elapsedSeconds: integer("elapsed_seconds").notNull().default(0),
+    creditsCharged: integer("credits_charged").notNull().default(40),
+    creditRefId: text("credit_ref_id").notNull(),
+    cameraMetricsJson: jsonb("camera_metrics_json").$type<InterviewCameraMetrics | null>(),
+    reportJson: jsonb("report_json").$type<InterviewDebriefReport | null>(),
+    roastQuote: text("roast_quote"),
+    overallScore: smallint("overall_score"),
+    verdict: text("verdict").$type<InterviewVerdict | null>(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    unique("uq_interview_sessions_credit_ref").on(table.creditRefId),
+    check(
+      "chk_interview_sessions_persona",
+      sql`${table.personaKey} IN ('rina', 'bima', 'dian', 'raka')`,
+    ),
+    check("chk_interview_sessions_language", sql`${table.language} IN ('id', 'en', 'mix')`),
+    check(
+      "chk_interview_sessions_status",
+      sql`${table.status} IN ('active', 'debriefing', 'completed', 'abandoned', 'refunded')`,
+    ),
+    check(
+      "chk_interview_sessions_brutal_consent",
+      sql`${table.personaKey} <> 'raka' OR ${table.brutalConsentAt} IS NOT NULL`,
+    ),
+    check(
+      "chk_interview_sessions_overall_score",
+      sql`${table.overallScore} IS NULL OR ${table.overallScore} BETWEEN 0 AND 100`,
+    ),
+    check(
+      "chk_interview_sessions_verdict",
+      sql`${table.verdict} IS NULL OR ${table.verdict} IN ('hire', 'consider', 'no_hire')`,
+    ),
+    index("idx_interview_sessions_user_created").on(table.userId, table.createdAt.desc()),
+  ],
+);
+
+export const interviewTurns = pgTable(
+  "interview_turns",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    sessionId: uuid("session_id")
+      .notNull()
+      .references(() => interviewSessions.id, { onDelete: "cascade" }),
+    turnIndex: integer("turn_index").notNull(),
+    phase: text("phase").$type<InterviewPhase>().notNull(),
+    speaker: text("speaker").$type<InterviewSpeaker>().notNull(),
+    transcriptText: text("transcript_text").notNull(),
+    emotionClip: text("emotion_clip").$type<InterviewClipKey | null>(),
+    reactionClip: text("reaction_clip").$type<InterviewClipKey | null>(),
+    action: text("action").$type<InterviewAction | null>(),
+    ttsDirection: text("tts_direction"),
+    ttsProvider: text("tts_provider").$type<InterviewTtsProvider | null>(),
+    audioDurationMs: integer("audio_duration_ms"),
+    fillerWordsJson: jsonb("filler_words_json").$type<Record<string, number> | null>(),
+    wpm: smallint("wpm"),
+    latencyMs: integer("latency_ms"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    unique("uq_interview_turns_session_idx_speaker").on(
+      table.sessionId,
+      table.turnIndex,
+      table.speaker,
+    ),
+    check(
+      "chk_interview_turns_phase",
+      sql`${table.phase} IN ('small_talk', 'core', 'followup', 'closing')`,
+    ),
+    check("chk_interview_turns_speaker", sql`${table.speaker} IN ('ai', 'user')`),
+    check(
+      "chk_interview_turns_action",
+      sql`${table.action} IS NULL OR ${table.action} IN ('small_talk', 'ask_cv', 'followup_probe', 'challenge_claim', 'close')`,
+    ),
+    check(
+      "chk_interview_turns_tts_provider",
+      sql`${table.ttsProvider} IS NULL OR ${table.ttsProvider} IN ('elevenlabs', 'gemini_tts', 'openai_tts')`,
+    ),
+    index("idx_interview_turns_session_order").on(
+      table.sessionId,
+      table.turnIndex,
+      table.createdAt,
+    ),
+  ],
+);
+
 export const schema = {
   profiles,
   jobs,
@@ -1151,6 +1382,8 @@ export const schema = {
   aiFeatureConfigs,
   adminAuditLogs,
   jobClosureReports,
+  interviewSessions,
+  interviewTurns,
 };
 
 export type Profile = typeof profiles.$inferSelect;
@@ -1195,3 +1428,7 @@ export type AdminAuditLog = typeof adminAuditLogs.$inferSelect;
 export type NewAdminAuditLog = typeof adminAuditLogs.$inferInsert;
 export type JobClosureReport = typeof jobClosureReports.$inferSelect;
 export type NewJobClosureReport = typeof jobClosureReports.$inferInsert;
+export type InterviewSession = typeof interviewSessions.$inferSelect;
+export type NewInterviewSession = typeof interviewSessions.$inferInsert;
+export type InterviewTurn = typeof interviewTurns.$inferSelect;
+export type NewInterviewTurn = typeof interviewTurns.$inferInsert;

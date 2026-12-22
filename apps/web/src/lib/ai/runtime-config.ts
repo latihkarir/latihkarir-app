@@ -5,6 +5,7 @@ import { CREDIT_COSTS } from "@lamarin/db/credits";
 export interface EffectiveAiCreditCosts {
   CV_REVIEW: number;
   CV_BUILDER: number;
+  INTERVIEW: number;
   NL_SEARCH: number;
   DEEP_MATCH: number;
   CV_REEMBED: number;
@@ -35,6 +36,20 @@ const FALLBACK_CONFIGS: Readonly<Record<AiActionType, AiFeatureConfigDto>> = {
     temperature: 0.15,
     maxOutputTokens: 3200,
     burstLimitPerMin: 3,
+    dailyQuotaLimit: 10,
+    maintenanceMessage: null,
+    customGuidance: null,
+    updatedByUserId: null,
+    updatedAt: new Date(0),
+  },
+  interview: {
+    featureKey: "interview",
+    isEnabled: true,
+    creditCost: CREDIT_COSTS.INTERVIEW,
+    geminiModel: null,
+    temperature: 0.65,
+    maxOutputTokens: 500,
+    burstLimitPerMin: 12,
     dailyQuotaLimit: 10,
     maintenanceMessage: null,
     customGuidance: null,
@@ -102,6 +117,7 @@ export async function resolveEffectiveAiCreditCosts(): Promise<EffectiveAiCredit
     return {
       CV_REVIEW: CREDIT_COSTS.CV_REVIEW,
       CV_BUILDER: CREDIT_COSTS.CV_BUILDER,
+      INTERVIEW: CREDIT_COSTS.INTERVIEW,
       NL_SEARCH: CREDIT_COSTS.NL_SEARCH,
       DEEP_MATCH: CREDIT_COSTS.DEEP_MATCH,
       CV_REEMBED: CREDIT_COSTS.CV_REEMBED,
@@ -109,6 +125,7 @@ export async function resolveEffectiveAiCreditCosts(): Promise<EffectiveAiCredit
       availability: {
         cv_review: { isEnabled: true, maintenanceMessage: null },
         cv_builder: { isEnabled: true, maintenanceMessage: null },
+        interview: { isEnabled: true, maintenanceMessage: null },
         deep_match: { isEnabled: true, maintenanceMessage: null },
         nl_search: { isEnabled: true, maintenanceMessage: null },
       },
@@ -121,6 +138,7 @@ export async function resolveEffectiveAiCreditCosts(): Promise<EffectiveAiCredit
     return {
       CV_REVIEW: CREDIT_COSTS.CV_REVIEW,
       CV_BUILDER: CREDIT_COSTS.CV_BUILDER,
+      INTERVIEW: CREDIT_COSTS.INTERVIEW,
       NL_SEARCH: CREDIT_COSTS.NL_SEARCH,
       DEEP_MATCH: CREDIT_COSTS.DEEP_MATCH,
       CV_REEMBED: CREDIT_COSTS.CV_REEMBED,
@@ -128,6 +146,7 @@ export async function resolveEffectiveAiCreditCosts(): Promise<EffectiveAiCredit
       availability: {
         cv_review: { isEnabled: true, maintenanceMessage: null },
         cv_builder: { isEnabled: true, maintenanceMessage: null },
+        interview: { isEnabled: true, maintenanceMessage: null },
         deep_match: { isEnabled: true, maintenanceMessage: null },
         nl_search: { isEnabled: true, maintenanceMessage: null },
       },

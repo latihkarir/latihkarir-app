@@ -39,6 +39,12 @@ const FEATURE_META: Readonly<
     supportsLlmTuning: true,
     supportsDailyQuota: true,
   },
+  interview: {
+    title: "Simulasi Wawancara Video AI",
+    subtitle: "Wawancara interaktif turn-based berbasis CV, suara TTS, dan rapor 6 bagian.",
+    supportsLlmTuning: true,
+    supportsDailyQuota: true,
+  },
   deep_match: {
     title: "AI Deep Review",
     subtitle: "Analisis kecocokan, celah keahlian, sorotan CV, dan prediksi wawancara.",

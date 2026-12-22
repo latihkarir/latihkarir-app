@@ -140,11 +140,13 @@ describe("admin-ai repository", () => {
 
     const res = await listAiFeatureConfigs();
     expect(res.tableMissing).toBe(true);
-    expect(res.items).toHaveLength(4);
+    expect(res.items).toHaveLength(5);
     expect(res.items[0]?.featureKey).toBe("cv_review");
     expect(res.items[0]?.creditCost).toBe(DEFAULT_AI_FEATURE_CONFIGS.cv_review.creditCost);
     expect(res.items[1]?.featureKey).toBe("cv_builder");
     expect(res.items[1]?.creditCost).toBe(DEFAULT_AI_FEATURE_CONFIGS.cv_builder.creditCost);
+    expect(res.items[2]?.featureKey).toBe("interview");
+    expect(res.items[2]?.creditCost).toBe(40);
 
     const runtime = await getAiFeatureRuntimeConfig("deep_match");
     expect(runtime.isEnabled).toBe(true);

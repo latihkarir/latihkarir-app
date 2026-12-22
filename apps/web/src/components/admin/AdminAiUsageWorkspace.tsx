@@ -88,6 +88,20 @@ const DEFAULT_SERIALIZED_CONFIGS: SerializedAiFeatureConfig[] = [
     updatedAt: new Date(0).toISOString(),
   },
   {
+    featureKey: "interview",
+    isEnabled: true,
+    creditCost: CREDIT_COSTS.INTERVIEW,
+    geminiModel: null,
+    temperature: 0.65,
+    maxOutputTokens: 500,
+    burstLimitPerMin: 12,
+    dailyQuotaLimit: 10,
+    maintenanceMessage: null,
+    customGuidance: null,
+    updatedByUserId: null,
+    updatedAt: new Date(0).toISOString(),
+  },
+  {
     featureKey: "deep_match",
     isEnabled: true,
     creditCost: CREDIT_COSTS.DEEP_MATCH,
@@ -129,6 +143,10 @@ const ACTION_LABELS: Readonly<Record<AiActionType, { title: string; subtitle: st
   cv_builder: {
     title: "AI CV Builder",
     subtitle: "Penyusunan CV ATS anti-halusinasi & embedding profil",
+  },
+  interview: {
+    title: "Simulasi Wawancara AI",
+    subtitle: "Online meeting suara, follow-up dinamis, & rapor 6 bagian",
   },
   deep_match: {
     title: "Deep Match Advice",

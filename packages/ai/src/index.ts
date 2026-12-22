@@ -97,6 +97,49 @@ export {
   vectorL2Norm,
 } from "./embedding/normalize";
 export {
+  type GenerateInterviewDebriefInput,
+  generateInterviewDebrief,
+} from "./interview/debrief-engine";
+export {
+  buildLanguageInstruction,
+  INTERVIEW_PERSONA_KEYS,
+  INTERVIEW_PERSONA_LIST,
+  INTERVIEW_PERSONAS,
+  type InterviewEmotionClip,
+  type InterviewPersonaDefinition,
+  isValidInterviewPersonaKey,
+  resolveClipFallbackChain,
+} from "./interview/personas";
+export {
+  computeFillerWords,
+  computeSpeakingWpm,
+  MAX_INTERVIEW_AUDIO_BYTES,
+  normalizeInterviewAudioMimeType,
+  type TranscribeInterviewAudioInput,
+  type TranscribeInterviewAudioResult,
+  transcribeInterviewAudio,
+} from "./interview/stt";
+export {
+  DEFAULT_ELEVENLABS_MODEL,
+  DEFAULT_GEMINI_TTS_MODEL,
+  DEFAULT_OPENAI_TTS_MODEL,
+  pcm16MonoToWavBuffer,
+  resetTtsKeyCooldownsForTests,
+  type SynthesizedAudioChunk,
+  type SynthesizeInterviewSpeechInput,
+  type SynthesizeInterviewSpeechResult,
+  splitIntoSpeechChunks,
+  synthesizeInterviewSpeech,
+} from "./interview/tts-provider";
+export {
+  buildInterviewCvSnapshot,
+  deriveNextInterviewPhase,
+  type GenerateInterviewTurnResult,
+  generateNextInterviewTurn,
+  generateOpeningInterviewTurn,
+  type InterviewTurnHistoryEntry,
+} from "./interview/turn-engine";
+export {
   buildDeepMatchAdvicePrompts,
   buildFallbackDeepMatchAdvice,
   type DeepMatchAdviceJobInput,

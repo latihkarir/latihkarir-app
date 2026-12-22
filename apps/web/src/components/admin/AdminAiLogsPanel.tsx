@@ -140,6 +140,7 @@ export function AdminAiLogsPanel() {
           <option value="all">Semua Fitur AI</option>
           <option value="cv_review">AI CV Review</option>
           <option value="cv_builder">AI CV Builder</option>
+          <option value="interview">Wawancara AI</option>
           <option value="deep_match">AI Deep Review</option>
           <option value="nl_search">AI Search</option>
         </select>
