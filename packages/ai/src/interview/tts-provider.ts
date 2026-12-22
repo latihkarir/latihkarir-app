@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { InterviewPersonaKey, InterviewTtsProvider } from "@lamarin/db";
+import type { InterviewLanguage, InterviewPersonaKey, InterviewTtsProvider } from "@lamarin/db";
 import { resolveGeminiApiKeys } from "../provider/gemini";
 import { INTERVIEW_PERSONAS } from "./personas";
 
@@ -25,6 +25,7 @@ export interface SynthesizedAudioChunk {
 export interface SynthesizeInterviewSpeechInput {
   text: string;
   personaKey: InterviewPersonaKey;
+  language?: InterviewLanguage;
   direction?: string | null;
   emotionTag?: string | null;
   timeoutMs?: number;
@@ -269,12 +270,16 @@ async function synthChunkGemini(params: {
   key: string;
   modelId: string;
   voiceName: string;
+  language?: InterviewLanguage;
   text: string;
   direction: string;
   timeoutMs: number;
   fetchFn: typeof fetch;
 }): Promise<{ buffer: Buffer; mimeType: string; durationMs: number }> {
-  const promptText = `Ucapkan dialog wawancara berikut dengan sangat ekspresif dan natural.\nArahan nada bicara: ${params.direction}\n\nDialog:\n"${params.text}"`;
+  const promptText =
+    params.language === "en"
+      ? `Speak this interview dialogue very expressively and naturally.\nTone direction: ${params.direction}\n\nDialogue:\n"${params.text}"`
+      : `Ucapkan dialog wawancara berikut dengan sangat ekspresif dan natural.\nArahan nada bicara: ${params.direction}\n\nDialog:\n"${params.text}"`;
   const response = await params.fetchFn(
     `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(params.modelId)}:generateContent`,
     {
@@ -486,6 +491,7 @@ export async function synthesizeInterviewSpeech(
                         key,
                         modelId: geminiTtsModel,
                         voiceName: persona.geminiVoice,
+                        language: input.language,
                         text: sentence,
                         direction,
                         timeoutMs: attemptTimeoutMs,

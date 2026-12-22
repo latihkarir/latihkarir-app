@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  buildBrutalLanguageGuidance,
   buildInterviewCvSnapshot,
   computeFillerWords,
   computeSpeakingWpm,
@@ -9,6 +10,7 @@ import {
   generateInterviewDebrief,
   generateNextInterviewTurn,
   generateOpeningInterviewTurn,
+  getBridgingStyleInstruction,
   INTERVIEW_PERSONAS,
   pcm16MonoToWavBuffer,
   resetTtsKeyCooldownsForTests,
@@ -411,5 +413,62 @@ describe("turn & debrief engines", () => {
     });
     expect(second.provider).toBe("elevenlabs");
     expect(calledKeys).toEqual(["el-creator"]);
+  });
+
+  it("provides localized bridging references and brutal guidance for ID, Mix, and EN", async () => {
+    const enBridging = getBridgingStyleInstruction("raka", "en");
+    expect(enBridging).toContain("do NOT copy verbatim");
+    expect(enBridging).toContain("cut the fluff");
+    expect(enBridging).not.toContain("Oke stop di situ");
+
+    const idBridging = getBridgingStyleInstruction("rina", "id");
+    expect(idBridging).toContain("JANGAN copy-paste");
+    expect(idBridging).toContain("Oke, makasih ceritanya ya");
+
+    const mixBridging = getBridgingStyleInstruction("bima", "mix");
+    expect(mixBridging).toContain("Fair enough");
+
+    expect(buildBrutalLanguageGuidance("en")).toContain("bullshit");
+    expect(buildBrutalLanguageGuidance("en")).toContain("slurs");
+    expect(buildBrutalLanguageGuidance("id")).toContain("goblok");
+    expect(buildBrutalLanguageGuidance("mix")).toContain("bullshit");
+    expect(buildBrutalLanguageGuidance("mix")).toContain("goblok");
+
+    let capturedBody = "";
+    const fetchMock = vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
+      capturedBody = String(init?.body ?? "");
+      return new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    inlineData: {
+                      mimeType: "audio/L16;rate=24000",
+                      data: Buffer.alloc(4800).toString("base64"),
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    });
+
+    await synthesizeInterviewSpeech({
+      text: "Stop right there and give me numbers.",
+      personaKey: "raka",
+      language: "en",
+      direction: "Sharp and impatient",
+      elevenLabsKeys: [],
+      geminiKeys: ["g-en"],
+      openAiKey: "",
+      fetchFn: fetchMock as unknown as typeof fetch,
+    });
+    expect(capturedBody).toContain("Speak this interview dialogue");
+    expect(capturedBody).not.toContain("Ucapkan dialog wawancara berikut");
   });
 });
