@@ -1,4 +1,5 @@
 import {
+  computeFillerWords,
   computeSpeakingWpm,
   extractInterviewBridgingOverrides,
   generateNextInterviewTurn,
@@ -138,45 +139,57 @@ export async function POST(req: Request, context: RouteContext) {
     }
 
     const formData = await req.formData();
-    const audioEntry = formData.get("audio");
-    if (!(audioEntry instanceof File) || audioEntry.size === 0) {
-      return apiError({
-        code: "VALIDATION_ERROR",
-        status: 400,
-        message: "File rekaman suara wajib dikirim.",
-        requestId,
-        timing,
-      });
-    }
-    if (audioEntry.size > MAX_INTERVIEW_AUDIO_BYTES) {
-      return apiError({
-        code: "VALIDATION_ERROR",
-        status: 400,
-        message: "Durasi/ukuran rekaman melebihi batas (maks 10MB / 120 detik).",
-        requestId,
-        timing,
-      });
-    }
+    const rawFastTranscript = formData.get("transcript");
+    const fastTranscript =
+      typeof rawFastTranscript === "string" ? rawFastTranscript.trim().slice(0, 4000) : "";
+    const hasFastTranscript = fastTranscript.length >= 2;
 
-    if (audioEntry.size < MIN_INTERVIEW_AUDIO_BYTES) {
-      return apiError({
-        code: "VALIDATION_ERROR",
-        status: 422,
-        message: "Rekaman suara terlalu singkat atau kosong. Coba bicara minimal 1 detik ya.",
-        requestId,
-        timing,
-      });
+    const audioEntry = formData.get("audio");
+    if (!hasFastTranscript) {
+      if (!(audioEntry instanceof File) || audioEntry.size === 0) {
+        return apiError({
+          code: "VALIDATION_ERROR",
+          status: 400,
+          message: "File rekaman suara wajib dikirim.",
+          requestId,
+          timing,
+        });
+      }
+      if (audioEntry.size > MAX_INTERVIEW_AUDIO_BYTES) {
+        return apiError({
+          code: "VALIDATION_ERROR",
+          status: 400,
+          message: "Durasi/ukuran rekaman melebihi batas (maks 10MB / 120 detik).",
+          requestId,
+          timing,
+        });
+      }
+      if (audioEntry.size < MIN_INTERVIEW_AUDIO_BYTES) {
+        return apiError({
+          code: "VALIDATION_ERROR",
+          status: 422,
+          message: "Rekaman suara terlalu singkat atau kosong. Coba bicara minimal 1 detik ya.",
+          requestId,
+          timing,
+        });
+      }
     }
 
     const audioDurationMsRaw = Number(formData.get("audioDurationMs") ?? "0");
     const audioDurationMs = Number.isFinite(audioDurationMsRaw)
       ? Math.max(0, Math.min(130_000, Math.trunc(audioDurationMsRaw)))
       : 0;
-    audioDebugMeta = {
-      audioBytes: audioEntry.size,
-      audioMimeType: audioEntry.type || "unknown",
-      audioDurationMs,
-    };
+    audioDebugMeta = hasFastTranscript
+      ? {
+          sttFastPath: "web_speech",
+          transcriptChars: fastTranscript.length,
+          audioDurationMs,
+        }
+      : {
+          audioBytes: audioEntry instanceof File ? audioEntry.size : 0,
+          audioMimeType: audioEntry instanceof File ? audioEntry.type || "unknown" : "unknown",
+          audioDurationMs,
+        };
     const elapsedSecondsRaw = Number(
       formData.get("elapsedSeconds") ?? String(session.elapsedSeconds),
     );
@@ -201,15 +214,31 @@ export async function POST(req: Request, context: RouteContext) {
     }
 
     const startedAt = Date.now();
-    const audioBuffer = Buffer.from(await audioEntry.arrayBuffer());
-    const stt = await timing.measure("ai.interview.stt", () =>
-      transcribeInterviewAudio({
-        audioBuffer,
-        mimeType: audioEntry.type || "audio/webm",
-        language: session.language,
-        model: runtimeConfig.geminiModel,
-      }),
-    );
+    let stt: {
+      transcript: string;
+      provider: "web_speech" | "gemini_stt" | "deepgram_stt";
+      fillerWords: Record<string, number>;
+      wordCount: number;
+    };
+    if (hasFastTranscript) {
+      stt = {
+        transcript: fastTranscript,
+        provider: "web_speech",
+        fillerWords: computeFillerWords(fastTranscript),
+        wordCount: fastTranscript.split(/\s+/).filter(Boolean).length,
+      };
+    } else {
+      const audioFile = audioEntry as File;
+      const audioBuffer = Buffer.from(await audioFile.arrayBuffer());
+      stt = await timing.measure("ai.interview.stt", () =>
+        transcribeInterviewAudio({
+          audioBuffer,
+          mimeType: audioFile.type || "audio/webm",
+          language: session.language,
+          model: runtimeConfig.geminiModel,
+        }),
+      );
+    }
 
     const wpm = computeSpeakingWpm(stt.transcript, audioDurationMs);
     const currentTurnIdx = session.currentTurnIndex;
