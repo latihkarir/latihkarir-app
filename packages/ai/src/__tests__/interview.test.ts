@@ -416,10 +416,12 @@ describe("turn & debrief engines", () => {
   });
 
   it("provides localized bridging references and brutal guidance for ID, Mix, and EN", async () => {
-    const enBridging = getBridgingStyleInstruction("raka", "en");
+    const enBridging = getBridgingStyleInstruction("raka", "en", 0);
+    const enBridgingLater = getBridgingStyleInstruction("raka", "en", 4);
     expect(enBridging).toContain("do NOT copy verbatim");
     expect(enBridging).toContain("cut the fluff");
     expect(enBridging).not.toContain("Oke stop di situ");
+    expect(enBridgingLater).not.toEqual(enBridging);
 
     const idBridging = getBridgingStyleInstruction("rina", "id");
     expect(idBridging).toContain("JANGAN copy-paste");
