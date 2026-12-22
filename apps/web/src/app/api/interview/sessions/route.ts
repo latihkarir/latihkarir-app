@@ -44,6 +44,13 @@ const createSessionSchema = z.object({
   personaKey: z.enum(["rina", "bima", "dian", "raka"]),
   language: z.enum(["id", "en", "mix"]).default("id"),
   useActiveCv: z.boolean().default(true),
+  customCv: z
+    .object({
+      fileName: z.string().trim().min(1).max(120),
+      text: z.string().trim().min(20).max(3600),
+    })
+    .optional()
+    .nullable(),
   brutalConsent: z.boolean().default(false),
   durationPreset: z.enum(["standard", "quick"]).default("standard"),
 });
@@ -216,12 +223,22 @@ export async function POST(req: Request) {
   };
 
   try {
-    const activeCv = input.useActiveCv
-      ? await getActiveCvProfileForUser(userId).catch(() => null)
-      : null;
-    const cvSnapshot = activeCv?.parsedProfile
-      ? buildInterviewCvSnapshot(activeCv.parsedProfile, input.targetRole)
-      : null;
+    const activeCv =
+      !input.customCv && input.useActiveCv
+        ? await getActiveCvProfileForUser(userId).catch(() => null)
+        : null;
+    const cvSnapshot = input.customCv
+      ? {
+          targetRole: input.targetRole,
+          headline: `CV khusus sesi (${input.customCv.fileName})`,
+          skills: [],
+          experiences: [],
+          educations: [],
+          rawSummary: input.customCv.text,
+        }
+      : activeCv?.parsedProfile
+        ? buildInterviewCvSnapshot(activeCv.parsedProfile, input.targetRole)
+        : null;
 
     const maxTurns = input.durationPreset === "quick" ? 8 : DEFAULT_INTERVIEW_MAX_TURNS;
     const maxDurationSeconds =

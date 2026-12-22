@@ -147,7 +147,10 @@ function formatCvSnapshotForPrompt(snapshot: InterviewCvSnapshot | null): string
       lines.push(`- ${edu.degreeMajor ?? ""} @ ${edu.institution ?? ""} (${edu.period ?? "-"})`);
     }
   }
-  return lines.join("\n").slice(0, 2400);
+  if (snapshot.rawSummary && lines.length <= 1) {
+    lines.push(`Isi CV:\n${stripXmlTags(snapshot.rawSummary)}`);
+  }
+  return lines.join("\n").slice(0, 3600);
 }
 
 export async function generateOpeningInterviewTurn(input: {
