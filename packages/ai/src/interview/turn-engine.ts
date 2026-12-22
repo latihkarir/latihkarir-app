@@ -42,11 +42,11 @@ const ACTION_VALUES = [
 
 const turnOutputSchema = z.object({
   reply_text: z.string().trim().min(4).max(750),
-  emotion_clip: z.enum(EMOTION_CLIP_VALUES).default("speaking_normal"),
-  reaction_clip: z.enum(REACTION_CLIP_VALUES).nullable().default(null),
-  action: z.enum(ACTION_VALUES).default("ask_cv"),
-  tts_direction: z.string().trim().min(4).max(240),
-  should_end: z.boolean().default(false),
+  emotion_clip: z.enum(EMOTION_CLIP_VALUES).catch("speaking_normal"),
+  reaction_clip: z.enum(REACTION_CLIP_VALUES).nullable().catch(null),
+  action: z.enum(ACTION_VALUES).catch("ask_cv"),
+  tts_direction: z.string().trim().min(4).max(240).catch("Nada bicara natural sesuai karakter."),
+  should_end: z.boolean().catch(false),
 });
 
 export interface InterviewTurnHistoryEntry {
@@ -172,7 +172,7 @@ export async function generateOpeningInterviewTurn(input: {
     `Sapa kandidat singkat, cek suara/koneksi, lalu lempar 1 basa-basi natural (misal lagi di rumah/kantor/luar atau cuaca hari ini). JANGAN langsung menanyakan pertanyaan teknis/CV.`,
     `Maksimal 2–3 kalimat pendek agar terasa seperti ngobrol lisan sungguhan di Zoom.`,
     input.customGuidance ? `Panduan tambahan admin: ${input.customGuidance.slice(0, 500)}` : "",
-    `Kembalikan JSON valid: { "reply_text", "emotion_clip", "reaction_clip": null, "action": "small_talk", "tts_direction", "should_end": false }`,
+    `Kembalikan JSON valid SAJA dengan field persis: { "reply_text": string, "emotion_clip": "${EMOTION_CLIP_VALUES.join(" | ")}", "reaction_clip": null, "action": "small_talk", "tts_direction": string, "should_end": false }`,
   ]
     .filter(Boolean)
     .join("\n");
