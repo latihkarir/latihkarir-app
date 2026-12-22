@@ -6,7 +6,8 @@ import { INTERVIEW_PERSONAS } from "./personas";
 export const DEFAULT_GEMINI_TTS_MODEL = "gemini-2.5-flash-preview-tts" as const;
 export const DEFAULT_ELEVENLABS_MODEL = "eleven_v3" as const;
 export const DEFAULT_OPENAI_TTS_MODEL = "gpt-4o-mini-tts" as const;
-const DEFAULT_TTS_TIMEOUT_MS = 28_000;
+const DEFAULT_TTS_TIMEOUT_MS = 12_000;
+const DEFAULT_PROVIDER_BUDGET_MS = 34_000;
 const MIN_SENTENCE_CHUNK_CHARS = 18;
 const MAX_SPEECH_CHUNKS = 4;
 
@@ -90,11 +91,28 @@ function pickRotatedKeys(poolName: string, keys: readonly string[]): string[] {
   return candidates.map((_, i) => candidates[(cursor + i) % candidates.length] as string);
 }
 
-function markKeyCooldown(poolName: string, key: string, status: number): void {
+function isTimeoutOrAbortError(err: unknown): boolean {
+  if (!err || typeof err !== "object") return false;
+  const name = "name" in err ? String((err as { name?: unknown }).name ?? "") : "";
+  const msg = "message" in err ? String((err as { message?: unknown }).message ?? "") : "";
+  return name === "TimeoutError" || name === "AbortError" || /timeout|timed out|aborted/i.test(msg);
+}
+
+function markKeyCooldown(
+  poolName: string,
+  key: string,
+  status: number | undefined,
+  timedOut: boolean,
+): void {
+  const id = `${poolName}:${keyFingerprint(key)}`;
   if (status === 401 || status === 403) {
-    keyCooldownUntil.set(`${poolName}:${keyFingerprint(key)}`, Date.now() + 5 * 60_000);
+    keyCooldownUntil.set(id, Date.now() + 5 * 60_000);
   } else if (status === 429 || status === 402) {
-    keyCooldownUntil.set(`${poolName}:${keyFingerprint(key)}`, Date.now() + 60_000);
+    keyCooldownUntil.set(id, Date.now() + 60_000);
+  } else if (timedOut) {
+    keyCooldownUntil.set(id, Date.now() + 45_000);
+  } else if (typeof status === "number" && status >= 500) {
+    keyCooldownUntil.set(id, Date.now() + 30_000);
   }
 }
 
@@ -422,12 +440,18 @@ export async function synthesizeInterviewSpeech(
             ? pickRotatedKeys(poolName, geminiKeys)
             : [openAiKey];
 
-      const maxKeyAttempts = Math.min(pool.length, 3);
+      const maxKeyAttempts = Math.min(pool.length, 5);
+      const providerDeadline = startedAt + DEFAULT_PROVIDER_BUDGET_MS;
 
       const rendered = await Promise.all(
         chunksText.map(async (sentence, idx) => {
           let lastErr: unknown;
           for (let attempt = 0; attempt < maxKeyAttempts; attempt += 1) {
+            const remainingBudgetMs = providerDeadline - Date.now();
+            if (remainingBudgetMs < 1500) {
+              break;
+            }
+            const attemptTimeoutMs = Math.min(timeoutMs, remainingBudgetMs);
             const key = pool[(idx + attempt) % pool.length] as string;
             try {
               const out =
@@ -439,7 +463,7 @@ export async function synthesizeInterviewSpeech(
                       text: sentence,
                       emotionTag: input.emotionTag,
                       personaKey: input.personaKey,
-                      timeoutMs,
+                      timeoutMs: attemptTimeoutMs,
                       fetchFn,
                     })
                   : provider === "gemini_tts"
@@ -449,7 +473,7 @@ export async function synthesizeInterviewSpeech(
                         voiceName: persona.geminiVoice,
                         text: sentence,
                         direction,
-                        timeoutMs,
+                        timeoutMs: attemptTimeoutMs,
                         fetchFn,
                       })
                     : await synthChunkOpenAi({
@@ -457,7 +481,7 @@ export async function synthesizeInterviewSpeech(
                         voice: persona.openAiVoice,
                         text: sentence,
                         direction,
-                        timeoutMs,
+                        timeoutMs: attemptTimeoutMs,
                         fetchFn,
                       });
 
@@ -474,9 +498,7 @@ export async function synthesizeInterviewSpeech(
             } catch (err) {
               lastErr = err;
               const status = (err as Error & { status?: number })?.status;
-              if (typeof status === "number") {
-                markKeyCooldown(poolName, key, status);
-              }
+              markKeyCooldown(poolName, key, status, isTimeoutOrAbortError(err));
               if (status === 400 || status === 422) {
                 break;
               }

@@ -251,14 +251,49 @@ export async function POST(req: Request, context: RouteContext) {
       }),
     );
 
-    const tts = await timing.measure("ai.interview.tts", () =>
-      synthesizeInterviewSpeech({
-        text: nextAi.replyText,
-        personaKey: session.personaKey,
-        direction: nextAi.ttsDirection,
-        emotionTag: nextAi.emotionClip,
-      }),
-    );
+    let tts: {
+      provider: "elevenlabs" | "gemini_tts" | "openai_tts" | null;
+      mimeType: string;
+      chunks: Array<{
+        index: number;
+        text: string;
+        audioBase64: string;
+        mimeType: string;
+        durationMs: number;
+      }>;
+      totalDurationMs: number;
+      ttfaMs: number;
+      degraded?: boolean;
+    };
+    let ttsFallbackReason: string | null = null;
+    try {
+      const synthesized = await timing.measure("ai.interview.tts", () =>
+        synthesizeInterviewSpeech({
+          text: nextAi.replyText,
+          personaKey: session.personaKey,
+          direction: nextAi.ttsDirection,
+          emotionTag: nextAi.emotionClip,
+        }),
+      );
+      tts = {
+        provider: synthesized.provider,
+        mimeType: synthesized.mimeType,
+        chunks: synthesized.chunks,
+        totalDurationMs: synthesized.totalDurationMs,
+        ttfaMs: synthesized.ttfaMs,
+      };
+    } catch (ttsErr) {
+      // Graceful fallback: keep the session alive with subtitle/expression instead of returning 503.
+      ttsFallbackReason = ttsErr instanceof Error ? ttsErr.message.slice(0, 240) : String(ttsErr);
+      tts = {
+        provider: null,
+        mimeType: "audio/wav",
+        chunks: [],
+        totalDurationMs: 0,
+        ttfaMs: 0,
+        degraded: true,
+      };
+    }
 
     const latencyMs = Date.now() - startedAt;
     const nextTurnIndex = currentTurnIdx + 1;
@@ -298,6 +333,7 @@ export async function POST(req: Request, context: RouteContext) {
         ttsProvider: tts.provider,
         ttfaMs: tts.ttfaMs,
         chunks: tts.chunks.length,
+        ...(ttsFallbackReason ? { ttsDegraded: true, ttsError: ttsFallbackReason } : {}),
       },
     }).catch(() => undefined);
 
@@ -306,13 +342,7 @@ export async function POST(req: Request, context: RouteContext) {
         userTurn,
         aiTurn,
         shouldEnd: nextAi.shouldEnd || timeExpired,
-        tts: {
-          provider: tts.provider,
-          mimeType: tts.mimeType,
-          chunks: tts.chunks,
-          totalDurationMs: tts.totalDurationMs,
-          ttfaMs: tts.ttfaMs,
-        },
+        tts,
         elapsedSeconds,
         turnsRemaining: Math.max(0, session.maxTurns - (aiTurnsDone + 1)),
       },
