@@ -2,7 +2,10 @@ import {
   computeSpeakingWpm,
   extractInterviewBridgingOverrides,
   generateNextInterviewTurn,
+  InterviewInvalidAudioError,
+  isMalformedMediaError,
   MAX_INTERVIEW_AUDIO_BYTES,
+  MIN_INTERVIEW_AUDIO_BYTES,
   synthesizeInterviewSpeech,
   transcribeInterviewAudio,
 } from "@lamarin/ai";
@@ -101,6 +104,7 @@ export async function POST(req: Request, context: RouteContext) {
     });
   }
 
+  let audioDebugMeta: Record<string, unknown> = {};
   try {
     const session = await getInterviewSessionForUser(sessionId, userId);
     if (!session) {
@@ -154,10 +158,25 @@ export async function POST(req: Request, context: RouteContext) {
       });
     }
 
+    if (audioEntry.size < MIN_INTERVIEW_AUDIO_BYTES) {
+      return apiError({
+        code: "VALIDATION_ERROR",
+        status: 422,
+        message: "Rekaman suara terlalu singkat atau kosong. Coba bicara minimal 1 detik ya.",
+        requestId,
+        timing,
+      });
+    }
+
     const audioDurationMsRaw = Number(formData.get("audioDurationMs") ?? "0");
     const audioDurationMs = Number.isFinite(audioDurationMsRaw)
       ? Math.max(0, Math.min(130_000, Math.trunc(audioDurationMsRaw)))
       : 0;
+    audioDebugMeta = {
+      audioBytes: audioEntry.size,
+      audioMimeType: audioEntry.type || "unknown",
+      audioDurationMs,
+    };
     const elapsedSecondsRaw = Number(
       formData.get("elapsedSeconds") ?? String(session.elapsedSeconds),
     );
@@ -352,12 +371,27 @@ export async function POST(req: Request, context: RouteContext) {
       { timing },
     );
   } catch (err) {
+    const isBadAudio = err instanceof InterviewInvalidAudioError || isMalformedMediaError(err);
     await recordAiUsageLog({
       userId,
       actionType: "interview",
       status: "error",
-      metadataJson: buildAiErrorMetadata(err, { stage: "turn", sessionId }),
+      metadataJson: buildAiErrorMetadata(err, {
+        stage: isBadAudio ? "stt_invalid_audio" : "turn",
+        sessionId,
+        ...audioDebugMeta,
+      }),
     }).catch(() => undefined);
+    if (isBadAudio) {
+      return apiError({
+        code: "VALIDATION_ERROR",
+        status: 422,
+        message:
+          "Rekaman suara kosong atau kurang jelas. Coba tekan mikrofon dan bicara minimal 1–2 detik ya.",
+        requestId,
+        timing,
+      });
+    }
     return apiError({
       code: "AI_UNAVAILABLE",
       status: 503,

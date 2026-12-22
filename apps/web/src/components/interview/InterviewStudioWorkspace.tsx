@@ -438,33 +438,53 @@ export function InterviewStudioWorkspace({
       return;
     }
 
-    const durationMs = Math.max(500, Date.now() - recordStartedAtRef.current);
+    const durationMs = Math.max(0, Date.now() - recordStartedAtRef.current);
     setCallPhase("thinking");
     setCurrentClip("thinking_notes");
     audioEngineRef.current?.startTypingSfx();
 
     const audioBlob = await new Promise<Blob>((resolve) => {
-      recorder.onstop = () => {
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
         const mime = recorder.mimeType || "audio/webm";
         resolve(new Blob(recordChunksRef.current, { type: mime }));
         for (const t of recorder.stream.getTracks()) t.stop();
       };
-      recorder.stop();
+      recorder.onstop = finish;
+      try {
+        recorder.stop();
+      } catch {
+        finish();
+      }
     });
     recorderRef.current = null;
 
-    if (audioBlob.size < 400) {
+    if (durationMs < 800 || audioBlob.size < 1500) {
       audioEngineRef.current?.stopTypingSfx();
       setCallPhase("user_idle");
       setCurrentClip("listening_nod");
-      setErrorMsg("Suara terlalu pendek atau tidak terdeteksi. Coba bicara lagi.");
+      setErrorMsg(
+        "Rekaman terlalu singkat atau kosong. Tekan mikrofon dan bicara minimal 1 detik.",
+      );
       return;
     }
 
+    const mimeLower = (audioBlob.type || "audio/webm").toLowerCase();
+    const ext =
+      mimeLower.includes("mp4") || mimeLower.includes("m4a")
+        ? "mp4"
+        : mimeLower.includes("ogg")
+          ? "ogg"
+          : mimeLower.includes("wav")
+            ? "wav"
+            : "webm";
+
     try {
       const form = new FormData();
-      form.append("audio", audioBlob, "answer.webm");
-      form.append("audioDurationMs", String(durationMs));
+      form.append("audio", audioBlob, `answer.${ext}`);
+      form.append("audioDurationMs", String(Math.max(500, durationMs)));
       form.append("elapsedSeconds", String(elapsedSeconds));
       form.append("cameraMetrics", JSON.stringify(camMetrics.getMetricsSnapshot()));
 
@@ -529,7 +549,8 @@ export function InterviewStudioWorkspace({
       };
       recorderRef.current = recorder;
       recordStartedAtRef.current = Date.now();
-      recorder.start(250);
+      // Start without a short timeslice so the browser emits one finalized, valid container on stop().
+      recorder.start();
       setCallPhase("recording");
       setCurrentClip("listening_nod");
     } catch {

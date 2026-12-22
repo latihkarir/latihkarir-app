@@ -14,12 +14,14 @@ import {
   generateOpeningInterviewTurn,
   getBridgingStyleInstruction,
   INTERVIEW_PERSONAS,
+  InterviewInvalidAudioError,
   pcm16MonoToWavBuffer,
   resetTtsKeyCooldownsForTests,
   resolveClipFallbackChain,
   splitIntoSpeechChunks,
   stripInterviewXmlTags,
   synthesizeInterviewSpeech,
+  transcribeInterviewAudio,
 } from "../index";
 import type { GeminiClientLike } from "../provider/gemini";
 
@@ -499,5 +501,35 @@ describe("turn & debrief engines", () => {
     expect(DEFAULT_INTERVIEW_BRIDGING_PHRASES.raka.id.length).toBe(25);
     const fallbackInst = getBridgingStyleInstruction("rina", "id", 0, overrides);
     expect(fallbackInst).toContain(DEFAULT_INTERVIEW_BRIDGING_PHRASES.rina.id[0]);
+  });
+
+  it("classifies empty/tiny buffers and Gemini malformed media 400 errors as InterviewInvalidAudioError", async () => {
+    await expect(
+      transcribeInterviewAudio({
+        audioBuffer: Buffer.alloc(400),
+        mimeType: "audio/webm",
+        language: "id",
+        client: makeMockGeminiClient(""),
+      }),
+    ).rejects.toBeInstanceOf(InterviewInvalidAudioError);
+
+    const malformedClient: GeminiClientLike = {
+      models: {
+        embedContent: vi.fn(async () => ({ embeddings: [] })),
+        generateContent: vi.fn(async () => {
+          throw new Error(
+            '{"error":{"code":400,"message":"Unable to process input: the file or media data is empty, corrupted, or malformed.","status":"INVALID_ARGUMENT"}}',
+          );
+        }),
+      },
+    };
+    await expect(
+      transcribeInterviewAudio({
+        audioBuffer: Buffer.alloc(2048),
+        mimeType: "audio/webm",
+        language: "id",
+        client: malformedClient,
+      }),
+    ).rejects.toBeInstanceOf(InterviewInvalidAudioError);
   });
 });
