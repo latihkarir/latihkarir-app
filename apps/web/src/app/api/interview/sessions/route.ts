@@ -290,6 +290,7 @@ export async function POST(req: Request) {
       synthesizeInterviewSpeech({
         text: opening.replyText,
         personaKey: input.personaKey,
+        language: input.language,
         direction: opening.ttsDirection,
         emotionTag: opening.emotionClip,
       }),

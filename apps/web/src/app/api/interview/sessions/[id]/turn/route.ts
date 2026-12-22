@@ -271,6 +271,7 @@ export async function POST(req: Request, context: RouteContext) {
         synthesizeInterviewSpeech({
           text: nextAi.replyText,
           personaKey: session.personaKey,
+          language: session.language,
           direction: nextAi.ttsDirection,
           emotionTag: nextAi.emotionClip,
         }),

@@ -101,6 +101,7 @@ export {
   generateInterviewDebrief,
 } from "./interview/debrief-engine";
 export {
+  buildBrutalLanguageGuidance,
   buildLanguageInstruction,
   INTERVIEW_PERSONA_KEYS,
   INTERVIEW_PERSONA_LIST,
@@ -139,6 +140,7 @@ export {
   type GenerateInterviewTurnResult,
   generateNextInterviewTurn,
   generateOpeningInterviewTurn,
+  getBridgingStyleInstruction,
   type InterviewAgendaKey,
   type InterviewProfileHints,
   type InterviewTurnHistoryEntry,
