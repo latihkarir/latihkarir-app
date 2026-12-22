@@ -142,6 +142,7 @@ export {
   type InterviewAgendaKey,
   type InterviewProfileHints,
   type InterviewTurnHistoryEntry,
+  stripInterviewXmlTags,
 } from "./interview/turn-engine";
 export {
   buildDeepMatchAdvicePrompts,
