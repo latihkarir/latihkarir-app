@@ -158,7 +158,7 @@ export function deriveInterviewAgendaSlot(
     return {
       key: "intro_motivation",
       instruction:
-        "Tanggapi basa-basi kandidat (1 kalimat hangat/natural sesuai karakter), lalu bridging mulus ke permintaan perkenalan singkat & motivasi melamar posisi target (1 pertanyaan fokus).",
+        "Tanggapi perkenalan atau jawaban pembuka kandidat (1 kalimat bridging alami sesuai karakter), lalu gali motivasi melamar posisi target atau minta 1 bukti konkret dari yang baru saja disebutkannya (JANGAN mengulang pertanyaan 'ceritakan tentang dirimu' jika sudah dijawab di Turn #1!).",
     };
   }
 
@@ -297,13 +297,22 @@ export async function generateOpeningInterviewTurn(input: {
   const safeName = input.candidateFirstName?.trim().split(/\s+/)[0] || "kamu";
   const profileHintText = formatProfileHintsForPrompt(input.profileHints);
 
+  const OPENING_ANGLES = [
+    "tanyakan kabar singkat lalu langsung minta kandidat memperkenalkan diri singkat dan kesibukan/pengalaman terakhirnya.",
+    "sapa singkat lalu minta ringkasan 1 menit tentang latar belakang kandidat dan apa yang paling relevan untuk posisi target.",
+    "sapa hangat/tajam sesuai karakter lalu tanyakan kabar dan motivasi utama kandidat melamar posisi target ini.",
+    "sapa singkat lalu tanyakan kabar/kesiapan dan satu pencapaian atau proyek terakhir yang paling dibanggakan kandidat.",
+  ] as const;
+  const chosenAngle =
+    OPENING_ANGLES[Math.floor(Math.random() * OPENING_ANGLES.length)] ?? OPENING_ANGLES[0];
+
   const systemInstruction = [
     persona.systemPromptPersona,
     buildLanguageInstruction(input.language),
-    `Ini adalah PEMBUKAAN panggilan video interview (Turn #1, fase small_talk).`,
-    `Sapa kandidat singkat, cek suara/koneksi, lalu lempar 1 basa-basi natural (misal lagi di rumah/kantor/luar atau cuaca hari ini). JANGAN langsung menanyakan pertanyaan teknis/CV.`,
-    `Jika ada preferensi kota di <profile_hints>, boleh digunakan sebagai basa-basi ringan secara natural (soft hint saja, jangan memaksa jika tidak relevan).`,
-    `Maksimal 2–3 kalimat pendek agar terasa seperti ngobrol lisan sungguhan di Zoom.`,
+    `Ini adalah PEMBUKAAN panggilan video interview (Turn #1).`,
+    `Sapa kandidat singkat dengan menyebut namanya bila natural, lalu ${chosenAngle}`,
+    `DILARANG keras menanyakan cuaca, kota domisili, lagi di rumah/kantor/luar, atau cek koneksi bertele-tele — langsung masuk ke pembuka yang berguna untuk wawancara!`,
+    `Maksimal 2 kalimat pendek (sekitar 18–35 kata) agar terasa seperti interviewer asli yang ramah/efisien dan tidak membuang waktu.`,
     input.customGuidance ? `Panduan tambahan admin: ${input.customGuidance.slice(0, 500)}` : "",
     `Kembalikan JSON valid SAJA dengan field persis: { "reply_text": string, "emotion_clip": "${EMOTION_CLIP_VALUES.join(" | ")}", "reaction_clip": null, "action": "small_talk", "tts_direction": string, "should_end": false }`,
   ]
@@ -315,7 +324,7 @@ export async function generateOpeningInterviewTurn(input: {
     `Posisi target: ${stripXmlTags(input.targetRole)}`,
     `<cv_snapshot>\n${formatCvSnapshotForPrompt(input.cvSnapshot)}\n</cv_snapshot>`,
     profileHintText ? `<profile_hints>\n${profileHintText}\n</profile_hints>` : "",
-    `Buat ucapan pembuka basa-basi untuk memulai panggilan video.`,
+    `Buat ucapan pembuka wawancara yang langsung berguna dan sesuai karakter (bukan tanya cuaca/lokasi).`,
   ]
     .filter(Boolean)
     .join("\n\n");
