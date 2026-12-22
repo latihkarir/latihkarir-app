@@ -73,6 +73,7 @@ export type UpdateAiFeatureConfigResult =
 const CANONICAL_AI_FEATURE_ORDER: readonly AiActionType[] = [
   "cv_review",
   "cv_builder",
+  "interview",
   "deep_match",
   "nl_search",
 ] as const;
@@ -100,6 +101,20 @@ export const DEFAULT_AI_FEATURE_CONFIGS: Readonly<Record<AiActionType, AiFeature
     temperature: 0.15,
     maxOutputTokens: 3200,
     burstLimitPerMin: 3,
+    dailyQuotaLimit: 10,
+    maintenanceMessage: null,
+    customGuidance: null,
+    updatedByUserId: null,
+    updatedAt: new Date(0),
+  },
+  interview: {
+    featureKey: "interview",
+    isEnabled: true,
+    creditCost: CREDIT_COSTS.INTERVIEW,
+    geminiModel: null,
+    temperature: 0.65,
+    maxOutputTokens: 500,
+    burstLimitPerMin: 12,
     dailyQuotaLimit: 10,
     maintenanceMessage: null,
     customGuidance: null,
@@ -309,6 +324,7 @@ export async function getAiFeatureRuntimeConfig(
 export async function getEffectiveAiCreditCosts(): Promise<{
   CV_REVIEW: number;
   CV_BUILDER: number;
+  INTERVIEW: number;
   NL_SEARCH: number;
   DEEP_MATCH: number;
   CV_REEMBED: number;
@@ -328,10 +344,12 @@ export async function getEffectiveAiCreditCosts(): Promise<{
   const builder = byKey.get("cv_builder") ?? cloneDefaultConfig("cv_builder");
   const deep = byKey.get("deep_match") ?? cloneDefaultConfig("deep_match");
   const search = byKey.get("nl_search") ?? cloneDefaultConfig("nl_search");
+  const interview = byKey.get("interview") ?? cloneDefaultConfig("interview");
 
   return {
     CV_REVIEW: cv.creditCost,
     CV_BUILDER: builder.creditCost,
+    INTERVIEW: interview.creditCost,
     NL_SEARCH: search.creditCost,
     DEEP_MATCH: deep.creditCost,
     CV_REEMBED: CREDIT_COSTS.CV_REEMBED,
@@ -339,6 +357,10 @@ export async function getEffectiveAiCreditCosts(): Promise<{
     availability: {
       cv_review: { isEnabled: cv.isEnabled, maintenanceMessage: cv.maintenanceMessage },
       cv_builder: { isEnabled: builder.isEnabled, maintenanceMessage: builder.maintenanceMessage },
+      interview: {
+        isEnabled: interview.isEnabled,
+        maintenanceMessage: interview.maintenanceMessage,
+      },
       deep_match: { isEnabled: deep.isEnabled, maintenanceMessage: deep.maintenanceMessage },
       nl_search: { isEnabled: search.isEnabled, maintenanceMessage: search.maintenanceMessage },
     },
@@ -381,7 +403,9 @@ export async function updateAiFeatureConfig(
         maxOutputTokens: input.featureKey === "nl_search" ? null : maxOutputTokens,
         burstLimitPerMin: Math.max(1, Math.min(120, Math.trunc(input.burstLimitPerMin))),
         dailyQuotaLimit:
-          input.featureKey === "cv_review" || input.featureKey === "cv_builder"
+          input.featureKey === "cv_review" ||
+          input.featureKey === "cv_builder" ||
+          input.featureKey === "interview"
             ? dailyQuotaLimit
             : null,
         maintenanceMessage,

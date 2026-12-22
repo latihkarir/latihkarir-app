@@ -1,0 +1,254 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  buildInterviewCvSnapshot,
+  computeFillerWords,
+  computeSpeakingWpm,
+  deriveNextInterviewPhase,
+  generateInterviewDebrief,
+  generateNextInterviewTurn,
+  generateOpeningInterviewTurn,
+  INTERVIEW_PERSONAS,
+  pcm16MonoToWavBuffer,
+  resetTtsKeyCooldownsForTests,
+  resolveClipFallbackChain,
+  splitIntoSpeechChunks,
+  synthesizeInterviewSpeech,
+} from "../index";
+import type { GeminiClientLike } from "../provider/gemini";
+
+function makeMockGeminiClient(textResponse: string): GeminiClientLike {
+  return {
+    models: {
+      embedContent: vi.fn(async () => ({ embeddings: [] })),
+      generateContent: vi.fn(async () => ({ text: textResponse })),
+    },
+  };
+}
+
+describe("interview personas & helpers", () => {
+  beforeEach(() => {
+    resetTtsKeyCooldownsForTests();
+  });
+
+  it("locks approved voice casting and brutal consent gate", () => {
+    expect(INTERVIEW_PERSONAS.rina.geminiVoice).toBe("Aoede");
+    expect(INTERVIEW_PERSONAS.bima.geminiVoice).toBe("Charon");
+    expect(INTERVIEW_PERSONAS.dian.geminiVoice).toBe("Leda");
+    expect(INTERVIEW_PERSONAS.raka.geminiVoice).toBe("Fenrir");
+    expect(INTERVIEW_PERSONAS.raka.requiresConsent).toBe(true);
+    expect(INTERVIEW_PERSONAS.rina.requiresConsent).toBe(false);
+  });
+
+  it("resolves clip fallbacks safely when emotion clip is missing", () => {
+    expect(resolveClipFallbackChain(INTERVIEW_PERSONAS.dian, "speaking_angry")).toBe(
+      "speaking_annoyed",
+    );
+    expect(resolveClipFallbackChain(INTERVIEW_PERSONAS.rina, "speaking_angry")).toBe(
+      "speaking_normal",
+    );
+    expect(resolveClipFallbackChain(INTERVIEW_PERSONAS.raka, "speaking_angry")).toBe(
+      "speaking_angry",
+    );
+    expect(resolveClipFallbackChain(INTERVIEW_PERSONAS.raka, "reaction_facepalm")).toBe(
+      "speaking_annoyed",
+    );
+  });
+
+  it("splits long dialogue into <=4 natural chunks merging short fragments", () => {
+    const chunks = splitIntoSpeechChunks(
+      "Halo! Gimana kabarnya hari ini? Ceritakan pengalaman terbaik kamu selama dua tahun terakhir di tim backend. Apa angka dampak terbesarnya?",
+    );
+    expect(chunks.length).toBeGreaterThanOrEqual(2);
+    expect(chunks.length).toBeLessThanOrEqual(4);
+    expect(chunks[0]?.length).toBeGreaterThan(18);
+  });
+
+  it("wraps PCM16 mono into valid RIFF/WAVE buffer", () => {
+    const pcm = Buffer.alloc(4800);
+    const wav = pcm16MonoToWavBuffer(pcm, 24_000);
+    expect(wav.subarray(0, 4).toString("ascii")).toBe("RIFF");
+    expect(wav.subarray(8, 12).toString("ascii")).toBe("WAVE");
+    expect(wav.length).toBe(44 + pcm.length);
+  });
+
+  it("counts Indonesian/English filler words and computes WPM", () => {
+    const fillers = computeFillerWords("Eee kayaknya hmm anu itu kayak cepet sih, uh like bagus.");
+    expect(fillers.eee).toBe(1);
+    expect(fillers.emm).toBe(2);
+    expect(fillers.anu).toBe(1);
+    expect(fillers.kayak).toBe(2);
+    expect(fillers.like).toBe(1);
+
+    const wpm = computeSpeakingWpm(Array(130).fill("kata").join(" "), 60_000);
+    expect(wpm).toBe(130);
+    expect(computeSpeakingWpm("satu dua", 500)).toBe(0);
+  });
+
+  it("derives interview phases across turn count", () => {
+    expect(deriveNextInterviewPhase(0, 14)).toBe("small_talk");
+    expect(deriveNextInterviewPhase(1, 14)).toBe("small_talk");
+    expect(deriveNextInterviewPhase(3, 14)).toBe("core");
+    expect(deriveNextInterviewPhase(13, 14)).toBe("closing");
+  });
+
+  it("builds compact CV snapshot without personal identity contacts", () => {
+    const snap = buildInterviewCvSnapshot(
+      {
+        identity: {
+          full_name: "Budi Santoso",
+          email: "budi@example.com",
+          phone: "08123456789",
+          location: "Jakarta",
+        },
+        summary: "Backend engineer fokus Node.js dan PostgreSQL.",
+        skills: ["Node.js", "PostgreSQL"],
+        work_experiences: [
+          {
+            company: "PT Maju",
+            role: "Backend Dev",
+            industry: "Tech",
+            start_date: "2024",
+            end_date: "2026",
+            skills: ["Node.js"],
+            description: "Bikin REST API.",
+          },
+        ],
+        educations: [],
+        inferred_level: "junior",
+        inferred_clusters: ["software-it"],
+      },
+      "Backend Engineer",
+    );
+
+    expect(snap?.skills).toEqual(["Node.js", "PostgreSQL"]);
+    expect(JSON.stringify(snap)).not.toContain("budi@example.com");
+    expect(JSON.stringify(snap)).not.toContain("08123456789");
+  });
+});
+
+describe("TTS multi-key failover & provider fallback", () => {
+  beforeEach(() => {
+    resetTtsKeyCooldownsForTests();
+  });
+
+  it("rotates past failing ElevenLabs keys and falls back to Gemini TTS", async () => {
+    const calledUrls: string[] = [];
+    const mockFetch = vi.fn(async (input: string | URL | Request) => {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+      calledUrls.push(url);
+      if (url.includes("elevenlabs.io")) {
+        return new Response("quota exceeded", { status: 429 });
+      }
+      const fakePcm = Buffer.alloc(2400).toString("base64");
+      return new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [{ inlineData: { mimeType: "audio/L16;rate=24000", data: fakePcm } }],
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    }) as unknown as typeof fetch;
+
+    const result = await synthesizeInterviewSpeech({
+      text: "Jawaban lu masih dangkal banget. Sebutin angka pastinya!",
+      personaKey: "raka",
+      emotionTag: "speaking_angry",
+      elevenLabsKeys: ["bad-key-1", "bad-key-2"],
+      elevenLabsVoiceId: "voice-123",
+      geminiKeys: ["gem-key-1", "gem-key-2"],
+      fetchFn: mockFetch,
+    });
+
+    expect(result.provider).toBe("gemini_tts");
+    expect(result.chunks.length).toBeGreaterThanOrEqual(1);
+    expect(calledUrls.some((u) => u.includes("elevenlabs.io"))).toBe(true);
+    expect(calledUrls.some((u) => u.includes("generativelanguage.googleapis.com"))).toBe(true);
+  });
+});
+
+describe("turn & debrief engines", () => {
+  it("generates opening small talk and next adaptive turn JSON", async () => {
+    const openingClient = makeMockGeminiClient(
+      JSON.stringify({
+        reply_text: "Halo Budi! Suaraku masuk jelas? Lagi di rumah nih, gimana cuaca di sana?",
+        emotion_clip: "speaking_warm",
+        reaction_clip: null,
+        action: "small_talk",
+        tts_direction: "Ramah dan hangat",
+        should_end: false,
+      }),
+    );
+
+    const opening = await generateOpeningInterviewTurn({
+      personaKey: "rina",
+      language: "id",
+      targetRole: "Backend Engineer",
+      cvSnapshot: null,
+      candidateFirstName: "Budi Santoso",
+      client: openingClient,
+    });
+    expect(opening.phase).toBe("small_talk");
+    expect(opening.replyText).toContain("Budi");
+
+    const turnClient = makeMockGeminiClient(
+      JSON.stringify({
+        reply_text: "Berapa RPS dan latency p95 API kamu?",
+        emotion_clip: "speaking_angry",
+        reaction_clip: "reaction_skeptical",
+        action: "challenge_claim",
+        tts_direction: "Tegas dan tajam",
+        should_end: false,
+      }),
+    );
+
+    const next = await generateNextInterviewTurn({
+      personaKey: "raka",
+      language: "id",
+      targetRole: "Backend Engineer",
+      cvSnapshot: null,
+      history: [{ phase: "small_talk", speaker: "ai", transcriptText: opening.replyText }],
+      latestUserAnswer: "Lumayan cepet sih pak.",
+      aiTurnsDone: 2,
+      maxTurns: 14,
+      client: turnClient,
+    });
+    expect(next.action).toBe("challenge_claim");
+    expect(next.phase).toBe("followup");
+  });
+
+  it("falls back cleanly on invalid debrief LLM output while anchoring objective metrics", async () => {
+    const brokenClient = makeMockGeminiClient("not valid json");
+    const report = await generateInterviewDebrief({
+      personaKey: "bima",
+      language: "id",
+      targetRole: "Data Analyst",
+      cvSnapshot: null,
+      turns: [
+        { phase: "core", speaker: "ai", transcriptText: "Jelaskan proyek SQL terbaikmu." },
+        { phase: "core", speaker: "user", transcriptText: "Saya eee bikin dashboard penjualan." },
+      ],
+      fillerTotals: { eee: 3 },
+      avgWpm: 128,
+      cameraMetrics: {
+        eyeContactPercent: 78,
+        framingScore: 84,
+        lightingScore: 80,
+        cameraEnabledSeconds: 180,
+        samplesCount: 40,
+        lightingLabel: "optimal",
+        framingLabel: "centered",
+      },
+      client: brokenClient,
+    });
+
+    expect(report.delivery.avgWpm).toBe(128);
+    expect(report.delivery.totalFillers).toBe(3);
+    expect(report.delivery.eyeContactPercent).toBe(78);
+    expect(report.actionPlan.days.length).toBe(7);
+  });
+});

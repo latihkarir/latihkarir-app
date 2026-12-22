@@ -26,6 +26,7 @@ const CANONICAL_AI_ACTIONS: readonly AiActionType[] = [
   "nl_search",
   "cv_review",
   "cv_builder",
+  "interview",
   "deep_match",
 ];
 

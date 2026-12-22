@@ -75,6 +75,7 @@ export function buildContentSecurityPolicy(nonce: string): string {
   const directives = [
     "default-src 'self'",
     "img-src 'self' data: blob: https:",
+    "media-src 'self' data: blob:",
     "font-src 'self'",
     "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
     isProd

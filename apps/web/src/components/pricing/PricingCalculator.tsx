@@ -45,8 +45,8 @@ const FAQ_ITEMS = [
     a: "Tidak ada langganan bulanan dan tidak ada penagihan berulang. Kredit yang kamu beli atau dapatkan dari bonus aktif selamanya tanpa masa kedaluwarsa.",
   },
   {
-    q: "Apakah AI CV Review, AI CV Builder, dan Pratinjau Wawancara terpisah?",
-    a: "AI CV Builder menyusun CV ATS rapi secara otomatis dari data profilmu, sementara AI CV Review menilai 4 pilar kualitas CV dan mencocokkannya dengan lowongan. Adapun studio Simulasi Wawancara saat ini berstatus Pratinjau Interaktif gratis (0 Kredit) sambil menunggu modul AI Video Wawancara penuh.",
+    q: "Apakah AI CV Review, AI CV Builder, dan Wawancara AI terpisah?",
+    a: "Ya, ketiganya terpisah. AI CV Builder menyusun CV ATS rapi dari data profilmu, AI CV Review menilai 4 pilar kualitas CV dan mencocokkannya dengan lowongan, sementara Simulasi Wawancara Video AI (40 Kredit/sesi) menghadirkan online meeting suara interaktif berbasis CV lengkap dengan rapor evaluasi 6 bagian.",
   },
   {
     q: "Bagaimana jika CV PDF dari Canva gagal terbaca atau sesi error?",

@@ -21,17 +21,18 @@ const ADMIN_AI_CONFIG_RATE_LIMIT = 60 as const;
 const ADMIN_AI_CONFIG_WINDOW_SECONDS = 60 as const;
 
 const FEATURE_LABELS: Readonly<
-  Record<"cv_review" | "cv_builder" | "deep_match" | "nl_search", string>
+  Record<"cv_review" | "cv_builder" | "interview" | "deep_match" | "nl_search", string>
 > = {
   cv_review: "AI CV Review",
   cv_builder: "AI CV Builder",
+  interview: "Simulasi Wawancara AI",
   deep_match: "AI Deep Review",
   nl_search: "Pencarian Pintar AI",
 };
 
 const updateConfigSchema = z
   .object({
-    featureKey: z.enum(["cv_review", "cv_builder", "deep_match", "nl_search"]),
+    featureKey: z.enum(["cv_review", "cv_builder", "interview", "deep_match", "nl_search"]),
     isEnabled: z.boolean(),
     creditCost: z.number().int().min(0).max(1000),
     geminiModel: z.string().trim().max(120).optional().nullable(),

@@ -1,0 +1,203 @@
+"use client";
+
+export interface AudioChunkPayload {
+  index: number;
+  text: string;
+  audioBase64: string;
+  mimeType: string;
+  durationMs: number;
+}
+
+/**
+ * Lightweight client audio manager:
+ * - Plays base64 TTS chunks sequentially via Web Audio AnalyserNode for speaking ring amplitude.
+ * - Synthesizes subtle typing SFX during thinking_notes latency hiding (zero extra files).
+ */
+export class InterviewAudioEngine {
+  private ctx: AudioContext | null = null;
+  private analyser: AnalyserNode | null = null;
+  private currentSource: AudioBufferSourceNode | null = null;
+  private typingTimer: number | null = null;
+  private rafId: number | null = null;
+  private stopped = false;
+
+  private ensureContext(): AudioContext | null {
+    if (typeof window === "undefined") {
+      return null;
+    }
+    if (!this.ctx) {
+      const Ctor =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!Ctor) {
+        return null;
+      }
+      this.ctx = new Ctor();
+      this.analyser = this.ctx.createAnalyser();
+      this.analyser.fftSize = 256;
+      this.analyser.connect(this.ctx.destination);
+    }
+    if (this.ctx.state === "suspended") {
+      void this.ctx.resume().catch(() => undefined);
+    }
+    return this.ctx;
+  }
+
+  public unlock(): void {
+    this.ensureContext();
+  }
+
+  public startTypingSfx(): void {
+    this.stopTypingSfx();
+    const ctx = this.ensureContext();
+    if (!ctx) {
+      return;
+    }
+    const tick = () => {
+      if (this.ctx?.state !== "running") {
+        return;
+      }
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(140 + Math.random() * 90, now);
+      gain.gain.setValueAtTime(0.012, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.035);
+    };
+
+    const loop = () => {
+      tick();
+      this.typingTimer = window.setTimeout(loop, 110 + Math.random() * 140);
+    };
+    loop();
+  }
+
+  public stopTypingSfx(): void {
+    if (this.typingTimer !== null) {
+      window.clearTimeout(this.typingTimer);
+      this.typingTimer = null;
+    }
+  }
+
+  public stopSpeech(): void {
+    this.stopped = true;
+    this.stopTypingSfx();
+    if (this.rafId !== null) {
+      window.cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+    if (this.currentSource) {
+      try {
+        this.currentSource.stop();
+      } catch {
+        // Ignore already-stopped source.
+      }
+      this.currentSource = null;
+    }
+  }
+
+  public async playChunks(
+    chunks: readonly AudioChunkPayload[],
+    options: {
+      onLevel?: (level: number) => void;
+      onChunkStart?: (chunk: AudioChunkPayload) => void;
+      onEnd?: () => void;
+    } = {},
+  ): Promise<void> {
+    this.stopSpeech();
+    this.stopped = false;
+    const ctx = this.ensureContext();
+    if (!ctx || !this.analyser || chunks.length === 0) {
+      options.onLevel?.(0);
+      options.onEnd?.();
+      return;
+    }
+
+    const sorted = [...chunks].sort((a, b) => a.index - b.index);
+    const freq = new Uint8Array(this.analyser.frequencyBinCount);
+    const pollLevel = () => {
+      if (this.stopped || !this.analyser) {
+        options.onLevel?.(0);
+        return;
+      }
+      this.analyser.getByteFrequencyData(freq);
+      let sum = 0;
+      for (let i = 0; i < freq.length; i += 1) {
+        sum += freq[i] ?? 0;
+      }
+      const norm = Math.min(1, sum / (freq.length * 105));
+      options.onLevel?.(norm);
+      this.rafId = window.requestAnimationFrame(pollLevel);
+    };
+    this.rafId = window.requestAnimationFrame(pollLevel);
+
+    for (const chunk of sorted) {
+      if (this.stopped) {
+        break;
+      }
+      options.onChunkStart?.(chunk);
+      try {
+        const binary = atob(chunk.audioBase64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i += 1) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        const decoded = await ctx.decodeAudioData(bytes.buffer.slice(0));
+        if (this.stopped) {
+          break;
+        }
+        await new Promise<void>((resolve) => {
+          const source = ctx.createBufferSource();
+          source.buffer = decoded;
+          source.connect(this.analyser as AnalyserNode);
+          source.onended = () => {
+            if (this.currentSource === source) {
+              this.currentSource = null;
+            }
+            resolve();
+          };
+          this.currentSource = source;
+          source.start();
+        });
+      } catch {
+        // Skip broken chunk and continue sequence gracefully.
+      }
+    }
+
+    if (this.rafId !== null) {
+      window.cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+    options.onLevel?.(0);
+    if (!this.stopped) {
+      options.onEnd?.();
+    }
+  }
+
+  public dispose(): void {
+    this.stopSpeech();
+    if (this.ctx) {
+      void this.ctx.close().catch(() => undefined);
+      this.ctx = null;
+      this.analyser = null;
+    }
+  }
+}
+
+export function pickSupportedRecorderMimeType(): string {
+  if (typeof MediaRecorder === "undefined") {
+    return "audio/webm";
+  }
+  const candidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+  for (const mime of candidates) {
+    if (MediaRecorder.isTypeSupported(mime)) {
+      return mime;
+    }
+  }
+  return "";
+}

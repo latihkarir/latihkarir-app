@@ -1,0 +1,1286 @@
+"use client";
+
+import type {
+  InterviewClipKey,
+  InterviewLanguage,
+  InterviewPersonaKey,
+  InterviewSessionDetailDto,
+  InterviewSessionSummaryDto,
+} from "@lamarin/db";
+import {
+  AlertTriangle,
+  ArrowRight,
+  Camera,
+  CameraOff,
+  CheckCircle2,
+  Clock,
+  Coins,
+  FileText,
+  Flame,
+  History,
+  Loader2,
+  Mic,
+  MicOff,
+  PhoneOff,
+  Play,
+  ShieldAlert,
+  Sparkles,
+  Subtitles,
+  Trash2,
+  Video,
+} from "lucide-react";
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Button, buttonVariants } from "@/components/ui/Button";
+import { cn } from "@/components/ui/cn";
+import { dispatchCreditsUpdated } from "@/lib/credits/client";
+import {
+  type AudioChunkPayload,
+  InterviewAudioEngine,
+  pickSupportedRecorderMimeType,
+} from "./InterviewAudioEngine";
+import { InterviewDebriefView } from "./InterviewDebriefView";
+import { INTERVIEW_PERSONA_UI, INTERVIEW_PERSONA_UI_LIST, resolveUiClipUrl } from "./personas-ui";
+import { useLocalCameraMetrics } from "./useLocalCameraMetrics";
+
+type StageKey = "lobby" | "room" | "debrief";
+type CallPhase = "connecting" | "ai_speaking" | "user_idle" | "recording" | "thinking" | "ending";
+
+const ROLE_PRESETS = [
+  "Frontend Engineer",
+  "Backend Engineer",
+  "UI/UX Designer",
+  "Data Analyst",
+  "Product Manager",
+  "Digital Marketing",
+] as const;
+
+export interface InterviewStudioWorkspaceProps {
+  isAuthenticated: boolean;
+  isVerified: boolean;
+  creditCost: number;
+  initialCreditBalance: number | null;
+  activeCvTitle: string | null;
+  activeCvTargetRole: string | null;
+  initialHistory: InterviewSessionSummaryDto[];
+  isFeatureEnabled: boolean;
+  maintenanceMessage: string | null;
+}
+
+function formatTimer(seconds: number): string {
+  const safe = Math.max(0, Math.floor(seconds));
+  const m = Math.floor(safe / 60);
+  const s = safe % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+export function InterviewStudioWorkspace({
+  isAuthenticated,
+  isVerified,
+  creditCost,
+  initialCreditBalance,
+  activeCvTitle,
+  activeCvTargetRole,
+  initialHistory,
+  isFeatureEnabled,
+  maintenanceMessage,
+}: InterviewStudioWorkspaceProps) {
+  const [stage, setStage] = useState<StageKey>("lobby");
+  const [history, setHistory] = useState<InterviewSessionSummaryDto[]>(initialHistory);
+  const [creditBalance, setCreditBalance] = useState<number | null>(initialCreditBalance);
+
+  // Lobby setup state
+  const [personaKey, setPersonaKey] = useState<InterviewPersonaKey>("rina");
+  const [language, setLanguage] = useState<InterviewLanguage>("id");
+  const [durationPreset, setDurationPreset] = useState<"standard" | "quick">("standard");
+  const [targetRole, setTargetRole] = useState(activeCvTargetRole || "Backend Engineer");
+  const [targetJdText, setTargetJdText] = useState("");
+  const [useActiveCv, setUseActiveCv] = useState(Boolean(activeCvTitle));
+  const [brutalConsent, setBrutalConsent] = useState(false);
+  const [camEnabled, setCamEnabled] = useState(true);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [busyStart, setBusyStart] = useState(false);
+  const [loadingHistoryId, setLoadingHistoryId] = useState<string | null>(null);
+
+  // Active session & room state
+  const [activeSession, setActiveSession] = useState<InterviewSessionDetailDto | null>(null);
+  const [callPhase, setCallPhase] = useState<CallPhase>("connecting");
+  const [currentClip, setCurrentClip] = useState<InterviewClipKey>("idle_neutral");
+  const [subtitleText, setSubtitleText] = useState("");
+  const [showSubtitle, setShowSubtitle] = useState(true);
+  const [speakLevel, setSpeakLevel] = useState(0);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [turnsRemaining, setTurnsRemaining] = useState(14);
+  const [shouldEndNext, setShouldEndNext] = useState(false);
+  const [recordingMs, setRecordingMs] = useState(0);
+  const [confirmEndOpen, setConfirmEndOpen] = useState(false);
+
+  // Refs
+  const lobbyVideoRef = useRef<HTMLVideoElement | null>(null);
+  const roomPipVideoRef = useRef<HTMLVideoElement | null>(null);
+  const mediaStreamRef = useRef<MediaStream | null>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const recordChunksRef = useRef<Blob[]>([]);
+  const recordStartedAtRef = useRef<number>(0);
+  const audioEngineRef = useRef<InterviewAudioEngine | null>(null);
+  const activeVideoElRef = useRef<HTMLVideoElement | null>(null);
+
+  const selectedPersona = INTERVIEW_PERSONA_UI[activeSession?.personaKey ?? personaKey];
+  const camMetrics = useLocalCameraMetrics(roomPipVideoRef, camEnabled, stage === "room");
+
+  // Lazily initialize Web Audio engine
+  useEffect(() => {
+    audioEngineRef.current = new InterviewAudioEngine();
+    return () => {
+      audioEngineRef.current?.dispose();
+      audioEngineRef.current = null;
+    };
+  }, []);
+
+  // Preload persona videos in lobby for instant crossfade
+  useEffect(() => {
+    if (stage !== "lobby") {
+      return;
+    }
+    const persona = INTERVIEW_PERSONA_UI[personaKey];
+    for (const clip of persona.availableClips) {
+      const url = `${persona.videoBasePath}/${clip}.mp4`;
+      const link = document.createElement("link");
+      link.rel = "preload";
+      link.as = "video";
+      link.href = url;
+      document.head.appendChild(link);
+    }
+  }, [personaKey, stage]);
+
+  // Manage local webcam preview stream
+  const stopMediaStream = useCallback(() => {
+    if (mediaStreamRef.current) {
+      for (const track of mediaStreamRef.current.getTracks()) {
+        track.stop();
+      }
+      mediaStreamRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    let mounted = true;
+    const attachStream = async () => {
+      if (!camEnabled || typeof navigator === "undefined" || !navigator.mediaDevices) {
+        if (lobbyVideoRef.current) lobbyVideoRef.current.srcObject = null;
+        if (roomPipVideoRef.current) roomPipVideoRef.current.srcObject = null;
+        stopMediaStream();
+        return;
+      }
+      try {
+        if (!mediaStreamRef.current) {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { width: { ideal: 640 }, height: { ideal: 360 }, facingMode: "user" },
+            audio: false,
+          });
+          if (!mounted) {
+            for (const track of stream.getTracks()) track.stop();
+            return;
+          }
+          mediaStreamRef.current = stream;
+        }
+        if (stage === "lobby" && lobbyVideoRef.current) {
+          lobbyVideoRef.current.srcObject = mediaStreamRef.current;
+        }
+        if (stage === "room" && roomPipVideoRef.current) {
+          roomPipVideoRef.current.srcObject = mediaStreamRef.current;
+        }
+      } catch {
+        setCamEnabled(false);
+      }
+    };
+    void attachStream();
+    return () => {
+      mounted = false;
+    };
+  }, [camEnabled, stage, stopMediaStream]);
+
+  useEffect(() => {
+    return () => stopMediaStream();
+  }, [stopMediaStream]);
+
+  // Active meeting timer
+  useEffect(() => {
+    if (stage !== "room" || callPhase === "ending") {
+      return;
+    }
+    const id = window.setInterval(() => {
+      setElapsedSeconds((prev) => prev + 1);
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [stage, callPhase]);
+
+  // Recording duration ticker
+  useEffect(() => {
+    if (callPhase !== "recording") {
+      setRecordingMs(0);
+      return;
+    }
+    const id = window.setInterval(() => {
+      setRecordingMs(Date.now() - recordStartedAtRef.current);
+    }, 200);
+    return () => window.clearInterval(id);
+  }, [callPhase]);
+
+  // Exit guard while in fullscreen meeting room
+  useEffect(() => {
+    if (stage !== "room") {
+      return;
+    }
+    const handler = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handler);
+    return () => window.removeEventListener("beforeunload", handler);
+  }, [stage]);
+
+  // Keep meeting video playing smoothly when clip changes
+  const activeClipUrl = resolveUiClipUrl(selectedPersona, currentClip);
+  useEffect(() => {
+    if (stage === "room" && activeVideoElRef.current && activeClipUrl) {
+      activeVideoElRef.current.load();
+      void activeVideoElRef.current.play().catch(() => undefined);
+    }
+  }, [stage, activeClipUrl]);
+
+  const playAiResponse = useCallback(
+    async (
+      chunks: AudioChunkPayload[],
+      emotionClip: InterviewClipKey,
+      text: string,
+      isFinal: boolean,
+    ) => {
+      setSubtitleText(text);
+      setCurrentClip(emotionClip);
+      setCallPhase("ai_speaking");
+      audioEngineRef.current?.stopTypingSfx();
+
+      await audioEngineRef.current?.playChunks(chunks, {
+        onLevel: setSpeakLevel,
+        onChunkStart: (chunk) => setSubtitleText(chunk.text),
+        onEnd: () => {
+          setSubtitleText(text);
+          setSpeakLevel(0);
+          if (isFinal) {
+            setShouldEndNext(true);
+            setCurrentClip("closing_wave");
+            setCallPhase("user_idle");
+          } else {
+            setCurrentClip("listening_nod");
+            setCallPhase("user_idle");
+          }
+        },
+      });
+    },
+    [],
+  );
+
+  const handleStartSession = async () => {
+    setErrorMsg(null);
+    if (!isAuthenticated || !isVerified) {
+      window.location.href = "/login?next=/interview";
+      return;
+    }
+    const roleTrimmed = targetRole.trim();
+    if (roleTrimmed.length < 2) {
+      setErrorMsg("Isi posisi target terlebih dahulu.");
+      return;
+    }
+    if (personaKey === "raka" && !brutalConsent) {
+      setErrorMsg("Centang persetujuan Mode Brutal terlebih dahulu.");
+      return;
+    }
+
+    audioEngineRef.current?.unlock();
+    camMetrics.resetMetrics();
+    setBusyStart(true);
+
+    try {
+      const res = await fetch("/api/interview/sessions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          targetRole: roleTrimmed,
+          targetJdText: targetJdText.trim() || null,
+          personaKey,
+          language,
+          useActiveCv: useActiveCv && Boolean(activeCvTitle),
+          brutalConsent,
+          durationPreset,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setErrorMsg(json?.error?.message ?? "Gagal memulai sesi wawancara.");
+        if (typeof json?.error?.details?.creditBalance === "number") {
+          setCreditBalance(json.error.details.creditBalance);
+          dispatchCreditsUpdated(json.error.details.creditBalance);
+        }
+        return;
+      }
+
+      const { session, firstTurn, tts, creditBalance: nextBalance } = json.data;
+      if (typeof nextBalance === "number") {
+        setCreditBalance(nextBalance);
+        dispatchCreditsUpdated(nextBalance);
+      }
+
+      const detail: InterviewSessionDetailDto = {
+        ...session,
+        cvProfileId: null,
+        cvSnapshot: null,
+        targetJdText: targetJdText.trim() || null,
+        maxDurationSeconds: durationPreset === "quick" ? 480 : 720,
+        cameraMetrics: null,
+        report: null,
+        turns: [firstTurn],
+      };
+
+      setActiveSession(detail);
+      setElapsedSeconds(0);
+      setTurnsRemaining(Math.max(0, session.maxTurns - 1));
+      setShouldEndNext(false);
+      setConfirmEndOpen(false);
+      setStage("room");
+
+      if (document.documentElement.requestFullscreen) {
+        void document.documentElement.requestFullscreen().catch(() => undefined);
+      }
+
+      await playAiResponse(
+        tts.chunks ?? [],
+        firstTurn.emotionClip ?? "speaking_normal",
+        firstTurn.transcriptText,
+        false,
+      );
+    } catch {
+      setErrorMsg("Koneksi gagal saat memulai sesi. Silakan coba lagi.");
+    } finally {
+      setBusyStart(false);
+    }
+  };
+
+  const stopRecordingAndSend = useCallback(async () => {
+    const recorder = recorderRef.current;
+    if (!recorder || recorder.state === "inactive" || !activeSession) {
+      return;
+    }
+
+    const durationMs = Math.max(500, Date.now() - recordStartedAtRef.current);
+    setCallPhase("thinking");
+    setCurrentClip("thinking_notes");
+    audioEngineRef.current?.startTypingSfx();
+
+    const audioBlob = await new Promise<Blob>((resolve) => {
+      recorder.onstop = () => {
+        const mime = recorder.mimeType || "audio/webm";
+        resolve(new Blob(recordChunksRef.current, { type: mime }));
+        for (const t of recorder.stream.getTracks()) t.stop();
+      };
+      recorder.stop();
+    });
+    recorderRef.current = null;
+
+    if (audioBlob.size < 400) {
+      audioEngineRef.current?.stopTypingSfx();
+      setCallPhase("user_idle");
+      setCurrentClip("listening_nod");
+      setErrorMsg("Suara terlalu pendek atau tidak terdeteksi. Coba bicara lagi.");
+      return;
+    }
+
+    try {
+      const form = new FormData();
+      form.append("audio", audioBlob, "answer.webm");
+      form.append("audioDurationMs", String(durationMs));
+      form.append("elapsedSeconds", String(elapsedSeconds));
+      form.append("cameraMetrics", JSON.stringify(camMetrics.getMetricsSnapshot()));
+
+      const res = await fetch(`/api/interview/sessions/${activeSession.id}/turn`, {
+        method: "POST",
+        body: form,
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        audioEngineRef.current?.stopTypingSfx();
+        setCallPhase("user_idle");
+        setCurrentClip("idle_neutral");
+        setErrorMsg(json?.error?.message ?? "Gagal memproses jawaban. Coba ulangi.");
+        return;
+      }
+
+      const { userTurn, aiTurn, tts, shouldEnd, turnsRemaining: left } = json.data;
+      setErrorMsg(null);
+      setTurnsRemaining(left);
+      setActiveSession((prev) =>
+        prev
+          ? {
+              ...prev,
+              currentTurnIndex: aiTurn.turnIndex,
+              turns: [...prev.turns, userTurn, aiTurn],
+            }
+          : prev,
+      );
+
+      await playAiResponse(
+        tts.chunks ?? [],
+        aiTurn.emotionClip ?? "speaking_normal",
+        aiTurn.transcriptText,
+        Boolean(shouldEnd),
+      );
+    } catch {
+      audioEngineRef.current?.stopTypingSfx();
+      setCallPhase("user_idle");
+      setCurrentClip("idle_neutral");
+      setErrorMsg("Koneksi terputus saat mengirim jawaban. Coba ulangi.");
+    }
+  }, [activeSession, camMetrics, elapsedSeconds, playAiResponse]);
+
+  const startRecording = useCallback(async () => {
+    setErrorMsg(null);
+    if (callPhase !== "user_idle") {
+      return;
+    }
+    try {
+      audioEngineRef.current?.stopSpeech();
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mimeType = pickSupportedRecorderMimeType();
+      const recorder = mimeType
+        ? new MediaRecorder(stream, { mimeType })
+        : new MediaRecorder(stream);
+      recordChunksRef.current = [];
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          recordChunksRef.current.push(event.data);
+        }
+      };
+      recorderRef.current = recorder;
+      recordStartedAtRef.current = Date.now();
+      recorder.start(250);
+      setCallPhase("recording");
+      setCurrentClip("listening_nod");
+    } catch {
+      setErrorMsg("Izin mikrofon ditolak atau perangkat tidak tersedia.");
+    }
+  }, [callPhase]);
+
+  // Auto-stop recording at 120 seconds
+  useEffect(() => {
+    if (callPhase === "recording" && recordingMs >= 120_000) {
+      void stopRecordingAndSend();
+    }
+  }, [callPhase, recordingMs, stopRecordingAndSend]);
+
+  // Spacebar shortcut for hands-free push-to-finish
+  useEffect(() => {
+    if (stage !== "room" || confirmEndOpen) {
+      return;
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.code !== "Space" || e.repeat) {
+        return;
+      }
+      const target = e.target as HTMLElement | null;
+      if (target && ["INPUT", "TEXTAREA", "BUTTON", "A"].includes(target.tagName)) {
+        return;
+      }
+      e.preventDefault();
+      if (callPhase === "user_idle") {
+        void startRecording();
+      } else if (callPhase === "recording") {
+        void stopRecordingAndSend();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [stage, confirmEndOpen, callPhase, startRecording, stopRecordingAndSend]);
+
+  const handleFinishSession = async () => {
+    if (!activeSession) {
+      return;
+    }
+    setConfirmEndOpen(false);
+    setCallPhase("ending");
+    audioEngineRef.current?.stopSpeech();
+    if (recorderRef.current && recorderRef.current.state !== "inactive") {
+      recorderRef.current.stop();
+      for (const t of recorderRef.current.stream.getTracks()) t.stop();
+    }
+    if (document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => undefined);
+    }
+
+    try {
+      const res = await fetch(`/api/interview/sessions/${activeSession.id}/finish`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          elapsedSeconds,
+          cameraMetrics: camMetrics.getMetricsSnapshot(),
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setErrorMsg(json?.error?.message ?? "Gagal menyusun rapor.");
+        setCallPhase("user_idle");
+        return;
+      }
+      const finished: InterviewSessionDetailDto = json.data.session;
+      setActiveSession(finished);
+      setHistory((prev) => [finished, ...prev.filter((s) => s.id !== finished.id)]);
+      setStage("debrief");
+    } catch {
+      setErrorMsg("Koneksi gagal saat menyusun rapor. Coba klik Akhiri Sesi lagi.");
+      setCallPhase("user_idle");
+    }
+  };
+
+  const handleOpenHistorySession = async (sessionId: string) => {
+    setLoadingHistoryId(sessionId);
+    setErrorMsg(null);
+    try {
+      const res = await fetch(`/api/interview/sessions/${sessionId}`);
+      const json = await res.json();
+      if (!res.ok) {
+        setErrorMsg(json?.error?.message ?? "Gagal membuka sesi.");
+        return;
+      }
+      const detail: InterviewSessionDetailDto = json.data.session;
+      setActiveSession(detail);
+      setElapsedSeconds(detail.elapsedSeconds);
+      if (detail.status === "completed" && detail.report) {
+        setStage("debrief");
+      } else if (detail.status === "active") {
+        setTurnsRemaining(
+          Math.max(0, detail.maxTurns - detail.turns.filter((t) => t.speaker === "ai").length),
+        );
+        const lastAi = [...detail.turns].reverse().find((t) => t.speaker === "ai");
+        setSubtitleText(lastAi?.transcriptText ?? "");
+        setCurrentClip("listening_nod");
+        setCallPhase("user_idle");
+        setStage("room");
+      }
+    } catch {
+      setErrorMsg("Gagal memuat riwayat sesi.");
+    } finally {
+      setLoadingHistoryId(null);
+    }
+  };
+
+  const handleDeleteHistory = async (sessionId: string) => {
+    const res = await fetch(`/api/interview/sessions/${sessionId}`, { method: "DELETE" });
+    if (res.ok) {
+      setHistory((prev) => prev.filter((item) => item.id !== sessionId));
+    }
+  };
+
+  // =========================================================================
+  // STAGE 3: DEBRIEF REPORT
+  // =========================================================================
+  if (stage === "debrief" && activeSession?.report) {
+    const pMeta = INTERVIEW_PERSONA_UI[activeSession.personaKey];
+    return (
+      <InterviewDebriefView
+        report={activeSession.report}
+        persona={pMeta}
+        targetRole={activeSession.targetRole}
+        elapsedSeconds={activeSession.elapsedSeconds}
+        onStartNew={() => {
+          setActiveSession(null);
+          setStage("lobby");
+        }}
+        onBackToLobby={() => setStage("lobby")}
+      />
+    );
+  }
+
+  // =========================================================================
+  // STAGE 2: FULLSCREEN ONLINE MEETING ROOM (100dvh, dark studio)
+  // =========================================================================
+  if (stage === "room" && activeSession) {
+    const isBrutal = selectedPersona.key === "raka";
+    const timeLeft = Math.max(0, activeSession.maxDurationSeconds - elapsedSeconds);
+    const ringScale = 1 + speakLevel * 0.08;
+
+    return (
+      <div className="fixed inset-0 z-50 flex h-[100dvh] w-screen flex-col overflow-hidden bg-[#0B0F14] text-white">
+        {/* Top Minimal Meeting Header */}
+        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span
+              className="h-2.5 w-2.5 shrink-0 rounded-full animate-pulse"
+              style={{ backgroundColor: selectedPersona.accentHex }}
+            />
+            <div className="min-w-0">
+              <p className="truncate text-sm font-extrabold">
+                {selectedPersona.name} · {activeSession.targetRole}
+              </p>
+              <p className="truncate text-[11px] text-white/60">
+                {callPhase === "ai_speaking"
+                  ? "Sedang berbicara..."
+                  : callPhase === "thinking"
+                    ? "Sedang menyimak & mencatat..."
+                    : callPhase === "recording"
+                      ? `Merekam jawaban (${formatTimer(recordingMs / 1000)})...`
+                      : callPhase === "ending"
+                        ? "Menyusun rapor evaluasi..."
+                        : "Giliran kamu bicara"}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2">
+            <span className="tnum-strict inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-bold">
+              <Clock className="h-3.5 w-3.5 text-[#2DD4BF]" aria-hidden="true" />
+              {formatTimer(timeLeft)}
+            </span>
+            <span className="hidden rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white/80 sm:inline-flex">
+              Sisa {turnsRemaining} giliran
+            </span>
+          </div>
+        </header>
+
+        {/* Center Main Stage */}
+        <main className="relative flex flex-1 items-center justify-center overflow-hidden p-3 sm:p-5">
+          <div
+            className={cn(
+              "relative flex h-full w-full max-w-[1160px] items-center justify-center overflow-hidden rounded-[22px] border bg-[#11161D] transition-all duration-150",
+              callPhase === "ai_speaking"
+                ? isBrutal
+                  ? "border-[#E11D48] shadow-[0_0_40px_rgba(225,29,72,0.45)]"
+                  : "border-[#2DD4BF] shadow-[0_0_36px_rgba(45,212,191,0.35)]"
+                : "border-white/10",
+            )}
+          >
+            {activeClipUrl ? (
+              <video
+                ref={activeVideoElRef}
+                key={activeClipUrl}
+                src={activeClipUrl}
+                poster={selectedPersona.portraitUrl ?? undefined}
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="h-full w-full object-cover transition-opacity duration-200"
+              />
+            ) : (
+              /* Dramatic animated fallback stage for Raka until Seedance clip is uploaded */
+              <div
+                className={cn(
+                  "flex h-full w-full flex-col items-center justify-center p-8 text-center transition-transform duration-150",
+                  isBrutal
+                    ? "bg-[radial-gradient(circle_at_50%_40%,#7F1D1D_0%,#1F070B_58%,#0B0F14_100%)]"
+                    : "bg-[radial-gradient(circle_at_50%_40%,#134E4A_0%,#0B0F14_75%)]",
+                )}
+              >
+                <div
+                  className="flex h-32 w-32 items-center justify-center rounded-full border-4 border-white/25 bg-black/40 text-5xl font-extrabold shadow-2xl transition-transform duration-100 sm:h-40 sm:w-40"
+                  style={{
+                    transform: callPhase === "ai_speaking" ? `scale(${ringScale})` : "scale(1)",
+                    borderColor:
+                      callPhase === "ai_speaking"
+                        ? selectedPersona.accentHex
+                        : "rgba(255,255,255,0.25)",
+                  }}
+                >
+                  {selectedPersona.name[0]}
+                </div>
+                <p className="mt-5 text-2xl font-extrabold">{selectedPersona.name}</p>
+                <p className="mt-1 text-sm text-white/70">{selectedPersona.roleTitle}</p>
+                {callPhase === "thinking" ? (
+                  <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                    Mencatat & menyiapkan tanggapan...
+                  </p>
+                ) : null}
+              </div>
+            )}
+
+            {/* Interviewer Name Pill */}
+            <div className="absolute bottom-4 left-4 flex items-center gap-2 rounded-full bg-black/65 px-3.5 py-1.5 text-xs font-bold backdrop-blur-md">
+              <span
+                className="h-2 w-2 rounded-full"
+                style={{ backgroundColor: selectedPersona.accentHex }}
+              />
+              <span>{selectedPersona.shortLabel}</span>
+            </div>
+
+            {/* Thinking Indicator Pill */}
+            {callPhase === "thinking" ? (
+              <div className="absolute top-4 left-4 inline-flex items-center gap-2 rounded-full bg-black/65 px-3.5 py-1.5 text-xs font-semibold backdrop-blur-md">
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#2DD4BF]" aria-hidden="true" />
+                <span>Menyimak jawabanmu...</span>
+              </div>
+            ) : null}
+
+            {/* Live Subtitle / CC Overlay */}
+            {showSubtitle && subtitleText ? (
+              <div className="pointer-events-none absolute right-4 bottom-16 left-4 mx-auto max-w-2xl rounded-[14px] bg-black/75 px-4 py-2.5 text-center text-sm leading-relaxed text-white backdrop-blur-md sm:bottom-5">
+                {subtitleText}
+              </div>
+            ) : null}
+
+            {/* User Self-View PiP */}
+            <div className="absolute top-4 right-4 h-24 w-32 overflow-hidden rounded-[14px] border border-white/20 bg-[#18202A] shadow-xl sm:h-32 sm:w-48">
+              {camEnabled ? (
+                <video
+                  ref={roomPipVideoRef}
+                  autoPlay
+                  muted
+                  playsInline
+                  className="h-full w-full -scale-x-100 object-cover"
+                />
+              ) : (
+                <div className="flex h-full w-full flex-col items-center justify-center text-[11px] text-white/60">
+                  <CameraOff className="mb-1 h-4 w-4" aria-hidden="true" />
+                  Kamera mati
+                </div>
+              )}
+              {camEnabled && camMetrics.liveStatus.lightingLabel !== "unknown" ? (
+                <div className="absolute bottom-1.5 left-1.5 flex items-center gap-1 rounded-full bg-black/65 px-2 py-0.5 text-[10px] font-bold">
+                  <span
+                    className={cn(
+                      "h-1.5 w-1.5 rounded-full",
+                      camMetrics.liveStatus.lightingLabel === "optimal"
+                        ? "bg-[#4ADE80]"
+                        : "bg-[#FBBF24]",
+                    )}
+                  />
+                  <span>
+                    {camMetrics.liveStatus.lightingLabel === "optimal"
+                      ? "Cahaya OK"
+                      : camMetrics.liveStatus.lightingLabel === "too_dark"
+                        ? "Agak gelap"
+                        : "Terlalu terang"}
+                  </span>
+                </div>
+              ) : null}
+            </div>
+          </div>
+        </main>
+
+        {/* Inline Error Toast */}
+        {errorMsg ? (
+          <div className="mx-auto mb-2 max-w-xl rounded-full bg-[#BE123C] px-4 py-1.5 text-center text-xs font-semibold text-white">
+            {errorMsg}
+          </div>
+        ) : null}
+
+        {/* Bottom Meeting Control Dock */}
+        <footer className="shrink-0 border-t border-white/10 bg-black/50 px-4 py-3.5 backdrop-blur-md">
+          <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-center gap-3">
+            {/* Primary Speak / Stop Button */}
+            {shouldEndNext ? (
+              <Button
+                type="button"
+                onClick={() => void handleFinishSession()}
+                className="min-h-[48px] rounded-full bg-[#0F766E] px-6 text-sm font-extrabold text-white hover:bg-[#115E59]"
+              >
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
+                <span>Lihat Rapor Komprehensif</span>
+              </Button>
+            ) : callPhase === "recording" ? (
+              <Button
+                type="button"
+                onClick={() => void stopRecordingAndSend()}
+                className="min-h-[48px] rounded-full bg-[#E11D48] px-6 text-sm font-extrabold text-white hover:bg-[#BE123C]"
+              >
+                <MicOff className="h-4 w-4" aria-hidden="true" />
+                <span>Selesai Bicara ({formatTimer(recordingMs / 1000)})</span>
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                disabled={callPhase !== "user_idle"}
+                onClick={() => void startRecording()}
+                className="min-h-[48px] rounded-full bg-[#0F766E] px-6 text-sm font-extrabold text-white hover:bg-[#115E59] disabled:opacity-50"
+              >
+                <Mic className="h-4 w-4" aria-hidden="true" />
+                <span>
+                  {callPhase === "ai_speaking"
+                    ? "Dengarkan Pewawancara..."
+                    : callPhase === "thinking" || callPhase === "ending"
+                      ? "Memproses..."
+                      : "Mulai Bicara (Spacebar)"}
+                </span>
+              </Button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setCamEnabled((p) => !p)}
+              aria-label={camEnabled ? "Matikan Kamera" : "Nyalakan Kamera"}
+              className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
+            >
+              {camEnabled ? <Camera className="h-5 w-5" /> : <CameraOff className="h-5 w-5" />}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowSubtitle((p) => !p)}
+              aria-label="Toggle Subtitle"
+              className={cn(
+                "flex h-12 w-12 items-center justify-center rounded-full transition-colors",
+                showSubtitle ? "bg-white/25 text-[#2DD4BF]" : "bg-white/10 text-white/70",
+              )}
+            >
+              <Subtitles className="h-5 w-5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setConfirmEndOpen(true)}
+              aria-label="Akhiri Panggilan"
+              className="flex h-12 items-center gap-2 rounded-full bg-[#BE123C] px-4 text-xs font-extrabold text-white hover:bg-[#9F1239]"
+            >
+              <PhoneOff className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Akhiri</span>
+            </button>
+          </div>
+        </footer>
+
+        {/* Confirm End Dialog */}
+        {confirmEndOpen ? (
+          <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+            <div className="w-full max-w-sm rounded-[20px] border border-white/15 bg-[#11161D] p-6 text-white shadow-2xl">
+              <h2 className="text-lg font-extrabold">Akhiri panggilan & susun rapor?</h2>
+              <p className="mt-2 text-xs leading-relaxed text-white/75">
+                Rapor evaluasi 6 bagian akan dibuat dari jawaban yang sudah kamu berikan sampai
+                sekarang.
+              </p>
+              <div className="mt-5 flex items-center justify-end gap-2.5">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => setConfirmEndOpen(false)}
+                  className="text-white hover:bg-white/10"
+                >
+                  Lanjut Ngobrol
+                </Button>
+                <Button
+                  type="button"
+                  onClick={() => void handleFinishSession()}
+                  className="bg-[#BE123C] text-white hover:bg-[#9F1239]"
+                >
+                  Akhiri & Nilai
+                </Button>
+              </div>
+            </div>
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+
+  // Stage 1 uses Latih Karir brand surface cleanly with /interview canonical route
+  const lobbyPersona = INTERVIEW_PERSONA_UI[personaKey];
+  const needsBrutalConsent = lobbyPersona.requiresConsent && !brutalConsent;
+
+  return (
+    <div className="mx-auto w-full max-w-[1280px] space-y-8 px-4 py-6 sm:px-6 sm:py-10">
+      {/* Hero Banner */}
+      <section className="bg-crimson-hero shadow-crimson overflow-hidden rounded-[24px] p-6 text-white sm:p-8 lg:p-10">
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+          <div className="space-y-4 lg:col-span-7">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-bold">
+              <Video className="h-3.5 w-3.5 text-[#2DD4BF]" aria-hidden="true" />
+              <span>Simulasi Online Meeting AI · {creditCost} Kredit / Sesi</span>
+            </span>
+            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-[42px] lg:leading-[1.1]">
+              Latihan Wawancara Real Seperti Video Call Asli
+            </h1>
+            <p className="max-w-xl text-sm leading-relaxed text-white/85 sm:text-base">
+              Dibuka dengan basa-basi santai, digali tajam langsung dari CV kamu dengan follow-up
+              dinamis, ditutup rapor komprehensif 6 bagian — tanpa mode teks.
+            </p>
+            <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-white/80">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1">
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#4ADE80]" aria-hidden="true" />
+                Video tidak direkam ke server
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1">
+                <Camera className="h-3.5 w-3.5 text-[#2DD4BF]" aria-hidden="true" />
+                Analisis kamera lokal (Rp 0)
+              </span>
+              {creditBalance !== null ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-white">
+                  <Coins className="h-3.5 w-3.5 text-[#FBBF24]" aria-hidden="true" />
+                  Saldo: <strong className="tnum-strict">{creditBalance}</strong> Kredit
+                </span>
+              ) : null}
+            </div>
+          </div>
+
+          {/* Local Camera Check Card */}
+          <div className="lg:col-span-5">
+            <div className="relative overflow-hidden rounded-[18px] border border-white/20 bg-black/50 shadow-2xl aspect-video">
+              {camEnabled ? (
+                <video
+                  ref={lobbyVideoRef}
+                  autoPlay
+                  muted
+                  playsInline
+                  className="h-full w-full -scale-x-100 object-cover"
+                />
+              ) : (
+                <div className="flex h-full w-full flex-col items-center justify-center p-4 text-center text-white/70">
+                  <CameraOff className="mb-2 h-8 w-8" aria-hidden="true" />
+                  <p className="text-xs font-semibold">Kamera nonaktif</p>
+                  <p className="text-[11px] text-white/50">
+                    Nyalakan kamera untuk evaluasi kontak mata & pencahayaan
+                  </p>
+                </div>
+              )}
+              <div className="absolute right-3 bottom-3 left-3 flex items-center justify-between gap-2">
+                <span className="rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-semibold backdrop-blur-sm">
+                  Cek Kamera & Framing
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setCamEnabled((p) => !p)}
+                  className="rounded-full bg-white/20 px-3 py-1 text-[11px] font-bold backdrop-blur-sm hover:bg-white/30"
+                >
+                  {camEnabled ? "Matikan" : "Nyalakan"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {!isFeatureEnabled ? (
+        <div className="rounded-[14px] border border-[#FDE68A] bg-[#FFFBEB] p-4 text-sm font-medium text-[#B45309]">
+          {maintenanceMessage ??
+            "Layanan Simulasi Wawancara AI sedang dalam pemeliharaan sementara."}
+        </div>
+      ) : null}
+
+      {/* Setup Grid */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* Left: Persona Picker */}
+        <section className="space-y-4 lg:col-span-7">
+          <h2 className="text-lg font-extrabold text-[#111827]">1. Pilih Karakter Pewawancara</h2>
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            {INTERVIEW_PERSONA_UI_LIST.map((p) => {
+              const active = personaKey === p.key;
+              return (
+                <button
+                  key={p.key}
+                  type="button"
+                  onClick={() => {
+                    setPersonaKey(p.key);
+                    setErrorMsg(null);
+                  }}
+                  className={cn(
+                    "flex flex-col overflow-hidden rounded-[16px] border text-left transition-all",
+                    active
+                      ? p.key === "raka"
+                        ? "border-[#BE123C] bg-[#FFF1F2] ring-2 ring-[#BE123C]/20"
+                        : "border-[#0F766E] bg-[#F0FDFA] ring-2 ring-[#0F766E]/20"
+                      : "border-[#E5E7EB] bg-white hover:border-[#CBD5E1]",
+                  )}
+                >
+                  <div className="relative h-32 w-full overflow-hidden bg-[#11161D]">
+                    {p.portraitUrl ? (
+                      // biome-ignore lint/performance/noImgElement: static local persona portrait
+                      <img
+                        src={p.portraitUrl}
+                        alt={p.name}
+                        className="h-full w-full object-cover object-top"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full flex-col items-center justify-center bg-[radial-gradient(circle_at_50%_40%,#9F1239_0%,#2A070F_100%)] text-white">
+                        <Flame className="h-8 w-8 text-[#FB7185]" aria-hidden="true" />
+                        <span className="mt-1 text-xs font-extrabold tracking-wide uppercase">
+                          Stress Test 18+
+                        </span>
+                      </div>
+                    )}
+                    <span
+                      className="absolute top-2.5 right-2.5 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold text-white"
+                      style={{ backgroundColor: p.accentHex }}
+                    >
+                      {p.badge}
+                    </span>
+                  </div>
+                  <div className="p-3.5">
+                    <p className="text-sm font-extrabold text-[#111827]">
+                      {p.name} · {p.roleTitle}
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-[#5B6779]">{p.description}</p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {personaKey === "raka" ? (
+            <label className="flex cursor-pointer items-start gap-3 rounded-[14px] border border-[#FECDD3] bg-[#FFF1F2] p-4 text-xs text-[#881337]">
+              <input
+                type="checkbox"
+                checked={brutalConsent}
+                onChange={(e) => setBrutalConsent(e.target.checked)}
+                className="mt-0.5 h-4 w-4 accent-[#BE123C]"
+              />
+              <div>
+                <p className="flex items-center gap-1.5 font-extrabold text-[#BE123C]">
+                  <ShieldAlert className="h-4 w-4" aria-hidden="true" />
+                  <span>Persetujuan Mode Brutal (Opt-In 18+)</span>
+                </p>
+                <p className="mt-1 leading-relaxed">
+                  Saya sadar Raka akan memarahi jawaban dangkal dengan <strong>bahasa kasar</strong>{" "}
+                  dan tekanan tinggi. Kritik hanya ditujukan pada performa jawaban, bebas SARA dan
+                  ancaman fisik.
+                </p>
+              </div>
+            </label>
+          ) : null}
+        </section>
+
+        {/* Right: Context & Start CTA */}
+        <section className="space-y-4 rounded-[18px] border border-[#E5E7EB] bg-white p-5 shadow-card lg:col-span-5 sm:p-6">
+          <h2 className="text-lg font-extrabold text-[#111827]">2. Konfigurasi Sesi</h2>
+
+          <div>
+            <label htmlFor="targetRole" className="text-xs font-bold text-[#334155]">
+              Posisi Target
+            </label>
+            <input
+              id="targetRole"
+              type="text"
+              value={targetRole}
+              onChange={(e) => setTargetRole(e.target.value)}
+              placeholder="Mis. Backend Engineer (Node.js)"
+              className="mt-1.5 w-full rounded-[10px] border border-[#CBD5E1] bg-[#F9FAFB] px-3 py-2.5 text-sm text-[#111827] focus:border-[#0F766E] focus:outline-none"
+            />
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {ROLE_PRESETS.map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => setTargetRole(preset)}
+                  className={cn(
+                    "rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors",
+                    targetRole === preset
+                      ? "border-[#0F766E] bg-[#F0FDFA] text-[#0F766E]"
+                      : "border-[#E5E7EB] bg-white text-[#5B6779] hover:bg-[#F5F7FA]",
+                  )}
+                >
+                  {preset}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="targetJd" className="text-xs font-bold text-[#334155]">
+              Deskripsi Lowongan (Opsional)
+            </label>
+            <textarea
+              id="targetJd"
+              rows={3}
+              value={targetJdText}
+              onChange={(e) => setTargetJdText(e.target.value)}
+              placeholder="Tempel ringkasan JD supaya pertanyaan makin spesifik..."
+              className="mt-1.5 w-full rounded-[10px] border border-[#CBD5E1] bg-[#F9FAFB] px-3 py-2 text-xs text-[#111827] focus:border-[#0F766E] focus:outline-none"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <span className="text-xs font-bold text-[#334155]">Bahasa</span>
+              <div className="mt-1.5 flex rounded-[10px] border border-[#E5E7EB] bg-[#F1F5F9] p-1 text-xs font-bold">
+                {(
+                  [
+                    ["id", "ID"],
+                    ["mix", "Mix"],
+                    ["en", "EN"],
+                  ] as const
+                ).map(([k, label]) => (
+                  <button
+                    key={k}
+                    type="button"
+                    onClick={() => setLanguage(k)}
+                    className={cn(
+                      "flex-1 rounded-[7px] py-1.5 transition-colors",
+                      language === k ? "bg-white text-[#0F766E] shadow-xs" : "text-[#5B6779]",
+                    )}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <span className="text-xs font-bold text-[#334155]">Durasi</span>
+              <div className="mt-1.5 flex rounded-[10px] border border-[#E5E7EB] bg-[#F1F5F9] p-1 text-xs font-bold">
+                <button
+                  type="button"
+                  onClick={() => setDurationPreset("quick")}
+                  className={cn(
+                    "flex-1 rounded-[7px] py-1.5",
+                    durationPreset === "quick"
+                      ? "bg-white text-[#0F766E] shadow-xs"
+                      : "text-[#5B6779]",
+                  )}
+                >
+                  8 mnt
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDurationPreset("standard")}
+                  className={cn(
+                    "flex-1 rounded-[7px] py-1.5",
+                    durationPreset === "standard"
+                      ? "bg-white text-[#0F766E] shadow-xs"
+                      : "text-[#5B6779]",
+                  )}
+                >
+                  12 mnt
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-[12px] border border-[#E5E7EB] bg-[#F9FAFB] p-3 text-xs">
+            {activeCvTitle ? (
+              <label className="flex cursor-pointer items-center justify-between gap-2">
+                <span className="flex items-center gap-2 font-bold text-[#111827]">
+                  <FileText className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
+                  {`Gunakan CV Aktif (${activeCvTitle})`}
+                </span>
+                <input
+                  type="checkbox"
+                  checked={useActiveCv}
+                  onChange={(e) => setUseActiveCv(e.target.checked)}
+                  className="h-4 w-4 accent-[#0F766E]"
+                />
+              </label>
+            ) : (
+              <div className="flex items-center justify-between gap-2">
+                <span className="flex items-center gap-2 font-bold text-[#111827]">
+                  <FileText className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
+                  Belum ada CV aktif
+                </span>
+                <Link href="/cv" className="font-bold text-[#0F766E] underline">
+                  Upload CV
+                </Link>
+              </div>
+            )}
+          </div>
+
+          {errorMsg ? (
+            <p
+              role="alert"
+              className="flex items-start gap-2 rounded-[10px] border border-[#FECDD3] bg-[#FFF1F2] p-3 text-xs font-semibold text-[#BE123C]"
+            >
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{errorMsg}</span>
+            </p>
+          ) : null}
+
+          {isAuthenticated && isVerified ? (
+            <Button
+              type="button"
+              disabled={busyStart || !isFeatureEnabled || needsBrutalConsent}
+              onClick={() => void handleStartSession()}
+              className={cn(
+                "min-h-[48px] w-full text-sm font-extrabold",
+                personaKey === "raka" ? "bg-[#BE123C] hover:bg-[#9F1239]" : "",
+              )}
+            >
+              {busyStart ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  <span>Menghubungkan ke ruang rapat...</span>
+                </>
+              ) : (
+                <>
+                  <Play className="h-4 w-4" aria-hidden="true" />
+                  <span>Masuk Meeting ({creditCost} Kredit)</span>
+                </>
+              )}
+            </Button>
+          ) : (
+            <Link
+              href="/login?next=/interview"
+              className={buttonVariants({ size: "lg", className: "min-h-[48px] w-full" })}
+            >
+              <span>Masuk untuk Mulai Simulasi</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          )}
+          <p className="text-center text-[11px] text-[#5B6779]">
+            Jika gagal terhubung di awal, {creditCost} Kredit otomatis dikembalikan 100%.
+          </p>
+        </section>
+      </div>
+
+      {/* History Section */}
+      {history.length > 0 ? (
+        <section className="rounded-[18px] border border-[#E5E7EB] bg-white p-5 shadow-card sm:p-6">
+          <h2 className="flex items-center gap-2 text-lg font-extrabold text-[#111827]">
+            <History className="h-5 w-5 text-[#0F766E]" aria-hidden="true" />
+            <span>Riwayat Sesi & Rapor</span>
+          </h2>
+          <div className="mt-4 divide-y divide-[#E5E7EB]">
+            {history.map((item) => {
+              const p = INTERVIEW_PERSONA_UI[item.personaKey];
+              return (
+                <div
+                  key={item.id}
+                  className="flex flex-wrap items-center justify-between gap-3 py-3"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-bold text-[#111827]">
+                      {item.targetRole} · {p.shortLabel}
+                    </p>
+                    <p className="text-xs text-[#5B6779]">
+                      {item.status === "completed"
+                        ? `Selesai · Skor ${item.overallScore ?? "-"}/100`
+                        : item.status === "active"
+                          ? "Aktif (bisa dilanjut)"
+                          : item.status}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {item.status === "completed" || item.status === "active" ? (
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        disabled={loadingHistoryId === item.id}
+                        onClick={() => void handleOpenHistorySession(item.id)}
+                      >
+                        {loadingHistoryId === item.id
+                          ? "Memuat..."
+                          : item.status === "active"
+                            ? "Lanjutkan"
+                            : "Lihat Rapor"}
+                      </Button>
+                    ) : null}
+                    <button
+                      type="button"
+                      onClick={() => void handleDeleteHistory(item.id)}
+                      aria-label="Hapus riwayat sesi"
+                      className="rounded-lg p-2 text-[#5B6779] hover:bg-[#FFF1F2] hover:text-[#BE123C]"
+                    >
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
+    </div>
+  );
+}

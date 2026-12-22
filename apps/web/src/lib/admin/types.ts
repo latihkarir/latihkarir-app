@@ -332,10 +332,11 @@ export const CREDIT_ORDER_STATUS_META: Readonly<
 };
 
 export const AI_ACTION_BADGES: Readonly<
-  Record<AiActionType, { label: string; variant: "crimson" | "match" | "neutral" }>
+  Record<AiActionType, { label: string; variant: "crimson" | "amber" | "match" | "neutral" }>
 > = {
   cv_review: { label: "AI CV Review", variant: "crimson" },
   cv_builder: { label: "AI CV Builder", variant: "crimson" },
+  interview: { label: "Wawancara AI", variant: "amber" },
   deep_match: { label: "AI Deep Review", variant: "match" },
   nl_search: { label: "AI Search", variant: "neutral" },
 };
