@@ -125,6 +125,8 @@ export function InterviewStudioWorkspace({
   const [shouldEndNext, setShouldEndNext] = useState(false);
   const [recordingMs, setRecordingMs] = useState(0);
   const [confirmEndOpen, setConfirmEndOpen] = useState(false);
+  const [ttsDegraded, setTtsDegraded] = useState(false);
+  const [emotionHeat, setEmotionHeat] = useState(35);
 
   // Refs
   const lobbyVideoRef = useRef<HTMLVideoElement | null>(null);
@@ -253,11 +255,36 @@ export function InterviewStudioWorkspace({
       emotionClip: InterviewClipKey,
       text: string,
       isFinal: boolean,
+      options: { degraded?: boolean; reactionClip?: InterviewClipKey | null } = {},
     ) => {
       setSubtitleText(text);
       setCurrentClip(emotionClip);
       setCallPhase("ai_speaking");
+      setTtsDegraded(Boolean(options.degraded));
       audioEngineRef.current?.stopTypingSfx();
+
+      // Escalate Raka's emotion heat meter & play subtle SFX
+      setEmotionHeat((prev) => {
+        if (emotionClip === "speaking_angry") return Math.min(100, prev + 32);
+        if (emotionClip === "speaking_annoyed" || options.reactionClip === "reaction_skeptical") {
+          return Math.min(100, prev + 18);
+        }
+        if (emotionClip === "speaking_warm" || options.reactionClip === "reaction_impressed") {
+          return Math.max(15, prev - 14);
+        }
+        return prev;
+      });
+      if (emotionClip === "speaking_angry") {
+        audioEngineRef.current?.playEmotionSfx("angry");
+      } else if (emotionClip === "speaking_annoyed") {
+        audioEngineRef.current?.playEmotionSfx("annoyed");
+      } else if (options.reactionClip === "reaction_impressed") {
+        audioEngineRef.current?.playEmotionSfx("impressed");
+      }
+
+      if (chunks.length === 0) {
+        setShowSubtitle(true);
+      }
 
       await audioEngineRef.current?.playChunks(chunks, {
         onLevel: setSpeakLevel,
@@ -382,6 +409,8 @@ export function InterviewStudioWorkspace({
       setElapsedSeconds(0);
       setTurnsRemaining(Math.max(0, session.maxTurns - 1));
       setShouldEndNext(false);
+      setTtsDegraded(false);
+      setEmotionHeat(session.personaKey === "raka" ? 40 : 20);
       setConfirmEndOpen(false);
       setStage("room");
 
@@ -394,6 +423,7 @@ export function InterviewStudioWorkspace({
         firstTurn.emotionClip ?? "speaking_normal",
         firstTurn.transcriptText,
         false,
+        { degraded: Boolean(tts.degraded) },
       );
     } catch {
       setErrorMsg("Koneksi gagal saat memulai sesi. Silakan coba lagi.");
@@ -469,6 +499,7 @@ export function InterviewStudioWorkspace({
         aiTurn.emotionClip ?? "speaking_normal",
         aiTurn.transcriptText,
         Boolean(shouldEnd),
+        { degraded: Boolean(tts.degraded), reactionClip: aiTurn.reactionClip },
       );
     } catch {
       audioEngineRef.current?.stopTypingSfx();
@@ -671,6 +702,31 @@ export function InterviewStudioWorkspace({
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
+            {isBrutal ? (
+              <div
+                className={cn(
+                  "hidden items-center gap-2 rounded-full border px-2.5 py-1 text-[10px] font-extrabold tracking-wide sm:inline-flex",
+                  emotionHeat >= 85
+                    ? "animate-pulse border-[#FF2A3D] bg-[#7F1D1D]/80 text-[#FFE4E6]"
+                    : emotionHeat >= 60
+                      ? "border-[#F97316]/60 bg-[#431407]/70 text-[#FED7AA]"
+                      : "border-white/15 bg-white/10 text-white/85",
+                )}
+              >
+                <span>{emotionHeat >= 85 ? "MELEDAK" : "EMOSI"}</span>
+                <div className="h-1.5 w-14 overflow-hidden rounded-full bg-white/20">
+                  <div
+                    className="h-full rounded-full transition-all duration-300"
+                    style={{
+                      width: `${emotionHeat}%`,
+                      backgroundColor:
+                        emotionHeat >= 85 ? "#FF2A3D" : emotionHeat >= 60 ? "#F97316" : "#FCA5A5",
+                    }}
+                  />
+                </div>
+                <span className="tnum-strict">{emotionHeat}%</span>
+              </div>
+            ) : null}
             <span className="tnum-strict inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-bold">
               <Clock className="h-3.5 w-3.5 text-[#FCD5D5]" aria-hidden="true" />
               {formatTimer(timeLeft)}
@@ -723,6 +779,13 @@ export function InterviewStudioWorkspace({
               <div className="absolute top-14 left-4 z-30 inline-flex items-center gap-2 rounded-full bg-black/65 px-3.5 py-1.5 text-xs font-semibold backdrop-blur-md sm:top-4">
                 <Loader2 className="h-3.5 w-3.5 animate-spin text-[#FCD5D5]" aria-hidden="true" />
                 <span>Menyimak jawabanmu...</span>
+              </div>
+            ) : null}
+
+            {/* TTS Degraded Subtle Notice */}
+            {ttsDegraded ? (
+              <div className="absolute bottom-14 left-1/2 z-30 -translate-x-1/2 rounded-full border border-[#FDE68A]/50 bg-black/75 px-3 py-1 text-[11px] font-semibold text-[#FDE68A] backdrop-blur-md sm:bottom-20">
+                Suara lagi sibuk — tampil teks
               </div>
             ) : null}
 
