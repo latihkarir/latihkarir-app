@@ -621,6 +621,8 @@ export function InterviewStudioWorkspace({
       return;
     }
 
+    // MUST run synchronously inside the tap gesture before any await so iOS Safari unlocks audio.
+    audioEngineRef.current?.unlock();
     stopMicTest();
     if (micStatus !== "granted") {
       try {
@@ -636,7 +638,6 @@ export function InterviewStudioWorkspace({
       }
     }
 
-    audioEngineRef.current?.unlock();
     camMetrics.resetMetrics();
     setBusyStart(true);
 
@@ -1095,6 +1096,7 @@ export function InterviewStudioWorkspace({
     if (callPhase !== "user_idle" || connectingMic) {
       return;
     }
+    audioEngineRef.current?.unlock();
 
     if (deepgramEnabled && activeSession) {
       audioEngineRef.current?.stopSpeech();
