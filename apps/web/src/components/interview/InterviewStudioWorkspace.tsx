@@ -26,7 +26,9 @@ import {
   Sparkles,
   Subtitles,
   Trash2,
+  Upload,
   Video,
+  X,
 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -95,6 +97,9 @@ export function InterviewStudioWorkspace({
   const [targetRole, setTargetRole] = useState(activeCvTargetRole || "Backend Engineer");
   const [targetJdText, setTargetJdText] = useState("");
   const [useActiveCv, setUseActiveCv] = useState(Boolean(activeCvTitle));
+  const [customCv, setCustomCv] = useState<{ fileName: string; text: string } | null>(null);
+  const [busyCvUpload, setBusyCvUpload] = useState(false);
+  const [cvUploadError, setCvUploadError] = useState<string | null>(null);
   const [brutalConsent, setBrutalConsent] = useState(false);
   const [camEnabled, setCamEnabled] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -122,6 +127,7 @@ export function InterviewStudioWorkspace({
   const recordChunksRef = useRef<Blob[]>([]);
   const recordStartedAtRef = useRef<number>(0);
   const audioEngineRef = useRef<InterviewAudioEngine | null>(null);
+  const cvFileInputRef = useRef<HTMLInputElement | null>(null);
 
   const selectedPersona = INTERVIEW_PERSONA_UI[activeSession?.personaKey ?? personaKey];
   const selectedTheme = ROBOT_PERSONA_THEMES[selectedPersona.key];
@@ -266,6 +272,45 @@ export function InterviewStudioWorkspace({
     [],
   );
 
+  const handleInlineCvUpload = async (file: File | null) => {
+    if (!file) return;
+    setCvUploadError(null);
+    if (!isAuthenticated || !isVerified) {
+      window.location.href = "/login?next=/interview";
+      return;
+    }
+    if (file.size > 3 * 1024 * 1024) {
+      setCvUploadError("Ukuran PDF maksimal 3 MB.");
+      return;
+    }
+    setBusyCvUpload(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch("/api/interview/cv-extract", {
+        method: "POST",
+        body: formData,
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setCvUploadError(json?.error?.message ?? "Gagal membaca PDF CV.");
+        return;
+      }
+      setCustomCv({
+        fileName: json.data.fileName,
+        text: json.data.text,
+      });
+      setUseActiveCv(false);
+    } catch {
+      setCvUploadError("Gagal mengunggah PDF. Coba lagi sebentar.");
+    } finally {
+      setBusyCvUpload(false);
+      if (cvFileInputRef.current) {
+        cvFileInputRef.current.value = "";
+      }
+    }
+  };
+
   const handleStartSession = async () => {
     setErrorMsg(null);
     if (!isAuthenticated || !isVerified) {
@@ -295,7 +340,8 @@ export function InterviewStudioWorkspace({
           targetJdText: targetJdText.trim() || null,
           personaKey,
           language,
-          useActiveCv: useActiveCv && Boolean(activeCvTitle),
+          useActiveCv: !customCv && useActiveCv && Boolean(activeCvTitle),
+          customCv: customCv ?? null,
           brutalConsent,
           durationPreset,
         }),
@@ -1086,37 +1132,92 @@ export function InterviewStudioWorkspace({
             </div>
           </div>
 
-          <div className="rounded-[12px] border border-[#E5E7EB] bg-[#F9FAFB] p-3 text-xs">
-            {activeCvTitle ? (
-              <div className="space-y-2">
-                <label className="flex cursor-pointer items-center justify-between gap-2">
-                  <span className="flex min-w-0 items-center gap-2 font-bold text-[#111827]">
-                    <FileText className="h-4 w-4 shrink-0 text-[#C50000]" aria-hidden="true" />
-                    <span className="truncate">{`Gunakan CV Aktif (${activeCvTitle})`}</span>
-                  </span>
-                  <input
-                    type="checkbox"
-                    checked={useActiveCv}
-                    onChange={(e) => setUseActiveCv(e.target.checked)}
-                    className="h-4 w-4 shrink-0 accent-[#C50000]"
-                  />
-                </label>
-                <div className="flex justify-end">
-                  <Link href="/cv" className="font-bold text-[#C50000] underline">
-                    Ganti / Upload CV Baru
-                  </Link>
-                </div>
-              </div>
-            ) : (
-              <div className="flex items-center justify-between gap-2">
-                <span className="flex items-center gap-2 font-bold text-[#111827]">
-                  <FileText className="h-4 w-4 text-[#C50000]" aria-hidden="true" />
-                  Belum ada CV aktif
+          <div className="space-y-2.5 rounded-[12px] border border-[#E5E7EB] bg-[#F9FAFB] p-3 text-xs">
+            <input
+              ref={cvFileInputRef}
+              type="file"
+              accept="application/pdf,.pdf"
+              className="hidden"
+              onChange={(e) => void handleInlineCvUpload(e.target.files?.[0] ?? null)}
+            />
+
+            {customCv ? (
+              <div className="flex items-center justify-between gap-2 rounded-[8px] border border-[#86EFAC] bg-[#DCFCE7] px-2.5 py-2 text-[#15803D]">
+                <span className="flex min-w-0 items-center gap-2 font-bold">
+                  <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{customCv.fileName}</span>
                 </span>
-                <Link href="/cv" className="font-bold text-[#C50000] underline">
-                  Upload CV
-                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCustomCv(null);
+                    setCvUploadError(null);
+                    if (activeCvTitle) setUseActiveCv(true);
+                  }}
+                  aria-label="Hapus CV sesi ini"
+                  className="shrink-0 rounded-full p-0.5 hover:bg-[#BBF7D0]"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
               </div>
+            ) : activeCvTitle ? (
+              <label className="flex cursor-pointer items-center justify-between gap-2">
+                <span className="flex min-w-0 items-center gap-2 font-bold text-[#111827]">
+                  <FileText className="h-4 w-4 shrink-0 text-[#C50000]" aria-hidden="true" />
+                  <span className="truncate">{`Gunakan CV Aktif (${activeCvTitle})`}</span>
+                </span>
+                <input
+                  type="checkbox"
+                  checked={useActiveCv}
+                  onChange={(e) => setUseActiveCv(e.target.checked)}
+                  className="h-4 w-4 shrink-0 accent-[#C50000]"
+                />
+              </label>
+            ) : (
+              <div className="flex items-center gap-2 font-bold text-[#111827]">
+                <FileText className="h-4 w-4 shrink-0 text-[#C50000]" aria-hidden="true" />
+                <span>Belum ada CV terpasang</span>
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <button
+                type="button"
+                disabled={busyCvUpload}
+                onClick={() => cvFileInputRef.current?.click()}
+                className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#CBD5E1] bg-white px-2.5 py-1.5 font-bold text-[#111827] hover:border-[#C50000] hover:text-[#C50000] disabled:opacity-60"
+              >
+                {busyCvUpload ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                <span>
+                  {busyCvUpload
+                    ? "Membaca PDF..."
+                    : customCv
+                      ? "Ganti PDF"
+                      : "Upload PDF (tanpa Review CV)"}
+                </span>
+              </button>
+              <Link
+                href="/cv"
+                className="text-[11px] font-semibold text-[#5B6779] hover:text-[#C50000] hover:underline"
+              >
+                Review CV dulu →
+              </Link>
+            </div>
+
+            {cvUploadError ? (
+              <p className="text-[11px] font-semibold text-[#BE123C]">{cvUploadError}</p>
+            ) : customCv ? (
+              <p className="text-[11px] text-[#15803D]">
+                Hanya dipakai untuk sesi ini · tidak menimpa CV aktifmu.
+              </p>
+            ) : (
+              <p className="text-[11px] text-[#64748B]">
+                PDF berbasis teks (maks 3 MB), langsung dipakai tanpa kredit Review CV.
+              </p>
             )}
           </div>
 
