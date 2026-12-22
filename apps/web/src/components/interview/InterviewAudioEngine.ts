@@ -21,6 +21,15 @@ export class InterviewAudioEngine {
   private backchannelTimer: number | null = null;
   private rafId: number | null = null;
   private stopped = false;
+  private streamQueue: AudioChunkPayload[] = [];
+  private streamEnded = false;
+  private streamPlaying = false;
+  private streamCallbacks: {
+    onLevel?: (level: number) => void;
+    onChunkStart?: (chunk: AudioChunkPayload) => void;
+    onEnd?: () => void;
+  } | null = null;
+  private streamWaiter: (() => void) | null = null;
   private backchannelCache = new Map<string, AudioBuffer[]>();
   private backchannelCursor = new Map<string, number>();
   private unheardCache = new Map<string, AudioBuffer[]>();
@@ -304,6 +313,14 @@ export class InterviewAudioEngine {
 
   public stopSpeech(): void {
     this.stopped = true;
+    this.streamEnded = true;
+    this.streamQueue = [];
+    this.streamCallbacks = null;
+    if (this.streamWaiter) {
+      const wake = this.streamWaiter;
+      this.streamWaiter = null;
+      wake();
+    }
     this.cancelBackchannel();
     this.stopTypingSfx();
     if (this.rafId !== null) {
@@ -395,6 +412,121 @@ export class InterviewAudioEngine {
     options.onLevel?.(0);
     if (!this.stopped) {
       options.onEnd?.();
+    }
+  }
+
+  /**
+   * Begins incremental streaming audio playback so chunk #0 plays immediately
+   * while sentences #1/#2 are still being generated server-side.
+   */
+  public beginStreamPlayback(options: {
+    onLevel?: (level: number) => void;
+    onChunkStart?: (chunk: AudioChunkPayload) => void;
+    onEnd?: () => void;
+  }): void {
+    this.stopSpeech();
+    this.stopped = false;
+    this.streamEnded = false;
+    this.streamQueue = [];
+    this.streamCallbacks = options;
+    if (this.streamPlaying) {
+      return;
+    }
+    void this.runStreamLoop();
+  }
+
+  public pushStreamChunk(chunk: AudioChunkPayload): void {
+    if (this.stopped) return;
+    this.streamQueue.push(chunk);
+    if (this.streamWaiter) {
+      const wake = this.streamWaiter;
+      this.streamWaiter = null;
+      wake();
+    }
+  }
+
+  public endStreamPlayback(): void {
+    this.streamEnded = true;
+    if (this.streamWaiter) {
+      const wake = this.streamWaiter;
+      this.streamWaiter = null;
+      wake();
+    }
+  }
+
+  private async runStreamLoop(): Promise<void> {
+    this.streamPlaying = true;
+    const ctx = this.ensureContext();
+    const callbacks = this.streamCallbacks;
+    if (ctx && this.analyser) {
+      const freq = new Uint8Array(this.analyser.frequencyBinCount);
+      const pollLevel = () => {
+        if (this.stopped || !this.analyser || !this.streamPlaying) {
+          callbacks?.onLevel?.(0);
+          return;
+        }
+        this.analyser.getByteFrequencyData(freq);
+        let sum = 0;
+        for (let i = 0; i < freq.length; i += 1) {
+          sum += freq[i] ?? 0;
+        }
+        callbacks?.onLevel?.(Math.min(1, sum / (freq.length * 105)));
+        this.rafId = window.requestAnimationFrame(pollLevel);
+      };
+      this.rafId = window.requestAnimationFrame(pollLevel);
+    }
+
+    while (!this.stopped) {
+      const next = this.streamQueue.shift();
+      if (!next) {
+        if (this.streamEnded) {
+          break;
+        }
+        await new Promise<void>((resolve) => {
+          this.streamWaiter = resolve;
+        });
+        continue;
+      }
+
+      this.cancelBackchannel();
+      callbacks?.onChunkStart?.(next);
+      if (!ctx || !this.analyser) {
+        continue;
+      }
+      try {
+        const binary = atob(next.audioBase64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i += 1) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        const decoded = await ctx.decodeAudioData(bytes.buffer.slice(0));
+        if (this.stopped) break;
+        await new Promise<void>((resolve) => {
+          const source = ctx.createBufferSource();
+          source.buffer = decoded;
+          source.connect(this.analyser as AnalyserNode);
+          source.onended = () => {
+            if (this.currentSource === source) {
+              this.currentSource = null;
+            }
+            resolve();
+          };
+          this.currentSource = source;
+          source.start();
+        });
+      } catch {
+        // Skip broken chunk and continue sequence gracefully.
+      }
+    }
+
+    this.streamPlaying = false;
+    if (this.rafId !== null) {
+      window.cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+    callbacks?.onLevel?.(0);
+    if (!this.stopped) {
+      callbacks?.onEnd?.();
     }
   }
 

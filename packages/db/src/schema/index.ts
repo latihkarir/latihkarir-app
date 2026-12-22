@@ -175,6 +175,11 @@ export interface InterviewDebriefReport {
     framingNote: string | null;
     lightingNote: string | null;
     actionableDeliveryTips: string[];
+    pauseCount?: number;
+    longestPauseMs?: number;
+    clarityScore?: number | null;
+    lowConfidenceWords?: number;
+    responseLatencyMs?: number | null;
   };
   redFlags: Array<{
     title: string;

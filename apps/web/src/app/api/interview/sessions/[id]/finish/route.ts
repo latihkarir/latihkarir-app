@@ -1,4 +1,8 @@
-import { generateInterviewDebrief } from "@lamarin/ai";
+import {
+  generateInterviewDebrief,
+  type InterviewDeliveryInsights,
+  splitDeliveryMetaFromFillerJson,
+} from "@lamarin/ai";
 import {
   getInterviewSessionForUser,
   recordAiUsageLog,
@@ -93,6 +97,13 @@ export async function POST(req: Request, context: RouteContext) {
 
     const fillerTotals: Record<string, number> = {};
     const wpmSamples: number[] = [];
+    let totalPauseCount = 0;
+    let longestPauseMs = 0;
+    const claritySamples: number[] = [];
+    let totalLowConfWords = 0;
+    const latencySamples: number[] = [];
+    let hasStreamDelivery = false;
+
     for (const turn of session.turns) {
       if (turn.speaker !== "user") {
         continue;
@@ -101,8 +112,24 @@ export async function POST(req: Request, context: RouteContext) {
         wpmSamples.push(turn.wpm);
       }
       if (turn.fillerWordsJson) {
-        for (const [word, count] of Object.entries(turn.fillerWordsJson)) {
+        const { fillers, meta } = splitDeliveryMetaFromFillerJson(turn.fillerWordsJson);
+        for (const [word, count] of Object.entries(fillers)) {
           fillerTotals[word] = (fillerTotals[word] ?? 0) + count;
+        }
+        if (
+          meta.pauseCount !== undefined ||
+          meta.longestPauseMs !== undefined ||
+          meta.clarityScore !== undefined ||
+          meta.responseLatencyMs !== undefined
+        ) {
+          hasStreamDelivery = true;
+          totalPauseCount += meta.pauseCount ?? 0;
+          longestPauseMs = Math.max(longestPauseMs, meta.longestPauseMs ?? 0);
+          if (typeof meta.clarityScore === "number") claritySamples.push(meta.clarityScore);
+          totalLowConfWords += meta.lowConfidenceWords ?? 0;
+          if (typeof meta.responseLatencyMs === "number") {
+            latencySamples.push(meta.responseLatencyMs);
+          }
         }
       }
     }
@@ -110,6 +137,21 @@ export async function POST(req: Request, context: RouteContext) {
       wpmSamples.length > 0
         ? Math.round(wpmSamples.reduce((a, b) => a + b, 0) / wpmSamples.length)
         : 0;
+    const deliveryInsights: InterviewDeliveryInsights | null = hasStreamDelivery
+      ? {
+          pauseCount: totalPauseCount,
+          longestPauseMs,
+          clarityScore:
+            claritySamples.length > 0
+              ? Math.round(claritySamples.reduce((a, b) => a + b, 0) / claritySamples.length)
+              : null,
+          lowConfidenceWords: totalLowConfWords,
+          responseLatencyMs:
+            latencySamples.length > 0
+              ? Math.round(latencySamples.reduce((a, b) => a + b, 0) / latencySamples.length)
+              : null,
+        }
+      : null;
 
     const finalCameraMetrics = parsedBody.data.cameraMetrics ?? session.cameraMetrics ?? null;
 
@@ -128,6 +170,7 @@ export async function POST(req: Request, context: RouteContext) {
         fillerTotals,
         avgWpm,
         cameraMetrics: finalCameraMetrics,
+        deliveryInsights,
         model: runtimeConfig.geminiModel,
       }),
     );

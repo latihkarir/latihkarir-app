@@ -134,6 +134,10 @@ export function InterviewStudioWorkspace({
   const [liveUserTranscript, setLiveUserTranscript] = useState("");
   const [userVadSpeaking, setUserVadSpeaking] = useState(false);
   const [connectingMic, setConnectingMic] = useState(false);
+  const [isReconnectingDg, setIsReconnectingDg] = useState(false);
+  const [autoTurnEnabled, setAutoTurnEnabled] = useState(deepgramEnabled);
+  const [autoTurnCountdown, setAutoTurnCountdown] = useState<number | null>(null);
+  const [interruptNotice, setInterruptNotice] = useState<string | null>(null);
 
   // Refs
   const lobbyVideoRef = useRef<HTMLVideoElement | null>(null);
@@ -143,6 +147,13 @@ export function InterviewStudioWorkspace({
   const recordingActiveRef = useRef(false);
   const activeSttProviderRef = useRef<"deepgram_stream" | "web_speech">("web_speech");
   const deepgramClientRef = useRef<DeepgramStreamClient | null>(null);
+  const aiEndedAtMsRef = useRef<number | null>(null);
+  const liveWordCountRef = useRef<number>(0);
+  const lastSpeechAtMsRef = useRef<number>(0);
+  const lastFillerReactionRef = useRef<number>(0);
+  const autoTurnTimerRef = useRef<number | null>(null);
+  const autoTurnIntervalRef = useRef<number | null>(null);
+  const reactionResetTimerRef = useRef<number | null>(null);
   const audioEngineRef = useRef<InterviewAudioEngine | null>(null);
   const cvFileInputRef = useRef<HTMLInputElement | null>(null);
   const micTestStreamRef = useRef<MediaStream | null>(null);
@@ -341,16 +352,45 @@ export function InterviewStudioWorkspace({
     }
   }, [micTesting, stopMicTest]);
 
+  const cancelAutoTurn = useCallback(() => {
+    if (autoTurnTimerRef.current !== null) {
+      window.clearTimeout(autoTurnTimerRef.current);
+      autoTurnTimerRef.current = null;
+    }
+    if (autoTurnIntervalRef.current !== null) {
+      window.clearInterval(autoTurnIntervalRef.current);
+      autoTurnIntervalRef.current = null;
+    }
+    setAutoTurnCountdown(null);
+  }, []);
+
+  const flashLiveRobotReaction = useCallback((clip: InterviewClipKey) => {
+    if (reactionResetTimerRef.current !== null) {
+      window.clearTimeout(reactionResetTimerRef.current);
+    }
+    setCurrentClip(clip);
+    reactionResetTimerRef.current = window.setTimeout(() => {
+      reactionResetTimerRef.current = null;
+      if (recordingActiveRef.current) {
+        setCurrentClip("listening_nod");
+      }
+    }, 2100);
+  }, []);
+
   // Lazily initialize Web Audio engine
   useEffect(() => {
     audioEngineRef.current = new InterviewAudioEngine();
     return () => {
+      cancelAutoTurn();
+      if (reactionResetTimerRef.current !== null) {
+        window.clearTimeout(reactionResetTimerRef.current);
+      }
       deepgramClientRef.current?.abort();
       deepgramClientRef.current = null;
       audioEngineRef.current?.dispose();
       audioEngineRef.current = null;
     };
-  }, []);
+  }, [cancelAutoTurn]);
 
   // Warm single transparent robot bust WebP (28 KB) in browser cache
   useEffect(() => {
@@ -502,6 +542,7 @@ export function InterviewStudioWorkspace({
         onLevel: setSpeakLevel,
         onChunkStart: (chunk) => setSubtitleText(chunk.text),
         onEnd: () => {
+          aiEndedAtMsRef.current = Date.now();
           setSubtitleText(text);
           setSpeakLevel(0);
           if (isFinal) {
@@ -666,202 +707,388 @@ export function InterviewStudioWorkspace({
     }
   };
 
-  const stopRecordingAndSend = useCallback(async () => {
-    if (!recordingActiveRef.current || !activeSession) {
-      return;
-    }
-    recordingActiveRef.current = false;
-
-    const durationMs = Math.max(0, Date.now() - recordStartedAtRef.current);
-    setCallPhase("thinking");
-    setCurrentClip("thinking_notes");
-    setUserVadSpeaking(false);
-    audioEngineRef.current?.playBackchannel(activeSession.personaKey, activeSession.language, 1200);
-    audioEngineRef.current?.startTypingSfx();
-
-    let transcript = "";
-    let recErr: string | null = null;
-    const sttProvider = activeSttProviderRef.current;
-
-    if (sttProvider === "deepgram_stream") {
-      const dg = deepgramClientRef.current;
-      deepgramClientRef.current = null;
-      if (dg) {
-        const res = await dg.stop();
-        transcript = res.transcript;
-        recErr = res.error;
+  const stopRecordingAndSend = useCallback(
+    async (interruptOpts?: {
+      interruptedByAi?: boolean;
+      interruptReason?: "rambling" | "stalling";
+    }) => {
+      if (!recordingActiveRef.current || !activeSession) {
+        return;
       }
-    } else {
-      // Stop live Web Speech recognition and allow a brief flush of the final phrase.
-      const speechRec = speechRecRef.current;
-      speechRecRef.current = null;
-      if (speechRec) {
-        await new Promise<void>((resolve) => {
-          let done = false;
-          const finish = () => {
-            if (done) return;
-            done = true;
-            resolve();
-          };
-          const timer = window.setTimeout(finish, 300);
-          speechRec.onend = () => {
-            window.clearTimeout(timer);
-            finish();
-          };
-          try {
-            speechRec.stop();
-          } catch {
-            window.clearTimeout(timer);
-            finish();
-          }
-        });
+      recordingActiveRef.current = false;
+      cancelAutoTurn();
+      if (reactionResetTimerRef.current !== null) {
+        window.clearTimeout(reactionResetTimerRef.current);
+        reactionResetTimerRef.current = null;
       }
-      transcript = [speechCommittedRef.current, speechFinalRef.current, speechInterimRef.current]
-        .join(" ")
-        .replace(/\s+/g, " ")
-        .trim()
-        .slice(0, 4000);
-      recErr = speechErrorRef.current;
-      speechCommittedRef.current = "";
-      speechFinalRef.current = "";
-      speechInterimRef.current = "";
-      speechErrorRef.current = null;
-    }
-    setLiveUserTranscript("");
 
-    if (transcript.length < 2) {
-      audioEngineRef.current?.stopTypingSfx();
-      if (recErr === "not-allowed" || recErr === "network") {
-        setCallPhase("user_idle");
-        setCurrentClip("listening_nod");
-        setErrorMsg(
-          recErr === "not-allowed"
-            ? "Izin mikrofon ditolak di browser. Aktifkan izin lalu coba lagi."
-            : sttProvider === "deepgram_stream"
-              ? "Koneksi layanan suara real-time terputus. Pastikan internet stabil lalu coba lagi."
-              : "Koneksi layanan suara Chrome terputus. Pastikan internet stabil lalu coba lagi.",
+      const interruptedByAi = Boolean(interruptOpts?.interruptedByAi);
+      const interruptReason = interruptOpts?.interruptReason ?? null;
+      if (interruptedByAi) {
+        const personaName = INTERVIEW_PERSONA_UI[activeSession.personaKey].name;
+        setInterruptNotice(
+          interruptReason === "stalling"
+            ? `${personaName} memotong karena terlalu lama diam.`
+            : `${personaName} memotong — jawaban terlalu panjang.`,
         );
+        audioEngineRef.current?.playEmotionSfx("annoyed");
+        window.setTimeout(() => setInterruptNotice(null), 3500);
+      }
+
+      const durationMs = Math.max(0, Date.now() - recordStartedAtRef.current);
+      setCallPhase("thinking");
+      setCurrentClip("thinking_notes");
+      setUserVadSpeaking(false);
+      setIsReconnectingDg(false);
+      if (!interruptedByAi) {
+        audioEngineRef.current?.playBackchannel(
+          activeSession.personaKey,
+          activeSession.language,
+          1200,
+        );
+      }
+      audioEngineRef.current?.startTypingSfx();
+
+      let transcript = "";
+      let recErr: string | null = null;
+      let deliveryMeta: Record<string, unknown> | null = null;
+      const sttProvider = activeSttProviderRef.current;
+
+      if (sttProvider === "deepgram_stream") {
+        const dg = deepgramClientRef.current;
+        deepgramClientRef.current = null;
+        if (dg) {
+          const res = await dg.stop();
+          transcript = res.transcript;
+          recErr = res.error;
+          deliveryMeta = res.deliveryMeta as unknown as Record<string, unknown>;
+        }
+      } else {
+        // Stop live Web Speech recognition and allow a brief flush of the final phrase.
+        const speechRec = speechRecRef.current;
+        speechRecRef.current = null;
+        if (speechRec) {
+          await new Promise<void>((resolve) => {
+            let done = false;
+            const finish = () => {
+              if (done) return;
+              done = true;
+              resolve();
+            };
+            const timer = window.setTimeout(finish, 300);
+            speechRec.onend = () => {
+              window.clearTimeout(timer);
+              finish();
+            };
+            try {
+              speechRec.stop();
+            } catch {
+              window.clearTimeout(timer);
+              finish();
+            }
+          });
+        }
+        transcript = [speechCommittedRef.current, speechFinalRef.current, speechInterimRef.current]
+          .join(" ")
+          .replace(/\s+/g, " ")
+          .trim()
+          .slice(0, 4000);
+        recErr = speechErrorRef.current;
+        speechCommittedRef.current = "";
+        speechFinalRef.current = "";
+        speechInterimRef.current = "";
+        speechErrorRef.current = null;
+      }
+      setLiveUserTranscript("");
+
+      if (transcript.length < 2 && !interruptedByAi) {
+        audioEngineRef.current?.stopTypingSfx();
+        if (recErr === "not-allowed" || recErr === "network") {
+          setCallPhase("user_idle");
+          setCurrentClip("listening_nod");
+          setErrorMsg(
+            recErr === "not-allowed"
+              ? "Izin mikrofon ditolak di browser. Aktifkan izin lalu coba lagi."
+              : sttProvider === "deepgram_stream"
+                ? "Koneksi layanan suara real-time terputus. Pastikan internet stabil lalu coba lagi."
+                : "Koneksi layanan suara Chrome terputus. Pastikan internet stabil lalu coba lagi.",
+          );
+          return;
+        }
+
+        const UNHEARD_LINES: Record<string, { id: [string, string]; en: [string, string] }> = {
+          rina: {
+            id: [
+              "Maaf, suaranya kurang jelas ya. Bisa diulangi?",
+              "Eh, tadi kayaknya kepotong deh. Boleh ulangi sebentar?",
+            ],
+            en: [
+              "Sorry, I missed that. Could you repeat it?",
+              "Oops, your voice cut out a bit. Mind saying that again?",
+            ],
+          },
+          bima: {
+            id: [
+              "Suaranya nggak masuk. Coba ulangi lagi.",
+              "Belum kedengeran jelas. Bisa ulangi singkat?",
+            ],
+            en: [
+              "I didn't catch that. Please say it again.",
+              "Your audio didn't come through clearly. One more time?",
+            ],
+          },
+          dian: {
+            id: [
+              "Hmm? Nggak kedengeran tuh. Coba ulangi.",
+              "Hah, kamu ngomong apa? Suaranya hilang.",
+            ],
+            en: [
+              "Hmm? Didn't catch a word of that. Try again.",
+              "Sorry, were you speaking? I heard nothing.",
+            ],
+          },
+          raka: {
+            id: [
+              "Woi, ngomong apa sih lu? Nggak kedengeran!",
+              "Hah? Suara lu nggak masuk, ulangi yang jelas!",
+            ],
+            en: [
+              "What the hell did you just say? I couldn't hear you!",
+              "Speak up—your audio didn't come through at all!",
+            ],
+          },
+        };
+        const linePair =
+          UNHEARD_LINES[activeSession.personaKey]?.[
+            activeSession.language === "en" ? "en" : "id"
+          ] ?? UNHEARD_LINES.rina?.id;
+        const isSharp = activeSession.personaKey === "raka" || activeSession.personaKey === "dian";
+        setErrorMsg(null);
+        setCallPhase("ai_speaking");
+        setCurrentClip(isSharp ? "speaking_annoyed" : "speaking_normal");
+        setSubtitleText(linePair?.[0] ?? "Maaf, suaranya kurang jelas. Bisa diulangi?");
+        await audioEngineRef.current?.playUnheard(
+          activeSession.personaKey,
+          activeSession.language,
+          {
+            onStart: (idx) => {
+              if (linePair?.[idx]) {
+                setSubtitleText(linePair[idx]);
+              }
+            },
+            onLevel: setSpeakLevel,
+            onEnd: () => {
+              setSpeakLevel(0);
+              setCurrentClip("listening_nod");
+              setCallPhase("user_idle");
+            },
+          },
+        );
+        if (!audioEngineRef.current) {
+          setCurrentClip("listening_nod");
+          setCallPhase("user_idle");
+        }
         return;
       }
 
-      const UNHEARD_LINES: Record<string, { id: [string, string]; en: [string, string] }> = {
-        rina: {
-          id: [
-            "Maaf, suaranya kurang jelas ya. Bisa diulangi?",
-            "Eh, tadi kayaknya kepotong deh. Boleh ulangi sebentar?",
-          ],
-          en: [
-            "Sorry, I missed that. Could you repeat it?",
-            "Oops, your voice cut out a bit. Mind saying that again?",
-          ],
-        },
-        bima: {
-          id: [
-            "Suaranya nggak masuk. Coba ulangi lagi.",
-            "Belum kedengeran jelas. Bisa ulangi singkat?",
-          ],
-          en: [
-            "I didn't catch that. Please say it again.",
-            "Your audio didn't come through clearly. One more time?",
-          ],
-        },
-        dian: {
-          id: [
-            "Hmm? Nggak kedengeran tuh. Coba ulangi.",
-            "Hah, kamu ngomong apa? Suaranya hilang.",
-          ],
-          en: [
-            "Hmm? Didn't catch a word of that. Try again.",
-            "Sorry, were you speaking? I heard nothing.",
-          ],
-        },
-        raka: {
-          id: [
-            "Woi, ngomong apa sih lu? Nggak kedengeran!",
-            "Hah? Suara lu nggak masuk, ulangi yang jelas!",
-          ],
-          en: [
-            "What the hell did you just say? I couldn't hear you!",
-            "Speak up—your audio didn't come through at all!",
-          ],
-        },
-      };
-      const linePair =
-        UNHEARD_LINES[activeSession.personaKey]?.[activeSession.language === "en" ? "en" : "id"] ??
-        UNHEARD_LINES.rina?.id;
-      const isSharp = activeSession.personaKey === "raka" || activeSession.personaKey === "dian";
-      setErrorMsg(null);
-      setCallPhase("ai_speaking");
-      setCurrentClip(isSharp ? "speaking_annoyed" : "speaking_normal");
-      setSubtitleText(linePair?.[0] ?? "Maaf, suaranya kurang jelas. Bisa diulangi?");
-      await audioEngineRef.current?.playUnheard(activeSession.personaKey, activeSession.language, {
-        onStart: (idx) => {
-          if (linePair?.[idx]) {
-            setSubtitleText(linePair[idx]);
-          }
-        },
-        onLevel: setSpeakLevel,
-        onEnd: () => {
-          setSpeakLevel(0);
-          setCurrentClip("listening_nod");
+      try {
+        const effectiveTranscript =
+          transcript.length >= 2 ? transcript : "(kandidat terdiam lama dan belum mulai menjawab)";
+        const form = new FormData();
+        form.append("transcript", effectiveTranscript);
+        form.append("sttProvider", sttProvider);
+        form.append("audioDurationMs", String(Math.max(500, durationMs)));
+        form.append("elapsedSeconds", String(elapsedSeconds));
+        form.append("cameraMetrics", JSON.stringify(camMetrics.getMetricsSnapshot()));
+        if (deliveryMeta) {
+          form.append("deliveryMeta", JSON.stringify(deliveryMeta));
+        }
+        if (interruptedByAi && interruptReason) {
+          form.append("interruptedByAi", "true");
+          form.append("interruptReason", interruptReason);
+        }
+
+        const res = await fetch(`/api/interview/sessions/${activeSession.id}/turn?stream=1`, {
+          method: "POST",
+          body: form,
+        });
+
+        if (!res.ok || !res.body) {
+          const json = await res.json().catch(() => null);
+          audioEngineRef.current?.stopTypingSfx();
           setCallPhase("user_idle");
-        },
-      });
-      if (!audioEngineRef.current) {
-        setCurrentClip("listening_nod");
-        setCallPhase("user_idle");
-      }
-      return;
-    }
+          setCurrentClip("idle_neutral");
+          setErrorMsg(json?.error?.message ?? "Gagal memproses jawaban. Coba ulangi.");
+          return;
+        }
 
-    try {
-      const form = new FormData();
-      form.append("transcript", transcript);
-      form.append("sttProvider", sttProvider);
-      form.append("audioDurationMs", String(Math.max(500, durationMs)));
-      form.append("elapsedSeconds", String(elapsedSeconds));
-      form.append("cameraMetrics", JSON.stringify(camMetrics.getMetricsSnapshot()));
+        setErrorMsg(null);
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let streamOpenedPlayback = false;
+        let streamedTextParts: string[] = [];
+        let streamFinalMeta: {
+          emotionClip: InterviewClipKey;
+          reactionClip: InterviewClipKey | null;
+          shouldEnd: boolean;
+        } = { emotionClip: "speaking_normal", reactionClip: null, shouldEnd: false };
 
-      const res = await fetch(`/api/interview/sessions/${activeSession.id}/turn`, {
-        method: "POST",
-        body: form,
-      });
-      const json = await res.json();
-      if (!res.ok) {
+        const ensurePlaybackStarted = () => {
+          if (streamOpenedPlayback) return;
+          streamOpenedPlayback = true;
+          audioEngineRef.current?.stopTypingSfx();
+          setCallPhase("ai_speaking");
+          setCurrentClip(streamFinalMeta.emotionClip);
+          setEmotionHeat((prev) => {
+            if (streamFinalMeta.emotionClip === "speaking_angry") return Math.min(100, prev + 32);
+            if (
+              streamFinalMeta.emotionClip === "speaking_annoyed" ||
+              streamFinalMeta.reactionClip === "reaction_skeptical"
+            ) {
+              return Math.min(100, prev + 18);
+            }
+            if (
+              streamFinalMeta.emotionClip === "speaking_warm" ||
+              streamFinalMeta.reactionClip === "reaction_impressed"
+            ) {
+              return Math.max(15, prev - 14);
+            }
+            return prev;
+          });
+          if (streamFinalMeta.emotionClip === "speaking_angry") {
+            audioEngineRef.current?.playEmotionSfx("angry");
+          } else if (streamFinalMeta.emotionClip === "speaking_annoyed") {
+            audioEngineRef.current?.playEmotionSfx("annoyed");
+          } else if (streamFinalMeta.reactionClip === "reaction_impressed") {
+            audioEngineRef.current?.playEmotionSfx("impressed");
+          }
+          audioEngineRef.current?.beginStreamPlayback({
+            onLevel: setSpeakLevel,
+            onChunkStart: (chunk) => setSubtitleText(chunk.text),
+            onEnd: () => {
+              aiEndedAtMsRef.current = Date.now();
+              setSpeakLevel(0);
+              setSubtitleText((prev) => prev || streamedTextParts.join(" "));
+              if (streamFinalMeta.shouldEnd) {
+                setShouldEndNext(true);
+                setCurrentClip("closing_wave");
+                setCallPhase("user_idle");
+              } else {
+                setCurrentClip("listening_nod");
+                setCallPhase("user_idle");
+              }
+            },
+          });
+        };
+
+        const processLine = (line: string) => {
+          const trimmed = line.trim();
+          if (!trimmed) return;
+          let evt: Record<string, unknown>;
+          try {
+            evt = JSON.parse(trimmed) as Record<string, unknown>;
+          } catch {
+            return;
+          }
+          if (evt.type === "meta") {
+            streamFinalMeta = {
+              emotionClip: (evt.emotionClip as InterviewClipKey) ?? "speaking_normal",
+              reactionClip: (evt.reactionClip as InterviewClipKey | null) ?? null,
+              shouldEnd: Boolean(evt.shouldEnd),
+            };
+            setCurrentClip(streamFinalMeta.emotionClip);
+          } else if (evt.type === "chunk" && evt.chunk) {
+            const chunk = evt.chunk as AudioChunkPayload;
+            streamedTextParts.push(chunk.text);
+            setTtsDegraded(false);
+            ensurePlaybackStarted();
+            audioEngineRef.current?.pushStreamChunk(chunk);
+          } else if (evt.type === "text_only") {
+            const txt = typeof evt.text === "string" ? evt.text : "";
+            if (txt) {
+              streamedTextParts.push(txt);
+              setTtsDegraded(true);
+              setShowSubtitle(true);
+              setSubtitleText(streamedTextParts.join(" "));
+            }
+          } else if (evt.type === "done") {
+            const {
+              userTurn,
+              aiTurn,
+              shouldEnd,
+              turnsRemaining: left,
+              ttsDegraded: degraded,
+            } = evt as {
+              userTurn: InterviewSessionDetailDto["turns"][number];
+              aiTurn: InterviewSessionDetailDto["turns"][number];
+              shouldEnd: boolean;
+              turnsRemaining: number;
+              ttsDegraded: boolean;
+            };
+            streamFinalMeta.shouldEnd = Boolean(shouldEnd);
+            setTurnsRemaining(left);
+            setTtsDegraded(Boolean(degraded));
+            setActiveSession((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    currentTurnIndex: aiTurn.turnIndex,
+                    turns: [...prev.turns, userTurn, aiTurn],
+                  }
+                : prev,
+            );
+            if (streamOpenedPlayback) {
+              audioEngineRef.current?.endStreamPlayback();
+            } else {
+              audioEngineRef.current?.stopTypingSfx();
+              setSubtitleText(aiTurn.transcriptText);
+              setShowSubtitle(true);
+              aiEndedAtMsRef.current = Date.now();
+              setShouldEndNext(Boolean(shouldEnd));
+              setCurrentClip(shouldEnd ? "closing_wave" : "listening_nod");
+              setCallPhase("user_idle");
+            }
+          } else if (evt.type === "error") {
+            streamedTextParts = [];
+            audioEngineRef.current?.stopSpeech();
+            audioEngineRef.current?.stopTypingSfx();
+            setCallPhase("user_idle");
+            setCurrentClip("idle_neutral");
+            setErrorMsg(
+              typeof evt.message === "string"
+                ? evt.message
+                : "Gagal memproses jawaban. Coba ulangi.",
+            );
+          }
+        };
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() ?? "";
+          for (const line of lines) {
+            processLine(line);
+          }
+        }
+        if (buffer.trim()) {
+          processLine(buffer);
+        }
+        if (streamOpenedPlayback) {
+          audioEngineRef.current?.endStreamPlayback();
+        }
+      } catch {
+        audioEngineRef.current?.stopSpeech();
         audioEngineRef.current?.stopTypingSfx();
         setCallPhase("user_idle");
         setCurrentClip("idle_neutral");
-        setErrorMsg(json?.error?.message ?? "Gagal memproses jawaban. Coba ulangi.");
-        return;
+        setErrorMsg("Koneksi terputus saat mengirim jawaban. Coba ulangi.");
       }
-
-      const { userTurn, aiTurn, tts, shouldEnd, turnsRemaining: left } = json.data;
-      setErrorMsg(null);
-      setTurnsRemaining(left);
-      setActiveSession((prev) =>
-        prev
-          ? {
-              ...prev,
-              currentTurnIndex: aiTurn.turnIndex,
-              turns: [...prev.turns, userTurn, aiTurn],
-            }
-          : prev,
-      );
-
-      await playAiResponse(
-        tts.chunks ?? [],
-        aiTurn.emotionClip ?? "speaking_normal",
-        aiTurn.transcriptText,
-        Boolean(shouldEnd),
-        { degraded: Boolean(tts.degraded), reactionClip: aiTurn.reactionClip },
-      );
-    } catch {
-      audioEngineRef.current?.stopTypingSfx();
-      setCallPhase("user_idle");
-      setCurrentClip("idle_neutral");
-      setErrorMsg("Koneksi terputus saat mengirim jawaban. Coba ulangi.");
-    }
-  }, [activeSession, camMetrics, elapsedSeconds, playAiResponse]);
+    },
+    [activeSession, camMetrics, cancelAutoTurn, elapsedSeconds],
+  );
 
   const startRecording = useCallback(async () => {
     setErrorMsg(null);
@@ -872,18 +1099,71 @@ export function InterviewStudioWorkspace({
     if (deepgramEnabled && activeSession) {
       audioEngineRef.current?.stopSpeech();
       stopMicTest();
+      cancelAutoTurn();
       setLiveUserTranscript("");
       setUserVadSpeaking(false);
+      setIsReconnectingDg(false);
+      liveWordCountRef.current = 0;
+      lastSpeechAtMsRef.current = Date.now();
+      lastFillerReactionRef.current = 0;
       setConnectingMic(true);
       const client = new DeepgramStreamClient();
       deepgramClientRef.current = client;
       activeSttProviderRef.current = "deepgram_stream";
+      const isSharpPersona =
+        activeSession.personaKey === "raka" || activeSession.personaKey === "dian";
       try {
-        await client.start(activeSession.id, {
-          onTranscript: (preview) => setLiveUserTranscript(preview),
-          onSpeechActivity: (speaking) => setUserVadSpeaking(speaking),
-        });
+        await client.start(
+          activeSession.id,
+          {
+            onTranscript: (preview, wordCount) => {
+              setLiveUserTranscript(preview);
+              if (wordCount > liveWordCountRef.current) {
+                lastSpeechAtMsRef.current = Date.now();
+                cancelAutoTurn();
+              }
+              liveWordCountRef.current = wordCount;
+              // Real-time robot reaction when sharp personas hear repeated filler bursts.
+              if (isSharpPersona && preview.length > 10) {
+                const fillers =
+                  preview.match(/\b(?:e{2,}|eh+|em{2,}|hmm+|anu|kayak(?:nya)?|uh+|um+)\b/gi) ?? [];
+                if (fillers.length >= 3 && Date.now() - lastFillerReactionRef.current > 8000) {
+                  lastFillerReactionRef.current = Date.now();
+                  flashLiveRobotReaction("reaction_skeptical");
+                }
+              }
+            },
+            onSpeechActivity: (speaking) => {
+              setUserVadSpeaking(speaking);
+              if (speaking) {
+                lastSpeechAtMsRef.current = Date.now();
+                cancelAutoTurn();
+              }
+            },
+            onUtteranceEnd: (_transcript, wordCount) => {
+              if (!autoTurnEnabled || !recordingActiveRef.current || wordCount < 4) {
+                return;
+              }
+              if (autoTurnTimerRef.current !== null) {
+                return;
+              }
+              setAutoTurnCountdown(3);
+              let left = 3;
+              autoTurnIntervalRef.current = window.setInterval(() => {
+                left -= 1;
+                if (left > 0) setAutoTurnCountdown(left);
+              }, 850);
+              autoTurnTimerRef.current = window.setTimeout(() => {
+                cancelAutoTurn();
+                void stopRecordingAndSend();
+              }, 2600);
+            },
+            onReconnecting: (reconnecting) => setIsReconnectingDg(reconnecting),
+          },
+          { aiEndedAtMs: aiEndedAtMsRef.current },
+        );
         recordStartedAtRef.current = Date.now();
+        lastSpeechAtMsRef.current = Date.now();
         recordingActiveRef.current = true;
         setCallPhase("recording");
         setCurrentClip("listening_nod");
@@ -891,6 +1171,7 @@ export function InterviewStudioWorkspace({
         client.abort();
         deepgramClientRef.current = null;
         recordingActiveRef.current = false;
+        setIsReconnectingDg(false);
         setErrorMsg(
           err instanceof Error
             ? err.message
@@ -1012,14 +1293,61 @@ export function InterviewStudioWorkspace({
       recordingActiveRef.current = false;
       setErrorMsg("Gagal memulai pengenalan suara. Pastikan izin mikrofon aktif di Chrome/Edge.");
     }
-  }, [callPhase, connectingMic, deepgramEnabled, activeSession, language, stopMicTest]);
+  }, [
+    callPhase,
+    connectingMic,
+    deepgramEnabled,
+    activeSession,
+    language,
+    stopMicTest,
+    autoTurnEnabled,
+    cancelAutoTurn,
+    flashLiveRobotReaction,
+    stopRecordingAndSend,
+  ]);
 
-  // Auto-stop recording at 120 seconds
+  // AI interruption & live silence reaction while candidate is recording (NO user barge-in into AI).
   useEffect(() => {
-    if (callPhase === "recording" && recordingMs >= 120_000) {
-      void stopRecordingAndSend();
+    if (callPhase !== "recording" || !activeSession) {
+      return;
     }
-  }, [callPhase, recordingMs, stopRecordingAndSend]);
+    const pKey = activeSession.personaKey;
+    const isSharp = pKey === "raka" || pKey === "dian";
+
+    // Condition 1: Rambling limit (Raka cuts at 65s, Dian at 80s, others at 120s hard cap).
+    const maxMs = pKey === "raka" ? 65_000 : pKey === "dian" ? 80_000 : 120_000;
+    if (recordingMs >= maxMs) {
+      void stopRecordingAndSend(
+        isSharp ? { interruptedByAi: true, interruptReason: "rambling" } : undefined,
+      );
+      return;
+    }
+
+    // Condition 2: Stalling / freezing with <3 words for >= 11s (Raka / Dian only).
+    if (isSharp && recordingMs >= 11_000 && liveWordCountRef.current < 3) {
+      void stopRecordingAndSend({ interruptedByAi: true, interruptReason: "stalling" });
+      return;
+    }
+
+    // Live skeptical glance when user freezes mid-answer >= 3.5s on Raka / Dian.
+    if (
+      isSharp &&
+      liveWordCountRef.current >= 3 &&
+      !userVadSpeaking &&
+      Date.now() - lastSpeechAtMsRef.current >= 3500 &&
+      Date.now() - lastFillerReactionRef.current > 7000
+    ) {
+      lastFillerReactionRef.current = Date.now();
+      flashLiveRobotReaction("reaction_skeptical");
+    }
+  }, [
+    callPhase,
+    recordingMs,
+    activeSession,
+    userVadSpeaking,
+    stopRecordingAndSend,
+    flashLiveRobotReaction,
+  ]);
 
   // Spacebar shortcut for hands-free push-to-finish
   useEffect(() => {
@@ -1053,7 +1381,9 @@ export function InterviewStudioWorkspace({
     setCallPhase("ending");
     audioEngineRef.current?.stopSpeech();
     recordingActiveRef.current = false;
+    cancelAutoTurn();
     setUserVadSpeaking(false);
+    setIsReconnectingDg(false);
     if (deepgramClientRef.current) {
       deepgramClientRef.current.abort();
       deepgramClientRef.current = null;
@@ -1276,6 +1606,26 @@ export function InterviewStudioWorkspace({
               </div>
             ) : null}
 
+            {/* Live Status Badges (Reconnect / Auto-turn / AI Interrupt) */}
+            {isReconnectingDg ? (
+              <div className="absolute top-14 left-4 z-30 inline-flex items-center gap-2 rounded-full border border-[#FDE68A]/40 bg-black/75 px-3 py-1 text-[11px] font-semibold text-[#FDE68A] backdrop-blur-md sm:top-4">
+                <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+                <span>Menyambung ulang mic...</span>
+              </div>
+            ) : interruptNotice ? (
+              <div className="absolute top-14 left-4 z-30 inline-flex items-center gap-2 rounded-full border border-[#FF2A3D]/60 bg-[#7F1D1D]/90 px-3 py-1 text-[11px] font-bold text-[#FFE4E6] backdrop-blur-md sm:top-4">
+                <span>{interruptNotice}</span>
+              </div>
+            ) : autoTurnCountdown !== null && callPhase === "recording" ? (
+              <button
+                type="button"
+                onClick={cancelAutoTurn}
+                className="absolute top-14 left-4 z-30 inline-flex items-center gap-1.5 rounded-full border border-[#4ADE80]/50 bg-black/80 px-3 py-1 text-[11px] font-bold text-[#4ADE80] backdrop-blur-md hover:bg-black sm:top-4"
+              >
+                <span>Kirim otomatis dalam {autoTurnCountdown}d · batal</span>
+              </button>
+            ) : null}
+
             {/* Live Subtitle / CC Overlay */}
             {showSubtitle && (callPhase === "recording" ? liveUserTranscript : subtitleText) ? (
               <div className="pointer-events-none absolute right-4 bottom-16 left-4 z-30 mx-auto max-w-2xl rounded-[14px] border border-white/10 bg-black/80 px-4 py-2.5 text-center text-sm leading-relaxed text-white shadow-lg backdrop-blur-md sm:bottom-14">
@@ -1407,6 +1757,26 @@ export function InterviewStudioWorkspace({
             >
               <Subtitles className="h-5 w-5" />
             </button>
+
+            {deepgramEnabled ? (
+              <button
+                type="button"
+                onClick={() => {
+                  cancelAutoTurn();
+                  setAutoTurnEnabled((p) => !p);
+                }}
+                aria-label="Toggle Auto Kirim Jawaban"
+                className={cn(
+                  "flex h-11 shrink-0 items-center justify-center rounded-full px-3 text-[11px] font-bold transition-colors sm:h-12",
+                  autoTurnEnabled
+                    ? "bg-[#15803D]/30 text-[#86EFAC] border border-[#4ADE80]/40"
+                    : "bg-white/10 text-white/70 border border-transparent",
+                )}
+                title="Otomatis kirim jawaban setelah berhenti bicara ~2,5 detik"
+              >
+                {autoTurnEnabled ? "Auto: ON" : "Auto: OFF"}
+              </button>
+            ) : null}
 
             <button
               type="button"

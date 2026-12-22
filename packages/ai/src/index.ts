@@ -112,6 +112,7 @@ export {
 export {
   type GenerateInterviewDebriefInput,
   generateInterviewDebrief,
+  type InterviewDeliveryInsights,
 } from "./interview/debrief-engine";
 export {
   buildBrutalLanguageGuidance,
@@ -129,9 +130,13 @@ export {
   buildDeepgramStreamUrl,
   computeFillerWords,
   computeSpeakingWpm,
+  type DeepgramDeliveryMeta,
+  DG_DELIVERY_META_KEYS,
   type ExtractInterviewKeytermsInput,
+  encodeDeliveryMetaIntoFillerJson,
   extractInterviewKeyterms,
   hasDeepgramApiKeys,
+  INTERVIEW_DOMAIN_KEYTERMS,
   InterviewInvalidAudioError,
   isMalformedMediaError,
   MAX_INTERVIEW_AUDIO_BYTES,
@@ -141,6 +146,7 @@ export {
   mintDeepgramTemporaryToken,
   normalizeInterviewAudioMimeType,
   resolveDeepgramApiKeys,
+  splitDeliveryMetaFromFillerJson,
   type TranscribeInterviewAudioInput,
   type TranscribeInterviewAudioResult,
   transcribeInterviewAudio,
@@ -155,6 +161,7 @@ export {
   type SynthesizeInterviewSpeechInput,
   type SynthesizeInterviewSpeechResult,
   splitIntoSpeechChunks,
+  synthesizeInterviewSentence,
   synthesizeInterviewSpeech,
 } from "./interview/tts-provider";
 export {
@@ -162,12 +169,18 @@ export {
   countConsecutiveFollowUps,
   deriveInterviewAgendaSlot,
   deriveNextInterviewPhase,
+  extractCompleteSentences,
   type GenerateInterviewTurnResult,
+  type GenerateNextInterviewTurnInput,
   generateNextInterviewTurn,
   generateOpeningInterviewTurn,
   type InterviewAgendaKey,
+  type InterviewInterruptReason,
   type InterviewProfileHints,
   type InterviewTurnHistoryEntry,
+  parseStreamingMetaLine,
+  type StreamInterviewTurnEvent,
+  streamNextInterviewTurn,
 } from "./interview/turn-engine";
 export {
   buildDeepMatchAdvicePrompts,

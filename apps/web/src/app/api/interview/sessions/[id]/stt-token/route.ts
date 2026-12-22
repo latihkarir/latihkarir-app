@@ -4,7 +4,7 @@ import {
   hasDeepgramApiKeys,
   mintDeepgramTemporaryToken,
 } from "@lamarin/ai";
-import { getInterviewSessionForUser } from "@lamarin/db";
+import { getInterviewSessionForUser, listInterviewSessionsForUser } from "@lamarin/db";
 import { requireVerifiedUser } from "@/lib/auth";
 import { apiError, apiSuccess, generateRequestId, ServerTiming } from "@/lib/http/response";
 import {
@@ -94,11 +94,16 @@ export async function POST(req: Request, context: RouteContext) {
     const { accessToken, expiresIn } = await timing.measure("ai.interview.sttToken", () =>
       mintDeepgramTemporaryToken({ ttlSeconds: 30 }),
     );
+    const recentSessions = await listInterviewSessionsForUser(userId, { limit: 3 }).catch(() => []);
+    const historyTerms = recentSessions
+      .map((s) => s.targetRole)
+      .filter((r): r is string => Boolean(r && r.trim().length > 0));
     const keyterms = extractInterviewKeyterms({
       targetRole: session.targetRole,
       cvSnapshot: session.cvSnapshot,
       targetJdText: session.targetJdText,
-      maxTerms: 50,
+      historyTerms,
+      maxTerms: 60,
     });
     const wsUrl = buildDeepgramStreamUrl({
       language: session.language,

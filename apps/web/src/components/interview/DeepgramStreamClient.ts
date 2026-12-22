@@ -1,15 +1,35 @@
 const TARGET_SAMPLE_RATE = 16_000;
 const MAX_PENDING_CHUNKS = 32;
+const MAX_RECONNECT_ATTEMPTS = 2;
+const PAUSE_THRESHOLD_SEC = 1.5;
+
+export interface DeepgramWordTiming {
+  start: number;
+  end: number;
+  confidence: number;
+}
+
+export interface DeepgramDeliverySnapshot {
+  pauseCount: number;
+  longestPauseMs: number;
+  clarityScore: number | null;
+  lowConfidenceWords: number;
+  responseLatencyMs: number | null;
+  pureWpm: number;
+}
 
 export interface DeepgramStreamCallbacks {
-  onTranscript: (preview: string) => void;
+  onTranscript: (preview: string, wordCount: number) => void;
   onSpeechActivity?: (speaking: boolean) => void;
+  onUtteranceEnd?: (transcript: string, wordCount: number) => void;
+  onReconnecting?: (reconnecting: boolean) => void;
   onError?: (message: string) => void;
 }
 
 export interface DeepgramStopResult {
   transcript: string;
   error: string | null;
+  deliveryMeta: DeepgramDeliverySnapshot;
 }
 
 /**
@@ -46,7 +66,13 @@ function floatTo16BitPcm(input: Float32Array, inputSampleRate: number): ArrayBuf
   return buffer;
 }
 
+function countWords(text: string): number {
+  return text.trim().split(/\s+/).filter(Boolean).length;
+}
+
 export class DeepgramStreamClient {
+  private sessionId = "";
+  private callbacks: DeepgramStreamCallbacks | null = null;
   private ws: WebSocket | null = null;
   private stream: MediaStream | null = null;
   private audioCtx: AudioContext | null = null;
@@ -54,24 +80,41 @@ export class DeepgramStreamClient {
   private processorNode: ScriptProcessorNode | null = null;
   private pendingChunks: ArrayBuffer[] = [];
   private finalSegments: string[] = [];
+  private wordTimings: DeepgramWordTiming[] = [];
+  private streamTimeOffsetSec = 0;
+  private lastWordEndSec = 0;
   private interimText = "";
   private lastError: string | null = null;
   private stopped = false;
+  private reconnecting = false;
+  private reconnectAttempts = 0;
   private closeResolver: (() => void) | null = null;
+  private aiEndedAtMs: number | null = null;
+  private firstSpeechStartedAtMs: number | null = null;
 
-  public async start(sessionId: string, callbacks: DeepgramStreamCallbacks): Promise<void> {
+  public async start(
+    sessionId: string,
+    callbacks: DeepgramStreamCallbacks,
+    options: { aiEndedAtMs?: number | null } = {},
+  ): Promise<void> {
+    this.sessionId = sessionId;
+    this.callbacks = callbacks;
     this.stopped = false;
+    this.reconnecting = false;
+    this.reconnectAttempts = 0;
     this.finalSegments = [];
+    this.wordTimings = [];
+    this.streamTimeOffsetSec = 0;
+    this.lastWordEndSec = 0;
     this.interimText = "";
     this.lastError = null;
     this.pendingChunks = [];
+    this.aiEndedAtMs = options.aiEndedAtMs ?? null;
+    this.firstSpeechStartedAtMs = null;
 
     // Fetch short-lived JWT and acquire mic in parallel to cut startup latency.
-    const [tokenRes, stream] = await Promise.all([
-      fetch(`/api/interview/sessions/${sessionId}/stt-token`, {
-        method: "POST",
-        cache: "no-store",
-      }),
+    const [{ token, wsUrl }, stream] = await Promise.all([
+      this.fetchTempToken(sessionId),
       navigator.mediaDevices.getUserMedia({
         audio: {
           echoCancellation: true,
@@ -86,24 +129,7 @@ export class DeepgramStreamClient {
       return;
     }
 
-    const tokenJson = (await tokenRes.json().catch(() => null)) as {
-      data?: { token?: string; wsUrl?: string };
-      error?: { message?: string };
-    } | null;
-
-    if (!tokenRes.ok || !tokenJson?.data?.token || !tokenJson.data.wsUrl) {
-      for (const track of stream.getTracks()) track.stop();
-      throw new Error(
-        tokenJson?.error?.message ?? "Gagal menyiapkan koneksi suara real-time. Coba lagi.",
-      );
-    }
-
-    const { token, wsUrl } = tokenJson.data;
     this.stream = stream;
-
-    // Live-verified: Deepgram JWT temporary tokens require the ["bearer", jwt] subprotocol.
-    const ws = new WebSocket(wsUrl, ["bearer", token]);
-    this.ws = ws;
 
     const AudioCtx =
       window.AudioContext ||
@@ -115,7 +141,6 @@ export class DeepgramStreamClient {
     }
 
     const source = audioCtx.createMediaStreamSource(stream);
-    // 2048 frames keeps latency low across Chrome, Brave, Firefox, and Safari without worker CSP issues.
     const processor = audioCtx.createScriptProcessor(2048, 1, 1);
     this.sourceNode = source;
     this.processorNode = processor;
@@ -123,9 +148,10 @@ export class DeepgramStreamClient {
     processor.onaudioprocess = (ev) => {
       if (this.stopped) return;
       const pcm = floatTo16BitPcm(ev.inputBuffer.getChannelData(0), audioCtx.sampleRate);
-      if (ws.readyState === WebSocket.OPEN) {
-        ws.send(pcm);
-      } else if (ws.readyState === WebSocket.CONNECTING) {
+      const activeWs = this.ws;
+      if (activeWs && activeWs.readyState === WebSocket.OPEN) {
+        activeWs.send(pcm);
+      } else {
         if (this.pendingChunks.length >= MAX_PENDING_CHUNKS) {
           this.pendingChunks.shift();
         }
@@ -136,12 +162,44 @@ export class DeepgramStreamClient {
     source.connect(processor);
     processor.connect(audioCtx.destination);
 
+    await this.openSocket(wsUrl, token);
+  }
+
+  private async fetchTempToken(sessionId: string): Promise<{ token: string; wsUrl: string }> {
+    const tokenRes = await fetch(`/api/interview/sessions/${sessionId}/stt-token`, {
+      method: "POST",
+      cache: "no-store",
+    });
+    const tokenJson = (await tokenRes.json().catch(() => null)) as {
+      data?: { token?: string; wsUrl?: string };
+      error?: { message?: string };
+    } | null;
+
+    if (!tokenRes.ok || !tokenJson?.data?.token || !tokenJson.data.wsUrl) {
+      throw new Error(
+        tokenJson?.error?.message ?? "Gagal menyiapkan koneksi suara real-time. Coba lagi.",
+      );
+    }
+    return { token: tokenJson.data.token, wsUrl: tokenJson.data.wsUrl };
+  }
+
+  private async openSocket(wsUrl: string, token: string): Promise<void> {
+    // Live-verified: Deepgram JWT temporary tokens require the ["bearer", jwt] subprotocol.
+    const ws = new WebSocket(wsUrl, ["bearer", token]);
+    this.ws = ws;
+
     ws.onmessage = (ev) => {
       if (typeof ev.data !== "string") return;
       let msg: {
         type?: string;
         is_final?: boolean;
-        channel?: { alternatives?: Array<{ transcript?: string }> };
+        speech_final?: boolean;
+        channel?: {
+          alternatives?: Array<{
+            transcript?: string;
+            words?: Array<{ start?: number; end?: number; confidence?: number }>;
+          }>;
+        };
       };
       try {
         msg = JSON.parse(ev.data);
@@ -150,41 +208,86 @@ export class DeepgramStreamClient {
       }
 
       if (msg.type === "SpeechStarted") {
-        callbacks.onSpeechActivity?.(true);
+        if (this.firstSpeechStartedAtMs === null) {
+          this.firstSpeechStartedAtMs = Date.now();
+        }
+        this.callbacks?.onSpeechActivity?.(true);
         return;
       }
 
       if (msg.type === "UtteranceEnd") {
-        callbacks.onSpeechActivity?.(false);
+        this.callbacks?.onSpeechActivity?.(false);
+        const preview = this.buildTranscript();
+        this.callbacks?.onUtteranceEnd?.(preview, countWords(preview));
         return;
       }
 
       if (msg.type === "Results") {
-        const text = msg.channel?.alternatives?.[0]?.transcript?.trim() ?? "";
+        const alt = msg.channel?.alternatives?.[0];
+        const text = alt?.transcript?.trim() ?? "";
         if (msg.is_final) {
           if (text) {
             this.finalSegments.push(text);
+          }
+          if (Array.isArray(alt?.words) && alt.words.length > 0) {
+            for (const w of alt.words) {
+              if (
+                typeof w.start === "number" &&
+                typeof w.end === "number" &&
+                typeof w.confidence === "number"
+              ) {
+                const start = this.streamTimeOffsetSec + w.start;
+                const end = this.streamTimeOffsetSec + w.end;
+                this.wordTimings.push({ start, end, confidence: w.confidence });
+                if (end > this.lastWordEndSec) {
+                  this.lastWordEndSec = end;
+                }
+              }
+            }
           }
           this.interimText = "";
         } else {
           this.interimText = text;
         }
         const preview = this.buildTranscript();
-        callbacks.onTranscript(preview);
+        const wordsCount = countWords(preview);
+        this.callbacks?.onTranscript(preview, wordsCount);
+
+        if (msg.speech_final && text) {
+          this.callbacks?.onUtteranceEnd?.(preview, wordsCount);
+        }
       }
     };
 
     ws.onerror = () => {
+      if (this.stopped || this.reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
+        return;
+      }
       this.lastError = "network";
-      callbacks.onError?.("Koneksi suara real-time terputus. Coba ulangi.");
+      this.callbacks?.onError?.("Koneksi suara real-time terputus. Coba ulangi.");
     };
 
-    ws.onclose = () => {
-      callbacks.onSpeechActivity?.(false);
+    ws.onclose = (ev) => {
+      this.callbacks?.onSpeechActivity?.(false);
       if (this.closeResolver) {
         const resolve = this.closeResolver;
         this.closeResolver = null;
         resolve();
+        return;
+      }
+
+      // Unexpected close while still recording -> preserve segments & auto-reconnect.
+      if (
+        !this.stopped &&
+        this.ws === ws &&
+        ev.code !== 1000 &&
+        this.reconnectAttempts < MAX_RECONNECT_ATTEMPTS &&
+        !this.reconnecting
+      ) {
+        void this.attemptReconnect();
+      } else if (!this.stopped && this.ws === ws && ev.code !== 1000) {
+        this.lastError = "network";
+        this.callbacks?.onError?.("Koneksi suara real-time terputus.");
       }
     };
 
@@ -198,7 +301,6 @@ export class DeepgramStreamClient {
       };
       const timer = window.setTimeout(() => {
         done(() => {
-          this.abort();
           reject(new Error("Koneksi layanan suara terlalu lama. Periksa internet lalu coba lagi."));
         });
       }, 8000);
@@ -206,6 +308,7 @@ export class DeepgramStreamClient {
       ws.addEventListener(
         "open",
         () => {
+          this.reconnectAttempts = 0;
           for (const chunk of this.pendingChunks) {
             if (ws.readyState === WebSocket.OPEN) {
               ws.send(chunk);
@@ -221,13 +324,35 @@ export class DeepgramStreamClient {
         "error",
         () => {
           done(() => {
-            this.abort();
             reject(new Error("Gagal membuka koneksi layanan suara real-time. Coba lagi."));
           });
         },
         { once: true },
       );
     });
+  }
+
+  private async attemptReconnect(): Promise<void> {
+    this.reconnecting = true;
+    this.reconnectAttempts += 1;
+    this.streamTimeOffsetSec = this.lastWordEndSec + 0.35;
+    this.callbacks?.onReconnecting?.(true);
+    try {
+      await new Promise((r) => window.setTimeout(r, 450 * this.reconnectAttempts));
+      if (this.stopped) return;
+      const { token, wsUrl } = await this.fetchTempToken(this.sessionId);
+      if (this.stopped) return;
+      await this.openSocket(wsUrl, token);
+      this.lastError = null;
+    } catch {
+      if (!this.stopped && this.reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) {
+        this.lastError = "network";
+        this.callbacks?.onError?.("Koneksi suara real-time terputus. Coba ulangi.");
+      }
+    } finally {
+      this.reconnecting = false;
+      this.callbacks?.onReconnecting?.(false);
+    }
   }
 
   public async stop(): Promise<DeepgramStopResult> {
@@ -272,6 +397,7 @@ export class DeepgramStreamClient {
     return {
       transcript: this.buildTranscript().slice(0, 4000),
       error: this.lastError,
+      deliveryMeta: this.computeDeliverySnapshot(),
     };
   }
 
@@ -288,6 +414,63 @@ export class DeepgramStreamClient {
       this.ws = null;
     }
     this.pendingChunks = [];
+  }
+
+  private computeDeliverySnapshot(): DeepgramDeliverySnapshot {
+    const words = this.wordTimings;
+    let pauseCount = 0;
+    let longestPauseMs = 0;
+    let confSum = 0;
+    let lowConfidenceWords = 0;
+
+    for (let i = 0; i < words.length; i += 1) {
+      const w = words[i];
+      if (!w) continue;
+      confSum += w.confidence;
+      if (w.confidence < 0.65) {
+        lowConfidenceWords += 1;
+      }
+      if (i > 0) {
+        const prev = words[i - 1];
+        if (prev) {
+          const gapSec = w.start - prev.end;
+          if (gapSec >= PAUSE_THRESHOLD_SEC) {
+            pauseCount += 1;
+          }
+          const gapMs = Math.max(0, Math.round(gapSec * 1000));
+          if (gapMs > longestPauseMs) {
+            longestPauseMs = gapMs;
+          }
+        }
+      }
+    }
+
+    const clarityScore = words.length > 0 ? Math.round((confSum / words.length) * 100) : null;
+    let pureWpm = 0;
+    if (words.length >= 4) {
+      const firstStart = words[0]?.start ?? 0;
+      const lastEnd = words[words.length - 1]?.end ?? 0;
+      const spanMin = (lastEnd - firstStart) / 60;
+      if (spanMin >= 2 / 60) {
+        pureWpm = Math.max(0, Math.min(320, Math.round(words.length / spanMin)));
+      }
+    }
+
+    const responseLatencyMs =
+      this.aiEndedAtMs !== null &&
+      this.firstSpeechStartedAtMs !== null &&
+      this.firstSpeechStartedAtMs >= this.aiEndedAtMs
+        ? Math.min(60_000, this.firstSpeechStartedAtMs - this.aiEndedAtMs)
+        : null;
+
+    return {
+      pauseCount,
+      longestPauseMs,
+      clarityScore,
+      lowConfidenceWords,
+      responseLatencyMs,
+      pureWpm,
+    };
   }
 
   private buildTranscript(): string {

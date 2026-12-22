@@ -9,6 +9,8 @@ import {
   DEFAULT_INTERVIEW_BRIDGING_PHRASES,
   deriveInterviewAgendaSlot,
   deriveNextInterviewPhase,
+  encodeDeliveryMetaIntoFillerJson,
+  extractCompleteSentences,
   extractInterviewBridgingOverrides,
   extractInterviewKeyterms,
   generateInterviewDebrief,
@@ -18,9 +20,11 @@ import {
   INTERVIEW_PERSONAS,
   InterviewInvalidAudioError,
   mintDeepgramTemporaryToken,
+  parseStreamingMetaLine,
   pcm16MonoToWavBuffer,
   resetTtsKeyCooldownsForTests,
   resolveClipFallbackChain,
+  splitDeliveryMetaFromFillerJson,
   splitIntoSpeechChunks,
   stripInterviewXmlTags,
   synthesizeInterviewSpeech,
@@ -643,5 +647,97 @@ describe("turn & debrief engines", () => {
     });
     expect(minted).toEqual({ accessToken: "jwt_temp_123", expiresIn: 30 });
     expect(authHeaders).toEqual(["Token dg_limited", "Token dg_full"]);
+  });
+
+  it("isolates Deepgram delivery metadata from filler counts and enriches keyterms with history", () => {
+    const encoded = encodeDeliveryMetaIntoFillerJson(
+      { eee: 2, anu: 1 },
+      {
+        pauseCount: 3,
+        longestPauseMs: 2800,
+        clarityScore: 91,
+        lowConfidenceWords: 2,
+        responseLatencyMs: 1450,
+        pureWpm: 138,
+      },
+    );
+    const { fillers, meta } = splitDeliveryMetaFromFillerJson(encoded);
+    expect(fillers).toEqual({ eee: 2, anu: 1 });
+    expect(meta).toEqual({
+      pauseCount: 3,
+      longestPauseMs: 2800,
+      clarityScore: 91,
+      lowConfidenceWords: 2,
+      responseLatencyMs: 1450,
+      pureWpm: 138,
+    });
+
+    const terms = extractInterviewKeyterms({
+      targetRole: "Frontend Engineer",
+      historyTerms: ["Design System", "GraphQL"],
+      maxTerms: 30,
+    });
+    expect(terms).toContain("Design System");
+    expect(terms).toContain("GraphQL");
+    expect(terms).toContain("STAR");
+    expect(terms).toContain("KPI");
+  });
+
+  it("parses streaming LLM metadata line and splits complete sentences safely", () => {
+    const valid = parseStreamingMetaLine(
+      '{"emotion_clip":"speaking_angry","reaction_clip":"reaction_skeptical","action":"challenge_claim","tts_direction":"tajam","should_end":false}',
+    );
+    expect(valid.spokenPrefix).toBe("");
+    expect(valid.meta.emotion_clip).toBe("speaking_angry");
+    expect(valid.meta.action).toBe("challenge_claim");
+
+    const plain = parseStreamingMetaLine("Oke, coba jelaskan lebih konkret ya.");
+    expect(plain.spokenPrefix).toBe("Oke, coba jelaskan lebih konkret ya.");
+    expect(plain.meta.emotion_clip).toBe("speaking_normal");
+
+    const split = extractCompleteSentences(
+      "Oke. Saya dengar jawabanmu tadi cukup menarik. Bagaimana dengan hasilnya saat rilis",
+      18,
+    );
+    expect(split.sentences).toEqual(["Oke. Saya dengar jawabanmu tadi cukup menarik."]);
+    expect(split.remainder).toBe("Bagaimana dengan hasilnya saat rilis");
+  });
+
+  it("injects AI interruption guidance when rambling or stalling", async () => {
+    let capturedSystem = "";
+    const client: GeminiClientLike = {
+      models: {
+        embedContent: vi.fn(async () => ({ embeddings: [] })),
+        generateContent: vi.fn(async (params: unknown) => {
+          const cfg = (params as { config?: { systemInstruction?: string } })?.config;
+          capturedSystem = String(cfg?.systemInstruction ?? "");
+          return {
+            text: JSON.stringify({
+              reply_text: "Stop, kepanjangan. Langsung sebutkan angka hasil akhirnya!",
+              emotion_clip: "speaking_angry",
+              reaction_clip: "reaction_stop_hand",
+              action: "challenge_claim",
+              tts_direction: "tajam dan memotong",
+              should_end: false,
+            }),
+          };
+        }),
+      },
+    };
+    const res = await generateNextInterviewTurn({
+      personaKey: "raka",
+      language: "id",
+      targetRole: "Backend Engineer",
+      cvSnapshot: null,
+      history: [],
+      latestUserAnswer: "Jadi waktu itu kami bahas panjang banget tentang arsitektur...",
+      aiTurnsDone: 2,
+      maxTurns: 10,
+      interruptedByAi: true,
+      interruptReason: "rambling",
+      client,
+    });
+    expect(capturedSystem).toContain("MODE INTERUPSI (KEPANJANGAN)");
+    expect(res.action).toBe("challenge_claim");
   });
 });
