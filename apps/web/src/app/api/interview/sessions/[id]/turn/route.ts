@@ -8,6 +8,7 @@ import {
 import {
   appendInterviewTurn,
   getInterviewSessionForUser,
+  getUserProfileSettings,
   type InterviewCameraMetrics,
   recordAiUsageLog,
   updateInterviewSessionProgress,
@@ -221,6 +222,16 @@ export async function POST(req: Request, context: RouteContext) {
     const timeExpired = elapsedSeconds >= session.maxDurationSeconds;
     const effectiveAiTurnsDone = timeExpired ? session.maxTurns - 1 : aiTurnsDone;
 
+    const profileSettings = await getUserProfileSettings(userId).catch(() => null);
+    const profileHints = profileSettings
+      ? {
+          preferredCity: profileSettings.preferredCity,
+          preferredWorkMode: profileSettings.preferredWorkMode,
+          preferredExperienceLevels: profileSettings.preferredExperienceLevels,
+          preferredSalaryMin: profileSettings.preferredSalaryMin,
+        }
+      : null;
+
     const nextAi = await timing.measure("ai.interview.nextTurn", () =>
       generateNextInterviewTurn({
         personaKey: session.personaKey,
@@ -228,6 +239,7 @@ export async function POST(req: Request, context: RouteContext) {
         targetRole: session.targetRole,
         targetJdText: session.targetJdText,
         cvSnapshot: session.cvSnapshot,
+        profileHints,
         history,
         latestUserAnswer: userTurn.transcriptText,
         aiTurnsDone: effectiveAiTurnsDone,
