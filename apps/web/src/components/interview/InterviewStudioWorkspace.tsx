@@ -35,11 +35,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
 import { dispatchCreditsUpdated } from "@/lib/credits/client";
-import {
-  type AudioChunkPayload,
-  InterviewAudioEngine,
-  pickSupportedRecorderMimeType,
-} from "./InterviewAudioEngine";
+import { type AudioChunkPayload, InterviewAudioEngine } from "./InterviewAudioEngine";
 import { InterviewDebriefView } from "./InterviewDebriefView";
 import { INTERVIEW_PERSONA_UI, INTERVIEW_PERSONA_UI_LIST } from "./personas-ui";
 import { ROBOT_PERSONA_THEMES, RobotVisorAvatar } from "./RobotVisorAvatar";
@@ -130,14 +126,15 @@ export function InterviewStudioWorkspace({
   const [micStatus, setMicStatus] = useState<"unknown" | "granted" | "denied">("unknown");
   const [micTesting, setMicTesting] = useState(false);
   const [micTestLevel, setMicTestLevel] = useState(0);
+  const [supportsWebSpeech, setSupportsWebSpeech] = useState<boolean | null>(null);
+  const [liveUserTranscript, setLiveUserTranscript] = useState("");
 
   // Refs
   const lobbyVideoRef = useRef<HTMLVideoElement | null>(null);
   const roomPipVideoRef = useRef<HTMLVideoElement | null>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
-  const recorderRef = useRef<MediaRecorder | null>(null);
-  const recordChunksRef = useRef<Blob[]>([]);
   const recordStartedAtRef = useRef<number>(0);
+  const recordingActiveRef = useRef(false);
   const audioEngineRef = useRef<InterviewAudioEngine | null>(null);
   const cvFileInputRef = useRef<HTMLInputElement | null>(null);
   const micTestStreamRef = useRef<MediaStream | null>(null);
@@ -148,8 +145,10 @@ export function InterviewStudioWorkspace({
     abort: () => void;
     onend: (() => void) | null;
   } | null>(null);
+  const speechCommittedRef = useRef<string>("");
   const speechFinalRef = useRef<string>("");
   const speechInterimRef = useRef<string>("");
+  const speechErrorRef = useRef<string | null>(null);
 
   const selectedPersona = INTERVIEW_PERSONA_UI[activeSession?.personaKey ?? personaKey];
   const selectedTheme = ROBOT_PERSONA_THEMES[selectedPersona.key];
@@ -172,6 +171,16 @@ export function InterviewStudioWorkspace({
     }
     setMicTesting(false);
     setMicTestLevel(0);
+  }, []);
+
+  // Detect Web Speech API support on mount (required for real-time low-latency STT)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const w = window as unknown as {
+      SpeechRecognition?: unknown;
+      webkitSpeechRecognition?: unknown;
+    };
+    setSupportsWebSpeech(Boolean(w.SpeechRecognition || w.webkitSpeechRecognition));
   }, []);
 
   // Quietly inspect existing mic permission on mount (no prompt dialog)
@@ -475,6 +484,12 @@ export function InterviewStudioWorkspace({
       setErrorMsg("Centang persetujuan Mode Brutal terlebih dahulu.");
       return;
     }
+    if (supportsWebSpeech === false) {
+      setErrorMsg(
+        "Browser ini belum mendukung pengenalan suara real-time. Buka halaman ini di Google Chrome atau Microsoft Edge.",
+      );
+      return;
+    }
 
     stopMicTest();
     if (micStatus !== "granted") {
@@ -563,15 +578,15 @@ export function InterviewStudioWorkspace({
   };
 
   const stopRecordingAndSend = useCallback(async () => {
-    const recorder = recorderRef.current;
-    if (!recorder || recorder.state === "inactive" || !activeSession) {
+    if (!recordingActiveRef.current || !activeSession) {
       return;
     }
+    recordingActiveRef.current = false;
 
     const durationMs = Math.max(0, Date.now() - recordStartedAtRef.current);
     setCallPhase("thinking");
     setCurrentClip("thinking_notes");
-    audioEngineRef.current?.playBackchannel(activeSession.personaKey, activeSession.language, 650);
+    audioEngineRef.current?.playBackchannel(activeSession.personaKey, activeSession.language, 1200);
     audioEngineRef.current?.startTypingSfx();
 
     // Stop live Web Speech recognition and allow a brief flush of the final phrase.
@@ -585,7 +600,7 @@ export function InterviewStudioWorkspace({
           done = true;
           resolve();
         };
-        const timer = window.setTimeout(finish, 180);
+        const timer = window.setTimeout(finish, 300);
         speechRec.onend = () => {
           window.clearTimeout(timer);
           finish();
@@ -598,59 +613,39 @@ export function InterviewStudioWorkspace({
         }
       });
     }
-    const fastTranscript = `${speechFinalRef.current} ${speechInterimRef.current}`
+    const transcript = [
+      speechCommittedRef.current,
+      speechFinalRef.current,
+      speechInterimRef.current,
+    ]
+      .join(" ")
       .replace(/\s+/g, " ")
       .trim()
       .slice(0, 4000);
+    const recErr = speechErrorRef.current;
+    speechCommittedRef.current = "";
     speechFinalRef.current = "";
     speechInterimRef.current = "";
+    speechErrorRef.current = null;
+    setLiveUserTranscript("");
 
-    const audioBlob = await new Promise<Blob>((resolve) => {
-      let settled = false;
-      const finish = () => {
-        if (settled) return;
-        settled = true;
-        const mime = recorder.mimeType || "audio/webm";
-        resolve(new Blob(recordChunksRef.current, { type: mime }));
-        for (const t of recorder.stream.getTracks()) t.stop();
-      };
-      recorder.onstop = finish;
-      try {
-        recorder.stop();
-      } catch {
-        finish();
-      }
-    });
-    recorderRef.current = null;
-
-    const useFastTranscript = fastTranscript.length >= 2 && durationMs >= 500;
-    if (!useFastTranscript && (durationMs < 800 || audioBlob.size < 1500)) {
+    if (transcript.length < 2) {
       audioEngineRef.current?.stopTypingSfx();
       setCallPhase("user_idle");
       setCurrentClip("listening_nod");
       setErrorMsg(
-        "Rekaman terlalu singkat atau kosong. Tekan mikrofon dan bicara minimal 1 detik.",
+        recErr === "not-allowed"
+          ? "Izin mikrofon ditolak di browser. Aktifkan izin lalu coba lagi."
+          : recErr === "network"
+            ? "Koneksi layanan suara Chrome terputus. Pastikan internet stabil lalu coba lagi."
+            : "Suara belum tertangkap jelas. Pastikan mikrofon aktif lalu bicara minimal 1 detik.",
       );
       return;
     }
 
-    const mimeLower = (audioBlob.type || "audio/webm").toLowerCase();
-    const ext =
-      mimeLower.includes("mp4") || mimeLower.includes("m4a")
-        ? "mp4"
-        : mimeLower.includes("ogg")
-          ? "ogg"
-          : mimeLower.includes("wav")
-            ? "wav"
-            : "webm";
-
     try {
       const form = new FormData();
-      if (useFastTranscript) {
-        form.append("transcript", fastTranscript);
-      } else {
-        form.append("audio", audioBlob, `answer.${ext}`);
-      }
+      form.append("transcript", transcript);
       form.append("audioDurationMs", String(Math.max(500, durationMs)));
       form.append("elapsedSeconds", String(elapsedSeconds));
       form.append("cameraMetrics", JSON.stringify(camMetrics.getMetricsSnapshot()));
@@ -696,93 +691,122 @@ export function InterviewStudioWorkspace({
     }
   }, [activeSession, camMetrics, elapsedSeconds, playAiResponse]);
 
-  const startRecording = useCallback(async () => {
+  const startRecording = useCallback(() => {
     setErrorMsg(null);
     if (callPhase !== "user_idle") {
       return;
     }
+
+    type SpeechRecResultEvent = {
+      resultIndex: number;
+      results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }>;
+    };
+    type SpeechRecErrorEvent = { error?: string };
+    type SpeechRecInstance = {
+      lang: string;
+      continuous: boolean;
+      interimResults: boolean;
+      onresult: ((ev: SpeechRecResultEvent) => void) | null;
+      onerror: ((ev: SpeechRecErrorEvent) => void) | null;
+      onend: (() => void) | null;
+      start: () => void;
+      stop: () => void;
+      abort: () => void;
+    };
+    const SpeechRecCtor =
+      (
+        window as unknown as {
+          SpeechRecognition?: new () => SpeechRecInstance;
+          webkitSpeechRecognition?: new () => SpeechRecInstance;
+        }
+      ).SpeechRecognition ||
+      (
+        window as unknown as {
+          webkitSpeechRecognition?: new () => SpeechRecInstance;
+        }
+      ).webkitSpeechRecognition;
+
+    if (!SpeechRecCtor) {
+      setErrorMsg(
+        "Browser ini belum mendukung pengenalan suara real-time. Gunakan Google Chrome atau Microsoft Edge.",
+      );
+      return;
+    }
+
     try {
       audioEngineRef.current?.stopSpeech();
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const mimeType = pickSupportedRecorderMimeType();
-      const recorder = mimeType
-        ? new MediaRecorder(stream, { mimeType })
-        : new MediaRecorder(stream);
-      recordChunksRef.current = [];
-      recorder.ondataavailable = (event) => {
-        if (event.data.size > 0) {
-          recordChunksRef.current.push(event.data);
-        }
-      };
-      recorderRef.current = recorder;
-      recordStartedAtRef.current = Date.now();
+      stopMicTest();
+      speechCommittedRef.current = "";
       speechFinalRef.current = "";
       speechInterimRef.current = "";
+      speechErrorRef.current = null;
+      setLiveUserTranscript("");
+      recordStartedAtRef.current = Date.now();
+      recordingActiveRef.current = true;
 
-      // Start free live Web Speech recognition in parallel when supported (Chrome/Edge) to skip ~9s STT wait.
-      try {
-        type SpeechRecResultEvent = {
-          resultIndex: number;
-          results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }>;
+      // Exclusive mic ownership for Chrome Web Speech (avoids MediaRecorder conflict).
+      const launchRecognition = () => {
+        if (!recordingActiveRef.current) return;
+        const rec = new SpeechRecCtor();
+        rec.lang = (activeSession?.language ?? language) === "en" ? "en-US" : "id-ID";
+        rec.continuous = true;
+        rec.interimResults = true;
+        rec.onresult = (ev) => {
+          let finalText = "";
+          let interimText = "";
+          for (let i = 0; i < ev.results.length; i += 1) {
+            const r = ev.results[i];
+            const chunk = r?.[0]?.transcript ?? "";
+            if (r?.isFinal) finalText += ` ${chunk}`;
+            else interimText += ` ${chunk}`;
+          }
+          speechFinalRef.current = finalText.trim();
+          speechInterimRef.current = interimText.trim();
+          const preview = [
+            speechCommittedRef.current,
+            speechFinalRef.current,
+            speechInterimRef.current,
+          ]
+            .join(" ")
+            .replace(/\s+/g, " ")
+            .trim();
+          setLiveUserTranscript(preview);
         };
-        type SpeechRecInstance = {
-          lang: string;
-          continuous: boolean;
-          interimResults: boolean;
-          onresult: ((ev: SpeechRecResultEvent) => void) | null;
-          onerror: (() => void) | null;
-          onend: (() => void) | null;
-          start: () => void;
-          stop: () => void;
-          abort: () => void;
+        rec.onerror = (ev) => {
+          const code = ev?.error ?? "unknown";
+          if (code !== "no-speech" && code !== "aborted") {
+            speechErrorRef.current = code;
+          }
         };
-        const SpeechRecCtor =
-          (
-            window as unknown as {
-              SpeechRecognition?: new () => SpeechRecInstance;
-              webkitSpeechRecognition?: new () => SpeechRecInstance;
+        rec.onend = () => {
+          // Commit finalized segment and auto-restart if user hasn't stopped yet.
+          if (speechFinalRef.current) {
+            speechCommittedRef.current = `${speechCommittedRef.current} ${speechFinalRef.current}`
+              .replace(/\s+/g, " ")
+              .trim();
+            speechFinalRef.current = "";
+          }
+          speechInterimRef.current = "";
+          if (recordingActiveRef.current && speechErrorRef.current !== "not-allowed") {
+            try {
+              launchRecognition();
+            } catch {
+              // Wait for user to click Stop.
             }
-          ).SpeechRecognition ||
-          (
-            window as unknown as {
-              webkitSpeechRecognition?: new () => SpeechRecInstance;
-            }
-          ).webkitSpeechRecognition;
-        if (SpeechRecCtor) {
-          const rec = new SpeechRecCtor();
-          rec.lang = (activeSession?.language ?? language) === "en" ? "en-US" : "id-ID";
-          rec.continuous = true;
-          rec.interimResults = true;
-          rec.onresult = (ev) => {
-            let finalText = "";
-            let interimText = "";
-            for (let i = 0; i < ev.results.length; i += 1) {
-              const r = ev.results[i];
-              const chunk = r?.[0]?.transcript ?? "";
-              if (r?.isFinal) finalText += ` ${chunk}`;
-              else interimText += ` ${chunk}`;
-            }
-            speechFinalRef.current = finalText.trim();
-            speechInterimRef.current = interimText.trim();
-          };
-          rec.onerror = () => {
-            // Non-fatal: audioBlob fallback still runs cleanly.
-          };
-          rec.start();
-          speechRecRef.current = rec;
-        }
-      } catch {
-        speechRecRef.current = null;
-      }
+          }
+        };
+        speechRecRef.current = rec;
+        rec.start();
+      };
 
-      // Start without a short timeslice so the browser emits one finalized, valid container on stop().
-      recorder.start();
+      launchRecognition();
       setCallPhase("recording");
       setCurrentClip("listening_nod");
     } catch {
-      setErrorMsg("Izin mikrofon ditolak atau perangkat tidak tersedia.");
+      recordingActiveRef.current = false;
+      setErrorMsg("Gagal memulai pengenalan suara. Pastikan izin mikrofon aktif di Chrome/Edge.");
     }
-  }, [callPhase, activeSession?.language, language]);
+  }, [callPhase, activeSession?.language, language, stopMicTest]);
 
   // Auto-stop recording at 120 seconds
   useEffect(() => {
@@ -822,6 +846,7 @@ export function InterviewStudioWorkspace({
     setConfirmEndOpen(false);
     setCallPhase("ending");
     audioEngineRef.current?.stopSpeech();
+    recordingActiveRef.current = false;
     if (speechRecRef.current) {
       try {
         speechRecRef.current.abort();
@@ -829,10 +854,6 @@ export function InterviewStudioWorkspace({
         // Ignore already-stopped recognition.
       }
       speechRecRef.current = null;
-    }
-    if (recorderRef.current && recorderRef.current.state !== "inactive") {
-      recorderRef.current.stop();
-      for (const t of recorderRef.current.stream.getTracks()) t.stop();
     }
     if (document.fullscreenElement) {
       void document.exitFullscreen().catch(() => undefined);
@@ -1045,9 +1066,16 @@ export function InterviewStudioWorkspace({
             ) : null}
 
             {/* Live Subtitle / CC Overlay */}
-            {showSubtitle && subtitleText ? (
+            {showSubtitle && (callPhase === "recording" ? liveUserTranscript : subtitleText) ? (
               <div className="pointer-events-none absolute right-4 bottom-16 left-4 z-30 mx-auto max-w-2xl rounded-[14px] border border-white/10 bg-black/80 px-4 py-2.5 text-center text-sm leading-relaxed text-white shadow-lg backdrop-blur-md sm:bottom-14">
-                {subtitleText}
+                {callPhase === "recording" ? (
+                  <span>
+                    <span className="mr-1.5 text-xs font-bold text-[#FCA5A5]">Kamu:</span>
+                    {liveUserTranscript}
+                  </span>
+                ) : (
+                  subtitleText
+                )}
               </div>
             ) : null}
 
@@ -1609,6 +1637,20 @@ export function InterviewStudioWorkspace({
             </p>
           </div>
 
+          {supportsWebSpeech === false ? (
+            <p
+              role="alert"
+              className="flex items-start gap-2 rounded-[10px] border border-[#FECDD3] bg-[#FFF1F2] p-3 text-xs font-semibold text-[#BE123C]"
+            >
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>
+                Browser ini belum mendukung pengenalan suara real-time (Web Speech API). Buka
+                halaman ini di <strong>Google Chrome</strong> atau <strong>Microsoft Edge</strong>{" "}
+                untuk menjalankan simulasi wawancara.
+              </span>
+            </p>
+          ) : null}
+
           {errorMsg ? (
             <p
               role="alert"
@@ -1622,7 +1664,9 @@ export function InterviewStudioWorkspace({
           {isAuthenticated && isVerified ? (
             <Button
               type="button"
-              disabled={busyStart || !isFeatureEnabled || needsBrutalConsent}
+              disabled={
+                busyStart || !isFeatureEnabled || needsBrutalConsent || supportsWebSpeech === false
+              }
               onClick={() => void handleStartSession()}
               className={cn(
                 "min-h-[48px] w-full text-sm font-extrabold",
