@@ -1046,13 +1046,13 @@ export function InterviewStudioWorkspace({
 
             {/* Live Subtitle / CC Overlay */}
             {showSubtitle && subtitleText ? (
-              <div className="pointer-events-none absolute right-4 bottom-16 left-4 mx-auto max-w-2xl rounded-[14px] bg-black/75 px-4 py-2.5 text-center text-sm leading-relaxed text-white backdrop-blur-md sm:bottom-5">
+              <div className="pointer-events-none absolute right-4 bottom-16 left-4 z-30 mx-auto max-w-2xl rounded-[14px] border border-white/10 bg-black/80 px-4 py-2.5 text-center text-sm leading-relaxed text-white shadow-lg backdrop-blur-md sm:bottom-14">
                 {subtitleText}
               </div>
             ) : null}
 
             {/* User Self-View PiP */}
-            <div className="absolute top-4 right-4 h-24 w-32 overflow-hidden rounded-[14px] border border-white/20 bg-[#18202A] shadow-xl sm:h-32 sm:w-48">
+            <div className="absolute top-4 right-4 z-30 h-24 w-32 overflow-hidden rounded-[14px] border border-white/20 bg-[#18202A] shadow-xl sm:h-32 sm:w-48">
               {camEnabled ? (
                 <video
                   ref={roomPipVideoRef}
@@ -1602,6 +1602,11 @@ export function InterviewStudioWorkspace({
                 Izin diminta sebelum masuk meeting supaya kredit nggak kepotong percuma.
               </p>
             )}
+            <p className="border-t border-[#E5E7EB] pt-2 text-[11px] text-[#475569]">
+              Untuk hasil &amp; kecepatan suara terbaik, gunakan{" "}
+              <strong className="font-bold text-[#111827]">Google Chrome</strong> (atau Microsoft
+              Edge).
+            </p>
           </div>
 
           {errorMsg ? (
