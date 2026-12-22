@@ -22,7 +22,7 @@ export const INTERVIEW_PERSONA_UI: Readonly<Record<InterviewPersonaKey, Intervie
     key: "rina",
     name: "Rina",
     roleTitle: "HRD Recruiter",
-    shortLabel: "Rina · Profesional",
+    shortLabel: "Rina - Profesional",
     tagline: "Hangat, suportif, terstruktur",
     description:
       "Cocok untuk pemanasan. Fokus pada kecocokan budaya kerja, pengenalan diri, dan alur cerita STAR yang jelas.",
@@ -39,7 +39,7 @@ export const INTERVIEW_PERSONA_UI: Readonly<Record<InterviewPersonaKey, Intervie
     key: "bima",
     name: "Bima",
     roleTitle: "Hiring Manager",
-    shortLabel: "Bima · Kritis",
+    shortLabel: "Bima - Kritis",
     tagline: "Tajam, logis, kejar metrik",
     description:
       "Mengejar angka, tradeoff keputusan, dan bukti teknis langsung dari klaim di CV kamu. Tanpa basa-basi berlebih.",
@@ -56,7 +56,7 @@ export const INTERVIEW_PERSONA_UI: Readonly<Record<InterviewPersonaKey, Intervie
     key: "dian",
     name: "Dian",
     roleTitle: "Team Lead",
-    shortLabel: "Dian · Nyebelin",
+    shortLabel: "Dian - Nyebelin",
     tagline: "Sarkas, judes, gampang bosen",
     description:
       "Pewawancara pasif-agresif yang gampang tidak terkesan, suka menyindir jawaban bertele-tele, dan menguji ketenanganmu.",
@@ -79,7 +79,7 @@ export const INTERVIEW_PERSONA_UI: Readonly<Record<InterviewPersonaKey, Intervie
     key: "raka",
     name: "Raka",
     roleTitle: "Direktur · Stress Test",
-    shortLabel: "Raka · Brutal",
+    shortLabel: "Raka - Brutal",
     tagline: "Galak, kasar, mental stress-test",
     description:
       "Mode opt-in tekanan tinggi. Marah-marah, blak-blakan, dan pakai bahasa kasar untuk mengkritik jawaban dangkal (tanpa SARA/ancaman).",

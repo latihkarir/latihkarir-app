@@ -14,7 +14,7 @@ import {
   CameraOff,
   CheckCircle2,
   Clock,
-  Coins,
+  Eye,
   FileText,
   History,
   Loader2,
@@ -78,7 +78,7 @@ export function InterviewStudioWorkspace({
   isAuthenticated,
   isVerified,
   creditCost,
-  initialCreditBalance,
+  initialCreditBalance: _initialCreditBalance,
   activeCvTitle,
   activeCvTargetRole,
   initialHistory,
@@ -87,7 +87,6 @@ export function InterviewStudioWorkspace({
 }: InterviewStudioWorkspaceProps) {
   const [stage, setStage] = useState<StageKey>("lobby");
   const [history, setHistory] = useState<InterviewSessionSummaryDto[]>(initialHistory);
-  const [creditBalance, setCreditBalance] = useState<number | null>(initialCreditBalance);
 
   // Lobby setup state
   const [personaKey, setPersonaKey] = useState<InterviewPersonaKey>("rina");
@@ -305,7 +304,6 @@ export function InterviewStudioWorkspace({
       if (!res.ok) {
         setErrorMsg(json?.error?.message ?? "Gagal memulai sesi wawancara.");
         if (typeof json?.error?.details?.creditBalance === "number") {
-          setCreditBalance(json.error.details.creditBalance);
           dispatchCreditsUpdated(json.error.details.creditBalance);
         }
         return;
@@ -313,7 +311,6 @@ export function InterviewStudioWorkspace({
 
       const { session, firstTurn, tts, creditBalance: nextBalance } = json.data;
       if (typeof nextBalance === "number") {
-        setCreditBalance(nextBalance);
         dispatchCreditsUpdated(nextBalance);
       }
 
@@ -856,21 +853,19 @@ export function InterviewStudioWorkspace({
               Dibuka dengan basa-basi santai, digali tajam langsung dari CV kamu dengan follow-up
               dinamis, ditutup rapor komprehensif 6 bagian — tanpa mode teks.
             </p>
-            <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-white/80">
+            <div className="flex flex-wrap items-center gap-2.5 text-xs font-semibold text-white/90">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1">
+                <Mic className="h-3.5 w-3.5 text-[#FCA5A5]" aria-hidden="true" />
+                Deteksi &ldquo;hmm&rdquo; &amp; &ldquo;ehh&rdquo;
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1">
+                <Eye className="h-3.5 w-3.5 text-[#FCA5A5]" aria-hidden="true" />
+                Eye tracking &amp; framing
+              </span>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1">
                 <CheckCircle2 className="h-3.5 w-3.5 text-[#4ADE80]" aria-hidden="true" />
-                Video tidak direkam ke server
+                Video tidak disimpan
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1">
-                <Camera className="h-3.5 w-3.5 text-[#FCD5D5]" aria-hidden="true" />
-                Analisis kamera lokal (Rp 0)
-              </span>
-              {creditBalance !== null ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-white">
-                  <Coins className="h-3.5 w-3.5 text-[#FBBF24]" aria-hidden="true" />
-                  Saldo: <strong className="tnum-strict">{creditBalance}</strong> Kredit
-                </span>
-              ) : null}
             </div>
           </div>
 
@@ -945,20 +940,17 @@ export function InterviewStudioWorkspace({
                 >
                   <div className="relative aspect-video w-full overflow-hidden bg-[#09090B]">
                     <RobotVisorAvatar personaKey={p.key} mode="card" />
-                    <span className="absolute top-2.5 left-2.5 z-20 rounded-full bg-black/65 px-2 py-0.5 font-mono text-[9px] font-bold tracking-wide text-white/75 backdrop-blur-md">
-                      {p.firmwareLabel}
-                    </span>
-                    <span
-                      className="absolute top-2.5 right-2.5 z-20 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold text-white shadow-sm"
-                      style={{ backgroundColor: p.accentHex }}
-                    >
-                      {p.badge}
-                    </span>
+                    {p.requiresConsent ? (
+                      <span
+                        className="absolute top-2.5 right-2.5 z-20 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold text-white shadow-sm"
+                        style={{ backgroundColor: p.accentHex }}
+                      >
+                        18+
+                      </span>
+                    ) : null}
                   </div>
                   <div className="p-3.5">
-                    <p className="text-sm font-extrabold text-[#111827]">
-                      {p.name} · {p.roleTitle}
-                    </p>
+                    <p className="text-sm font-extrabold text-[#111827]">{p.shortLabel}</p>
                     <p className="mt-1 text-xs leading-relaxed text-[#5B6779]">{p.description}</p>
                   </div>
                 </button>
@@ -1096,18 +1088,25 @@ export function InterviewStudioWorkspace({
 
           <div className="rounded-[12px] border border-[#E5E7EB] bg-[#F9FAFB] p-3 text-xs">
             {activeCvTitle ? (
-              <label className="flex cursor-pointer items-center justify-between gap-2">
-                <span className="flex items-center gap-2 font-bold text-[#111827]">
-                  <FileText className="h-4 w-4 text-[#C50000]" aria-hidden="true" />
-                  {`Gunakan CV Aktif (${activeCvTitle})`}
-                </span>
-                <input
-                  type="checkbox"
-                  checked={useActiveCv}
-                  onChange={(e) => setUseActiveCv(e.target.checked)}
-                  className="h-4 w-4 accent-[#C50000]"
-                />
-              </label>
+              <div className="space-y-2">
+                <label className="flex cursor-pointer items-center justify-between gap-2">
+                  <span className="flex min-w-0 items-center gap-2 font-bold text-[#111827]">
+                    <FileText className="h-4 w-4 shrink-0 text-[#C50000]" aria-hidden="true" />
+                    <span className="truncate">{`Gunakan CV Aktif (${activeCvTitle})`}</span>
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={useActiveCv}
+                    onChange={(e) => setUseActiveCv(e.target.checked)}
+                    className="h-4 w-4 shrink-0 accent-[#C50000]"
+                  />
+                </label>
+                <div className="flex justify-end">
+                  <Link href="/cv" className="font-bold text-[#C50000] underline">
+                    Ganti / Upload CV Baru
+                  </Link>
+                </div>
+              </div>
             ) : (
               <div className="flex items-center justify-between gap-2">
                 <span className="flex items-center gap-2 font-bold text-[#111827]">
