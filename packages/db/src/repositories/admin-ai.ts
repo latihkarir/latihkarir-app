@@ -36,6 +36,7 @@ export interface AiFeatureConfigDto {
   dailyQuotaLimit: number | null;
   maintenanceMessage: string | null;
   customGuidance: string | null;
+  configJson: Record<string, unknown> | null;
   updatedByUserId: string | null;
   updatedAt: Date;
 }
@@ -56,6 +57,7 @@ export interface UpdateAiFeatureConfigInput {
   dailyQuotaLimit?: number | null;
   maintenanceMessage?: string | null;
   customGuidance?: string | null;
+  configJson?: Record<string, unknown> | null;
   updatedByUserId?: string | null;
 }
 
@@ -90,6 +92,7 @@ export const DEFAULT_AI_FEATURE_CONFIGS: Readonly<Record<AiActionType, AiFeature
     dailyQuotaLimit: 15,
     maintenanceMessage: null,
     customGuidance: null,
+    configJson: null,
     updatedByUserId: null,
     updatedAt: new Date(0),
   },
@@ -104,6 +107,7 @@ export const DEFAULT_AI_FEATURE_CONFIGS: Readonly<Record<AiActionType, AiFeature
     dailyQuotaLimit: 10,
     maintenanceMessage: null,
     customGuidance: null,
+    configJson: null,
     updatedByUserId: null,
     updatedAt: new Date(0),
   },
@@ -118,6 +122,7 @@ export const DEFAULT_AI_FEATURE_CONFIGS: Readonly<Record<AiActionType, AiFeature
     dailyQuotaLimit: 10,
     maintenanceMessage: null,
     customGuidance: null,
+    configJson: null,
     updatedByUserId: null,
     updatedAt: new Date(0),
   },
@@ -132,6 +137,7 @@ export const DEFAULT_AI_FEATURE_CONFIGS: Readonly<Record<AiActionType, AiFeature
     dailyQuotaLimit: null,
     maintenanceMessage: null,
     customGuidance: null,
+    configJson: null,
     updatedByUserId: null,
     updatedAt: new Date(0),
   },
@@ -146,6 +152,7 @@ export const DEFAULT_AI_FEATURE_CONFIGS: Readonly<Record<AiActionType, AiFeature
     dailyQuotaLimit: null,
     maintenanceMessage: null,
     customGuidance: null,
+    configJson: null,
     updatedByUserId: null,
     updatedAt: new Date(0),
   },
@@ -264,6 +271,10 @@ function normalizeConfigRow(row: typeof aiFeatureConfigs.$inferSelect): AiFeatur
         : null,
     maintenanceMessage: row.maintenanceMessage?.trim() || null,
     customGuidance: row.customGuidance?.trim() || null,
+    configJson:
+      row.configJson && typeof row.configJson === "object" && !Array.isArray(row.configJson)
+        ? row.configJson
+        : null,
     updatedByUserId: row.updatedByUserId ?? null,
     updatedAt: row.updatedAt instanceof Date ? row.updatedAt : new Date(row.updatedAt),
   };
@@ -385,6 +396,11 @@ export async function updateAiFeatureConfig(
     typeof input.dailyQuotaLimit === "number" && Number.isFinite(input.dailyQuotaLimit)
       ? Math.max(1, Math.min(5000, Math.trunc(input.dailyQuotaLimit)))
       : null;
+  const hasConfigJson = input.configJson !== undefined;
+  const normalizedConfigJson =
+    input.configJson && typeof input.configJson === "object" && !Array.isArray(input.configJson)
+      ? input.configJson
+      : null;
   const updatedByUserId =
     input.updatedByUserId && isValidUuid(input.updatedByUserId)
       ? input.updatedByUserId.trim()
@@ -392,6 +408,28 @@ export async function updateAiFeatureConfig(
   const now = new Date();
 
   try {
+    const updateSet: Partial<typeof aiFeatureConfigs.$inferInsert> = {
+      isEnabled: Boolean(input.isEnabled),
+      creditCost: Math.max(0, Math.min(1000, Math.trunc(input.creditCost))),
+      geminiModel,
+      temperature: input.featureKey === "nl_search" ? null : temperature,
+      maxOutputTokens: input.featureKey === "nl_search" ? null : maxOutputTokens,
+      burstLimitPerMin: Math.max(1, Math.min(120, Math.trunc(input.burstLimitPerMin))),
+      dailyQuotaLimit:
+        input.featureKey === "cv_review" ||
+        input.featureKey === "cv_builder" ||
+        input.featureKey === "interview"
+          ? dailyQuotaLimit
+          : null,
+      maintenanceMessage,
+      customGuidance: input.featureKey === "nl_search" ? null : customGuidance,
+      updatedByUserId,
+      updatedAt: now,
+    };
+    if (hasConfigJson) {
+      updateSet.configJson = normalizedConfigJson;
+    }
+
     const rows = await db
       .insert(aiFeatureConfigs)
       .values({
@@ -410,27 +448,13 @@ export async function updateAiFeatureConfig(
             : null,
         maintenanceMessage,
         customGuidance: input.featureKey === "nl_search" ? null : customGuidance,
+        configJson: hasConfigJson ? normalizedConfigJson : null,
         updatedByUserId,
         updatedAt: now,
       })
       .onConflictDoUpdate({
         target: aiFeatureConfigs.featureKey,
-        set: {
-          isEnabled: Boolean(input.isEnabled),
-          creditCost: Math.max(0, Math.min(1000, Math.trunc(input.creditCost))),
-          geminiModel,
-          temperature: input.featureKey === "nl_search" ? null : temperature,
-          maxOutputTokens: input.featureKey === "nl_search" ? null : maxOutputTokens,
-          burstLimitPerMin: Math.max(1, Math.min(120, Math.trunc(input.burstLimitPerMin))),
-          dailyQuotaLimit:
-            input.featureKey === "cv_review" || input.featureKey === "cv_builder"
-              ? dailyQuotaLimit
-              : null,
-          maintenanceMessage,
-          customGuidance: input.featureKey === "nl_search" ? null : customGuidance,
-          updatedByUserId,
-          updatedAt: now,
-        },
+        set: updateSet,
       })
       .returning();
 

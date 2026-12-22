@@ -1,5 +1,6 @@
 import {
   computeSpeakingWpm,
+  extractInterviewBridgingOverrides,
   generateNextInterviewTurn,
   MAX_INTERVIEW_AUDIO_BYTES,
   synthesizeInterviewSpeech,
@@ -248,6 +249,7 @@ export async function POST(req: Request, context: RouteContext) {
         temperature: runtimeConfig.temperature,
         maxOutputTokens: runtimeConfig.maxOutputTokens,
         customGuidance: runtimeConfig.customGuidance,
+        bridgingOverrides: extractInterviewBridgingOverrides(runtimeConfig.configJson),
       }),
     );
 

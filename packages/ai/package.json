@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./cv-builder-client": "./src/cv/builder-client.ts"
+    "./cv-builder-client": "./src/cv/builder-client.ts",
+    "./interview-client": "./src/interview/bridging.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

@@ -11,8 +11,9 @@ import {
   generateStructuredJson,
   getGeminiFlashModel,
 } from "../provider/gemini";
+import { stripInterviewXmlTags } from "./bridging";
 import { INTERVIEW_PERSONAS } from "./personas";
-import { type InterviewTurnHistoryEntry, stripInterviewXmlTags } from "./turn-engine";
+import type { InterviewTurnHistoryEntry } from "./turn-engine";
 
 const starItemSchema = z.enum(["strong", "weak", "missing"]).default("weak");
 const dimSchema = z.object({
