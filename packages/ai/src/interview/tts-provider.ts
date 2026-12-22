@@ -8,6 +8,9 @@ export const DEFAULT_ELEVENLABS_MODEL = "eleven_v3" as const;
 export const DEFAULT_OPENAI_TTS_MODEL = "gpt-4o-mini-tts" as const;
 const DEFAULT_TTS_TIMEOUT_MS = 12_000;
 const DEFAULT_PROVIDER_BUDGET_MS = 34_000;
+const ELEVENLABS_V3_TIMEOUT_MS = 26_000;
+const ELEVENLABS_V3_PROVIDER_BUDGET_MS = 38_000;
+const HTTP_402_COOLDOWN_MS = 30 * 60_000;
 const MIN_SENTENCE_CHUNK_CHARS = 18;
 const MAX_SPEECH_CHUNKS = 4;
 
@@ -107,7 +110,10 @@ function markKeyCooldown(
   const id = `${poolName}:${keyFingerprint(key)}`;
   if (status === 401 || status === 403) {
     keyCooldownUntil.set(id, Date.now() + 5 * 60_000);
-  } else if (status === 429 || status === 402) {
+  } else if (status === 402) {
+    // Out of credits or paid_plan_required (e.g. free key hitting library voice) — avoid burning round-trips.
+    keyCooldownUntil.set(id, Date.now() + HTTP_402_COOLDOWN_MS);
+  } else if (status === 429) {
     keyCooldownUntil.set(id, Date.now() + 60_000);
   } else if (timedOut) {
     keyCooldownUntil.set(id, Date.now() + 45_000);
@@ -440,8 +446,17 @@ export async function synthesizeInterviewSpeech(
             ? pickRotatedKeys(poolName, geminiKeys)
             : [openAiKey];
 
+      const isElevenLabsV3 =
+        provider === "elevenlabs" &&
+        (elevenModelId === "eleven_v3" || elevenModelId.startsWith("eleven_v3"));
+      const effectiveTimeoutMs =
+        input.timeoutMs ?? (isElevenLabsV3 ? ELEVENLABS_V3_TIMEOUT_MS : timeoutMs);
+      const effectiveBudgetMs = isElevenLabsV3
+        ? ELEVENLABS_V3_PROVIDER_BUDGET_MS
+        : DEFAULT_PROVIDER_BUDGET_MS;
+
       const maxKeyAttempts = Math.min(pool.length, 5);
-      const providerDeadline = startedAt + DEFAULT_PROVIDER_BUDGET_MS;
+      const providerDeadline = startedAt + effectiveBudgetMs;
 
       const rendered = await Promise.all(
         chunksText.map(async (sentence, idx) => {
@@ -451,7 +466,7 @@ export async function synthesizeInterviewSpeech(
             if (remainingBudgetMs < 1500) {
               break;
             }
-            const attemptTimeoutMs = Math.min(timeoutMs, remainingBudgetMs);
+            const attemptTimeoutMs = Math.min(effectiveTimeoutMs, remainingBudgetMs);
             const key = pool[(idx + attempt) % pool.length] as string;
             try {
               const out =
