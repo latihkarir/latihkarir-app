@@ -3,12 +3,7 @@ import {
   computeSpeakingWpm,
   extractInterviewBridgingOverrides,
   generateNextInterviewTurn,
-  InterviewInvalidAudioError,
-  isMalformedMediaError,
-  MAX_INTERVIEW_AUDIO_BYTES,
-  MIN_INTERVIEW_AUDIO_BYTES,
   synthesizeInterviewSpeech,
-  transcribeInterviewAudio,
 } from "@lamarin/ai";
 import {
   appendInterviewTurn,
@@ -139,57 +134,29 @@ export async function POST(req: Request, context: RouteContext) {
     }
 
     const formData = await req.formData();
-    const rawFastTranscript = formData.get("transcript");
-    const fastTranscript =
-      typeof rawFastTranscript === "string" ? rawFastTranscript.trim().slice(0, 4000) : "";
-    const hasFastTranscript = fastTranscript.length >= 2;
+    const rawTranscript = formData.get("transcript");
+    const transcript = typeof rawTranscript === "string" ? rawTranscript.trim().slice(0, 4000) : "";
 
-    const audioEntry = formData.get("audio");
-    if (!hasFastTranscript) {
-      if (!(audioEntry instanceof File) || audioEntry.size === 0) {
-        return apiError({
-          code: "VALIDATION_ERROR",
-          status: 400,
-          message: "File rekaman suara wajib dikirim.",
-          requestId,
-          timing,
-        });
-      }
-      if (audioEntry.size > MAX_INTERVIEW_AUDIO_BYTES) {
-        return apiError({
-          code: "VALIDATION_ERROR",
-          status: 400,
-          message: "Durasi/ukuran rekaman melebihi batas (maks 10MB / 120 detik).",
-          requestId,
-          timing,
-        });
-      }
-      if (audioEntry.size < MIN_INTERVIEW_AUDIO_BYTES) {
-        return apiError({
-          code: "VALIDATION_ERROR",
-          status: 422,
-          message: "Rekaman suara terlalu singkat atau kosong. Coba bicara minimal 1 detik ya.",
-          requestId,
-          timing,
-        });
-      }
+    if (transcript.length < 2) {
+      return apiError({
+        code: "VALIDATION_ERROR",
+        status: 422,
+        message:
+          "Transkrip suara belum tertangkap. Pastikan kamu memakai Google Chrome atau Microsoft Edge dan bicara minimal 1 detik.",
+        requestId,
+        timing,
+      });
     }
 
     const audioDurationMsRaw = Number(formData.get("audioDurationMs") ?? "0");
     const audioDurationMs = Number.isFinite(audioDurationMsRaw)
       ? Math.max(0, Math.min(130_000, Math.trunc(audioDurationMsRaw)))
       : 0;
-    audioDebugMeta = hasFastTranscript
-      ? {
-          sttFastPath: "web_speech",
-          transcriptChars: fastTranscript.length,
-          audioDurationMs,
-        }
-      : {
-          audioBytes: audioEntry instanceof File ? audioEntry.size : 0,
-          audioMimeType: audioEntry instanceof File ? audioEntry.type || "unknown" : "unknown",
-          audioDurationMs,
-        };
+    audioDebugMeta = {
+      sttProvider: "web_speech",
+      transcriptChars: transcript.length,
+      audioDurationMs,
+    };
     const elapsedSecondsRaw = Number(
       formData.get("elapsedSeconds") ?? String(session.elapsedSeconds),
     );
@@ -214,31 +181,12 @@ export async function POST(req: Request, context: RouteContext) {
     }
 
     const startedAt = Date.now();
-    let stt: {
-      transcript: string;
-      provider: "web_speech" | "gemini_stt" | "deepgram_stt";
-      fillerWords: Record<string, number>;
-      wordCount: number;
+    const stt = {
+      transcript,
+      provider: "web_speech" as const,
+      fillerWords: computeFillerWords(transcript),
+      wordCount: transcript.split(/\s+/).filter(Boolean).length,
     };
-    if (hasFastTranscript) {
-      stt = {
-        transcript: fastTranscript,
-        provider: "web_speech",
-        fillerWords: computeFillerWords(fastTranscript),
-        wordCount: fastTranscript.split(/\s+/).filter(Boolean).length,
-      };
-    } else {
-      const audioFile = audioEntry as File;
-      const audioBuffer = Buffer.from(await audioFile.arrayBuffer());
-      stt = await timing.measure("ai.interview.stt", () =>
-        transcribeInterviewAudio({
-          audioBuffer,
-          mimeType: audioFile.type || "audio/webm",
-          language: session.language,
-          model: runtimeConfig.geminiModel,
-        }),
-      );
-    }
 
     const wpm = computeSpeakingWpm(stt.transcript, audioDurationMs);
     const currentTurnIdx = session.currentTurnIndex;
@@ -400,27 +348,16 @@ export async function POST(req: Request, context: RouteContext) {
       { timing },
     );
   } catch (err) {
-    const isBadAudio = err instanceof InterviewInvalidAudioError || isMalformedMediaError(err);
     await recordAiUsageLog({
       userId,
       actionType: "interview",
       status: "error",
       metadataJson: buildAiErrorMetadata(err, {
-        stage: isBadAudio ? "stt_invalid_audio" : "turn",
+        stage: "turn",
         sessionId,
         ...audioDebugMeta,
       }),
     }).catch(() => undefined);
-    if (isBadAudio) {
-      return apiError({
-        code: "VALIDATION_ERROR",
-        status: 422,
-        message:
-          "Rekaman suara kosong atau kurang jelas. Coba tekan mikrofon dan bicara minimal 1–2 detik ya.",
-        requestId,
-        timing,
-      });
-    }
     return apiError({
       code: "AI_UNAVAILABLE",
       status: 503,
