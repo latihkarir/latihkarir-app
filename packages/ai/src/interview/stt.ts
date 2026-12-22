@@ -159,10 +159,105 @@ function sanitizeKeyterm(raw: string | null | undefined): string | null {
   return cleaned;
 }
 
+export const INTERVIEW_DOMAIN_KEYTERMS = [
+  "STAR",
+  "OKR",
+  "KPI",
+  "GMV",
+  "CAC",
+  "LTV",
+  "SLA",
+  "ROI",
+  "QoQ",
+  "YoY",
+  "Sprint",
+  "Scrum",
+  "PRD",
+  "UAT",
+] as const;
+
+export const DG_DELIVERY_META_KEYS = {
+  pauseCount: "__dg_pause_count",
+  longestPauseMs: "__dg_longest_pause_ms",
+  clarityScore: "__dg_clarity_pct",
+  lowConfidenceWords: "__dg_low_conf_words",
+  responseLatencyMs: "__dg_response_latency_ms",
+  pureWpm: "__dg_pure_wpm",
+} as const;
+
+export interface DeepgramDeliveryMeta {
+  pauseCount: number;
+  longestPauseMs: number;
+  clarityScore: number | null;
+  lowConfidenceWords: number;
+  responseLatencyMs: number | null;
+  pureWpm: number;
+}
+
+export function encodeDeliveryMetaIntoFillerJson(
+  fillers: Record<string, number>,
+  meta: Partial<DeepgramDeliveryMeta> | null | undefined,
+): Record<string, number> {
+  const out: Record<string, number> = { ...fillers };
+  if (!meta) return out;
+  if (typeof meta.pauseCount === "number" && Number.isFinite(meta.pauseCount)) {
+    out[DG_DELIVERY_META_KEYS.pauseCount] = Math.max(0, Math.min(200, Math.round(meta.pauseCount)));
+  }
+  if (typeof meta.longestPauseMs === "number" && Number.isFinite(meta.longestPauseMs)) {
+    out[DG_DELIVERY_META_KEYS.longestPauseMs] = Math.max(
+      0,
+      Math.min(120_000, Math.round(meta.longestPauseMs)),
+    );
+  }
+  if (typeof meta.clarityScore === "number" && Number.isFinite(meta.clarityScore)) {
+    out[DG_DELIVERY_META_KEYS.clarityScore] = Math.max(
+      0,
+      Math.min(100, Math.round(meta.clarityScore)),
+    );
+  }
+  if (typeof meta.lowConfidenceWords === "number" && Number.isFinite(meta.lowConfidenceWords)) {
+    out[DG_DELIVERY_META_KEYS.lowConfidenceWords] = Math.max(
+      0,
+      Math.min(500, Math.round(meta.lowConfidenceWords)),
+    );
+  }
+  if (typeof meta.responseLatencyMs === "number" && Number.isFinite(meta.responseLatencyMs)) {
+    out[DG_DELIVERY_META_KEYS.responseLatencyMs] = Math.max(
+      0,
+      Math.min(60_000, Math.round(meta.responseLatencyMs)),
+    );
+  }
+  if (typeof meta.pureWpm === "number" && Number.isFinite(meta.pureWpm) && meta.pureWpm > 0) {
+    out[DG_DELIVERY_META_KEYS.pureWpm] = Math.max(0, Math.min(320, Math.round(meta.pureWpm)));
+  }
+  return out;
+}
+
+export function splitDeliveryMetaFromFillerJson(raw: Record<string, number> | null | undefined): {
+  fillers: Record<string, number>;
+  meta: Partial<DeepgramDeliveryMeta>;
+} {
+  const fillers: Record<string, number> = {};
+  const meta: Partial<DeepgramDeliveryMeta> = {};
+  if (!raw) return { fillers, meta };
+  for (const [k, v] of Object.entries(raw)) {
+    if (typeof v !== "number" || !Number.isFinite(v)) continue;
+    if (k === DG_DELIVERY_META_KEYS.pauseCount) meta.pauseCount = v;
+    else if (k === DG_DELIVERY_META_KEYS.longestPauseMs) meta.longestPauseMs = v;
+    else if (k === DG_DELIVERY_META_KEYS.clarityScore) meta.clarityScore = v;
+    else if (k === DG_DELIVERY_META_KEYS.lowConfidenceWords) meta.lowConfidenceWords = v;
+    else if (k === DG_DELIVERY_META_KEYS.responseLatencyMs) meta.responseLatencyMs = v;
+    else if (k === DG_DELIVERY_META_KEYS.pureWpm) meta.pureWpm = v;
+    else if (!k.startsWith("__dg_")) fillers[k] = v;
+  }
+  return { fillers, meta };
+}
+
 export interface ExtractInterviewKeytermsInput {
   targetRole?: string | null;
   cvSnapshot?: InterviewCvSnapshot | null;
   targetJdText?: string | null;
+  historyTerms?: readonly string[];
   maxTerms?: number;
 }
 
@@ -212,6 +307,16 @@ export function extractInterviewKeyterms(input: ExtractInterviewKeytermsInput): 
         }
       }
     }
+  }
+
+  if (input.historyTerms) {
+    for (const term of input.historyTerms) {
+      push(term);
+    }
+  }
+
+  for (const term of INTERVIEW_DOMAIN_KEYTERMS) {
+    push(term);
   }
 
   return out;

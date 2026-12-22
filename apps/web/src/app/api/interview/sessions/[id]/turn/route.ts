@@ -1,8 +1,13 @@
 import {
   computeFillerWords,
   computeSpeakingWpm,
+  type DeepgramDeliveryMeta,
+  encodeDeliveryMetaIntoFillerJson,
   extractInterviewBridgingOverrides,
   generateNextInterviewTurn,
+  type InterviewInterruptReason,
+  streamNextInterviewTurn,
+  synthesizeInterviewSentence,
   synthesizeInterviewSpeech,
 } from "@lamarin/ai";
 import {
@@ -43,6 +48,18 @@ const cameraMetricsSchema = z
   .optional()
   .nullable();
 
+const deliveryMetaSchema = z
+  .object({
+    pauseCount: z.number().int().min(0).max(200).optional(),
+    longestPauseMs: z.number().min(0).max(120_000).optional(),
+    clarityScore: z.number().min(0).max(100).nullable().optional(),
+    lowConfidenceWords: z.number().int().min(0).max(500).optional(),
+    responseLatencyMs: z.number().min(0).max(60_000).nullable().optional(),
+    pureWpm: z.number().min(0).max(320).optional(),
+  })
+  .optional()
+  .nullable();
+
 interface RouteContext {
   params: Promise<{ id: string }>;
 }
@@ -50,6 +67,7 @@ interface RouteContext {
 export async function POST(req: Request, context: RouteContext) {
   const requestId = generateRequestId();
   const timing = new ServerTiming();
+  const wantsStream = new URL(req.url).searchParams.get("stream") === "1";
 
   const originCheck = assertSameOrigin(req);
   if (!originCheck.ok) {
@@ -101,6 +119,7 @@ export async function POST(req: Request, context: RouteContext) {
   }
 
   let audioDebugMeta: Record<string, unknown> = {};
+  let streamStarted = false;
   try {
     const session = await getInterviewSessionForUser(sessionId, userId);
     if (!session) {
@@ -183,6 +202,28 @@ export async function POST(req: Request, context: RouteContext) {
       }
     }
 
+    let deliveryMeta: Partial<DeepgramDeliveryMeta> | null = null;
+    const rawDelivery = formData.get("deliveryMeta");
+    if (typeof rawDelivery === "string" && rawDelivery.trim().length > 0) {
+      try {
+        const parsed = deliveryMetaSchema.safeParse(JSON.parse(rawDelivery));
+        if (parsed.success && parsed.data) {
+          deliveryMeta = parsed.data;
+        }
+      } catch {
+        // Ignore malformed optional delivery metrics.
+      }
+    }
+
+    const interruptedByAi = formData.get("interruptedByAi") === "true";
+    const rawInterruptReason = formData.get("interruptReason");
+    const interruptReason: InterviewInterruptReason | null =
+      rawInterruptReason === "stalling"
+        ? "stalling"
+        : rawInterruptReason === "rambling"
+          ? "rambling"
+          : null;
+
     const startedAt = Date.now();
     const stt = {
       transcript,
@@ -191,7 +232,10 @@ export async function POST(req: Request, context: RouteContext) {
       wordCount: transcript.split(/\s+/).filter(Boolean).length,
     };
 
-    const wpm = computeSpeakingWpm(stt.transcript, audioDurationMs);
+    const wpm =
+      deliveryMeta?.pureWpm && deliveryMeta.pureWpm > 0
+        ? Math.round(deliveryMeta.pureWpm)
+        : computeSpeakingWpm(stt.transcript, audioDurationMs);
     const currentTurnIdx = session.currentTurnIndex;
     const lastAiPhase = session.turns[session.turns.length - 1]?.phase ?? "core";
 
@@ -202,7 +246,7 @@ export async function POST(req: Request, context: RouteContext) {
       speaker: "user",
       transcriptText: stt.transcript || "(suara tidak terdengar jelas)",
       audioDurationMs,
-      fillerWordsJson: stt.fillerWords,
+      fillerWordsJson: encodeDeliveryMetaIntoFillerJson(stt.fillerWords, deliveryMeta),
       wpm,
     });
 
@@ -232,24 +276,205 @@ export async function POST(req: Request, context: RouteContext) {
         }
       : null;
 
+    const turnInput = {
+      personaKey: session.personaKey,
+      language: session.language,
+      targetRole: session.targetRole,
+      targetJdText: session.targetJdText,
+      cvSnapshot: session.cvSnapshot,
+      profileHints,
+      history,
+      latestUserAnswer: userTurn.transcriptText,
+      aiTurnsDone: effectiveAiTurnsDone,
+      maxTurns: session.maxTurns,
+      interruptedByAi,
+      interruptReason,
+      model: runtimeConfig.geminiModel,
+      temperature: runtimeConfig.temperature,
+      maxOutputTokens: runtimeConfig.maxOutputTokens,
+      customGuidance: runtimeConfig.customGuidance,
+      bridgingOverrides: extractInterviewBridgingOverrides(runtimeConfig.configJson),
+    };
+
+    if (wantsStream) {
+      const encoder = new TextEncoder();
+      const heldLockToken = lockToken;
+      // Release happens inside the stream finally block below.
+      const stream = new ReadableStream<Uint8Array>({
+        async start(controller) {
+          const emit = (payload: Record<string, unknown>) => {
+            controller.enqueue(encoder.encode(`${JSON.stringify(payload)}\n`));
+          };
+          let ttsProvider: "elevenlabs" | "gemini_tts" | "openai_tts" | null = null;
+          let ttsDegraded = false;
+          let ttsFallbackReason: string | null = null;
+          let totalDurationMs = 0;
+          let firstAudioMs = 0;
+          let emittedChunks = 0;
+          let currentEmotion = "speaking_normal";
+          let currentDirection = "";
+
+          try {
+            emit({ type: "user_turn", userTurn });
+
+            let ttsQueue = Promise.resolve();
+            const pendingTasks: Promise<void>[] = [];
+            let finalResult: Awaited<ReturnType<typeof generateNextInterviewTurn>> | null = null;
+
+            for await (const ev of streamNextInterviewTurn(turnInput)) {
+              if (ev.type === "meta") {
+                currentEmotion = ev.emotionClip;
+                currentDirection = ev.ttsDirection;
+                emit({
+                  type: "meta",
+                  phase: ev.phase,
+                  emotionClip: ev.emotionClip,
+                  reactionClip: ev.reactionClip,
+                  action: ev.action,
+                  shouldEnd: ev.shouldEnd || timeExpired,
+                });
+              } else if (ev.type === "sentence") {
+                const synthPromise = synthesizeInterviewSentence({
+                  index: ev.index,
+                  text: ev.text,
+                  personaKey: session.personaKey,
+                  language: session.language,
+                  direction: currentDirection,
+                  emotionTag: currentEmotion,
+                })
+                  .then((res) => {
+                    if (firstAudioMs === 0) {
+                      firstAudioMs = Date.now() - startedAt;
+                    }
+                    return { ok: true as const, res, text: ev.text, index: ev.index };
+                  })
+                  .catch((ttsErr) => {
+                    ttsDegraded = true;
+                    ttsFallbackReason =
+                      ttsErr instanceof Error ? ttsErr.message.slice(0, 240) : String(ttsErr);
+                    return { ok: false as const, text: ev.text, index: ev.index };
+                  });
+
+                const chained = ttsQueue.then(async () => {
+                  const outcome = await synthPromise;
+                  if (outcome.ok) {
+                    ttsProvider = outcome.res.provider;
+                    totalDurationMs += outcome.res.chunk.durationMs;
+                    emittedChunks += 1;
+                    emit({
+                      type: "chunk",
+                      chunk: outcome.res.chunk,
+                      provider: outcome.res.provider,
+                    });
+                  } else {
+                    emit({
+                      type: "text_only",
+                      index: outcome.index,
+                      text: outcome.text,
+                    });
+                  }
+                });
+                ttsQueue = chained;
+                pendingTasks.push(chained);
+              } else if (ev.type === "done") {
+                finalResult = ev.result;
+              }
+            }
+
+            await Promise.all(pendingTasks);
+
+            if (!finalResult) {
+              throw new Error("Stream ended without a final turn result.");
+            }
+
+            const latencyMs = Date.now() - startedAt;
+            const nextTurnIndex = currentTurnIdx + 1;
+            const aiTurn = await appendInterviewTurn({
+              sessionId: session.id,
+              turnIndex: nextTurnIndex,
+              phase: finalResult.phase,
+              speaker: "ai",
+              transcriptText: finalResult.replyText,
+              emotionClip: finalResult.emotionClip,
+              reactionClip: finalResult.reactionClip,
+              action: finalResult.action,
+              ttsDirection: finalResult.ttsDirection,
+              ttsProvider,
+              audioDurationMs: totalDurationMs,
+              latencyMs,
+            });
+
+            await updateInterviewSessionProgress({
+              sessionId: session.id,
+              userId,
+              currentTurnIndex: nextTurnIndex,
+              elapsedSeconds,
+              cameraMetrics,
+            });
+
+            await recordAiUsageLog({
+              userId,
+              actionType: "interview",
+              status: "success",
+              latencyMs,
+              metadataJson: {
+                stage: "turn_stream",
+                personaKey: session.personaKey,
+                turnIndex: nextTurnIndex,
+                sttProvider: stt.provider,
+                ttsProvider,
+                ttfaMs: firstAudioMs,
+                chunks: emittedChunks,
+                interruptedByAi,
+                ...(ttsDegraded ? { ttsDegraded: true, ttsError: ttsFallbackReason } : {}),
+              },
+            }).catch(() => undefined);
+
+            emit({
+              type: "done",
+              userTurn,
+              aiTurn,
+              shouldEnd: finalResult.shouldEnd || timeExpired,
+              turnsRemaining: Math.max(0, session.maxTurns - (aiTurnsDone + 1)),
+              ttsDegraded,
+              ttsProvider,
+              elapsedSeconds,
+            });
+          } catch (streamErr) {
+            await recordAiUsageLog({
+              userId,
+              actionType: "interview",
+              status: "error",
+              metadataJson: buildAiErrorMetadata(streamErr, {
+                stage: "turn_stream",
+                sessionId,
+                ...audioDebugMeta,
+              }),
+            }).catch(() => undefined);
+            emit({
+              type: "error",
+              message: "Gagal memproses jawaban suara. Silakan coba ulangi jawabanmu.",
+            });
+          } finally {
+            await releaseInFlightLock(lockKey, heldLockToken).catch(() => undefined);
+            controller.close();
+          }
+        },
+      });
+
+      streamStarted = true;
+      return new Response(stream, {
+        status: 200,
+        headers: {
+          "Content-Type": "application/x-ndjson; charset=utf-8",
+          "Cache-Control": "no-store, no-transform",
+          "X-Accel-Buffering": "no",
+        },
+      });
+    }
+
     const nextAi = await timing.measure("ai.interview.nextTurn", () =>
-      generateNextInterviewTurn({
-        personaKey: session.personaKey,
-        language: session.language,
-        targetRole: session.targetRole,
-        targetJdText: session.targetJdText,
-        cvSnapshot: session.cvSnapshot,
-        profileHints,
-        history,
-        latestUserAnswer: userTurn.transcriptText,
-        aiTurnsDone: effectiveAiTurnsDone,
-        maxTurns: session.maxTurns,
-        model: runtimeConfig.geminiModel,
-        temperature: runtimeConfig.temperature,
-        maxOutputTokens: runtimeConfig.maxOutputTokens,
-        customGuidance: runtimeConfig.customGuidance,
-        bridgingOverrides: extractInterviewBridgingOverrides(runtimeConfig.configJson),
-      }),
+      generateNextInterviewTurn(turnInput),
     );
 
     let tts: {
@@ -369,6 +594,8 @@ export async function POST(req: Request, context: RouteContext) {
       timing,
     });
   } finally {
-    await releaseInFlightLock(lockKey, lockToken).catch(() => undefined);
+    if (!streamStarted) {
+      await releaseInFlightLock(lockKey, lockToken).catch(() => undefined);
+    }
   }
 }

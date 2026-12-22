@@ -608,6 +608,34 @@ export function InterviewDebriefView({
               </p>
               <span className="text-xs text-[#5B6779]">total terdeteksi</span>
             </div>
+            {typeof report.delivery.pauseCount === "number" ? (
+              <div className="rounded-[12px] border border-[#E5E7EB] bg-[#F9FAFB] p-3">
+                <span className="text-[11px] font-bold uppercase text-[#5B6779]">
+                  Jeda / Freeze
+                </span>
+                <p className="tnum-strict mt-1 text-xl font-extrabold text-[#111827]">
+                  {report.delivery.pauseCount}×
+                </p>
+                <span className="text-xs text-[#5B6779]">
+                  {report.delivery.longestPauseMs
+                    ? `terlama ${(report.delivery.longestPauseMs / 1000).toFixed(1)} dtk`
+                    : "jeda > 1.5 dtk"}
+                </span>
+              </div>
+            ) : null}
+            {typeof report.delivery.clarityScore === "number" ? (
+              <div className="rounded-[12px] border border-[#E5E7EB] bg-[#F9FAFB] p-3">
+                <span className="text-[11px] font-bold uppercase text-[#5B6779]">Artikulasi</span>
+                <p className="tnum-strict mt-1 text-xl font-extrabold text-[#111827]">
+                  {report.delivery.clarityScore}%
+                </p>
+                <span className="text-xs text-[#5B6779]">
+                  {typeof report.delivery.responseLatencyMs === "number"
+                    ? `respon ${(report.delivery.responseLatencyMs / 1000).toFixed(1)} dtk`
+                    : `${report.delivery.lowConfidenceWords ?? 0} kata kurang jelas`}
+                </span>
+              </div>
+            ) : null}
           </div>
 
           {report.delivery.topFillers.length > 0 ? (

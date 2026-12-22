@@ -88,6 +88,11 @@ const debriefReportSchema = z.object({
     framingNote: z.string().trim().max(240).nullable().default(null),
     lightingNote: z.string().trim().max(240).nullable().default(null),
     actionableDeliveryTips: z.array(z.string().trim().min(4).max(220)).min(1).max(5),
+    pauseCount: z.number().int().min(0).optional(),
+    longestPauseMs: z.number().int().min(0).optional(),
+    clarityScore: z.number().min(0).max(100).nullable().optional(),
+    lowConfidenceWords: z.number().int().min(0).optional(),
+    responseLatencyMs: z.number().int().min(0).nullable().optional(),
   }),
   redFlags: z
     .array(
@@ -114,6 +119,14 @@ const debriefReportSchema = z.object({
   }),
 });
 
+export interface InterviewDeliveryInsights {
+  pauseCount: number;
+  longestPauseMs: number;
+  clarityScore: number | null;
+  lowConfidenceWords: number;
+  responseLatencyMs: number | null;
+}
+
 export interface GenerateInterviewDebriefInput {
   personaKey: InterviewPersonaKey;
   language: InterviewLanguage;
@@ -124,6 +137,7 @@ export interface GenerateInterviewDebriefInput {
   fillerTotals: Record<string, number>;
   avgWpm: number;
   cameraMetrics: InterviewCameraMetrics | null;
+  deliveryInsights?: InterviewDeliveryInsights | null;
   client?: GeminiClientLike;
   model?: string | null;
 }
@@ -214,6 +228,15 @@ function buildFallbackDebrief(input: GenerateInterviewDebriefInput): InterviewDe
         "Berlatih menahan jeda hening 1 detik sebagai pengganti filler words.",
         "Rekam latihan 60 detik dan cek kejelasan poin hasil akhir.",
       ],
+      ...(input.deliveryInsights
+        ? {
+            pauseCount: input.deliveryInsights.pauseCount,
+            longestPauseMs: input.deliveryInsights.longestPauseMs,
+            clarityScore: input.deliveryInsights.clarityScore,
+            lowConfidenceWords: input.deliveryInsights.lowConfidenceWords,
+            responseLatencyMs: input.deliveryInsights.responseLatencyMs,
+          }
+        : {}),
     },
     redFlags: [
       {
@@ -346,6 +369,7 @@ Aturan WAJIB:
       totalFillers,
       topFillers,
       cameraMetrics: input.cameraMetrics,
+      ...(input.deliveryInsights ? { streamDelivery: input.deliveryInsights } : {}),
     })}\n</delivery_metrics>`,
     `<transcript>\n${transcriptLines.slice(0, 9000)}\n</transcript>`,
     `Susun rapor JSON lengkap 6 bagian: executive, dimensions (6 dimensi), turnReviews (setiap pertanyaan inti yang dijawab kandidat), delivery, redFlags, actionPlan (7 hari + 3 pertanyaan balik).`,
@@ -370,6 +394,13 @@ Aturan WAJIB:
     parsed.delivery.totalFillers = totalFillers;
     parsed.delivery.topFillers = topFillers;
     parsed.delivery.eyeContactPercent = input.cameraMetrics?.eyeContactPercent ?? null;
+    if (input.deliveryInsights) {
+      parsed.delivery.pauseCount = input.deliveryInsights.pauseCount;
+      parsed.delivery.longestPauseMs = input.deliveryInsights.longestPauseMs;
+      parsed.delivery.clarityScore = input.deliveryInsights.clarityScore;
+      parsed.delivery.lowConfidenceWords = input.deliveryInsights.lowConfidenceWords;
+      parsed.delivery.responseLatencyMs = input.deliveryInsights.responseLatencyMs;
+    }
 
     return parsed;
   } catch {

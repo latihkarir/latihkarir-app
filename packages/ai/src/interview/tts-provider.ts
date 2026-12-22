@@ -173,7 +173,7 @@ async function synthChunkElevenLabs(params: {
       };
 
   const response = await params.fetchFn(
-    `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(params.voiceId)}?output_format=mp3_44100_128`,
+    `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(params.voiceId)}/stream?output_format=mp3_44100_128`,
     {
       method: "POST",
       headers: {
@@ -489,4 +489,35 @@ export async function synthesizeInterviewSpeech(
   }
 
   throw new Error(`All TTS providers failed (${errors.join("; ")})`);
+}
+
+/** Synthesize a single spoken sentence immediately for streaming LLM -> TTS pipelines. */
+export async function synthesizeInterviewSentence(
+  input: Omit<SynthesizeInterviewSpeechInput, "text"> & { text: string; index: number },
+): Promise<{
+  provider: InterviewTtsProvider;
+  model: string;
+  chunk: SynthesizedAudioChunk;
+}> {
+  const cleaned = input.text.replace(/\s+/g, " ").trim();
+  if (!cleaned) {
+    throw new Error("synthesizeInterviewSentence requires non-empty text.");
+  }
+  const result = await synthesizeInterviewSpeech({
+    ...input,
+    text: cleaned,
+  });
+  const first = result.chunks[0];
+  if (!first) {
+    throw new Error("TTS returned empty audio chunk.");
+  }
+  return {
+    provider: result.provider,
+    model: result.model,
+    chunk: {
+      ...first,
+      index: input.index,
+      text: cleaned,
+    },
+  };
 }
