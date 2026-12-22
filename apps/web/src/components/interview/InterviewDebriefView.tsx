@@ -236,20 +236,20 @@ async function downloadRoastCardPng(
   ctx.lineWidth = 3;
   ctx.strokeRect(56, 56, 968, 968);
 
-  // Draw sleek transparent robot bust on top-right corner with score-reactive LED face
+  // Draw sleek transparent LK Squircle mascot on top-right corner with score-reactive LED face
   const robotImg = await loadRobotBustImage();
   if (robotImg) {
     const rw = 310;
-    const rh = Math.round(rw * (707 / 830));
+    const rh = Math.round(rw * (896 / 960));
     const rx = 682;
     const ry = 92;
     ctx.drawImage(robotImg, rx, ry, rw, rh);
     drawRoastRobotFace(
       ctx,
-      rx + rw * 0.2843,
-      ry + rh * 0.1952,
-      rw * 0.4301,
-      rh * 0.3649,
+      rx + rw * 0.3097,
+      ry + rh * 0.2176,
+      rw * 0.3798,
+      rh * 0.36,
       report.executive.overallScore,
       persona.key,
     );
