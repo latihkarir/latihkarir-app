@@ -660,7 +660,7 @@ export function InterviewStudioWorkspace({
             />
 
             {/* Interviewer Name Pill */}
-            <div className="absolute bottom-4 left-4 flex items-center gap-2 rounded-full bg-black/65 px-3.5 py-1.5 text-xs font-bold backdrop-blur-md">
+            <div className="absolute top-4 left-4 z-30 flex items-center gap-2 rounded-full bg-black/65 px-3.5 py-1.5 text-xs font-bold backdrop-blur-md sm:top-auto sm:bottom-4">
               <span
                 className="h-2 w-2 rounded-full"
                 style={{ backgroundColor: selectedPersona.accentHex }}
@@ -670,7 +670,7 @@ export function InterviewStudioWorkspace({
 
             {/* Thinking Indicator Pill */}
             {callPhase === "thinking" ? (
-              <div className="absolute top-4 left-4 inline-flex items-center gap-2 rounded-full bg-black/65 px-3.5 py-1.5 text-xs font-semibold backdrop-blur-md">
+              <div className="absolute top-14 left-4 z-30 inline-flex items-center gap-2 rounded-full bg-black/65 px-3.5 py-1.5 text-xs font-semibold backdrop-blur-md sm:top-4">
                 <Loader2 className="h-3.5 w-3.5 animate-spin text-[#FCD5D5]" aria-hidden="true" />
                 <span>Menyimak jawabanmu...</span>
               </div>

@@ -224,9 +224,8 @@ export function RobotVisorAvatar({
   const isSpeaking = callPhase === "ai_speaking" && !isCard;
   const isThinking = callPhase === "thinking" || clip === "thinking_notes";
   const isListening = callPhase === "recording" || clip === "listening_nod";
-  const isAngry = clip === "speaking_angry" || (personaKey === "raka" && (isCard || isSpeaking));
-  const isAnnoyed =
-    clip === "speaking_annoyed" || (personaKey === "dian" && (isCard || isSpeaking));
+  const isAngry = clip === "speaking_angry" || personaKey === "raka";
+  const isAnnoyed = clip === "speaking_annoyed" || personaKey === "dian";
   const isFacepalm = clip === "reaction_facepalm";
   const isMockLaugh = clip === "reaction_mock_laugh";
   const isClosing = clip === "closing_wave";
@@ -333,7 +332,7 @@ export function RobotVisorAvatar({
       <div
         className={cn(
           "relative z-10 aspect-[960/896] origin-bottom transition-transform duration-100 ease-out motion-reduce:transition-none",
-          isCard ? "h-[96%]" : "w-[92%] max-h-[96%] sm:h-[98%] sm:w-auto",
+          isCard ? "h-[96%]" : "w-[96%] max-h-[96%] sm:h-[98%] sm:w-auto",
         )}
         style={{
           transform: `translate3d(${shakeX.toFixed(1)}px, ${(shakeY + breatheY + baseBleedPx).toFixed(1)}px, 0) rotate(${headRotate.toFixed(2)}deg)`,
@@ -545,7 +544,7 @@ export function RobotVisorAvatar({
                     strokeLinecap="round"
                   />
                 </>
-              ) : isAnnoyed || personaKey === "dian" ? (
+              ) : isAnnoyed ? (
                 <>
                   {/* Sarcastic raised brow + flat skeptical brow */}
                   <path
@@ -690,7 +689,7 @@ export function RobotVisorAvatar({
                   );
                 })}
               </g>
-            ) : isAnnoyed || personaKey === "dian" ? (
+            ) : isAnnoyed ? (
               <path
                 d="M 102 158 Q 146 164 198 140"
                 fill="none"
@@ -734,9 +733,9 @@ export function RobotVisorAvatar({
                 fontFamily="monospace"
                 fontWeight="800"
                 letterSpacing="3"
-                opacity={isSpeaking ? 0.72 + speakLevel * 0.28 : 0.84}
+                opacity={isSpeaking ? 0.72 + speakLevel * 0.28 : isCard ? 0.84 : 0.6}
               >
-                OVERHEAT
+                {isSpeaking || isCard ? "OVERHEAT" : "REDLINE"}
               </text>
             ) : personaKey === "bima" && !isSpeaking ? (
               <g>
