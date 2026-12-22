@@ -18,6 +18,7 @@ export class InterviewAudioEngine {
   private analyser: AnalyserNode | null = null;
   private currentSource: AudioBufferSourceNode | null = null;
   private typingTimer: number | null = null;
+  private backchannelTimer: number | null = null;
   private rafId: number | null = null;
   private stopped = false;
   private backchannelCache = new Map<string, AudioBuffer[]>();
@@ -79,39 +80,56 @@ export class InterviewAudioEngine {
     }
   }
 
-  /** Play a cached micro-acknowledgment immediately while backend LLM+TTS runs. */
-  public playBackchannel(personaKey: string, language = "id"): void {
-    const cacheKey = `${personaKey}:${language === "en" ? "en" : "id"}`;
-    const buffers = this.backchannelCache.get(cacheKey);
-    if (!buffers || buffers.length === 0) {
-      return;
+  /** Cancel any pending delayed backchannel timer. */
+  public cancelBackchannel(): void {
+    if (this.backchannelTimer !== null) {
+      window.clearTimeout(this.backchannelTimer);
+      this.backchannelTimer = null;
     }
-    const ctx = this.ensureContext();
-    if (ctx?.state !== "running" || !this.analyser) {
-      return;
-    }
-    if (this.currentSource) {
-      try {
-        this.currentSource.stop();
-      } catch {
-        // Ignore already-stopped source.
+  }
+
+  /** Play a cached neutral thinking cue after a natural pause (auto-cancelled if reply arrives first). */
+  public playBackchannel(personaKey: string, language = "id", delayMs = 650): void {
+    this.cancelBackchannel();
+    const run = () => {
+      this.backchannelTimer = null;
+      const cacheKey = `${personaKey}:${language === "en" ? "en" : "id"}`;
+      const buffers = this.backchannelCache.get(cacheKey);
+      if (!buffers || buffers.length === 0) {
+        return;
       }
-      this.currentSource = null;
-    }
-    const cursor = this.backchannelCursor.get(cacheKey) ?? 0;
-    const buffer = buffers[cursor % buffers.length];
-    this.backchannelCursor.set(cacheKey, cursor + 1);
-    if (!buffer) return;
-    const source = ctx.createBufferSource();
-    source.buffer = buffer;
-    source.connect(this.analyser);
-    this.currentSource = source;
-    source.onended = () => {
-      if (this.currentSource === source) {
+      const ctx = this.ensureContext();
+      if (ctx?.state !== "running" || !this.analyser) {
+        return;
+      }
+      if (this.currentSource) {
+        try {
+          this.currentSource.stop();
+        } catch {
+          // Ignore already-stopped source.
+        }
         this.currentSource = null;
       }
+      const cursor = this.backchannelCursor.get(cacheKey) ?? 0;
+      const buffer = buffers[cursor % buffers.length];
+      this.backchannelCursor.set(cacheKey, cursor + 1);
+      if (!buffer) return;
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(this.analyser);
+      this.currentSource = source;
+      source.onended = () => {
+        if (this.currentSource === source) {
+          this.currentSource = null;
+        }
+      };
+      source.start();
     };
-    source.start();
+    if (delayMs > 0 && typeof window !== "undefined") {
+      this.backchannelTimer = window.setTimeout(run, delayMs);
+    } else {
+      run();
+    }
   }
 
   /** Subtle synthesized cue for emotion spikes (zero external audio files). */
@@ -187,6 +205,7 @@ export class InterviewAudioEngine {
   }
 
   public stopTypingSfx(): void {
+    this.cancelBackchannel();
     if (this.typingTimer !== null) {
       window.clearTimeout(this.typingTimer);
       this.typingTimer = null;
@@ -195,6 +214,7 @@ export class InterviewAudioEngine {
 
   public stopSpeech(): void {
     this.stopped = true;
+    this.cancelBackchannel();
     this.stopTypingSfx();
     if (this.rafId !== null) {
       window.cancelAnimationFrame(this.rafId);
