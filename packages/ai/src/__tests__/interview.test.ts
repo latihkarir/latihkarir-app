@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   buildBrutalLanguageGuidance,
+  buildDeepgramStreamUrl,
   buildInterviewCvSnapshot,
   computeFillerWords,
   computeSpeakingWpm,
@@ -9,12 +10,14 @@ import {
   deriveInterviewAgendaSlot,
   deriveNextInterviewPhase,
   extractInterviewBridgingOverrides,
+  extractInterviewKeyterms,
   generateInterviewDebrief,
   generateNextInterviewTurn,
   generateOpeningInterviewTurn,
   getBridgingStyleInstruction,
   INTERVIEW_PERSONAS,
   InterviewInvalidAudioError,
+  mintDeepgramTemporaryToken,
   pcm16MonoToWavBuffer,
   resetTtsKeyCooldownsForTests,
   resolveClipFallbackChain,
@@ -573,5 +576,72 @@ describe("turn & debrief engines", () => {
     });
     expect(second.provider).toBe("deepgram_stt");
     expect(seenAuth).toEqual(["Token dg_bad_402", "Token dg_good_1", "Token dg_good_1"]);
+  });
+
+  it("extracts deduplicated Deepgram keyterms and builds multi-language streaming WS URL", () => {
+    const terms = extractInterviewKeyterms({
+      targetRole: "Backend Engineer",
+      cvSnapshot: {
+        targetRole: "Backend Engineer",
+        headline: null,
+        skills: ["PostgreSQL", "Next.js", "postgresql", "the", "a"],
+        experiences: [{ role: "Tech Lead", company: "Midtrans", period: null, highlights: null }],
+        educations: [{ institution: "UI", degreeMajor: null, period: null }],
+        rawSummary: null,
+      },
+      targetJdText: "Must know CI/CD, Docker, and KPI tracking with AWS/GCP plus yang dan.",
+      maxTerms: 20,
+    });
+    expect(terms).toContain("Latih Karir");
+    expect(terms).toContain("Backend Engineer");
+    expect(terms).toContain("PostgreSQL");
+    expect(terms).toContain("Next.js");
+    expect(terms).toContain("Midtrans");
+    expect(terms).toContain("CI/CD");
+    expect(terms).not.toContain("the");
+    expect(terms).not.toContain("yang");
+
+    const idUrl = new URL(
+      buildDeepgramStreamUrl({
+        language: "id",
+        keyterms: terms,
+        endpointingMs: 800,
+        utteranceEndMs: 1000,
+      }),
+    );
+    expect(idUrl.searchParams.get("model")).toBe("nova-3");
+    expect(idUrl.searchParams.get("language")).toBe("multi");
+    expect(idUrl.searchParams.get("interim_results")).toBe("true");
+    expect(idUrl.searchParams.get("vad_events")).toBe("true");
+    expect(idUrl.searchParams.get("filler_words")).toBe("true");
+    expect(idUrl.searchParams.get("smart_format")).toBe("true");
+    expect(idUrl.searchParams.get("endpointing")).toBe("800");
+    expect(idUrl.searchParams.getAll("keyterm")).toContain("PostgreSQL");
+
+    const enUrl = new URL(buildDeepgramStreamUrl({ language: "en" }));
+    expect(enUrl.searchParams.get("language")).toBe("en");
+  });
+
+  it("mints temporary Deepgram JWT tokens with multi-key failover", async () => {
+    const authHeaders: string[] = [];
+    const fetchFn = vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
+      const auth = String((init?.headers as Record<string, string>)?.Authorization ?? "");
+      authHeaders.push(auth);
+      if (auth === "Token dg_limited") {
+        return new Response("forbidden", { status: 403 });
+      }
+      return new Response(JSON.stringify({ access_token: "jwt_temp_123", expires_in: 30 }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }) as unknown as typeof fetch;
+
+    const minted = await mintDeepgramTemporaryToken({
+      ttlSeconds: 30,
+      deepgramKeys: ["dg_limited, dg_full"],
+      fetchFn,
+    });
+    expect(minted).toEqual({ accessToken: "jwt_temp_123", expiresIn: 30 });
+    expect(authHeaders).toEqual(["Token dg_limited", "Token dg_full"]);
   });
 });

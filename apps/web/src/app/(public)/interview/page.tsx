@@ -1,3 +1,4 @@
+import { hasDeepgramApiKeys } from "@lamarin/ai";
 import {
   getActiveCvProfileForUser,
   getCreditBalanceForUser,
@@ -70,6 +71,7 @@ export default async function InterviewPage() {
         initialHistory={initialHistory}
         isFeatureEnabled={config.isEnabled}
         maintenanceMessage={config.maintenanceMessage}
+        deepgramEnabled={hasDeepgramApiKeys()}
       />
     </div>
   );
