@@ -31,7 +31,7 @@ const FOOTER_COLUMNS: readonly FooterColumn[] = [
     links: [
       { label: "Cek Kesiapan CV AI", href: "/cv" },
       { label: "Buat CV ATS Siap HRD", href: "/cv/builder" },
-      { label: "Pratinjau Simulasi Wawancara", href: "/interview" },
+      { label: "Simulasi Wawancara AI", href: "/interview" },
       { label: "Pelacak Lamaran (0 Kredit)", href: "/tracker" },
       { label: "Panduan & Strategi Karier", href: "/how-it-works" },
       { label: "Harga & Kalkulator Kredit", href: "/pricing" },

@@ -28,7 +28,7 @@ export const INTERVIEW_PERSONA_UI: Readonly<Record<InterviewPersonaKey, Intervie
     badge: "Profesional",
     toneLevel: "warm",
     requiresConsent: false,
-    accentHex: "#0F766E",
+    accentHex: "#C50000",
     portraitUrl: "/interview-videos/rina-profesional/base.jpg",
     videoBasePath: "/interview-videos/rina-profesional",
     availableClips: ["idle_neutral", "listening_nod", "thinking_notes", "speaking_normal"],

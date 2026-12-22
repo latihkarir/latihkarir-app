@@ -99,7 +99,7 @@ const HUB_TILES: readonly HubTile[] = [
     subtitle: "Pratinjau simulasi HRD",
     href: "/interview",
     icon: Video,
-    badge: "Beta",
+    badge: "AI",
   },
   {
     label: "Tracker",

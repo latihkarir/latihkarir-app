@@ -68,7 +68,7 @@ const STAR_STYLE = {
 
 function scoreBarColor(score: number): string {
   if (score >= 80) return "bg-[#15803D]";
-  if (score >= 65) return "bg-[#0F766E]";
+  if (score >= 65) return "bg-[#C50000]";
   if (score >= 50) return "bg-[#F59E0B]";
   return "bg-[#BE123C]";
 }
@@ -90,8 +90,8 @@ function downloadRoastCardPng(
     grad.addColorStop(0, "#1E0A10");
     grad.addColorStop(1, "#4C0519");
   } else {
-    grad.addColorStop(0, "#042F2E");
-    grad.addColorStop(1, "#134E4A");
+    grad.addColorStop(0, "#141414");
+    grad.addColorStop(1, "#991B1B");
   }
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 1080, 1080);
@@ -205,7 +205,7 @@ export function InterviewDebriefView({
         <button
           type="button"
           onClick={onBackToLobby}
-          className="inline-flex items-center gap-2 text-sm font-semibold text-[#334155] hover:text-[#0F766E]"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-[#334155] hover:text-[#C50000]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Kembali ke Lobby & Riwayat</span>
@@ -252,7 +252,7 @@ export function InterviewDebriefView({
               {report.executive.summary}
             </p>
             <div className="rounded-[14px] border border-white/15 bg-black/25 p-4">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#2DD4BF]">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#FCD5D5]">
                 <MessageSquareQuote className="h-4 w-4" aria-hidden="true" />
                 <span>Kutipan Highlight ({persona.name})</span>
               </div>
@@ -312,7 +312,7 @@ export function InterviewDebriefView({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <section className="rounded-[18px] border border-[#E5E7EB] bg-white p-5 shadow-card lg:col-span-7 sm:p-6">
           <h2 className="flex items-center gap-2 text-lg font-extrabold text-[#111827]">
-            <Target className="h-5 w-5 text-[#0F766E]" aria-hidden="true" />
+            <Target className="h-5 w-5 text-[#C50000]" aria-hidden="true" />
             <span>Breakdown 6 Dimensi</span>
           </h2>
           <div className="mt-4 space-y-4">
@@ -320,7 +320,7 @@ export function InterviewDebriefView({
               <div key={row.key}>
                 <div className="flex items-center justify-between gap-2 text-sm">
                   <span className="font-bold text-[#111827]">{row.label}</span>
-                  <span className="tnum-strict font-extrabold text-[#0F766E]">
+                  <span className="tnum-strict font-extrabold text-[#C50000]">
                     {row.data.score}
                   </span>
                 </div>
@@ -341,7 +341,7 @@ export function InterviewDebriefView({
 
         <section className="rounded-[18px] border border-[#E5E7EB] bg-white p-5 shadow-card lg:col-span-5 sm:p-6">
           <h2 className="flex items-center gap-2 text-lg font-extrabold text-[#111827]">
-            <Mic className="h-5 w-5 text-[#0F766E]" aria-hidden="true" />
+            <Mic className="h-5 w-5 text-[#C50000]" aria-hidden="true" />
             <span>Delivery & Analisis Kamera</span>
           </h2>
           <div className="mt-4 grid grid-cols-2 gap-3">
@@ -378,9 +378,9 @@ export function InterviewDebriefView({
             </div>
           ) : null}
 
-          <div className="mt-4 rounded-[12px] border border-[#E5E7EB] bg-[#F0FDFA] p-3.5 text-xs text-[#134E4A]">
+          <div className="mt-4 rounded-[12px] border border-[#E5E7EB] bg-[#FFF5F4] p-3.5 text-xs text-[#7F1D1D]">
             <div className="flex items-center gap-1.5 font-bold">
-              <Camera className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
+              <Camera className="h-4 w-4 text-[#C50000]" aria-hidden="true" />
               <span>
                 Kamera Lokal:{" "}
                 {report.delivery.eyeContactPercent !== null
@@ -399,7 +399,7 @@ export function InterviewDebriefView({
           <ul className="mt-4 space-y-1.5 text-xs leading-relaxed text-[#334155]">
             {report.delivery.actionableDeliveryTips.map((tip) => (
               <li key={tip} className="flex gap-2">
-                <span className="font-bold text-[#0F766E]">→</span>
+                <span className="font-bold text-[#C50000]">→</span>
                 <span>{tip}</span>
               </li>
             ))}
@@ -411,7 +411,7 @@ export function InterviewDebriefView({
       {report.turnReviews.length > 0 ? (
         <section className="rounded-[18px] border border-[#E5E7EB] bg-white p-5 shadow-card sm:p-6">
           <h2 className="flex items-center gap-2 text-lg font-extrabold text-[#111827]">
-            <Sparkles className="h-5 w-5 text-[#0F766E]" aria-hidden="true" />
+            <Sparkles className="h-5 w-5 text-[#C50000]" aria-hidden="true" />
             <span>Bedah Jawaban Per Pertanyaan</span>
           </h2>
           <div className="mt-4 space-y-3">
@@ -434,7 +434,7 @@ export function InterviewDebriefView({
                       <p className="truncate text-sm font-bold text-[#111827]">{turn.question}</p>
                     </div>
                     <div className="flex shrink-0 items-center gap-2.5">
-                      <span className="tnum-strict rounded-full bg-white px-2.5 py-1 text-xs font-extrabold text-[#0F766E] border border-[#99F6E4]">
+                      <span className="tnum-strict rounded-full bg-white px-2.5 py-1 text-xs font-extrabold text-[#C50000] border border-[#FCD5D5]">
                         {turn.score}
                       </span>
                       {isOpen ? (
@@ -496,14 +496,14 @@ export function InterviewDebriefView({
                         ) : null}
                       </div>
 
-                      <div className="rounded-[12px] border border-[#99F6E4] bg-[#F0FDFA] p-3.5">
-                        <p className="text-xs font-extrabold uppercase text-[#0F766E]">
+                      <div className="rounded-[12px] border border-[#FCD5D5] bg-[#FFF5F4] p-3.5">
+                        <p className="text-xs font-extrabold uppercase text-[#C50000]">
                           Contoh Jawaban Ideal 60 Detik (Sesuai CV Kamu)
                         </p>
-                        <p className="mt-1.5 text-sm leading-relaxed text-[#042F2E]">
+                        <p className="mt-1.5 text-sm leading-relaxed text-[#141414]">
                           {turn.idealRewrite60s}
                         </p>
-                        <p className="mt-2 text-xs text-[#115E59]">
+                        <p className="mt-2 text-xs text-[#991B1B]">
                           <strong>Tips:</strong> {turn.tip}
                         </p>
                       </div>
@@ -545,7 +545,7 @@ export function InterviewDebriefView({
           )}
 
           <h3 className="mt-6 flex items-center gap-2 text-sm font-extrabold text-[#111827]">
-            <HelpCircle className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
+            <HelpCircle className="h-4 w-4 text-[#C50000]" aria-hidden="true" />
             <span>3 Pertanyaan Balik Cerdas</span>
           </h3>
           <ul className="mt-2 space-y-2 text-xs leading-relaxed text-[#334155]">
@@ -559,7 +559,7 @@ export function InterviewDebriefView({
 
         <section className="rounded-[18px] border border-[#E5E7EB] bg-white p-5 shadow-card lg:col-span-7 sm:p-6">
           <h2 className="flex items-center gap-2 text-lg font-extrabold text-[#111827]">
-            <Calendar className="h-5 w-5 text-[#0F766E]" aria-hidden="true" />
+            <Calendar className="h-5 w-5 text-[#C50000]" aria-hidden="true" />
             <span>Action Plan 7 Hari</span>
           </h2>
           <div className="mt-4 space-y-2.5">
@@ -568,11 +568,11 @@ export function InterviewDebriefView({
                 key={d.day}
                 className="flex items-start gap-3 rounded-[12px] border border-[#E5E7EB] bg-[#F9FAFB] p-3"
               >
-                <span className="tnum-strict inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0F766E] text-xs font-extrabold text-white">
+                <span className="tnum-strict inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#C50000] text-xs font-extrabold text-white">
                   H{d.day}
                 </span>
                 <div className="min-w-0">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F766E]">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#C50000]">
                     {d.focus}
                   </span>
                   <p className="text-sm text-[#111827]">{d.task}</p>
