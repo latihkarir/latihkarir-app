@@ -84,12 +84,12 @@ export interface RobotVisorAvatarProps {
 
 const ROBOT_SRC = "/interview-avatars/lk-robot-bust.webp";
 
-/** Exact normalized coordinates inside the cropped 830x707 transparent WebP */
+/** Exact normalized coordinates inside the cropped 960x896 LK Squircle transparent WebP */
 const VISOR_RECT = {
-  left: "28.43%",
-  top: "19.52%",
-  width: "43.01%",
-  height: "36.49%",
+  left: "30.97%",
+  top: "21.76%",
+  width: "37.98%",
+  height: "36.00%",
 } as const;
 
 function useNaturalBlink(active: boolean): boolean {
@@ -258,6 +258,8 @@ export function RobotVisorAvatar({
       ? Math.cos(tick * 3.1) * Math.min(4, speakLevel * 5)
       : 0;
   const breatheY = !isCard && !isSpeaking ? (isListening ? Math.sin(tick * 0.25) * 3 : 0) : 0;
+  // Base downward bleed keeps blazer bottom flush past frame edge even when tilted
+  const baseBleedPx = isCard ? 10 : 22;
   const headRotate = isFacepalm
     ? -5
     : isAnnoyed
@@ -327,18 +329,18 @@ export function RobotVisorAvatar({
         </div>
       ) : null}
 
-      {/* Layer 2 & 3: Transparent Robot Bust + Live LED Visor Overlay */}
+      {/* Layer 2 & 3: Transparent LK Squircle Mascot Bust + Live LED Visor Overlay */}
       <div
         className={cn(
-          "relative z-10 aspect-[830/707] origin-bottom transition-transform duration-100 ease-out motion-reduce:transition-none",
-          isCard ? "h-[90%]" : "h-[86%] sm:h-[92%]",
+          "relative z-10 aspect-[960/896] origin-bottom transition-transform duration-100 ease-out motion-reduce:transition-none",
+          isCard ? "h-[96%]" : "w-[92%] max-h-[96%] sm:h-[98%] sm:w-auto",
         )}
         style={{
-          transform: `translate3d(${shakeX.toFixed(1)}px, ${(shakeY + breatheY).toFixed(1)}px, 0) rotate(${headRotate.toFixed(2)}deg)`,
+          transform: `translate3d(${shakeX.toFixed(1)}px, ${(shakeY + breatheY + baseBleedPx).toFixed(1)}px, 0) rotate(${headRotate.toFixed(2)}deg)`,
           filter: `drop-shadow(0 0 ${isAngry ? "38px" : "26px"} ${theme.glowRgba})`,
         }}
       >
-        {/* biome-ignore lint/performance/noImgElement: static transparent robot bust WebP (28 KB) */}
+        {/* biome-ignore lint/performance/noImgElement: static transparent LK Squircle mascot WebP */}
         <img
           src={ROBOT_SRC}
           alt={`Avatar pewawancara ${personaKey}`}
@@ -354,7 +356,7 @@ export function RobotVisorAvatar({
             top: VISOR_RECT.top,
             width: VISOR_RECT.width,
             height: VISOR_RECT.height,
-            borderRadius: "42% / 36%",
+            borderRadius: "22% / 24%",
           }}
         >
           <svg
@@ -768,19 +770,19 @@ export function RobotVisorAvatar({
           <div
             className="pointer-events-none absolute inset-0"
             style={{
-              borderRadius: "42% / 36%",
+              borderRadius: "22% / 24%",
               background:
                 "linear-gradient(155deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.03) 22%, transparent 45%)",
             }}
           />
         </div>
 
-        {/* Anger mark positioned cleanly outside helmet right ear (never overlapping badges) */}
+        {/* Anger mark positioned cleanly above right coral K-wing */}
         {isAngry ? (
           <div
             className={cn(
               "pointer-events-none absolute z-20 select-none font-black text-[#FF2A3D]",
-              isCard ? "top-[8%] right-[8%] text-xl" : "top-[10%] right-[6%] text-3xl sm:text-4xl",
+              isCard ? "top-[4%] right-[3%] text-lg" : "top-[4%] right-[2%] text-3xl sm:text-4xl",
             )}
             style={{
               filter: "drop-shadow(0 0 12px rgba(255, 42, 61, 0.95))",
