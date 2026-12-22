@@ -1,7 +1,30 @@
 "use client";
 
-import type { AiActionType, AiFeatureConfigDto } from "@lamarin/db";
-import { AlertCircle, AlertTriangle, CheckCircle2, Save, SlidersHorizontal } from "lucide-react";
+import {
+  DEFAULT_INTERVIEW_BRIDGING_PHRASES,
+  extractInterviewBridgingOverrides,
+  INTERVIEW_BRIDGING_LANGUAGES,
+  INTERVIEW_BRIDGING_PERSONAS,
+  type InterviewBridgingOverrides,
+  MAX_BRIDGING_PHRASE_CHARS,
+  MAX_BRIDGING_PHRASES_PER_SLOT,
+} from "@lamarin/ai/interview-client";
+import type {
+  AiActionType,
+  AiFeatureConfigDto,
+  InterviewLanguage,
+  InterviewPersonaKey,
+} from "@lamarin/db";
+import {
+  AlertCircle,
+  AlertTriangle,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  RotateCcw,
+  Save,
+  SlidersHorizontal,
+} from "lucide-react";
 import { type SyntheticEvent, useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
@@ -90,6 +113,12 @@ function SingleFeatureConfigCard({ config, tableMissing, onSaved }: SingleFeatur
   );
   const [maintenanceMessage, setMaintenanceMessage] = useState(config.maintenanceMessage ?? "");
   const [customGuidance, setCustomGuidance] = useState(config.customGuidance ?? "");
+  const [bridgingOverrides, setBridgingOverrides] = useState<InterviewBridgingOverrides>(
+    () => extractInterviewBridgingOverrides(config.configJson) ?? {},
+  );
+  const [showBridgingEditor, setShowBridgingEditor] = useState(false);
+  const [activeBridgingPersona, setActiveBridgingPersona] = useState<InterviewPersonaKey>("rina");
+  const [activeBridgingLang, setActiveBridgingLang] = useState<InterviewLanguage>("id");
   const [isSaving, setIsSaving] = useState(false);
   const [notice, setNotice] = useState<{ tone: "match" | "danger"; message: string } | null>(null);
 
@@ -103,7 +132,50 @@ function SingleFeatureConfigCard({ config, tableMissing, onSaved }: SingleFeatur
     setDailyQuotaLimit(config.dailyQuotaLimit !== null ? String(config.dailyQuotaLimit) : "");
     setMaintenanceMessage(config.maintenanceMessage ?? "");
     setCustomGuidance(config.customGuidance ?? "");
+    setBridgingOverrides(extractInterviewBridgingOverrides(config.configJson) ?? {});
   }, [config]);
+
+  const activeSlotCustom = bridgingOverrides[activeBridgingPersona]?.[activeBridgingLang];
+  const activeSlotLines =
+    activeSlotCustom ??
+    DEFAULT_INTERVIEW_BRIDGING_PHRASES[activeBridgingPersona][activeBridgingLang];
+
+  function updateActiveBridgingText(raw: string) {
+    const lines = raw
+      .split(/\r?\n/)
+      .map((l) => l.trim().slice(0, MAX_BRIDGING_PHRASE_CHARS))
+      .slice(0, MAX_BRIDGING_PHRASES_PER_SLOT);
+    const nonEmpty = lines.filter(Boolean);
+    setBridgingOverrides((prev) => {
+      const next: InterviewBridgingOverrides = { ...prev };
+      const personaMap = { ...(next[activeBridgingPersona] ?? {}) };
+      if (nonEmpty.length === 0) {
+        delete personaMap[activeBridgingLang];
+      } else {
+        personaMap[activeBridgingLang] = nonEmpty;
+      }
+      if (Object.keys(personaMap).length === 0) {
+        delete next[activeBridgingPersona];
+      } else {
+        next[activeBridgingPersona] = personaMap;
+      }
+      return next;
+    });
+  }
+
+  function resetActiveBridgingSlot() {
+    setBridgingOverrides((prev) => {
+      const next: InterviewBridgingOverrides = { ...prev };
+      const personaMap = { ...(next[activeBridgingPersona] ?? {}) };
+      delete personaMap[activeBridgingLang];
+      if (Object.keys(personaMap).length === 0) {
+        delete next[activeBridgingPersona];
+      } else {
+        next[activeBridgingPersona] = personaMap;
+      }
+      return next;
+    });
+  }
 
   async function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -166,6 +238,14 @@ function SingleFeatureConfigCard({ config, tableMissing, onSaved }: SingleFeatur
           dailyQuotaLimit: parsedDaily,
           maintenanceMessage: maintenanceMessage.trim() || null,
           customGuidance: meta.supportsLlmTuning ? customGuidance.trim() || null : null,
+          ...(config.featureKey === "interview"
+            ? {
+                configJson:
+                  Object.keys(bridgingOverrides).length > 0
+                    ? { bridgingPhrases: bridgingOverrides }
+                    : null,
+              }
+            : {}),
         }),
       });
       const json = (await res.json().catch(() => null)) as {
@@ -382,6 +462,103 @@ function SingleFeatureConfigCard({ config, tableMissing, onSaved }: SingleFeatur
                 className="mt-1 w-full rounded-lg border border-input-border bg-white p-2.5 text-xs text-ink"
               />
             </div>
+
+            {config.featureKey === "interview" ? (
+              <div className="rounded-xl border border-hairline bg-canvas p-3">
+                <button
+                  type="button"
+                  onClick={() => setShowBridgingEditor((v) => !v)}
+                  className="flex w-full items-center justify-between gap-2 text-left text-xs font-bold text-ink"
+                >
+                  <span>
+                    Bank Kata Bridging (DB){" "}
+                    <span className="ml-1.5 font-medium text-ink-muted">
+                      {Object.keys(bridgingOverrides).length > 0 ? "· Custom" : "· Default"}
+                    </span>
+                  </span>
+                  {showBridgingEditor ? (
+                    <ChevronUp className="h-4 w-4 text-ink-muted" aria-hidden="true" />
+                  ) : (
+                    <ChevronDown className="h-4 w-4 text-ink-muted" aria-hidden="true" />
+                  )}
+                </button>
+
+                {showBridgingEditor ? (
+                  <div className="mt-3 space-y-3 border-t border-hairline pt-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap gap-1">
+                        {INTERVIEW_BRIDGING_PERSONAS.map((p) => (
+                          <button
+                            key={p}
+                            type="button"
+                            onClick={() => setActiveBridgingPersona(p)}
+                            className={
+                              activeBridgingPersona === p
+                                ? "rounded-full bg-ink px-2.5 py-1 text-[11px] font-bold capitalize text-white"
+                                : "rounded-full border border-hairline bg-white px-2.5 py-1 text-[11px] font-semibold capitalize text-ink-secondary"
+                            }
+                          >
+                            {p}
+                          </button>
+                        ))}
+                      </div>
+                      <div className="flex gap-1">
+                        {INTERVIEW_BRIDGING_LANGUAGES.map((l) => (
+                          <button
+                            key={l}
+                            type="button"
+                            onClick={() => setActiveBridgingLang(l)}
+                            className={
+                              activeBridgingLang === l
+                                ? "rounded-md bg-brand px-2 py-0.5 text-[11px] font-bold uppercase text-white"
+                                : "rounded-md border border-hairline bg-white px-2 py-0.5 text-[11px] font-semibold uppercase text-ink-secondary"
+                            }
+                          >
+                            {l}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="flex items-center justify-between text-[11px] text-ink-muted">
+                        <span>
+                          1 baris = 1 kalimat bridging ({activeSlotLines.length}/
+                          {MAX_BRIDGING_PHRASES_PER_SLOT} frasa ·{" "}
+                          {activeSlotCustom ? "Custom DB" : "Default"})
+                        </span>
+                        <button
+                          type="button"
+                          onClick={resetActiveBridgingSlot}
+                          disabled={!activeSlotCustom}
+                          className="inline-flex items-center gap-1 font-semibold text-ink-secondary hover:text-ink disabled:opacity-40"
+                        >
+                          <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                          Reset slot
+                        </button>
+                      </div>
+                      <textarea
+                        rows={7}
+                        value={activeSlotLines.join("\n")}
+                        onChange={(e) => updateActiveBridgingText(e.target.value)}
+                        placeholder="Satu kalimat bridging per baris..."
+                        className="mt-1.5 w-full rounded-lg border border-input-border bg-white p-2.5 font-mono text-[11px] leading-relaxed text-ink"
+                      />
+                    </div>
+
+                    {Object.keys(bridgingOverrides).length > 0 ? (
+                      <button
+                        type="button"
+                        onClick={() => setBridgingOverrides({})}
+                        className="text-[11px] font-semibold text-danger hover:underline"
+                      >
+                        Reset semua persona &amp; bahasa ke default
+                      </button>
+                    ) : null}
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
           </>
         ) : (
           <div className="rounded-xl border border-hairline bg-canvas p-3 text-xs text-ink-muted">

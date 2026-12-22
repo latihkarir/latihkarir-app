@@ -97,6 +97,19 @@ export {
   vectorL2Norm,
 } from "./embedding/normalize";
 export {
+  DEFAULT_INTERVIEW_BRIDGING_PHRASES,
+  extractInterviewBridgingOverrides,
+  getBridgingStyleInstruction,
+  INTERVIEW_BRIDGING_LANGUAGES,
+  INTERVIEW_BRIDGING_PERSONAS,
+  type InterviewBridgingBank,
+  type InterviewBridgingOverrides,
+  MAX_BRIDGING_PHRASE_CHARS,
+  MAX_BRIDGING_PHRASES_PER_SLOT,
+  resolveBridgingBank,
+  stripInterviewXmlTags,
+} from "./interview/bridging";
+export {
   type GenerateInterviewDebriefInput,
   generateInterviewDebrief,
 } from "./interview/debrief-engine";
@@ -140,11 +153,9 @@ export {
   type GenerateInterviewTurnResult,
   generateNextInterviewTurn,
   generateOpeningInterviewTurn,
-  getBridgingStyleInstruction,
   type InterviewAgendaKey,
   type InterviewProfileHints,
   type InterviewTurnHistoryEntry,
-  stripInterviewXmlTags,
 } from "./interview/turn-engine";
 export {
   buildDeepMatchAdvicePrompts,

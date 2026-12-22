@@ -1155,6 +1155,7 @@ export const aiFeatureConfigs = pgTable(
     dailyQuotaLimit: integer("daily_quota_limit"),
     maintenanceMessage: text("maintenance_message"),
     customGuidance: text("custom_guidance"),
+    configJson: jsonb("config_json").$type<Record<string, unknown> | null>(),
     updatedByUserId: uuid("updated_by_user_id").references(() => profiles.id, {
       onDelete: "set null",
     }),

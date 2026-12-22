@@ -375,6 +375,7 @@ describe("security hardening migration & migration runner", () => {
       "0015_cv_builder.sql",
       "0016_referral_prefix_lkr.sql",
       "0017_interview_studio.sql",
+      "0018_interview_bridging_config.sql",
     ]);
 
     expect(mockControl.sqlCalls[0]?.sql).toContain(
