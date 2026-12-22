@@ -264,13 +264,16 @@ export function InterviewStudioWorkspace({
     img.src = "/interview-avatars/lk-robot-bust.webp";
   }, [stage]);
 
-  // Preload 3 cached backchannel MP3s (~7 KB each) for the active persona in the room
+  // Preload 3 cached backchannel MP3s (~7 KB each) for the active persona & language in the room
   useEffect(() => {
     if (stage !== "room" || !activeSession?.personaKey) {
       return;
     }
-    void audioEngineRef.current?.preloadBackchannels(activeSession.personaKey);
-  }, [stage, activeSession?.personaKey]);
+    void audioEngineRef.current?.preloadBackchannels(
+      activeSession.personaKey,
+      activeSession.language,
+    );
+  }, [stage, activeSession?.personaKey, activeSession?.language]);
 
   // Manage local webcam preview stream
   const stopMediaStream = useCallback(() => {
@@ -568,7 +571,7 @@ export function InterviewStudioWorkspace({
     const durationMs = Math.max(0, Date.now() - recordStartedAtRef.current);
     setCallPhase("thinking");
     setCurrentClip("thinking_notes");
-    audioEngineRef.current?.playBackchannel(activeSession.personaKey);
+    audioEngineRef.current?.playBackchannel(activeSession.personaKey, activeSession.language);
     audioEngineRef.current?.startTypingSfx();
 
     // Stop live Web Speech recognition and allow a brief flush of the final phrase.

@@ -50,18 +50,20 @@ export class InterviewAudioEngine {
   }
 
   /** Preload tiny static backchannel clips (~7 KB each) so replies acknowledge in <100ms. */
-  public async preloadBackchannels(personaKey: string): Promise<void> {
-    if (this.backchannelCache.has(personaKey)) {
+  public async preloadBackchannels(personaKey: string, language = "id"): Promise<void> {
+    const cacheKey = `${personaKey}:${language === "en" ? "en" : "id"}`;
+    if (this.backchannelCache.has(cacheKey)) {
       return;
     }
     const ctx = this.ensureContext();
     if (!ctx) {
       return;
     }
+    const prefix = language === "en" ? `${personaKey}-en` : personaKey;
     const loaded: AudioBuffer[] = [];
     for (const idx of [1, 2, 3]) {
       try {
-        const res = await fetch(`/interview-audio/backchannel/${personaKey}-${idx}.mp3`, {
+        const res = await fetch(`/interview-audio/backchannel/${prefix}-${idx}.mp3`, {
           cache: "force-cache",
         });
         if (!res.ok) continue;
@@ -73,13 +75,14 @@ export class InterviewAudioEngine {
       }
     }
     if (loaded.length > 0) {
-      this.backchannelCache.set(personaKey, loaded);
+      this.backchannelCache.set(cacheKey, loaded);
     }
   }
 
   /** Play a cached micro-acknowledgment immediately while backend LLM+TTS runs. */
-  public playBackchannel(personaKey: string): void {
-    const buffers = this.backchannelCache.get(personaKey);
+  public playBackchannel(personaKey: string, language = "id"): void {
+    const cacheKey = `${personaKey}:${language === "en" ? "en" : "id"}`;
+    const buffers = this.backchannelCache.get(cacheKey);
     if (!buffers || buffers.length === 0) {
       return;
     }
@@ -95,9 +98,9 @@ export class InterviewAudioEngine {
       }
       this.currentSource = null;
     }
-    const cursor = this.backchannelCursor.get(personaKey) ?? 0;
+    const cursor = this.backchannelCursor.get(cacheKey) ?? 0;
     const buffer = buffers[cursor % buffers.length];
-    this.backchannelCursor.set(personaKey, cursor + 1);
+    this.backchannelCursor.set(cacheKey, cursor + 1);
     if (!buffer) return;
     const source = ctx.createBufferSource();
     source.buffer = buffer;
