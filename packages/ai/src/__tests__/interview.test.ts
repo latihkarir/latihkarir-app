@@ -492,8 +492,11 @@ describe("turn & debrief engines", () => {
     expect(customInst).toContain("Cut the talk, give me numbers.");
     expect(customInst).not.toContain("</system>");
 
-    // Uncustomized slots fall back to the 10-phrase default bank.
-    expect(DEFAULT_INTERVIEW_BRIDGING_PHRASES.rina.id.length).toBe(10);
+    // Uncustomized slots fall back to the 25-phrase default bank.
+    expect(DEFAULT_INTERVIEW_BRIDGING_PHRASES.rina.id.length).toBe(25);
+    expect(DEFAULT_INTERVIEW_BRIDGING_PHRASES.bima.mix.length).toBe(25);
+    expect(DEFAULT_INTERVIEW_BRIDGING_PHRASES.dian.en.length).toBe(25);
+    expect(DEFAULT_INTERVIEW_BRIDGING_PHRASES.raka.id.length).toBe(25);
     const fallbackInst = getBridgingStyleInstruction("rina", "id", 0, overrides);
     expect(fallbackInst).toContain(DEFAULT_INTERVIEW_BRIDGING_PHRASES.rina.id[0]);
   });
