@@ -127,6 +127,7 @@ export function InterviewStudioWorkspace({
   const [micTesting, setMicTesting] = useState(false);
   const [micTestLevel, setMicTestLevel] = useState(0);
   const [supportsWebSpeech, setSupportsWebSpeech] = useState<boolean | null>(null);
+  const [browserBlockReason, setBrowserBlockReason] = useState<string | null>(null);
   const [liveUserTranscript, setLiveUserTranscript] = useState("");
 
   // Refs
@@ -173,14 +174,76 @@ export function InterviewStudioWorkspace({
     setMicTestLevel(0);
   }, []);
 
-  // Detect Web Speech API support on mount (required for real-time low-latency STT)
+  // Strict allowlist: only official Google Chrome or Microsoft Edge support reliable Web Speech STT.
+  // Brave & other Chromium forks expose webkitSpeechRecognition but lack/block Google's speech backend.
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const w = window as unknown as {
-      SpeechRecognition?: unknown;
-      webkitSpeechRecognition?: unknown;
+    let cancelled = false;
+    const detect = async () => {
+      const w = window as unknown as {
+        SpeechRecognition?: unknown;
+        webkitSpeechRecognition?: unknown;
+      };
+      const hasApi = Boolean(w.SpeechRecognition || w.webkitSpeechRecognition);
+      if (!hasApi) {
+        if (!cancelled) {
+          setBrowserBlockReason(
+            "Browser ini belum mendukung pengenalan suara real-time. Fitur ini hanya tersedia di Google Chrome atau Microsoft Edge.",
+          );
+          setSupportsWebSpeech(false);
+        }
+        return;
+      }
+
+      const nav = navigator as Navigator & {
+        brave?: { isBrave?: () => Promise<boolean> };
+      };
+      let isBrave = false;
+      try {
+        if (typeof nav.brave?.isBrave === "function") {
+          isBrave = await nav.brave.isBrave();
+        }
+      } catch {
+        isBrave = false;
+      }
+      if (isBrave) {
+        if (!cancelled) {
+          setBrowserBlockReason(
+            "Browser Brave tidak didukung karena memblokir layanan pengenalan suara real-time. Buka halaman ini di Google Chrome atau Microsoft Edge.",
+          );
+          setSupportsWebSpeech(false);
+        }
+        return;
+      }
+
+      const ua = nav.userAgent || "";
+      const isExcludedFork =
+        /\b(OPR|Opera|Vivaldi|YaBrowser|SamsungBrowser|UCBrowser|DuckDuckGo|Arc|CriOS|FxiOS|EdgiOS)\b/i.test(
+          ua,
+        );
+      const isEdge = /\bEdg\//.test(ua) || /\bEdgA\//.test(ua);
+      const isChrome =
+        /\bChrome\//.test(ua) &&
+        !isEdge &&
+        !isExcludedFork &&
+        (nav.vendor === "Google Inc." || !nav.vendor);
+
+      if (!cancelled) {
+        if (isChrome || isEdge) {
+          setBrowserBlockReason(null);
+          setSupportsWebSpeech(true);
+        } else {
+          setBrowserBlockReason(
+            "Browser ini tidak didukung untuk fitur suara real-time. Buka halaman ini di Google Chrome atau Microsoft Edge.",
+          );
+          setSupportsWebSpeech(false);
+        }
+      }
     };
-    setSupportsWebSpeech(Boolean(w.SpeechRecognition || w.webkitSpeechRecognition));
+    void detect();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // Quietly inspect existing mic permission on mount (no prompt dialog)
@@ -484,9 +547,10 @@ export function InterviewStudioWorkspace({
       setErrorMsg("Centang persetujuan Mode Brutal terlebih dahulu.");
       return;
     }
-    if (supportsWebSpeech === false) {
+    if (supportsWebSpeech !== true) {
       setErrorMsg(
-        "Browser ini belum mendukung pengenalan suara real-time. Buka halaman ini di Google Chrome atau Microsoft Edge.",
+        browserBlockReason ??
+          "Fitur ini hanya tersedia di Google Chrome atau Microsoft Edge. Buka kembali halaman di browser yang didukung.",
       );
       return;
     }
@@ -1713,9 +1777,12 @@ export function InterviewStudioWorkspace({
             >
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>
-                Browser ini belum mendukung pengenalan suara real-time (Web Speech API). Buka
-                halaman ini di <strong>Google Chrome</strong> atau <strong>Microsoft Edge</strong>{" "}
-                untuk menjalankan simulasi wawancara.
+                {browserBlockReason ?? (
+                  <>
+                    Browser ini tidak didukung. Buka halaman ini di <strong>Google Chrome</strong>{" "}
+                    atau <strong>Microsoft Edge</strong> untuk menjalankan simulasi wawancara.
+                  </>
+                )}
               </span>
             </p>
           ) : null}
@@ -1734,7 +1801,7 @@ export function InterviewStudioWorkspace({
             <Button
               type="button"
               disabled={
-                busyStart || !isFeatureEnabled || needsBrutalConsent || supportsWebSpeech === false
+                busyStart || !isFeatureEnabled || needsBrutalConsent || supportsWebSpeech !== true
               }
               onClick={() => void handleStartSession()}
               className={cn(
