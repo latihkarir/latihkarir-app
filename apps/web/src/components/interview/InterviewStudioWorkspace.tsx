@@ -16,7 +16,6 @@ import {
   Clock,
   Coins,
   FileText,
-  Flame,
   History,
   Loader2,
   Mic,
@@ -40,7 +39,8 @@ import {
   pickSupportedRecorderMimeType,
 } from "./InterviewAudioEngine";
 import { InterviewDebriefView } from "./InterviewDebriefView";
-import { INTERVIEW_PERSONA_UI, INTERVIEW_PERSONA_UI_LIST, resolveUiClipUrl } from "./personas-ui";
+import { INTERVIEW_PERSONA_UI, INTERVIEW_PERSONA_UI_LIST } from "./personas-ui";
+import { ROBOT_PERSONA_THEMES, RobotVisorAvatar } from "./RobotVisorAvatar";
 import { useLocalCameraMetrics } from "./useLocalCameraMetrics";
 
 type StageKey = "lobby" | "room" | "debrief";
@@ -123,9 +123,9 @@ export function InterviewStudioWorkspace({
   const recordChunksRef = useRef<Blob[]>([]);
   const recordStartedAtRef = useRef<number>(0);
   const audioEngineRef = useRef<InterviewAudioEngine | null>(null);
-  const activeVideoElRef = useRef<HTMLVideoElement | null>(null);
 
   const selectedPersona = INTERVIEW_PERSONA_UI[activeSession?.personaKey ?? personaKey];
+  const selectedTheme = ROBOT_PERSONA_THEMES[selectedPersona.key];
   const camMetrics = useLocalCameraMetrics(roomPipVideoRef, camEnabled, stage === "room");
 
   // Lazily initialize Web Audio engine
@@ -137,19 +137,14 @@ export function InterviewStudioWorkspace({
     };
   }, []);
 
-  // Warm browser HTTP cache for persona clips without unsupported <link rel=preload as=video>
+  // Warm single transparent robot bust WebP (28 KB) in browser cache
   useEffect(() => {
     if (stage !== "lobby") {
       return;
     }
-    const persona = INTERVIEW_PERSONA_UI[personaKey];
-    const controller = new AbortController();
-    for (const clip of persona.availableClips) {
-      const url = `${persona.videoBasePath}/${clip}.mp4`;
-      void fetch(url, { signal: controller.signal, cache: "force-cache" }).catch(() => undefined);
-    }
-    return () => controller.abort();
-  }, [personaKey, stage]);
+    const img = new Image();
+    img.src = "/interview-avatars/lk-robot-bust.webp";
+  }, [stage]);
 
   // Manage local webcam preview stream
   const stopMediaStream = useCallback(() => {
@@ -238,14 +233,7 @@ export function InterviewStudioWorkspace({
     return () => window.removeEventListener("beforeunload", handler);
   }, [stage]);
 
-  // Keep meeting video playing smoothly when clip changes
-  const activeClipUrl = resolveUiClipUrl(selectedPersona, currentClip);
-  useEffect(() => {
-    if (stage === "room" && activeVideoElRef.current && activeClipUrl) {
-      activeVideoElRef.current.load();
-      void activeVideoElRef.current.play().catch(() => undefined);
-    }
-  }, [stage, activeClipUrl]);
+  // Robot LED visor updates declaratively from currentClip, callPhase, and speakLevel
 
   const playAiResponse = useCallback(
     async (
@@ -604,7 +592,6 @@ export function InterviewStudioWorkspace({
   if (stage === "room" && activeSession) {
     const isBrutal = selectedPersona.key === "raka";
     const timeLeft = Math.max(0, activeSession.maxDurationSeconds - elapsedSeconds);
-    const ringScale = 1 + speakLevel * 0.08;
 
     return (
       <div className="fixed inset-0 z-50 flex h-[100dvh] w-screen flex-col overflow-hidden bg-[#0B0F14] text-white">
@@ -648,58 +635,29 @@ export function InterviewStudioWorkspace({
         <main className="relative flex flex-1 items-center justify-center overflow-hidden p-3 sm:p-5">
           <div
             className={cn(
-              "relative flex h-full w-full max-w-[1160px] items-center justify-center overflow-hidden rounded-[22px] border bg-[#11161D] transition-all duration-150",
+              "relative flex h-full w-full max-w-[1160px] items-center justify-center overflow-hidden rounded-[22px] border bg-[#09090B] transition-all duration-150",
               callPhase === "ai_speaking"
                 ? isBrutal
-                  ? "border-[#E11D48] shadow-[0_0_40px_rgba(225,29,72,0.45)]"
-                  : "border-[#FCD5D5] shadow-[0_0_36px_rgba(45,212,191,0.35)]"
+                  ? "border-[#FF2A3D]"
+                  : "border-white/40"
                 : "border-white/10",
             )}
+            style={
+              callPhase === "ai_speaking"
+                ? {
+                    boxShadow: `0 0 ${Math.round(30 + speakLevel * 22)}px ${selectedTheme.borderGlowRgba}`,
+                    borderColor: selectedTheme.ledPrimary,
+                  }
+                : undefined
+            }
           >
-            {activeClipUrl ? (
-              <video
-                ref={activeVideoElRef}
-                key={activeClipUrl}
-                src={activeClipUrl}
-                poster={selectedPersona.portraitUrl ?? undefined}
-                autoPlay
-                loop
-                muted
-                playsInline
-                className="h-full w-full object-cover transition-opacity duration-200"
-              />
-            ) : (
-              /* Dramatic animated fallback stage for Raka until Seedance clip is uploaded */
-              <div
-                className={cn(
-                  "flex h-full w-full flex-col items-center justify-center p-8 text-center transition-transform duration-150",
-                  isBrutal
-                    ? "bg-[radial-gradient(circle_at_50%_40%,#7F1D1D_0%,#1F070B_58%,#0B0F14_100%)]"
-                    : "bg-[radial-gradient(circle_at_50%_40%,#7F1D1D_0%,#0B0F14_75%)]",
-                )}
-              >
-                <div
-                  className="flex h-32 w-32 items-center justify-center rounded-full border-4 border-white/25 bg-black/40 text-5xl font-extrabold shadow-2xl transition-transform duration-100 sm:h-40 sm:w-40"
-                  style={{
-                    transform: callPhase === "ai_speaking" ? `scale(${ringScale})` : "scale(1)",
-                    borderColor:
-                      callPhase === "ai_speaking"
-                        ? selectedPersona.accentHex
-                        : "rgba(255,255,255,0.25)",
-                  }}
-                >
-                  {selectedPersona.name[0]}
-                </div>
-                <p className="mt-5 text-2xl font-extrabold">{selectedPersona.name}</p>
-                <p className="mt-1 text-sm text-white/70">{selectedPersona.roleTitle}</p>
-                {callPhase === "thinking" ? (
-                  <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold">
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                    Mencatat & menyiapkan tanggapan...
-                  </p>
-                ) : null}
-              </div>
-            )}
+            <RobotVisorAvatar
+              personaKey={selectedPersona.key}
+              clip={currentClip}
+              callPhase={callPhase}
+              speakLevel={speakLevel}
+              mode="stage"
+            />
 
             {/* Interviewer Name Pill */}
             <div className="absolute bottom-4 left-4 flex items-center gap-2 rounded-full bg-black/65 px-3.5 py-1.5 text-xs font-bold backdrop-blur-md">
@@ -772,41 +730,41 @@ export function InterviewStudioWorkspace({
         ) : null}
 
         {/* Bottom Meeting Control Dock */}
-        <footer className="shrink-0 border-t border-white/10 bg-black/50 px-4 py-3.5 backdrop-blur-md">
-          <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-center gap-3">
+        <footer className="shrink-0 border-t border-white/10 bg-black/50 px-3 py-3 backdrop-blur-md sm:px-4 sm:py-3.5">
+          <div className="mx-auto flex max-w-2xl flex-nowrap items-center justify-center gap-2 sm:gap-3">
             {/* Primary Speak / Stop Button */}
             {shouldEndNext ? (
               <Button
                 type="button"
                 onClick={() => void handleFinishSession()}
-                className="min-h-[48px] rounded-full bg-[#C50000] px-6 text-sm font-extrabold text-white hover:bg-[#991B1B]"
+                className="min-h-[44px] min-w-0 shrink rounded-full bg-[#C50000] px-4 text-xs font-extrabold text-white hover:bg-[#991B1B] sm:min-h-[48px] sm:px-6 sm:text-sm"
               >
-                <Sparkles className="h-4 w-4" aria-hidden="true" />
-                <span>Lihat Rapor Komprehensif</span>
+                <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="truncate">Lihat Rapor</span>
               </Button>
             ) : callPhase === "recording" ? (
               <Button
                 type="button"
                 onClick={() => void stopRecordingAndSend()}
-                className="min-h-[48px] rounded-full bg-[#E11D48] px-6 text-sm font-extrabold text-white hover:bg-[#BE123C]"
+                className="min-h-[44px] min-w-0 shrink rounded-full bg-[#E11D48] px-4 text-xs font-extrabold text-white hover:bg-[#BE123C] sm:min-h-[48px] sm:px-6 sm:text-sm"
               >
-                <MicOff className="h-4 w-4" aria-hidden="true" />
-                <span>Selesai Bicara ({formatTimer(recordingMs / 1000)})</span>
+                <MicOff className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="truncate">Selesai ({formatTimer(recordingMs / 1000)})</span>
               </Button>
             ) : (
               <Button
                 type="button"
                 disabled={callPhase !== "user_idle"}
                 onClick={() => void startRecording()}
-                className="min-h-[48px] rounded-full bg-[#C50000] px-6 text-sm font-extrabold text-white hover:bg-[#991B1B] disabled:opacity-50"
+                className="min-h-[44px] min-w-0 shrink rounded-full bg-[#C50000] px-4 text-xs font-extrabold text-white hover:bg-[#991B1B] disabled:opacity-50 sm:min-h-[48px] sm:px-6 sm:text-sm"
               >
-                <Mic className="h-4 w-4" aria-hidden="true" />
-                <span>
+                <Mic className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="truncate">
                   {callPhase === "ai_speaking"
-                    ? "Dengarkan Pewawancara..."
+                    ? "Dengarkan..."
                     : callPhase === "thinking" || callPhase === "ending"
                       ? "Memproses..."
-                      : "Mulai Bicara (Spacebar)"}
+                      : "Mulai Bicara"}
                 </span>
               </Button>
             )}
@@ -815,7 +773,7 @@ export function InterviewStudioWorkspace({
               type="button"
               onClick={() => setCamEnabled((p) => !p)}
               aria-label={camEnabled ? "Matikan Kamera" : "Nyalakan Kamera"}
-              className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 sm:h-12 sm:w-12"
             >
               {camEnabled ? <Camera className="h-5 w-5" /> : <CameraOff className="h-5 w-5" />}
             </button>
@@ -825,7 +783,7 @@ export function InterviewStudioWorkspace({
               onClick={() => setShowSubtitle((p) => !p)}
               aria-label="Toggle Subtitle"
               className={cn(
-                "flex h-12 w-12 items-center justify-center rounded-full transition-colors",
+                "flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors sm:h-12 sm:w-12",
                 showSubtitle ? "bg-white/25 text-[#FCD5D5]" : "bg-white/10 text-white/70",
               )}
             >
@@ -836,7 +794,7 @@ export function InterviewStudioWorkspace({
               type="button"
               onClick={() => setConfirmEndOpen(true)}
               aria-label="Akhiri Panggilan"
-              className="flex h-12 items-center gap-2 rounded-full bg-[#BE123C] px-4 text-xs font-extrabold text-white hover:bg-[#9F1239]"
+              className="flex h-11 w-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#BE123C] text-xs font-extrabold text-white hover:bg-[#9F1239] sm:h-12 sm:w-auto sm:px-4"
             >
               <PhoneOff className="h-4 w-4" aria-hidden="true" />
               <span className="hidden sm:inline">Akhiri</span>
@@ -985,24 +943,13 @@ export function InterviewStudioWorkspace({
                       : "border-[#E5E7EB] bg-white hover:border-[#CBD5E1]",
                   )}
                 >
-                  <div className="relative aspect-video w-full overflow-hidden bg-[#11161D]">
-                    {p.portraitUrl ? (
-                      // biome-ignore lint/performance/noImgElement: static local persona portrait
-                      <img
-                        src={p.portraitUrl}
-                        alt={p.name}
-                        className="h-full w-full object-cover object-top"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full flex-col items-center justify-center bg-[radial-gradient(circle_at_50%_40%,#9F1239_0%,#2A070F_100%)] text-white">
-                        <Flame className="h-8 w-8 text-[#FB7185]" aria-hidden="true" />
-                        <span className="mt-1 text-xs font-extrabold tracking-wide uppercase">
-                          Stress Test 18+
-                        </span>
-                      </div>
-                    )}
+                  <div className="relative aspect-video w-full overflow-hidden bg-[#09090B]">
+                    <RobotVisorAvatar personaKey={p.key} mode="card" />
+                    <span className="absolute top-2.5 left-2.5 z-20 rounded-full bg-black/65 px-2 py-0.5 font-mono text-[9px] font-bold tracking-wide text-white/75 backdrop-blur-md">
+                      {p.firmwareLabel}
+                    </span>
                     <span
-                      className="absolute top-2.5 right-2.5 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold text-white"
+                      className="absolute top-2.5 right-2.5 z-20 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold text-white shadow-sm"
                       style={{ backgroundColor: p.accentHex }}
                     >
                       {p.badge}

@@ -11,6 +11,7 @@ export interface InterviewPersonaUiMeta {
   toneLevel: "warm" | "sharp" | "sarcastic" | "brutal";
   requiresConsent: boolean;
   accentHex: string;
+  firmwareLabel: string;
   portraitUrl: string | null;
   videoBasePath: string;
   availableClips: readonly InterviewClipKey[];
@@ -29,7 +30,8 @@ export const INTERVIEW_PERSONA_UI: Readonly<Record<InterviewPersonaKey, Intervie
     toneLevel: "warm",
     requiresConsent: false,
     accentHex: "#C50000",
-    portraitUrl: "/interview-videos/rina-profesional/base.jpg",
+    firmwareLabel: "HR_STANDARD",
+    portraitUrl: "/interview-avatars/lk-robot-bust.webp",
     videoBasePath: "/interview-videos/rina-profesional",
     availableClips: ["idle_neutral", "listening_nod", "thinking_notes", "speaking_normal"],
   },
@@ -45,7 +47,8 @@ export const INTERVIEW_PERSONA_UI: Readonly<Record<InterviewPersonaKey, Intervie
     toneLevel: "sharp",
     requiresConsent: false,
     accentHex: "#0369A1",
-    portraitUrl: "/interview-videos/bima-kritis/base.jpg",
+    firmwareLabel: "ANALYST_PRO",
+    portraitUrl: "/interview-avatars/lk-robot-bust.webp",
     videoBasePath: "/interview-videos/bima-kritis",
     availableClips: ["idle_neutral", "listening_nod", "thinking_notes", "speaking_normal"],
   },
@@ -61,7 +64,8 @@ export const INTERVIEW_PERSONA_UI: Readonly<Record<InterviewPersonaKey, Intervie
     toneLevel: "sarcastic",
     requiresConsent: false,
     accentHex: "#B45309",
-    portraitUrl: "/interview-videos/dian-nyebelin/base.jpg",
+    firmwareLabel: "SARCASM_OS",
+    portraitUrl: "/interview-avatars/lk-robot-bust.webp",
     videoBasePath: "/interview-videos/dian-nyebelin",
     availableClips: [
       "idle_neutral",
@@ -83,7 +87,8 @@ export const INTERVIEW_PERSONA_UI: Readonly<Record<InterviewPersonaKey, Intervie
     toneLevel: "brutal",
     requiresConsent: true,
     accentHex: "#BE123C",
-    portraitUrl: "/interview-videos/raka-brutal/base.jpg",
+    firmwareLabel: "OVERCLOCK_REDLINE",
+    portraitUrl: "/interview-avatars/lk-robot-bust.webp",
     videoBasePath: "/interview-videos/raka-brutal",
     availableClips: [
       "idle_neutral",
