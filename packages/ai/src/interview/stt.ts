@@ -4,6 +4,7 @@ import {
   type GeminiClientLike,
   getGeminiFlashModel,
 } from "../provider/gemini";
+import { isTimeoutOrAbortError, markKeyCooldown, parseKeyList, pickRotatedKeys } from "./key-pool";
 
 export const MAX_INTERVIEW_AUDIO_BYTES = 10 * 1024 * 1024; // 10 MB (~2 min WebM/MP4/WAV)
 export const MIN_INTERVIEW_AUDIO_BYTES = 1024; // Reject empty/header-only container fragments
@@ -43,6 +44,8 @@ export interface TranscribeInterviewAudioInput {
   apiKey?: string;
   model?: string | null;
   timeoutMs?: number;
+  deepgramKeys?: string[];
+  fetchFn?: typeof fetch;
 }
 
 export interface TranscribeInterviewAudioResult {
@@ -94,35 +97,56 @@ export function computeSpeakingWpm(
   return Math.max(0, Math.min(320, Math.round(words / minutes)));
 }
 
+export function resolveDeepgramApiKeys(override?: string[]): string[] {
+  if (override) {
+    return parseKeyList(...override);
+  }
+  return parseKeyList(process.env.DEEPGRAM_API_KEYS, process.env.DEEPGRAM_API_KEY);
+}
+
 async function transcribeViaDeepgram(
   audioBuffer: Buffer,
   mimeType: string,
   language: InterviewLanguage,
   timeoutMs: number,
+  deepgramKeys: string[],
+  fetchFn: typeof fetch,
 ): Promise<string | null> {
-  const apiKey = process.env.DEEPGRAM_API_KEY?.trim();
-  if (!apiKey) {
+  const candidates = pickRotatedKeys("deepgram_stt", deepgramKeys);
+  if (candidates.length === 0) {
     return null;
   }
   const langParam = language === "en" ? "en" : "id";
   const url = `https://api.deepgram.com/v1/listen?model=nova-3&smart_format=true&filler_words=true&language=${langParam}`;
-  const response = await fetch(url, {
-    method: "POST",
-    headers: {
-      Authorization: `Token ${apiKey}`,
-      "Content-Type": mimeType,
-    },
-    body: new Uint8Array(audioBuffer),
-    signal: AbortSignal.timeout(timeoutMs),
-  });
-  if (!response.ok) {
-    return null;
+
+  for (const apiKey of candidates) {
+    try {
+      const response = await fetchFn(url, {
+        method: "POST",
+        headers: {
+          Authorization: `Token ${apiKey}`,
+          "Content-Type": mimeType,
+        },
+        body: new Uint8Array(audioBuffer),
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      if (!response.ok) {
+        markKeyCooldown("deepgram_stt", apiKey, response.status, false);
+        continue;
+      }
+      const payload = (await response.json()) as {
+        results?: { channels?: Array<{ alternatives?: Array<{ transcript?: string }> }> };
+      };
+      const transcript =
+        payload?.results?.channels?.[0]?.alternatives?.[0]?.transcript?.trim() ?? "";
+      if (transcript.length > 0) {
+        return transcript;
+      }
+    } catch (err) {
+      markKeyCooldown("deepgram_stt", apiKey, undefined, isTimeoutOrAbortError(err));
+    }
   }
-  const payload = (await response.json()) as {
-    results?: { channels?: Array<{ alternatives?: Array<{ transcript?: string }> }> };
-  };
-  const transcript = payload?.results?.channels?.[0]?.alternatives?.[0]?.transcript?.trim() ?? "";
-  return transcript.length > 0 ? transcript : null;
+  return null;
 }
 
 export async function transcribeInterviewAudio(
@@ -140,14 +164,17 @@ export async function transcribeInterviewAudio(
 
   const mimeType = normalizeInterviewAudioMimeType(input.mimeType);
   const timeoutMs = input.timeoutMs ?? 25_000;
+  const deepgramKeys = resolveDeepgramApiKeys(input.deepgramKeys);
 
-  if (!input.client && process.env.DEEPGRAM_API_KEY?.trim()) {
+  if (!input.client && deepgramKeys.length > 0) {
     try {
       const dg = await transcribeViaDeepgram(
         input.audioBuffer,
         mimeType,
         input.language,
         timeoutMs,
+        deepgramKeys,
+        input.fetchFn ?? fetch,
       );
       if (dg) {
         return {

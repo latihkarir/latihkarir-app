@@ -532,4 +532,46 @@ describe("turn & debrief engines", () => {
       }),
     ).rejects.toBeInstanceOf(InterviewInvalidAudioError);
   });
+
+  it("rotates across multiple DEEPGRAM_API_KEYS and skips cooling-down keys", async () => {
+    const seenAuth: string[] = [];
+    const fetchFn = vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
+      const auth = String((init?.headers as Record<string, string>)?.Authorization ?? "");
+      seenAuth.push(auth);
+      if (auth === "Token dg_bad_402") {
+        return new Response("insufficient credits", { status: 402 });
+      }
+      return new Response(
+        JSON.stringify({
+          results: {
+            channels: [{ alternatives: [{ transcript: "Saya eee siap wawancara." }] }],
+          },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    }) as unknown as typeof fetch;
+
+    const first = await transcribeInterviewAudio({
+      audioBuffer: Buffer.alloc(2048, 1),
+      mimeType: "audio/webm",
+      language: "id",
+      deepgramKeys: ["dg_bad_402, dg_good_1"],
+      fetchFn,
+    });
+    expect(first.provider).toBe("deepgram_stt");
+    expect(first.transcript).toBe("Saya eee siap wawancara.");
+    expect(first.fillerWords).toEqual({ eee: 1 });
+    expect(seenAuth).toEqual(["Token dg_bad_402", "Token dg_good_1"]);
+
+    // Second call skips dg_bad_402 because it is now in 30m cooldown.
+    const second = await transcribeInterviewAudio({
+      audioBuffer: Buffer.alloc(2048, 1),
+      mimeType: "audio/webm",
+      language: "id",
+      deepgramKeys: ["dg_bad_402", "dg_good_1"],
+      fetchFn,
+    });
+    expect(second.provider).toBe("deepgram_stt");
+    expect(seenAuth).toEqual(["Token dg_bad_402", "Token dg_good_1", "Token dg_good_1"]);
+  });
 });
