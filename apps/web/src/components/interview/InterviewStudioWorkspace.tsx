@@ -35,6 +35,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
 import { dispatchCreditsUpdated } from "@/lib/credits/client";
+import { DeepgramStreamClient } from "./DeepgramStreamClient";
 import { type AudioChunkPayload, InterviewAudioEngine } from "./InterviewAudioEngine";
 import { InterviewDebriefView } from "./InterviewDebriefView";
 import { INTERVIEW_PERSONA_UI, INTERVIEW_PERSONA_UI_LIST } from "./personas-ui";
@@ -64,6 +65,7 @@ export interface InterviewStudioWorkspaceProps {
   initialHistory: InterviewSessionSummaryDto[];
   isFeatureEnabled: boolean;
   maintenanceMessage: string | null;
+  deepgramEnabled?: boolean;
 }
 
 function formatTimer(seconds: number): string {
@@ -84,6 +86,7 @@ export function InterviewStudioWorkspace({
   initialHistory,
   isFeatureEnabled,
   maintenanceMessage,
+  deepgramEnabled = false,
 }: InterviewStudioWorkspaceProps) {
   const [stage, setStage] = useState<StageKey>("lobby");
   const [history, setHistory] = useState<InterviewSessionSummaryDto[]>(initialHistory);
@@ -129,6 +132,8 @@ export function InterviewStudioWorkspace({
   const [supportsWebSpeech, setSupportsWebSpeech] = useState<boolean | null>(null);
   const [browserBlockReason, setBrowserBlockReason] = useState<string | null>(null);
   const [liveUserTranscript, setLiveUserTranscript] = useState("");
+  const [userVadSpeaking, setUserVadSpeaking] = useState(false);
+  const [connectingMic, setConnectingMic] = useState(false);
 
   // Refs
   const lobbyVideoRef = useRef<HTMLVideoElement | null>(null);
@@ -136,6 +141,8 @@ export function InterviewStudioWorkspace({
   const mediaStreamRef = useRef<MediaStream | null>(null);
   const recordStartedAtRef = useRef<number>(0);
   const recordingActiveRef = useRef(false);
+  const activeSttProviderRef = useRef<"deepgram_stream" | "web_speech">("web_speech");
+  const deepgramClientRef = useRef<DeepgramStreamClient | null>(null);
   const audioEngineRef = useRef<InterviewAudioEngine | null>(null);
   const cvFileInputRef = useRef<HTMLInputElement | null>(null);
   const micTestStreamRef = useRef<MediaStream | null>(null);
@@ -174,10 +181,26 @@ export function InterviewStudioWorkspace({
     setMicTestLevel(0);
   }, []);
 
-  // Strict allowlist: only official Google Chrome or Microsoft Edge support reliable Web Speech STT.
-  // Brave & other Chromium forks expose webkitSpeechRecognition but lack/block Google's speech backend.
+  // When Deepgram streaming is enabled, every browser with getUserMedia + WebSocket is supported.
+  // Otherwise, fall back to strict Chrome/Edge allowlist for Web Speech API.
   useEffect(() => {
     if (typeof window === "undefined") return;
+    if (deepgramEnabled) {
+      const canStream =
+        typeof navigator !== "undefined" &&
+        typeof navigator.mediaDevices?.getUserMedia === "function" &&
+        typeof window.WebSocket === "function";
+      if (canStream) {
+        setBrowserBlockReason(null);
+        setSupportsWebSpeech(true);
+      } else {
+        setBrowserBlockReason(
+          "Browser ini belum mendukung mikrofon atau WebSocket real-time. Perbarui browser kamu untuk melanjutkan.",
+        );
+        setSupportsWebSpeech(false);
+      }
+      return;
+    }
     let cancelled = false;
     const detect = async () => {
       const w = window as unknown as {
@@ -244,7 +267,7 @@ export function InterviewStudioWorkspace({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [deepgramEnabled]);
 
   // Quietly inspect existing mic permission on mount (no prompt dialog)
   useEffect(() => {
@@ -322,6 +345,8 @@ export function InterviewStudioWorkspace({
   useEffect(() => {
     audioEngineRef.current = new InterviewAudioEngine();
     return () => {
+      deepgramClientRef.current?.abort();
+      deepgramClientRef.current = null;
       audioEngineRef.current?.dispose();
       audioEngineRef.current = null;
     };
@@ -650,47 +675,58 @@ export function InterviewStudioWorkspace({
     const durationMs = Math.max(0, Date.now() - recordStartedAtRef.current);
     setCallPhase("thinking");
     setCurrentClip("thinking_notes");
+    setUserVadSpeaking(false);
     audioEngineRef.current?.playBackchannel(activeSession.personaKey, activeSession.language, 1200);
     audioEngineRef.current?.startTypingSfx();
 
-    // Stop live Web Speech recognition and allow a brief flush of the final phrase.
-    const speechRec = speechRecRef.current;
-    speechRecRef.current = null;
-    if (speechRec) {
-      await new Promise<void>((resolve) => {
-        let done = false;
-        const finish = () => {
-          if (done) return;
-          done = true;
-          resolve();
-        };
-        const timer = window.setTimeout(finish, 300);
-        speechRec.onend = () => {
-          window.clearTimeout(timer);
-          finish();
-        };
-        try {
-          speechRec.stop();
-        } catch {
-          window.clearTimeout(timer);
-          finish();
-        }
-      });
+    let transcript = "";
+    let recErr: string | null = null;
+    const sttProvider = activeSttProviderRef.current;
+
+    if (sttProvider === "deepgram_stream") {
+      const dg = deepgramClientRef.current;
+      deepgramClientRef.current = null;
+      if (dg) {
+        const res = await dg.stop();
+        transcript = res.transcript;
+        recErr = res.error;
+      }
+    } else {
+      // Stop live Web Speech recognition and allow a brief flush of the final phrase.
+      const speechRec = speechRecRef.current;
+      speechRecRef.current = null;
+      if (speechRec) {
+        await new Promise<void>((resolve) => {
+          let done = false;
+          const finish = () => {
+            if (done) return;
+            done = true;
+            resolve();
+          };
+          const timer = window.setTimeout(finish, 300);
+          speechRec.onend = () => {
+            window.clearTimeout(timer);
+            finish();
+          };
+          try {
+            speechRec.stop();
+          } catch {
+            window.clearTimeout(timer);
+            finish();
+          }
+        });
+      }
+      transcript = [speechCommittedRef.current, speechFinalRef.current, speechInterimRef.current]
+        .join(" ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 4000);
+      recErr = speechErrorRef.current;
+      speechCommittedRef.current = "";
+      speechFinalRef.current = "";
+      speechInterimRef.current = "";
+      speechErrorRef.current = null;
     }
-    const transcript = [
-      speechCommittedRef.current,
-      speechFinalRef.current,
-      speechInterimRef.current,
-    ]
-      .join(" ")
-      .replace(/\s+/g, " ")
-      .trim()
-      .slice(0, 4000);
-    const recErr = speechErrorRef.current;
-    speechCommittedRef.current = "";
-    speechFinalRef.current = "";
-    speechInterimRef.current = "";
-    speechErrorRef.current = null;
     setLiveUserTranscript("");
 
     if (transcript.length < 2) {
@@ -701,7 +737,9 @@ export function InterviewStudioWorkspace({
         setErrorMsg(
           recErr === "not-allowed"
             ? "Izin mikrofon ditolak di browser. Aktifkan izin lalu coba lagi."
-            : "Koneksi layanan suara Chrome terputus. Pastikan internet stabil lalu coba lagi.",
+            : sttProvider === "deepgram_stream"
+              ? "Koneksi layanan suara real-time terputus. Pastikan internet stabil lalu coba lagi."
+              : "Koneksi layanan suara Chrome terputus. Pastikan internet stabil lalu coba lagi.",
         );
         return;
       }
@@ -779,6 +817,7 @@ export function InterviewStudioWorkspace({
     try {
       const form = new FormData();
       form.append("transcript", transcript);
+      form.append("sttProvider", sttProvider);
       form.append("audioDurationMs", String(Math.max(500, durationMs)));
       form.append("elapsedSeconds", String(elapsedSeconds));
       form.append("cameraMetrics", JSON.stringify(camMetrics.getMetricsSnapshot()));
@@ -824,12 +863,46 @@ export function InterviewStudioWorkspace({
     }
   }, [activeSession, camMetrics, elapsedSeconds, playAiResponse]);
 
-  const startRecording = useCallback(() => {
+  const startRecording = useCallback(async () => {
     setErrorMsg(null);
-    if (callPhase !== "user_idle") {
+    if (callPhase !== "user_idle" || connectingMic) {
       return;
     }
 
+    if (deepgramEnabled && activeSession) {
+      audioEngineRef.current?.stopSpeech();
+      stopMicTest();
+      setLiveUserTranscript("");
+      setUserVadSpeaking(false);
+      setConnectingMic(true);
+      const client = new DeepgramStreamClient();
+      deepgramClientRef.current = client;
+      activeSttProviderRef.current = "deepgram_stream";
+      try {
+        await client.start(activeSession.id, {
+          onTranscript: (preview) => setLiveUserTranscript(preview),
+          onSpeechActivity: (speaking) => setUserVadSpeaking(speaking),
+        });
+        recordStartedAtRef.current = Date.now();
+        recordingActiveRef.current = true;
+        setCallPhase("recording");
+        setCurrentClip("listening_nod");
+      } catch (err) {
+        client.abort();
+        deepgramClientRef.current = null;
+        recordingActiveRef.current = false;
+        setErrorMsg(
+          err instanceof Error
+            ? err.message
+            : "Gagal menghubungkan layanan suara real-time. Pastikan izin mikrofon aktif lalu coba lagi.",
+        );
+      } finally {
+        setConnectingMic(false);
+      }
+      return;
+    }
+
+    activeSttProviderRef.current = "web_speech";
     type SpeechRecResultEvent = {
       resultIndex: number;
       results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }>;
@@ -939,7 +1012,7 @@ export function InterviewStudioWorkspace({
       recordingActiveRef.current = false;
       setErrorMsg("Gagal memulai pengenalan suara. Pastikan izin mikrofon aktif di Chrome/Edge.");
     }
-  }, [callPhase, activeSession?.language, language, stopMicTest]);
+  }, [callPhase, connectingMic, deepgramEnabled, activeSession, language, stopMicTest]);
 
   // Auto-stop recording at 120 seconds
   useEffect(() => {
@@ -980,6 +1053,11 @@ export function InterviewStudioWorkspace({
     setCallPhase("ending");
     audioEngineRef.current?.stopSpeech();
     recordingActiveRef.current = false;
+    setUserVadSpeaking(false);
+    if (deepgramClientRef.current) {
+      deepgramClientRef.current.abort();
+      deepgramClientRef.current = null;
+    }
     if (speechRecRef.current) {
       try {
         speechRecRef.current.abort();
@@ -1203,7 +1281,12 @@ export function InterviewStudioWorkspace({
               <div className="pointer-events-none absolute right-4 bottom-16 left-4 z-30 mx-auto max-w-2xl rounded-[14px] border border-white/10 bg-black/80 px-4 py-2.5 text-center text-sm leading-relaxed text-white shadow-lg backdrop-blur-md sm:bottom-14">
                 {callPhase === "recording" ? (
                   <span>
-                    <span className="mr-1.5 text-xs font-bold text-[#FCA5A5]">Kamu:</span>
+                    <span className="mr-1.5 inline-flex items-center gap-1.5 text-xs font-bold text-[#FCA5A5]">
+                      {userVadSpeaking ? (
+                        <span className="h-2 w-2 animate-pulse rounded-full bg-[#4ADE80]" />
+                      ) : null}
+                      Kamu:
+                    </span>
                     {liveUserTranscript}
                   </span>
                 ) : (
@@ -1283,17 +1366,23 @@ export function InterviewStudioWorkspace({
             ) : (
               <Button
                 type="button"
-                disabled={callPhase !== "user_idle"}
+                disabled={callPhase !== "user_idle" || connectingMic}
                 onClick={() => void startRecording()}
                 className="min-h-[44px] min-w-0 shrink rounded-full bg-[#C50000] px-4 text-xs font-extrabold text-white hover:bg-[#991B1B] disabled:opacity-50 sm:min-h-[48px] sm:px-6 sm:text-sm"
               >
-                <Mic className="h-4 w-4 shrink-0" aria-hidden="true" />
+                {connectingMic ? (
+                  <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Mic className="h-4 w-4 shrink-0" aria-hidden="true" />
+                )}
                 <span className="truncate">
-                  {callPhase === "ai_speaking"
-                    ? "Dengarkan..."
-                    : callPhase === "thinking" || callPhase === "ending"
-                      ? "Memproses..."
-                      : "Mulai Bicara"}
+                  {connectingMic
+                    ? "Menghubungkan mic..."
+                    : callPhase === "ai_speaking"
+                      ? "Dengarkan..."
+                      : callPhase === "thinking" || callPhase === "ending"
+                        ? "Memproses..."
+                        : "Mulai Bicara"}
                 </span>
               </Button>
             )}
@@ -1764,9 +1853,18 @@ export function InterviewStudioWorkspace({
               </p>
             )}
             <p className="border-t border-[#E5E7EB] pt-2 text-[11px] text-[#475569]">
-              Untuk hasil &amp; kecepatan suara terbaik, gunakan{" "}
-              <strong className="font-bold text-[#111827]">Google Chrome</strong> (atau Microsoft
-              Edge).
+              {deepgramEnabled ? (
+                <>
+                  Mendukung semua browser modern (Chrome, Brave, Edge, Firefox, dan Safari) dengan
+                  transkrip real-time.
+                </>
+              ) : (
+                <>
+                  Untuk hasil &amp; kecepatan suara terbaik, gunakan{" "}
+                  <strong className="font-bold text-[#111827]">Google Chrome</strong> (atau
+                  Microsoft Edge).
+                </>
+              )}
             </p>
           </div>
 

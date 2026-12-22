@@ -141,19 +141,22 @@ export async function POST(req: Request, context: RouteContext) {
       return apiError({
         code: "VALIDATION_ERROR",
         status: 422,
-        message:
-          "Transkrip suara belum tertangkap. Pastikan kamu memakai Google Chrome atau Microsoft Edge dan bicara minimal 1 detik.",
+        message: "Transkrip suara belum tertangkap. Coba bicara lebih jelas minimal 1 detik.",
         requestId,
         timing,
       });
     }
+
+    const rawSttProvider = formData.get("sttProvider");
+    const sttProvider: "deepgram_stream" | "web_speech" =
+      rawSttProvider === "deepgram_stream" ? "deepgram_stream" : "web_speech";
 
     const audioDurationMsRaw = Number(formData.get("audioDurationMs") ?? "0");
     const audioDurationMs = Number.isFinite(audioDurationMsRaw)
       ? Math.max(0, Math.min(130_000, Math.trunc(audioDurationMsRaw)))
       : 0;
     audioDebugMeta = {
-      sttProvider: "web_speech",
+      sttProvider,
       transcriptChars: transcript.length,
       audioDurationMs,
     };
@@ -183,7 +186,7 @@ export async function POST(req: Request, context: RouteContext) {
     const startedAt = Date.now();
     const stt = {
       transcript,
-      provider: "web_speech" as const,
+      provider: sttProvider,
       fillerWords: computeFillerWords(transcript),
       wordCount: transcript.split(/\s+/).filter(Boolean).length,
     };

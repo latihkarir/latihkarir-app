@@ -1,4 +1,4 @@
-import type { InterviewLanguage } from "@lamarin/db";
+import type { InterviewCvSnapshot, InterviewLanguage } from "@lamarin/db";
 import {
   executeWithGeminiClient,
   type GeminiClientLike,
@@ -102,6 +102,227 @@ export function resolveDeepgramApiKeys(override?: string[]): string[] {
     return parseKeyList(...override);
   }
   return parseKeyList(process.env.DEEPGRAM_API_KEYS, process.env.DEEPGRAM_API_KEY);
+}
+
+export function hasDeepgramApiKeys(override?: string[]): boolean {
+  return resolveDeepgramApiKeys(override).length > 0;
+}
+
+const KEYTERM_NOISE_WORDS = new Set([
+  "the",
+  "and",
+  "for",
+  "with",
+  "that",
+  "this",
+  "from",
+  "your",
+  "will",
+  "have",
+  "are",
+  "you",
+  "our",
+  "who",
+  "all",
+  "can",
+  "not",
+  "but",
+  "yang",
+  "dan",
+  "atau",
+  "untuk",
+  "dengan",
+  "dari",
+  "pada",
+  "bisa",
+  "akan",
+  "juga",
+  "kami",
+  "saya",
+  "kamu",
+  "kita",
+  "pt",
+  "tbk",
+  "cv",
+  "inc",
+  "ltd",
+]);
+
+function sanitizeKeyterm(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const cleaned = raw
+    .replace(/[\r\n\t,;]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (cleaned.length < 2 || cleaned.length > 40) return null;
+  if (KEYTERM_NOISE_WORDS.has(cleaned.toLowerCase())) return null;
+  return cleaned;
+}
+
+export interface ExtractInterviewKeytermsInput {
+  targetRole?: string | null;
+  cvSnapshot?: InterviewCvSnapshot | null;
+  targetJdText?: string | null;
+  maxTerms?: number;
+}
+
+export function extractInterviewKeyterms(input: ExtractInterviewKeytermsInput): string[] {
+  const maxTerms = Math.max(1, Math.min(100, input.maxTerms ?? 50));
+  const seen = new Set<string>();
+  const out: string[] = [];
+
+  const push = (raw: string | null | undefined) => {
+    if (out.length >= maxTerms) return;
+    const term = sanitizeKeyterm(raw);
+    if (!term) return;
+    const lower = term.toLowerCase();
+    if (seen.has(lower)) return;
+    seen.add(lower);
+    out.push(term);
+  };
+
+  push("Latih Karir");
+  if (input.targetRole) {
+    push(input.targetRole);
+  }
+
+  const cv = input.cvSnapshot;
+  if (cv) {
+    for (const skill of cv.skills ?? []) {
+      push(skill);
+    }
+    for (const exp of cv.experiences ?? []) {
+      push(exp.company);
+      push(exp.role);
+    }
+    for (const edu of cv.educations ?? []) {
+      push(edu.institution);
+    }
+  }
+
+  if (input.targetJdText) {
+    // Extract high-signal tech terms / acronyms (e.g. Next.js, CI/CD, PostgreSQL, KPI, SQL, AWS).
+    const matches = input.targetJdText.match(/\b[A-Za-z][A-Za-z0-9.+#/-]{1,24}\b/g);
+    if (matches) {
+      for (const token of matches) {
+        if (out.length >= maxTerms) break;
+        const hasSignal = /[A-Z0-9.+#/-]/.test(token.slice(1)) || /^[A-Z]{2,6}$/.test(token);
+        if (hasSignal) {
+          push(token.replace(/\.+$/, ""));
+        }
+      }
+    }
+  }
+
+  return out;
+}
+
+export interface BuildDeepgramStreamUrlInput {
+  language: InterviewLanguage;
+  keyterms?: readonly string[];
+  endpointingMs?: number;
+  utteranceEndMs?: number;
+}
+
+export function buildDeepgramStreamUrl(input: BuildDeepgramStreamUrlInput): string {
+  const params = new URLSearchParams();
+  params.set("model", "nova-3");
+  // Live-verified: language=multi handles Indonesian + English code-switching cleanly; en locks English-only sessions.
+  params.set("language", input.language === "en" ? "en" : "multi");
+  params.set("encoding", "linear16");
+  params.set("sample_rate", "16000");
+  params.set("channels", "1");
+  params.set("interim_results", "true");
+  params.set("endpointing", String(Math.max(100, Math.min(5000, input.endpointingMs ?? 800))));
+  params.set(
+    "utterance_end_ms",
+    String(Math.max(1000, Math.min(5000, input.utteranceEndMs ?? 1000))),
+  );
+  params.set("vad_events", "true");
+  params.set("smart_format", "true");
+  params.set("filler_words", "true");
+
+  const terms = input.keyterms ?? [];
+  for (const term of terms.slice(0, 100)) {
+    const cleaned = sanitizeKeyterm(term);
+    if (cleaned) {
+      params.append("keyterm", cleaned);
+    }
+  }
+
+  return `wss://api.deepgram.com/v1/listen?${params.toString()}`;
+}
+
+export interface MintDeepgramTokenInput {
+  ttlSeconds?: number;
+  timeoutMs?: number;
+  deepgramKeys?: string[];
+  fetchFn?: typeof fetch;
+}
+
+export interface MintDeepgramTokenResult {
+  accessToken: string;
+  expiresIn: number;
+}
+
+export async function mintDeepgramTemporaryToken(
+  input: MintDeepgramTokenInput = {},
+): Promise<MintDeepgramTokenResult> {
+  const keys = resolveDeepgramApiKeys(input.deepgramKeys);
+  const candidates = pickRotatedKeys("deepgram_stt", keys);
+  if (candidates.length === 0) {
+    throw new Error("DEEPGRAM_API_KEYS is not configured.");
+  }
+
+  const ttlSeconds = Math.max(10, Math.min(120, Math.trunc(input.ttlSeconds ?? 30)));
+  const timeoutMs = Math.max(2000, Math.min(15_000, input.timeoutMs ?? 8000));
+  const fetchFn = input.fetchFn ?? fetch;
+
+  let lastStatus: number | undefined;
+  let lastError: string | undefined;
+
+  for (const apiKey of candidates) {
+    try {
+      const response = await fetchFn("https://api.deepgram.com/v1/auth/grant", {
+        method: "POST",
+        headers: {
+          Authorization: `Token ${apiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ ttl_seconds: ttlSeconds }),
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      if (!response.ok) {
+        lastStatus = response.status;
+        lastError = `Deepgram auth/grant returned HTTP ${response.status}`;
+        markKeyCooldown("deepgram_stt", apiKey, response.status, false);
+        continue;
+      }
+      const payload = (await response.json()) as {
+        access_token?: string;
+        expires_in?: number;
+      };
+      const accessToken = payload.access_token?.trim() ?? "";
+      if (!accessToken) {
+        lastError = "Deepgram auth/grant returned an empty access_token.";
+        continue;
+      }
+      return {
+        accessToken,
+        expiresIn:
+          typeof payload.expires_in === "number" && Number.isFinite(payload.expires_in)
+            ? payload.expires_in
+            : ttlSeconds,
+      };
+    } catch (err) {
+      lastError = err instanceof Error ? err.message : String(err);
+      markKeyCooldown("deepgram_stt", apiKey, undefined, isTimeoutOrAbortError(err));
+    }
+  }
+
+  throw new Error(
+    lastError || `Unable to mint Deepgram token (status=${lastStatus ?? "unknown"}).`,
+  );
 }
 
 async function transcribeViaDeepgram(
