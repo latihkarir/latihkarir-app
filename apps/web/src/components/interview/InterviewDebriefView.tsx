@@ -202,15 +202,26 @@ async function downloadRoastCardPng(
   report: InterviewDebriefReport,
   persona: DebriefPersonaMeta,
   targetRole: string,
+  format: "square" | "story" = "square",
 ) {
+  const isStory = format === "story";
+  const W = 1080;
+  const H = isStory ? 1920 : 1080;
   const canvas = document.createElement("canvas");
-  canvas.width = 1080;
-  canvas.height = 1080;
+  canvas.width = W;
+  canvas.height = H;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
   // Dynamic persona studio background gradient
-  const grad = ctx.createRadialGradient(780, 260, 80, 540, 540, 860);
+  const grad = ctx.createRadialGradient(
+    isStory ? W / 2 : 780,
+    isStory ? 560 : 260,
+    80,
+    W / 2,
+    H / 2,
+    isStory ? 1150 : 860,
+  );
   if (persona.key === "raka") {
     grad.addColorStop(0, "#680A0A");
     grad.addColorStop(0.55, "#260306");
@@ -229,91 +240,156 @@ async function downloadRoastCardPng(
     grad.addColorStop(1, "#090608");
   }
   ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 1080, 1080);
+  ctx.fillRect(0, 0, W, H);
 
   // Subtle frame
   ctx.strokeStyle = "rgba(255,255,255,0.16)";
   ctx.lineWidth = 3;
-  ctx.strokeRect(56, 56, 968, 968);
+  ctx.strokeRect(56, 56, W - 112, H - 112);
 
-  // Draw sleek transparent LK Squircle mascot on top-right corner with score-reactive LED face
   const robotImg = await loadRobotBustImage();
-  if (robotImg) {
-    const rw = 310;
-    const rh = Math.round(rw * (896 / 960));
-    const rx = 682;
-    const ry = 92;
-    ctx.drawImage(robotImg, rx, ry, rw, rh);
-    drawRoastRobotFace(
-      ctx,
-      rx + rw * 0.3097,
-      ry + rh * 0.2176,
-      rw * 0.3798,
-      rh * 0.36,
-      report.executive.overallScore,
-      persona.key,
-    );
-  }
 
-  // Header badge
-  ctx.fillStyle = "rgba(255,255,255,0.14)";
-  ctx.fillRect(96, 104, 360, 48);
-  ctx.fillStyle = "#FFFFFF";
-  ctx.font = "700 22px system-ui, sans-serif";
-  ctx.fillText(`INTERVIEW · ${persona.badge.toUpperCase()}`, 122, 136);
+  if (isStory) {
+    // === 9:16 VERTICAL STORY LAYOUT (1080x1920) ===
+    const badgeText = `INTERVIEW · ${persona.badge.toUpperCase()}`;
+    ctx.font = "700 26px system-ui, sans-serif";
+    const bw = ctx.measureText(badgeText).width + 64;
+    ctx.fillStyle = "rgba(255,255,255,0.14)";
+    ctx.fillRect((W - bw) / 2, 130, bw, 58);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.textAlign = "center";
+    ctx.fillText(badgeText, W / 2, 169);
 
-  // Score + dynamic measured spacing before "/ 100 · verdict"
-  const scoreText = `${report.executive.overallScore}`;
-  ctx.font = "800 128px system-ui, sans-serif";
-  ctx.fillStyle = "#FFFFFF";
-  ctx.fillText(scoreText, 96, 294);
-  const scoreW = ctx.measureText(scoreText).width;
-  ctx.font = "600 28px system-ui, sans-serif";
-  ctx.fillStyle = "rgba(255,255,255,0.78)";
-  ctx.fillText(
-    `/ 100 · ${report.executive.verdictLabel}`,
-    96 + scoreW + 16,
-    282,
-    560 - scoreW - 16,
-  );
-
-  // Role line
-  ctx.font = "600 26px system-ui, sans-serif";
-  ctx.fillStyle = "rgba(255,255,255,0.85)";
-  ctx.fillText(`Posisi: ${targetRole.slice(0, 32)} · ${persona.name}`, 96, 362, 560);
-
-  // Divider
-  ctx.fillStyle = "rgba(255,255,255,0.22)";
-  ctx.fillRect(96, 412, 888, 2);
-
-  // Roast Quote wrapped
-  ctx.fillStyle = "#FFFFFF";
-  ctx.font = "800 42px system-ui, sans-serif";
-  const words = `“${report.executive.roastQuote}”`.split(/\s+/);
-  let line = "";
-  let y = 506;
-  for (const word of words) {
-    const test = line ? `${line} ${word}` : word;
-    if (ctx.measureText(test).width > 880 && line) {
-      ctx.fillText(line, 96, y);
-      line = word;
-      y += 58;
-      if (y > 820) break;
-    } else {
-      line = test;
+    if (robotImg) {
+      const rw = 520;
+      const rh = Math.round(rw * (896 / 960));
+      const rx = (W - rw) / 2;
+      const ry = 260;
+      ctx.drawImage(robotImg, rx, ry, rw, rh);
+      drawRoastRobotFace(
+        ctx,
+        rx + rw * 0.3097,
+        ry + rh * 0.2176,
+        rw * 0.3798,
+        rh * 0.36,
+        report.executive.overallScore,
+        persona.key,
+      );
     }
-  }
-  if (line && y <= 840) {
-    ctx.fillText(line, 96, y);
-  }
 
-  // Footer branding
-  ctx.fillStyle = "rgba(255,255,255,0.72)";
-  ctx.font = "600 24px system-ui, sans-serif";
-  ctx.fillText("Simulasi Wawancara AI · Latih Karir", 96, 970);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "800 180px system-ui, sans-serif";
+    ctx.fillText(`${report.executive.overallScore}`, W / 2, 950);
+    ctx.font = "700 36px system-ui, sans-serif";
+    ctx.fillStyle = "rgba(255,255,255,0.82)";
+    ctx.fillText(`/ 100 · ${report.executive.verdictLabel}`, W / 2, 1020, 880);
+    ctx.font = "600 28px system-ui, sans-serif";
+    ctx.fillStyle = "rgba(255,255,255,0.72)";
+    ctx.fillText(`Posisi: ${targetRole.slice(0, 36)} · ${persona.name}`, W / 2, 1082, 880);
+
+    ctx.fillStyle = "rgba(255,255,255,0.22)";
+    ctx.fillRect(140, 1140, W - 280, 2);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "800 50px system-ui, sans-serif";
+    const words = `“${report.executive.roastQuote}”`.split(/\s+/);
+    let line = "";
+    let y = 1260;
+    for (const word of words) {
+      const test = line ? `${line} ${word}` : word;
+      if (ctx.measureText(test).width > 860 && line) {
+        ctx.fillText(line, W / 2, y);
+        line = word;
+        y += 68;
+        if (y > 1650) break;
+      } else {
+        line = test;
+      }
+    }
+    if (line && y <= 1670) {
+      ctx.fillText(line, W / 2, y);
+    }
+
+    ctx.fillStyle = "rgba(255,255,255,0.78)";
+    ctx.font = "700 28px system-ui, sans-serif";
+    ctx.fillText("Simulasi Wawancara AI · Latih Karir", W / 2, 1790);
+    ctx.fillStyle = "#FCA5A5";
+    ctx.font = "600 24px system-ui, sans-serif";
+    ctx.fillText("latihkarir.id/interview", W / 2, 1834);
+    ctx.textAlign = "left";
+  } else {
+    // === 1:1 FEED LAYOUT (1080x1080) ===
+    if (robotImg) {
+      const rw = 310;
+      const rh = Math.round(rw * (896 / 960));
+      const rx = 682;
+      const ry = 92;
+      ctx.drawImage(robotImg, rx, ry, rw, rh);
+      drawRoastRobotFace(
+        ctx,
+        rx + rw * 0.3097,
+        ry + rh * 0.2176,
+        rw * 0.3798,
+        rh * 0.36,
+        report.executive.overallScore,
+        persona.key,
+      );
+    }
+
+    ctx.fillStyle = "rgba(255,255,255,0.14)";
+    ctx.fillRect(96, 104, 360, 48);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "700 22px system-ui, sans-serif";
+    ctx.fillText(`INTERVIEW · ${persona.badge.toUpperCase()}`, 122, 136);
+
+    const scoreText = `${report.executive.overallScore}`;
+    ctx.font = "800 128px system-ui, sans-serif";
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillText(scoreText, 96, 294);
+    const scoreW = ctx.measureText(scoreText).width;
+    ctx.font = "600 28px system-ui, sans-serif";
+    ctx.fillStyle = "rgba(255,255,255,0.78)";
+    ctx.fillText(
+      `/ 100 · ${report.executive.verdictLabel}`,
+      96 + scoreW + 16,
+      282,
+      560 - scoreW - 16,
+    );
+
+    ctx.font = "600 26px system-ui, sans-serif";
+    ctx.fillStyle = "rgba(255,255,255,0.85)";
+    ctx.fillText(`Posisi: ${targetRole.slice(0, 32)} · ${persona.name}`, 96, 362, 560);
+
+    ctx.fillStyle = "rgba(255,255,255,0.22)";
+    ctx.fillRect(96, 412, 888, 2);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "800 42px system-ui, sans-serif";
+    const words = `“${report.executive.roastQuote}”`.split(/\s+/);
+    let line = "";
+    let y = 506;
+    for (const word of words) {
+      const test = line ? `${line} ${word}` : word;
+      if (ctx.measureText(test).width > 880 && line) {
+        ctx.fillText(line, 96, y);
+        line = word;
+        y += 58;
+        if (y > 820) break;
+      } else {
+        line = test;
+      }
+    }
+    if (line && y <= 840) {
+      ctx.fillText(line, 96, y);
+    }
+
+    ctx.fillStyle = "rgba(255,255,255,0.72)";
+    ctx.font = "600 24px system-ui, sans-serif";
+    ctx.fillText("Simulasi Wawancara AI · Latih Karir", 96, 970);
+  }
 
   const link = document.createElement("a");
-  link.download = `rapor-wawancara-${persona.key}-${report.executive.overallScore}.png`;
+  link.download = `rapor-wawancara-${persona.key}-${report.executive.overallScore}-${isStory ? "9x16" : "1x1"}.png`;
   link.href = canvas.toDataURL("image/png");
   link.click();
 }
@@ -375,10 +451,18 @@ export function InterviewDebriefView({
           <Button
             type="button"
             variant="secondary"
-            onClick={() => void downloadRoastCardPng(report, persona, targetRole)}
+            onClick={() => void downloadRoastCardPng(report, persona, targetRole, "square")}
           >
             <Download className="h-4 w-4" aria-hidden="true" />
-            <span>Download Roast Card</span>
+            <span>Roast Card 1:1</span>
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => void downloadRoastCardPng(report, persona, targetRole, "story")}
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+            <span>Story 9:16</span>
           </Button>
           <Button type="button" onClick={onStartNew}>
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
