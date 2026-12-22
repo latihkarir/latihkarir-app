@@ -23,6 +23,8 @@ export class InterviewAudioEngine {
   private stopped = false;
   private backchannelCache = new Map<string, AudioBuffer[]>();
   private backchannelCursor = new Map<string, number>();
+  private unheardCache = new Map<string, AudioBuffer[]>();
+  private unheardCursor = new Map<string, number>();
 
   private ensureContext(): AudioContext | null {
     if (typeof window === "undefined") {
@@ -78,6 +80,94 @@ export class InterviewAudioEngine {
     if (loaded.length > 0) {
       this.backchannelCache.set(cacheKey, loaded);
     }
+    if (!this.unheardCache.has(cacheKey)) {
+      const unheardLoaded: AudioBuffer[] = [];
+      for (const idx of [1, 2]) {
+        try {
+          const res = await fetch(`/interview-audio/unheard/${prefix}-${idx}.mp3`, {
+            cache: "force-cache",
+          });
+          if (!res.ok) continue;
+          const arr = await res.arrayBuffer();
+          const decoded = await ctx.decodeAudioData(arr);
+          unheardLoaded.push(decoded);
+        } catch {
+          // Non-fatal.
+        }
+      }
+      if (unheardLoaded.length > 0) {
+        this.unheardCache.set(cacheKey, unheardLoaded);
+      }
+    }
+  }
+
+  /** Play an instant in-character "didn't hear you" prompt and return which index (0 or 1) played. */
+  public async playUnheard(
+    personaKey: string,
+    language = "id",
+    options: {
+      onStart?: (idx: number) => void;
+      onLevel?: (level: number) => void;
+      onEnd?: () => void;
+    } = {},
+  ): Promise<number> {
+    this.stopSpeech();
+    this.stopped = false;
+    const cacheKey = `${personaKey}:${language === "en" ? "en" : "id"}`;
+    const cursor = this.unheardCursor.get(cacheKey) ?? 0;
+    const buffers = this.unheardCache.get(cacheKey);
+    const chosenIdx = cursor % 2;
+    this.unheardCursor.set(cacheKey, cursor + 1);
+    const buffer = buffers?.[chosenIdx] ?? buffers?.[0];
+    options.onStart?.(chosenIdx);
+    const ctx = this.ensureContext();
+    if (!buffer || ctx?.state !== "running" || !this.analyser) {
+      options.onLevel?.(0);
+      options.onEnd?.();
+      return chosenIdx;
+    }
+
+    await new Promise<void>((resolve) => {
+      if (this.stopped || !this.analyser) {
+        resolve();
+        return;
+      }
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(this.analyser);
+      this.currentSource = source;
+      const bins = new Uint8Array(this.analyser.frequencyBinCount);
+      const tick = () => {
+        if (this.stopped || !this.analyser || this.currentSource !== source) {
+          options.onLevel?.(0);
+          return;
+        }
+        this.analyser.getByteFrequencyData(bins);
+        let sum = 0;
+        for (let i = 0; i < bins.length; i += 1) {
+          sum += bins[i] ?? 0;
+        }
+        const avg = sum / Math.max(1, bins.length);
+        options.onLevel?.(Math.min(1, avg / 110));
+        this.rafId = window.requestAnimationFrame(tick);
+      };
+      this.rafId = window.requestAnimationFrame(tick);
+      source.onended = () => {
+        if (this.rafId !== null) {
+          window.cancelAnimationFrame(this.rafId);
+          this.rafId = null;
+        }
+        if (this.currentSource === source) {
+          this.currentSource = null;
+        }
+        options.onLevel?.(0);
+        resolve();
+      };
+      source.start();
+    });
+
+    options.onEnd?.();
+    return chosenIdx;
   }
 
   /** Cancel any pending delayed backchannel timer. */

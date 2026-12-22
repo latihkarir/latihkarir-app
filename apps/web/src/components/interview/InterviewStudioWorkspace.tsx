@@ -631,15 +631,84 @@ export function InterviewStudioWorkspace({
 
     if (transcript.length < 2) {
       audioEngineRef.current?.stopTypingSfx();
-      setCallPhase("user_idle");
-      setCurrentClip("listening_nod");
-      setErrorMsg(
-        recErr === "not-allowed"
-          ? "Izin mikrofon ditolak di browser. Aktifkan izin lalu coba lagi."
-          : recErr === "network"
-            ? "Koneksi layanan suara Chrome terputus. Pastikan internet stabil lalu coba lagi."
-            : "Suara belum tertangkap jelas. Pastikan mikrofon aktif lalu bicara minimal 1 detik.",
-      );
+      if (recErr === "not-allowed" || recErr === "network") {
+        setCallPhase("user_idle");
+        setCurrentClip("listening_nod");
+        setErrorMsg(
+          recErr === "not-allowed"
+            ? "Izin mikrofon ditolak di browser. Aktifkan izin lalu coba lagi."
+            : "Koneksi layanan suara Chrome terputus. Pastikan internet stabil lalu coba lagi.",
+        );
+        return;
+      }
+
+      const UNHEARD_LINES: Record<string, { id: [string, string]; en: [string, string] }> = {
+        rina: {
+          id: [
+            "Maaf, suaranya kurang jelas ya. Bisa diulangi?",
+            "Eh, tadi kayaknya kepotong deh. Boleh ulangi sebentar?",
+          ],
+          en: [
+            "Sorry, I missed that. Could you repeat it?",
+            "Oops, your voice cut out a bit. Mind saying that again?",
+          ],
+        },
+        bima: {
+          id: [
+            "Suaranya nggak masuk. Coba ulangi lagi.",
+            "Belum kedengeran jelas. Bisa ulangi singkat?",
+          ],
+          en: [
+            "I didn't catch that. Please say it again.",
+            "Your audio didn't come through clearly. One more time?",
+          ],
+        },
+        dian: {
+          id: [
+            "Hmm? Nggak kedengeran tuh. Coba ulangi.",
+            "Hah, kamu ngomong apa? Suaranya hilang.",
+          ],
+          en: [
+            "Hmm? Didn't catch a word of that. Try again.",
+            "Sorry, were you speaking? I heard nothing.",
+          ],
+        },
+        raka: {
+          id: [
+            "Woi, ngomong apa sih lu? Nggak kedengeran!",
+            "Hah? Suara lu nggak masuk, ulangi yang jelas!",
+          ],
+          en: [
+            "What the hell did you just say? I couldn't hear you!",
+            "Speak up—your audio didn't come through at all!",
+          ],
+        },
+      };
+      const linePair =
+        UNHEARD_LINES[activeSession.personaKey]?.[activeSession.language === "en" ? "en" : "id"] ??
+        UNHEARD_LINES.rina?.id;
+      const isSharp = activeSession.personaKey === "raka" || activeSession.personaKey === "dian";
+      setErrorMsg(null);
+      setCallPhase("ai_speaking");
+      setCurrentClip(isSharp ? "speaking_annoyed" : "speaking_normal");
+      setSubtitleText(linePair?.[0] ?? "Maaf, suaranya kurang jelas. Bisa diulangi?");
+      await audioEngineRef.current?.playUnheard(activeSession.personaKey, activeSession.language, {
+        onStart: (idx) => {
+          if (linePair?.[idx]) {
+            setSubtitleText(linePair[idx]);
+          }
+        },
+        onLevel: setSpeakLevel,
+        onEnd: () => {
+          setSpeakLevel(0);
+          setCurrentClip("listening_nod");
+          setCallPhase("user_idle");
+        },
+      });
+      if (!audioEngineRef.current) {
+        setCurrentClip("listening_nod");
+        setCallPhase("user_idle");
+      }
       return;
     }
 
