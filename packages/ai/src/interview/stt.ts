@@ -146,10 +146,10 @@ export async function transcribeInterviewAudio(
   const model = input.model?.trim() || getGeminiFlashModel();
   const langHint =
     input.language === "en"
-      ? "Bahasa Inggris"
+      ? "English"
       : input.language === "mix"
-        ? "campuran Bahasa Indonesia dan Inggris"
-        : "Bahasa Indonesia";
+        ? "Indonesian and English (code-switched)"
+        : "Indonesian";
 
   const response = await executeWithGeminiClient(
     {
@@ -165,13 +165,13 @@ export async function transcribeInterviewAudio(
             role: "user",
             parts: [
               {
-                text: `Transkripkan audio jawaban kandidat wawancara berikut dalam ${langHint} secara akurat APA ADANYA (termasuk filler words seperti "eee", "hmm", "anu", "kayak" bila memang diucapkan). Jika audio hampir kosong/hanya derau, balas tepat: [SUNYI]. Kembalikan teks transkrip saja tanpa penjelasan tambahan.`,
-              },
-              {
                 inlineData: {
                   mimeType,
                   data: input.audioBuffer.toString("base64"),
                 },
+              },
+              {
+                text: `Transcribe this ${langHint} spoken interview answer verbatim word for word, including filler words such as "eee", "hmm", "anu", "kayak", "uh", or "um" if spoken. Return ONLY the transcript text with no commentary. If there is literally no intelligible speech, return an empty string.`,
               },
             ],
           },
@@ -185,7 +185,10 @@ export async function transcribeInterviewAudio(
   );
 
   const rawText = (response.text ?? "").trim();
-  const cleaned = rawText === "[SUNYI]" ? "" : rawText.replace(/^["']|["']$/g, "").trim();
+  const cleaned =
+    rawText === "[SUNYI]" || rawText === "[EMPTY]" || rawText === '""'
+      ? ""
+      : rawText.replace(/^["']|["']$/g, "").trim();
 
   return {
     transcript: cleaned,
