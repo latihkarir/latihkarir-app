@@ -70,6 +70,18 @@ function countWords(text: string): number {
   return text.trim().split(/\s+/).filter(Boolean).length;
 }
 
+function setIosAudioSessionMode(mode: "play-and-record" | "playback"): void {
+  if (typeof navigator === "undefined") return;
+  const nav = navigator as Navigator & { audioSession?: { type: string } };
+  try {
+    if (nav.audioSession && nav.audioSession.type !== mode) {
+      nav.audioSession.type = mode;
+    }
+  } catch {
+    // Ignore unsupported audioSession APIs.
+  }
+}
+
 export class DeepgramStreamClient {
   private sessionId = "";
   private callbacks: DeepgramStreamCallbacks | null = null;
@@ -78,6 +90,7 @@ export class DeepgramStreamClient {
   private audioCtx: AudioContext | null = null;
   private sourceNode: MediaStreamAudioSourceNode | null = null;
   private processorNode: ScriptProcessorNode | null = null;
+  private silentGainNode: GainNode | null = null;
   private pendingChunks: ArrayBuffer[] = [];
   private finalSegments: string[] = [];
   private wordTimings: DeepgramWordTiming[] = [];
@@ -112,6 +125,18 @@ export class DeepgramStreamClient {
     this.aiEndedAtMs = options.aiEndedAtMs ?? null;
     this.firstSpeechStartedAtMs = null;
 
+    // Switch iOS 17+ audio session to play-and-record BEFORE getUserMedia so mic capture works,
+    // and create/resume AudioContext synchronously inside the tap gesture before any await.
+    setIosAudioSessionMode("play-and-record");
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const audioCtx = new AudioCtx();
+    this.audioCtx = audioCtx;
+    if (audioCtx.state === "suspended") {
+      void audioCtx.resume().catch(() => undefined);
+    }
+
     // Fetch short-lived JWT and acquire mic in parallel to cut startup latency.
     const [{ token, wsUrl }, stream] = await Promise.all([
       this.fetchTempToken(sessionId),
@@ -130,20 +155,17 @@ export class DeepgramStreamClient {
     }
 
     this.stream = stream;
-
-    const AudioCtx =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    const audioCtx = new AudioCtx();
-    this.audioCtx = audioCtx;
-    if (audioCtx.state === "suspended") {
+    if (audioCtx.state !== "running") {
       await audioCtx.resume().catch(() => undefined);
     }
 
     const source = audioCtx.createMediaStreamSource(stream);
     const processor = audioCtx.createScriptProcessor(2048, 1, 1);
+    const silentGain = audioCtx.createGain();
+    silentGain.gain.value = 0;
     this.sourceNode = source;
     this.processorNode = processor;
+    this.silentGainNode = silentGain;
 
     processor.onaudioprocess = (ev) => {
       if (this.stopped) return;
@@ -160,7 +182,8 @@ export class DeepgramStreamClient {
     };
 
     source.connect(processor);
-    processor.connect(audioCtx.destination);
+    processor.connect(silentGain);
+    silentGain.connect(audioCtx.destination);
 
     try {
       await this.openSocket(wsUrl, token);
@@ -532,6 +555,14 @@ export class DeepgramStreamClient {
       }
       this.sourceNode = null;
     }
+    if (this.silentGainNode) {
+      try {
+        this.silentGainNode.disconnect();
+      } catch {
+        // Ignore disconnect error.
+      }
+      this.silentGainNode = null;
+    }
     if (this.audioCtx) {
       void this.audioCtx.close().catch(() => undefined);
       this.audioCtx = null;
@@ -542,5 +573,7 @@ export class DeepgramStreamClient {
       }
       this.stream = null;
     }
+    // Restore loudspeaker playback routing on iOS 17+ after releasing the mic.
+    setIosAudioSessionMode("playback");
   }
 }
