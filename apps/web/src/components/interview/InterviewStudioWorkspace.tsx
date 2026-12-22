@@ -137,20 +137,18 @@ export function InterviewStudioWorkspace({
     };
   }, []);
 
-  // Preload persona videos in lobby for instant crossfade
+  // Warm browser HTTP cache for persona clips without unsupported <link rel=preload as=video>
   useEffect(() => {
     if (stage !== "lobby") {
       return;
     }
     const persona = INTERVIEW_PERSONA_UI[personaKey];
+    const controller = new AbortController();
     for (const clip of persona.availableClips) {
       const url = `${persona.videoBasePath}/${clip}.mp4`;
-      const link = document.createElement("link");
-      link.rel = "preload";
-      link.as = "video";
-      link.href = url;
-      document.head.appendChild(link);
+      void fetch(url, { signal: controller.signal, cache: "force-cache" }).catch(() => undefined);
     }
+    return () => controller.abort();
   }, [personaKey, stage]);
 
   // Manage local webcam preview stream
@@ -637,7 +635,7 @@ export function InterviewStudioWorkspace({
 
           <div className="flex shrink-0 items-center gap-2">
             <span className="tnum-strict inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-bold">
-              <Clock className="h-3.5 w-3.5 text-[#2DD4BF]" aria-hidden="true" />
+              <Clock className="h-3.5 w-3.5 text-[#FCD5D5]" aria-hidden="true" />
               {formatTimer(timeLeft)}
             </span>
             <span className="hidden rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white/80 sm:inline-flex">
@@ -654,7 +652,7 @@ export function InterviewStudioWorkspace({
               callPhase === "ai_speaking"
                 ? isBrutal
                   ? "border-[#E11D48] shadow-[0_0_40px_rgba(225,29,72,0.45)]"
-                  : "border-[#2DD4BF] shadow-[0_0_36px_rgba(45,212,191,0.35)]"
+                  : "border-[#FCD5D5] shadow-[0_0_36px_rgba(45,212,191,0.35)]"
                 : "border-white/10",
             )}
           >
@@ -677,7 +675,7 @@ export function InterviewStudioWorkspace({
                   "flex h-full w-full flex-col items-center justify-center p-8 text-center transition-transform duration-150",
                   isBrutal
                     ? "bg-[radial-gradient(circle_at_50%_40%,#7F1D1D_0%,#1F070B_58%,#0B0F14_100%)]"
-                    : "bg-[radial-gradient(circle_at_50%_40%,#134E4A_0%,#0B0F14_75%)]",
+                    : "bg-[radial-gradient(circle_at_50%_40%,#7F1D1D_0%,#0B0F14_75%)]",
                 )}
               >
                 <div
@@ -715,7 +713,7 @@ export function InterviewStudioWorkspace({
             {/* Thinking Indicator Pill */}
             {callPhase === "thinking" ? (
               <div className="absolute top-4 left-4 inline-flex items-center gap-2 rounded-full bg-black/65 px-3.5 py-1.5 text-xs font-semibold backdrop-blur-md">
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#2DD4BF]" aria-hidden="true" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#FCD5D5]" aria-hidden="true" />
                 <span>Menyimak jawabanmu...</span>
               </div>
             ) : null}
@@ -781,7 +779,7 @@ export function InterviewStudioWorkspace({
               <Button
                 type="button"
                 onClick={() => void handleFinishSession()}
-                className="min-h-[48px] rounded-full bg-[#0F766E] px-6 text-sm font-extrabold text-white hover:bg-[#115E59]"
+                className="min-h-[48px] rounded-full bg-[#C50000] px-6 text-sm font-extrabold text-white hover:bg-[#991B1B]"
               >
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
                 <span>Lihat Rapor Komprehensif</span>
@@ -800,7 +798,7 @@ export function InterviewStudioWorkspace({
                 type="button"
                 disabled={callPhase !== "user_idle"}
                 onClick={() => void startRecording()}
-                className="min-h-[48px] rounded-full bg-[#0F766E] px-6 text-sm font-extrabold text-white hover:bg-[#115E59] disabled:opacity-50"
+                className="min-h-[48px] rounded-full bg-[#C50000] px-6 text-sm font-extrabold text-white hover:bg-[#991B1B] disabled:opacity-50"
               >
                 <Mic className="h-4 w-4" aria-hidden="true" />
                 <span>
@@ -828,7 +826,7 @@ export function InterviewStudioWorkspace({
               aria-label="Toggle Subtitle"
               className={cn(
                 "flex h-12 w-12 items-center justify-center rounded-full transition-colors",
-                showSubtitle ? "bg-white/25 text-[#2DD4BF]" : "bg-white/10 text-white/70",
+                showSubtitle ? "bg-white/25 text-[#FCD5D5]" : "bg-white/10 text-white/70",
               )}
             >
               <Subtitles className="h-5 w-5" />
@@ -884,13 +882,13 @@ export function InterviewStudioWorkspace({
   const needsBrutalConsent = lobbyPersona.requiresConsent && !brutalConsent;
 
   return (
-    <div className="mx-auto w-full max-w-[1280px] space-y-8 px-4 py-6 sm:px-6 sm:py-10">
+    <div className="mx-auto w-full max-w-[1280px] space-y-8 px-4 pt-6 pb-24 sm:px-6 sm:py-10 lg:pb-10">
       {/* Hero Banner */}
       <section className="bg-crimson-hero shadow-crimson overflow-hidden rounded-[24px] p-6 text-white sm:p-8 lg:p-10">
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-7">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-bold">
-              <Video className="h-3.5 w-3.5 text-[#2DD4BF]" aria-hidden="true" />
+              <Video className="h-3.5 w-3.5 text-[#FCD5D5]" aria-hidden="true" />
               <span>Simulasi Online Meeting AI · {creditCost} Kredit / Sesi</span>
             </span>
             <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-[42px] lg:leading-[1.1]">
@@ -906,7 +904,7 @@ export function InterviewStudioWorkspace({
                 Video tidak direkam ke server
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1">
-                <Camera className="h-3.5 w-3.5 text-[#2DD4BF]" aria-hidden="true" />
+                <Camera className="h-3.5 w-3.5 text-[#FCD5D5]" aria-hidden="true" />
                 Analisis kamera lokal (Rp 0)
               </span>
               {creditBalance !== null ? (
@@ -983,11 +981,11 @@ export function InterviewStudioWorkspace({
                     active
                       ? p.key === "raka"
                         ? "border-[#BE123C] bg-[#FFF1F2] ring-2 ring-[#BE123C]/20"
-                        : "border-[#0F766E] bg-[#F0FDFA] ring-2 ring-[#0F766E]/20"
+                        : "border-[#C50000] bg-[#FFF5F4] ring-2 ring-[#C50000]/20"
                       : "border-[#E5E7EB] bg-white hover:border-[#CBD5E1]",
                   )}
                 >
-                  <div className="relative h-32 w-full overflow-hidden bg-[#11161D]">
+                  <div className="relative aspect-video w-full overflow-hidden bg-[#11161D]">
                     {p.portraitUrl ? (
                       // biome-ignore lint/performance/noImgElement: static local persona portrait
                       <img
@@ -1058,7 +1056,7 @@ export function InterviewStudioWorkspace({
               value={targetRole}
               onChange={(e) => setTargetRole(e.target.value)}
               placeholder="Mis. Backend Engineer (Node.js)"
-              className="mt-1.5 w-full rounded-[10px] border border-[#CBD5E1] bg-[#F9FAFB] px-3 py-2.5 text-sm text-[#111827] focus:border-[#0F766E] focus:outline-none"
+              className="mt-1.5 w-full rounded-[10px] border border-[#CBD5E1] bg-[#F9FAFB] px-3 py-2.5 text-sm text-[#111827] focus:border-[#C50000] focus:outline-none"
             />
             <div className="mt-2 flex flex-wrap gap-1.5">
               {ROLE_PRESETS.map((preset) => (
@@ -1069,7 +1067,7 @@ export function InterviewStudioWorkspace({
                   className={cn(
                     "rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors",
                     targetRole === preset
-                      ? "border-[#0F766E] bg-[#F0FDFA] text-[#0F766E]"
+                      ? "border-[#C50000] bg-[#FFF5F4] text-[#C50000]"
                       : "border-[#E5E7EB] bg-white text-[#5B6779] hover:bg-[#F5F7FA]",
                   )}
                 >
@@ -1089,7 +1087,7 @@ export function InterviewStudioWorkspace({
               value={targetJdText}
               onChange={(e) => setTargetJdText(e.target.value)}
               placeholder="Tempel ringkasan JD supaya pertanyaan makin spesifik..."
-              className="mt-1.5 w-full rounded-[10px] border border-[#CBD5E1] bg-[#F9FAFB] px-3 py-2 text-xs text-[#111827] focus:border-[#0F766E] focus:outline-none"
+              className="mt-1.5 w-full rounded-[10px] border border-[#CBD5E1] bg-[#F9FAFB] px-3 py-2 text-xs text-[#111827] focus:border-[#C50000] focus:outline-none"
             />
           </div>
 
@@ -1110,7 +1108,7 @@ export function InterviewStudioWorkspace({
                     onClick={() => setLanguage(k)}
                     className={cn(
                       "flex-1 rounded-[7px] py-1.5 transition-colors",
-                      language === k ? "bg-white text-[#0F766E] shadow-xs" : "text-[#5B6779]",
+                      language === k ? "bg-white text-[#C50000] shadow-xs" : "text-[#5B6779]",
                     )}
                   >
                     {label}
@@ -1127,7 +1125,7 @@ export function InterviewStudioWorkspace({
                   className={cn(
                     "flex-1 rounded-[7px] py-1.5",
                     durationPreset === "quick"
-                      ? "bg-white text-[#0F766E] shadow-xs"
+                      ? "bg-white text-[#C50000] shadow-xs"
                       : "text-[#5B6779]",
                   )}
                 >
@@ -1139,7 +1137,7 @@ export function InterviewStudioWorkspace({
                   className={cn(
                     "flex-1 rounded-[7px] py-1.5",
                     durationPreset === "standard"
-                      ? "bg-white text-[#0F766E] shadow-xs"
+                      ? "bg-white text-[#C50000] shadow-xs"
                       : "text-[#5B6779]",
                   )}
                 >
@@ -1153,23 +1151,23 @@ export function InterviewStudioWorkspace({
             {activeCvTitle ? (
               <label className="flex cursor-pointer items-center justify-between gap-2">
                 <span className="flex items-center gap-2 font-bold text-[#111827]">
-                  <FileText className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
+                  <FileText className="h-4 w-4 text-[#C50000]" aria-hidden="true" />
                   {`Gunakan CV Aktif (${activeCvTitle})`}
                 </span>
                 <input
                   type="checkbox"
                   checked={useActiveCv}
                   onChange={(e) => setUseActiveCv(e.target.checked)}
-                  className="h-4 w-4 accent-[#0F766E]"
+                  className="h-4 w-4 accent-[#C50000]"
                 />
               </label>
             ) : (
               <div className="flex items-center justify-between gap-2">
                 <span className="flex items-center gap-2 font-bold text-[#111827]">
-                  <FileText className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
+                  <FileText className="h-4 w-4 text-[#C50000]" aria-hidden="true" />
                   Belum ada CV aktif
                 </span>
-                <Link href="/cv" className="font-bold text-[#0F766E] underline">
+                <Link href="/cv" className="font-bold text-[#C50000] underline">
                   Upload CV
                 </Link>
               </div>
@@ -1227,7 +1225,7 @@ export function InterviewStudioWorkspace({
       {history.length > 0 ? (
         <section className="rounded-[18px] border border-[#E5E7EB] bg-white p-5 shadow-card sm:p-6">
           <h2 className="flex items-center gap-2 text-lg font-extrabold text-[#111827]">
-            <History className="h-5 w-5 text-[#0F766E]" aria-hidden="true" />
+            <History className="h-5 w-5 text-[#C50000]" aria-hidden="true" />
             <span>Riwayat Sesi & Rapor</span>
           </h2>
           <div className="mt-4 divide-y divide-[#E5E7EB]">

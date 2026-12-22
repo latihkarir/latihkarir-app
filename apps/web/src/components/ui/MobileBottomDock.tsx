@@ -46,7 +46,7 @@ export function MobileBottomDock({ session, creditBalance = null }: MobileBottom
       label: "Wawancara",
       href: "/interview",
       icon: Video,
-      badge: "Beta",
+      badge: "AI",
       active: pathname === "/interview" || pathname.startsWith("/interview/"),
     },
     {
