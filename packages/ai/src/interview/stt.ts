@@ -261,10 +261,13 @@ export interface ExtractInterviewKeytermsInput {
   maxTerms?: number;
 }
 
+const MAX_KEYTERM_TOTAL_CHARS = 420;
+
 export function extractInterviewKeyterms(input: ExtractInterviewKeytermsInput): string[] {
-  const maxTerms = Math.max(1, Math.min(100, input.maxTerms ?? 50));
+  const maxTerms = Math.max(1, Math.min(45, input.maxTerms ?? 35));
   const seen = new Set<string>();
   const out: string[] = [];
+  let totalChars = 0;
 
   const push = (raw: string | null | undefined) => {
     if (out.length >= maxTerms) return;
@@ -272,8 +275,10 @@ export function extractInterviewKeyterms(input: ExtractInterviewKeytermsInput): 
     if (!term) return;
     const lower = term.toLowerCase();
     if (seen.has(lower)) return;
+    if (totalChars + term.length + 1 > MAX_KEYTERM_TOTAL_CHARS) return;
     seen.add(lower);
     out.push(term);
+    totalChars += term.length + 1;
   };
 
   push("Latih Karir");
@@ -348,7 +353,7 @@ export function buildDeepgramStreamUrl(input: BuildDeepgramStreamUrlInput): stri
   params.set("filler_words", "true");
 
   const terms = input.keyterms ?? [];
-  for (const term of terms.slice(0, 100)) {
+  for (const term of terms.slice(0, 45)) {
     const cleaned = sanitizeKeyterm(term);
     if (cleaned) {
       params.append("keyterm", cleaned);
