@@ -103,7 +103,7 @@ export async function POST(req: Request, context: RouteContext) {
       cvSnapshot: session.cvSnapshot,
       targetJdText: session.targetJdText,
       historyTerms,
-      maxTerms: 60,
+      maxTerms: 35,
     });
     const wsUrl = buildDeepgramStreamUrl({
       language: session.language,

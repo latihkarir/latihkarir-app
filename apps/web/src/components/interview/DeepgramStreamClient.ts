@@ -162,7 +162,24 @@ export class DeepgramStreamClient {
     source.connect(processor);
     processor.connect(audioCtx.destination);
 
-    await this.openSocket(wsUrl, token);
+    try {
+      await this.openSocket(wsUrl, token);
+    } catch {
+      if (this.stopped) return;
+      this.ws = null;
+      // One automatic retry with a fresh token handles cold TLS/edge handshake blips cleanly.
+      this.callbacks?.onReconnecting?.(true);
+      try {
+        const refreshed = await this.fetchTempToken(sessionId);
+        if (this.stopped) return;
+        await this.openSocket(refreshed.wsUrl, refreshed.token);
+      } catch (retryErr) {
+        this.abort();
+        throw retryErr;
+      } finally {
+        this.callbacks?.onReconnecting?.(false);
+      }
+    }
   }
 
   private async fetchTempToken(sessionId: string): Promise<{ token: string; wsUrl: string }> {
@@ -301,9 +318,14 @@ export class DeepgramStreamClient {
       };
       const timer = window.setTimeout(() => {
         done(() => {
+          try {
+            ws.close();
+          } catch {
+            // Ignore close error.
+          }
           reject(new Error("Koneksi layanan suara terlalu lama. Periksa internet lalu coba lagi."));
         });
-      }, 8000);
+      }, 12_000);
 
       ws.addEventListener(
         "open",
@@ -324,7 +346,22 @@ export class DeepgramStreamClient {
         "error",
         () => {
           done(() => {
+            try {
+              ws.close();
+            } catch {
+              // Ignore close error.
+            }
             reject(new Error("Gagal membuka koneksi layanan suara real-time. Coba lagi."));
+          });
+        },
+        { once: true },
+      );
+
+      ws.addEventListener(
+        "close",
+        () => {
+          done(() => {
+            reject(new Error("Koneksi layanan suara tertutup sebelum aktif. Coba lagi."));
           });
         },
         { once: true },
