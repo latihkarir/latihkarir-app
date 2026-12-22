@@ -20,6 +20,8 @@ export class InterviewAudioEngine {
   private typingTimer: number | null = null;
   private rafId: number | null = null;
   private stopped = false;
+  private backchannelCache = new Map<string, AudioBuffer[]>();
+  private backchannelCursor = new Map<string, number>();
 
   private ensureContext(): AudioContext | null {
     if (typeof window === "undefined") {
@@ -45,6 +47,68 @@ export class InterviewAudioEngine {
 
   public unlock(): void {
     this.ensureContext();
+  }
+
+  /** Preload tiny static backchannel clips (~7 KB each) so replies acknowledge in <100ms. */
+  public async preloadBackchannels(personaKey: string): Promise<void> {
+    if (this.backchannelCache.has(personaKey)) {
+      return;
+    }
+    const ctx = this.ensureContext();
+    if (!ctx) {
+      return;
+    }
+    const loaded: AudioBuffer[] = [];
+    for (const idx of [1, 2, 3]) {
+      try {
+        const res = await fetch(`/interview-audio/backchannel/${personaKey}-${idx}.mp3`, {
+          cache: "force-cache",
+        });
+        if (!res.ok) continue;
+        const arr = await res.arrayBuffer();
+        const decoded = await ctx.decodeAudioData(arr);
+        loaded.push(decoded);
+      } catch {
+        // Non-fatal: backchannel is optional latency hiding.
+      }
+    }
+    if (loaded.length > 0) {
+      this.backchannelCache.set(personaKey, loaded);
+    }
+  }
+
+  /** Play a cached micro-acknowledgment immediately while backend LLM+TTS runs. */
+  public playBackchannel(personaKey: string): void {
+    const buffers = this.backchannelCache.get(personaKey);
+    if (!buffers || buffers.length === 0) {
+      return;
+    }
+    const ctx = this.ensureContext();
+    if (ctx?.state !== "running" || !this.analyser) {
+      return;
+    }
+    if (this.currentSource) {
+      try {
+        this.currentSource.stop();
+      } catch {
+        // Ignore already-stopped source.
+      }
+      this.currentSource = null;
+    }
+    const cursor = this.backchannelCursor.get(personaKey) ?? 0;
+    const buffer = buffers[cursor % buffers.length];
+    this.backchannelCursor.set(personaKey, cursor + 1);
+    if (!buffer) return;
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(this.analyser);
+    this.currentSource = source;
+    source.onended = () => {
+      if (this.currentSource === source) {
+        this.currentSource = null;
+      }
+    };
+    source.start();
   }
 
   /** Subtle synthesized cue for emotion spikes (zero external audio files). */

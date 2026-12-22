@@ -143,6 +143,13 @@ export function InterviewStudioWorkspace({
   const micTestStreamRef = useRef<MediaStream | null>(null);
   const micTestCtxRef = useRef<AudioContext | null>(null);
   const micTestRafRef = useRef<number | null>(null);
+  const speechRecRef = useRef<{
+    stop: () => void;
+    abort: () => void;
+    onend: (() => void) | null;
+  } | null>(null);
+  const speechFinalRef = useRef<string>("");
+  const speechInterimRef = useRef<string>("");
 
   const selectedPersona = INTERVIEW_PERSONA_UI[activeSession?.personaKey ?? personaKey];
   const selectedTheme = ROBOT_PERSONA_THEMES[selectedPersona.key];
@@ -256,6 +263,14 @@ export function InterviewStudioWorkspace({
     const img = new Image();
     img.src = "/interview-avatars/lk-robot-bust.webp";
   }, [stage]);
+
+  // Preload 3 cached backchannel MP3s (~7 KB each) for the active persona in the room
+  useEffect(() => {
+    if (stage !== "room" || !activeSession?.personaKey) {
+      return;
+    }
+    void audioEngineRef.current?.preloadBackchannels(activeSession.personaKey);
+  }, [stage, activeSession?.personaKey]);
 
   // Manage local webcam preview stream
   const stopMediaStream = useCallback(() => {
@@ -553,7 +568,39 @@ export function InterviewStudioWorkspace({
     const durationMs = Math.max(0, Date.now() - recordStartedAtRef.current);
     setCallPhase("thinking");
     setCurrentClip("thinking_notes");
+    audioEngineRef.current?.playBackchannel(activeSession.personaKey);
     audioEngineRef.current?.startTypingSfx();
+
+    // Stop live Web Speech recognition and allow a brief flush of the final phrase.
+    const speechRec = speechRecRef.current;
+    speechRecRef.current = null;
+    if (speechRec) {
+      await new Promise<void>((resolve) => {
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          resolve();
+        };
+        const timer = window.setTimeout(finish, 180);
+        speechRec.onend = () => {
+          window.clearTimeout(timer);
+          finish();
+        };
+        try {
+          speechRec.stop();
+        } catch {
+          window.clearTimeout(timer);
+          finish();
+        }
+      });
+    }
+    const fastTranscript = `${speechFinalRef.current} ${speechInterimRef.current}`
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 4000);
+    speechFinalRef.current = "";
+    speechInterimRef.current = "";
 
     const audioBlob = await new Promise<Blob>((resolve) => {
       let settled = false;
@@ -573,7 +620,8 @@ export function InterviewStudioWorkspace({
     });
     recorderRef.current = null;
 
-    if (durationMs < 800 || audioBlob.size < 1500) {
+    const useFastTranscript = fastTranscript.length >= 2 && durationMs >= 500;
+    if (!useFastTranscript && (durationMs < 800 || audioBlob.size < 1500)) {
       audioEngineRef.current?.stopTypingSfx();
       setCallPhase("user_idle");
       setCurrentClip("listening_nod");
@@ -595,7 +643,11 @@ export function InterviewStudioWorkspace({
 
     try {
       const form = new FormData();
-      form.append("audio", audioBlob, `answer.${ext}`);
+      if (useFastTranscript) {
+        form.append("transcript", fastTranscript);
+      } else {
+        form.append("audio", audioBlob, `answer.${ext}`);
+      }
       form.append("audioDurationMs", String(Math.max(500, durationMs)));
       form.append("elapsedSeconds", String(elapsedSeconds));
       form.append("cameraMetrics", JSON.stringify(camMetrics.getMetricsSnapshot()));
@@ -661,6 +713,65 @@ export function InterviewStudioWorkspace({
       };
       recorderRef.current = recorder;
       recordStartedAtRef.current = Date.now();
+      speechFinalRef.current = "";
+      speechInterimRef.current = "";
+
+      // Start free live Web Speech recognition in parallel when supported (Chrome/Edge) to skip ~9s STT wait.
+      try {
+        type SpeechRecResultEvent = {
+          resultIndex: number;
+          results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }>;
+        };
+        type SpeechRecInstance = {
+          lang: string;
+          continuous: boolean;
+          interimResults: boolean;
+          onresult: ((ev: SpeechRecResultEvent) => void) | null;
+          onerror: (() => void) | null;
+          onend: (() => void) | null;
+          start: () => void;
+          stop: () => void;
+          abort: () => void;
+        };
+        const SpeechRecCtor =
+          (
+            window as unknown as {
+              SpeechRecognition?: new () => SpeechRecInstance;
+              webkitSpeechRecognition?: new () => SpeechRecInstance;
+            }
+          ).SpeechRecognition ||
+          (
+            window as unknown as {
+              webkitSpeechRecognition?: new () => SpeechRecInstance;
+            }
+          ).webkitSpeechRecognition;
+        if (SpeechRecCtor) {
+          const rec = new SpeechRecCtor();
+          rec.lang = (activeSession?.language ?? language) === "en" ? "en-US" : "id-ID";
+          rec.continuous = true;
+          rec.interimResults = true;
+          rec.onresult = (ev) => {
+            let finalText = "";
+            let interimText = "";
+            for (let i = 0; i < ev.results.length; i += 1) {
+              const r = ev.results[i];
+              const chunk = r?.[0]?.transcript ?? "";
+              if (r?.isFinal) finalText += ` ${chunk}`;
+              else interimText += ` ${chunk}`;
+            }
+            speechFinalRef.current = finalText.trim();
+            speechInterimRef.current = interimText.trim();
+          };
+          rec.onerror = () => {
+            // Non-fatal: audioBlob fallback still runs cleanly.
+          };
+          rec.start();
+          speechRecRef.current = rec;
+        }
+      } catch {
+        speechRecRef.current = null;
+      }
+
       // Start without a short timeslice so the browser emits one finalized, valid container on stop().
       recorder.start();
       setCallPhase("recording");
@@ -668,7 +779,7 @@ export function InterviewStudioWorkspace({
     } catch {
       setErrorMsg("Izin mikrofon ditolak atau perangkat tidak tersedia.");
     }
-  }, [callPhase]);
+  }, [callPhase, activeSession?.language, language]);
 
   // Auto-stop recording at 120 seconds
   useEffect(() => {
@@ -708,6 +819,14 @@ export function InterviewStudioWorkspace({
     setConfirmEndOpen(false);
     setCallPhase("ending");
     audioEngineRef.current?.stopSpeech();
+    if (speechRecRef.current) {
+      try {
+        speechRecRef.current.abort();
+      } catch {
+        // Ignore already-stopped recognition.
+      }
+      speechRecRef.current = null;
+    }
     if (recorderRef.current && recorderRef.current.state !== "inactive") {
       recorderRef.current.stop();
       for (const t of recorderRef.current.stream.getTracks()) t.stop();
