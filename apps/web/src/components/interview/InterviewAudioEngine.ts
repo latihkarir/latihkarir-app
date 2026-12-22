@@ -89,7 +89,7 @@ export class InterviewAudioEngine {
   }
 
   /** Play a cached neutral thinking cue after a natural pause (auto-cancelled if reply arrives first). */
-  public playBackchannel(personaKey: string, language = "id", delayMs = 650): void {
+  public playBackchannel(personaKey: string, language = "id", delayMs = 1200): void {
     this.cancelBackchannel();
     const run = () => {
       this.backchannelTimer = null;
