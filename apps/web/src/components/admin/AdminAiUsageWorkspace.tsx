@@ -55,6 +55,7 @@ export interface AdminAiUsageWorkspaceProps {
   initialLoadError?: boolean;
   initialConfigs?: SerializedAiFeatureConfig[];
   initialConfigsTableMissing?: boolean;
+  initialDeepgramConfigured?: boolean;
   initialTab?: AdminAiWorkspaceTab;
 }
 
@@ -255,6 +256,7 @@ export function AdminAiUsageWorkspace({
   initialLoadError = false,
   initialConfigs = DEFAULT_SERIALIZED_CONFIGS,
   initialConfigsTableMissing = false,
+  initialDeepgramConfigured = false,
   initialTab = "overview",
 }: AdminAiUsageWorkspaceProps) {
   const [summary, setSummary] = useState<AdminAiUsageSummaryDto>(initialSummary);
@@ -262,6 +264,7 @@ export function AdminAiUsageWorkspace({
   const [configsTableMissing, setConfigsTableMissing] = useState<boolean>(
     initialConfigsTableMissing,
   );
+  const [deepgramConfigured, setDeepgramConfigured] = useState<boolean>(initialDeepgramConfigured);
   const [activeTab, setActiveTab] = useState<AdminAiWorkspaceTab>(initialTab);
   const [nowMs, setNowMs] = useState<number>(initialNowMs);
   const [activeWindow, setActiveWindow] = useState<UsageWindow>("24h");
@@ -302,13 +305,20 @@ export function AdminAiUsageWorkspace({
 
       if (configsRes?.ok) {
         const cfgJson = (await configsRes.json().catch(() => null)) as {
-          data?: { items?: SerializedAiFeatureConfig[]; tableMissing?: boolean };
+          data?: {
+            items?: SerializedAiFeatureConfig[];
+            tableMissing?: boolean;
+            deepgramConfigured?: boolean;
+          };
         } | null;
         if (Array.isArray(cfgJson?.data?.items) && cfgJson.data.items.length > 0) {
           setConfigs(cfgJson.data.items);
         }
         if (typeof cfgJson?.data?.tableMissing === "boolean") {
           setConfigsTableMissing(cfgJson.data.tableMissing);
+        }
+        if (typeof cfgJson?.data?.deepgramConfigured === "boolean") {
+          setDeepgramConfigured(cfgJson.data.deepgramConfigured);
         }
       }
 
@@ -1011,6 +1021,7 @@ export function AdminAiUsageWorkspace({
           <AdminAiConfigsPanel
             initialConfigs={configs}
             tableMissing={configsTableMissing}
+            deepgramConfigured={deepgramConfigured}
             onConfigUpdated={handleConfigUpdated}
           />
         ) : null}

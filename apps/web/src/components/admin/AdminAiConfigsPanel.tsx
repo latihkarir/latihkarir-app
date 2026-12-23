@@ -3,9 +3,11 @@
 import {
   DEFAULT_INTERVIEW_BRIDGING_PHRASES,
   extractInterviewBridgingOverrides,
+  extractInterviewSttProvider,
   INTERVIEW_BRIDGING_LANGUAGES,
   INTERVIEW_BRIDGING_PERSONAS,
   type InterviewBridgingOverrides,
+  type InterviewSttProviderMode,
   MAX_BRIDGING_PHRASE_CHARS,
   MAX_BRIDGING_PHRASES_PER_SLOT,
 } from "@lamarin/ai/interview-client";
@@ -36,6 +38,7 @@ export interface SerializedAiFeatureConfig extends Omit<AiFeatureConfigDto, "upd
 export interface AdminAiConfigsPanelProps {
   initialConfigs: SerializedAiFeatureConfig[];
   tableMissing: boolean;
+  deepgramConfigured?: boolean;
   onConfigUpdated: (nextConfig: SerializedAiFeatureConfig) => void;
 }
 
@@ -93,10 +96,16 @@ const MODEL_SUGGESTIONS = [
 interface SingleFeatureConfigCardProps {
   config: SerializedAiFeatureConfig;
   tableMissing: boolean;
+  deepgramConfigured: boolean;
   onSaved: (updated: SerializedAiFeatureConfig) => void;
 }
 
-function SingleFeatureConfigCard({ config, tableMissing, onSaved }: SingleFeatureConfigCardProps) {
+function SingleFeatureConfigCard({
+  config,
+  tableMissing,
+  deepgramConfigured,
+  onSaved,
+}: SingleFeatureConfigCardProps) {
   const meta = FEATURE_META[config.featureKey];
   const [isEnabled, setIsEnabled] = useState(config.isEnabled);
   const [creditCost, setCreditCost] = useState(String(config.creditCost));
@@ -113,6 +122,9 @@ function SingleFeatureConfigCard({ config, tableMissing, onSaved }: SingleFeatur
   );
   const [maintenanceMessage, setMaintenanceMessage] = useState(config.maintenanceMessage ?? "");
   const [customGuidance, setCustomGuidance] = useState(config.customGuidance ?? "");
+  const [sttProvider, setSttProvider] = useState<InterviewSttProviderMode>(() =>
+    extractInterviewSttProvider(config.configJson),
+  );
   const [bridgingOverrides, setBridgingOverrides] = useState<InterviewBridgingOverrides>(
     () => extractInterviewBridgingOverrides(config.configJson) ?? {},
   );
@@ -132,6 +144,7 @@ function SingleFeatureConfigCard({ config, tableMissing, onSaved }: SingleFeatur
     setDailyQuotaLimit(config.dailyQuotaLimit !== null ? String(config.dailyQuotaLimit) : "");
     setMaintenanceMessage(config.maintenanceMessage ?? "");
     setCustomGuidance(config.customGuidance ?? "");
+    setSttProvider(extractInterviewSttProvider(config.configJson));
     setBridgingOverrides(extractInterviewBridgingOverrides(config.configJson) ?? {});
   }, [config]);
 
@@ -240,10 +253,12 @@ function SingleFeatureConfigCard({ config, tableMissing, onSaved }: SingleFeatur
           customGuidance: meta.supportsLlmTuning ? customGuidance.trim() || null : null,
           ...(config.featureKey === "interview"
             ? {
-                configJson:
-                  Object.keys(bridgingOverrides).length > 0
+                configJson: {
+                  sttProvider,
+                  ...(Object.keys(bridgingOverrides).length > 0
                     ? { bridgingPhrases: bridgingOverrides }
-                    : null,
+                    : {}),
+                },
               }
             : {}),
         }),
@@ -464,6 +479,57 @@ function SingleFeatureConfigCard({ config, tableMissing, onSaved }: SingleFeatur
             </div>
 
             {config.featureKey === "interview" ? (
+              <div className="space-y-3 rounded-xl border border-hairline bg-canvas p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-ink">Mode Pengenalan Suara (STT)</span>
+                  <Chip variant={sttProvider === "deepgram" ? "match" : "neutral"}>
+                    {sttProvider === "deepgram" ? "Deepgram" : "Web Speech"}
+                  </Chip>
+                </div>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    onClick={() => setSttProvider("web_speech")}
+                    className={
+                      sttProvider === "web_speech"
+                        ? "rounded-xl border border-crimson bg-white p-2.5 text-left ring-1 ring-crimson/25"
+                        : "rounded-xl border border-hairline bg-white/70 p-2.5 text-left hover:bg-white"
+                    }
+                  >
+                    <p className="text-xs font-bold text-ink">1. Web Speech (Gratis)</p>
+                    <p className="mt-0.5 text-[11px] leading-snug text-ink-muted">
+                      Khusus Chrome &amp; Edge. Browser lain (Brave, Safari, Firefox, iPhone)
+                      diblokir.
+                    </p>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSttProvider("deepgram")}
+                    className={
+                      sttProvider === "deepgram"
+                        ? "rounded-xl border border-crimson bg-white p-2.5 text-left ring-1 ring-crimson/25"
+                        : "rounded-xl border border-hairline bg-white/70 p-2.5 text-left hover:bg-white"
+                    }
+                  >
+                    <p className="text-xs font-bold text-ink">2. Deepgram Nova-3</p>
+                    <p className="mt-0.5 text-[11px] leading-snug text-ink-muted">
+                      Semua browser modern (Brave, Safari, iPhone), live CC &amp; filler words.
+                    </p>
+                  </button>
+                </div>
+                {sttProvider === "deepgram" && !deepgramConfigured ? (
+                  <p className="flex items-start gap-1.5 rounded-lg border border-accent-gap-border bg-accent-gap-soft px-2.5 py-2 text-[11px] font-medium text-accent-gap">
+                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>
+                      <code className="font-mono">DEEPGRAM_API_KEYS</code> belum diset di server.
+                      Saat ini user otomatis tetap memakai Web Speech sampai key aktif.
+                    </span>
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+
+            {config.featureKey === "interview" ? (
               <div className="rounded-xl border border-hairline bg-canvas p-3">
                 <button
                   type="button"
@@ -605,6 +671,7 @@ function SingleFeatureConfigCard({ config, tableMissing, onSaved }: SingleFeatur
 export function AdminAiConfigsPanel({
   initialConfigs,
   tableMissing,
+  deepgramConfigured = false,
   onConfigUpdated,
 }: AdminAiConfigsPanelProps) {
   return (
@@ -633,6 +700,7 @@ export function AdminAiConfigsPanel({
             key={cfg.featureKey}
             config={cfg}
             tableMissing={tableMissing}
+            deepgramConfigured={deepgramConfigured}
             onSaved={onConfigUpdated}
           />
         ))}

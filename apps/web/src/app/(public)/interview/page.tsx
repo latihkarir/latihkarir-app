@@ -1,4 +1,4 @@
-import { hasDeepgramApiKeys } from "@lamarin/ai";
+import { extractInterviewSttProvider, hasDeepgramApiKeys } from "@lamarin/ai";
 import {
   getActiveCvProfileForUser,
   getCreditBalanceForUser,
@@ -58,6 +58,9 @@ export default async function InterviewPage() {
     }
   }
 
+  const deepgramEnabled =
+    extractInterviewSttProvider(config.configJson) === "deepgram" && hasDeepgramApiKeys();
+
   return (
     <div className="min-h-[calc(100vh-144px)] bg-[#F5F7FA]">
       <InterviewStudioWorkspace
@@ -71,7 +74,7 @@ export default async function InterviewPage() {
         initialHistory={initialHistory}
         isFeatureEnabled={config.isEnabled}
         maintenanceMessage={config.maintenanceMessage}
-        deepgramEnabled={hasDeepgramApiKeys()}
+        deepgramEnabled={deepgramEnabled}
       />
     </div>
   );
