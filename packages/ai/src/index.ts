@@ -98,12 +98,16 @@ export {
 } from "./embedding/normalize";
 export {
   DEFAULT_INTERVIEW_BRIDGING_PHRASES,
+  DEFAULT_INTERVIEW_STT_PROVIDER,
   extractInterviewBridgingOverrides,
+  extractInterviewSttProvider,
   getBridgingStyleInstruction,
   INTERVIEW_BRIDGING_LANGUAGES,
   INTERVIEW_BRIDGING_PERSONAS,
+  INTERVIEW_STT_PROVIDER_MODES,
   type InterviewBridgingBank,
   type InterviewBridgingOverrides,
+  type InterviewSttProviderMode,
   MAX_BRIDGING_PHRASE_CHARS,
   MAX_BRIDGING_PHRASES_PER_SLOT,
   resolveBridgingBank,

@@ -1,4 +1,4 @@
-import { getGeminiKeyPoolFingerprints } from "@lamarin/ai";
+import { getGeminiKeyPoolFingerprints, hasDeepgramApiKeys } from "@lamarin/ai";
 import {
   type AdminAiUsageSummaryDto,
   DEFAULT_AI_FEATURE_CONFIGS,
@@ -224,6 +224,7 @@ export default async function AdminAiUsagePage({ searchParams }: AdminAiUsagePag
         updatedAt: toIsoTimestamp(cfg.updatedAt),
       }))}
       initialConfigsTableMissing={initialConfigsTableMissing}
+      initialDeepgramConfigured={hasDeepgramApiKeys()}
       initialTab={initialTab}
     />
   );

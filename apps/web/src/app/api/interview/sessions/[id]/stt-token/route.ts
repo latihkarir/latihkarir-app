@@ -1,10 +1,12 @@
 import {
   buildDeepgramStreamUrl,
   extractInterviewKeyterms,
+  extractInterviewSttProvider,
   hasDeepgramApiKeys,
   mintDeepgramTemporaryToken,
 } from "@lamarin/ai";
 import { getInterviewSessionForUser, listInterviewSessionsForUser } from "@lamarin/db";
+import { resolveAiFeatureConfig } from "@/lib/ai/runtime-config";
 import { requireVerifiedUser } from "@/lib/auth";
 import { apiError, apiSuccess, generateRequestId, ServerTiming } from "@/lib/http/response";
 import {
@@ -58,6 +60,17 @@ export async function POST(req: Request, context: RouteContext) {
       "Terlalu cepat meminta token suara. Tunggu sebentar.",
       requestId,
     );
+  }
+
+  const runtimeConfig = await resolveAiFeatureConfig("interview");
+  if (extractInterviewSttProvider(runtimeConfig.configJson) !== "deepgram") {
+    return apiError({
+      code: "CONFLICT",
+      status: 409,
+      message: "Mode suara Deepgram sedang dinonaktifkan di pengaturan admin.",
+      requestId,
+      timing,
+    });
   }
 
   if (!hasDeepgramApiKeys()) {

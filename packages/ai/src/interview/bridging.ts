@@ -387,6 +387,19 @@ function sanitizePhraseList(value: unknown): string[] | null {
   return out.length > 0 ? out : null;
 }
 
+export const INTERVIEW_STT_PROVIDER_MODES = ["web_speech", "deepgram"] as const;
+export type InterviewSttProviderMode = (typeof INTERVIEW_STT_PROVIDER_MODES)[number];
+export const DEFAULT_INTERVIEW_STT_PROVIDER: InterviewSttProviderMode = "web_speech";
+
+export function extractInterviewSttProvider(
+  configJson: Record<string, unknown> | null | undefined,
+): InterviewSttProviderMode {
+  if (!configJson || typeof configJson !== "object") {
+    return DEFAULT_INTERVIEW_STT_PROVIDER;
+  }
+  return configJson.sttProvider === "deepgram" ? "deepgram" : "web_speech";
+}
+
 export function extractInterviewBridgingOverrides(
   configJson: Record<string, unknown> | null | undefined,
 ): InterviewBridgingOverrides | null {
