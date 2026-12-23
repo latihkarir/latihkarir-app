@@ -15,29 +15,60 @@ import { stripInterviewXmlTags } from "./bridging";
 import { INTERVIEW_PERSONAS } from "./personas";
 import type { InterviewTurnHistoryEntry } from "./turn-engine";
 
-const starItemSchema = z.enum(["strong", "weak", "missing"]).default("weak");
+function clampedString(max: number, min = 1) {
+  return z.preprocess(
+    (v) => (typeof v === "string" ? v.trim().slice(0, max) : v),
+    z.string().min(min).max(max),
+  );
+}
+
+function clampedStringOptional(max: number) {
+  return z.preprocess(
+    (v) => (typeof v === "string" ? v.trim().slice(0, max) : v),
+    z.string().max(max),
+  );
+}
+
+function clampedStringList(maxItems: number, maxChars: number) {
+  return z.preprocess(
+    (v) =>
+      Array.isArray(v)
+        ? v
+            .filter((x): x is string => typeof x === "string")
+            .map((x) => x.trim().slice(0, maxChars))
+            .filter(Boolean)
+            .slice(0, maxItems)
+        : [],
+    z.array(z.string().min(1).max(maxChars)).max(maxItems),
+  );
+}
+
+const clampedScore = z.coerce
+  .number()
+  .finite()
+  .transform((v) => Math.max(0, Math.min(100, Math.round(v))));
+
+const starItemSchema = z.enum(["strong", "weak", "missing"]).catch("weak");
 const dimSchema = z.object({
-  score: z
-    .number()
-    .min(0)
-    .max(100)
-    .transform((v) => Math.round(v)),
-  note: z.string().trim().min(4).max(300),
+  score: clampedScore.catch(60),
+  note: clampedString(420, 1).catch("Cukup relevan; pertajam bukti konkret dan hasil."),
 });
 
 const debriefReportSchema = z.object({
   executive: z.object({
-    overallScore: z
-      .number()
-      .min(0)
-      .max(100)
-      .transform((v) => Math.round(v)),
-    verdict: z.enum(["hire", "consider", "no_hire"]),
-    verdictLabel: z.string().trim().min(3).max(100),
-    summary: z.string().trim().min(10).max(600),
-    topStrengths: z.array(z.string().trim().min(3).max(200)).min(1).max(4),
-    topPriorities: z.array(z.string().trim().min(3).max(200)).min(1).max(4),
-    roastQuote: z.string().trim().min(5).max(300),
+    overallScore: clampedScore,
+    verdict: z.enum(["hire", "consider", "no_hire"]).catch("consider"),
+    verdictLabel: clampedString(140, 2).catch("Perlu Penguatan"),
+    summary: clampedString(900, 4),
+    topStrengths: clampedStringList(6, 280).refine((arr) => arr.length >= 1, {
+      message: "topStrengths must contain at least 1 item",
+    }),
+    topPriorities: clampedStringList(6, 280).refine((arr) => arr.length >= 1, {
+      message: "topPriorities must contain at least 1 item",
+    }),
+    roastQuote: clampedString(400, 3).catch(
+      "Pertajam bukti angka di tiap cerita agar makin yakin.",
+    ),
   }),
   dimensions: z.object({
     relevanceDepth: dimSchema,
@@ -50,44 +81,64 @@ const debriefReportSchema = z.object({
   turnReviews: z
     .array(
       z.object({
-        turnIndex: z.number().int().min(0),
-        question: z.string().trim().min(3).max(500),
-        userAnswer: z.string().trim().max(1500),
-        score: z
+        turnIndex: z.coerce
           .number()
-          .min(0)
-          .max(100)
-          .transform((v) => Math.round(v)),
-        interviewerGoal: z.string().trim().min(3).max(280),
-        strongPhrases: z.array(z.string().trim().min(1).max(220)).max(4).default([]),
-        weakPhrases: z.array(z.string().trim().min(1).max(220)).max(4).default([]),
-        starBreakdown: z.object({
-          situation: starItemSchema,
-          task: starItemSchema,
-          action: starItemSchema,
-          result: starItemSchema,
-        }),
-        idealRewrite60s: z.string().trim().min(10).max(800),
-        tip: z.string().trim().min(4).max(300),
+          .finite()
+          .transform((v) => Math.max(0, Math.trunc(v))),
+        question: clampedString(600, 2),
+        userAnswer: clampedStringOptional(2500).catch(""),
+        score: clampedScore,
+        interviewerGoal: clampedString(360, 2).catch("Menguji kejelasan dan dampak kontribusi."),
+        strongPhrases: clampedStringList(6, 300),
+        weakPhrases: clampedStringList(6, 300),
+        starBreakdown: z
+          .object({
+            situation: starItemSchema,
+            task: starItemSchema,
+            action: starItemSchema,
+            result: starItemSchema,
+          })
+          .catch({
+            situation: "weak",
+            task: "weak",
+            action: "weak",
+            result: "missing",
+          }),
+        idealRewrite60s: clampedString(1200, 5),
+        tip: clampedString(400, 2).catch("Fokus pada aksi pribadi dan angka hasil."),
       }),
     )
-    .max(12),
+    .max(14),
   delivery: z.object({
-    avgWpm: z
+    avgWpm: z.coerce
       .number()
-      .min(0)
-      .max(320)
-      .transform((v) => Math.round(v)),
-    wpmVerdict: z.enum(["too_slow", "ideal", "too_fast"]),
-    totalFillers: z.number().int().min(0),
+      .finite()
+      .transform((v) => Math.max(0, Math.min(320, Math.round(v))))
+      .catch(0),
+    wpmVerdict: z.enum(["too_slow", "ideal", "too_fast"]).catch("ideal"),
+    totalFillers: z.coerce
+      .number()
+      .finite()
+      .transform((v) => Math.max(0, Math.trunc(v)))
+      .catch(0),
     topFillers: z
-      .array(z.object({ word: z.string().trim().min(1).max(40), count: z.number().int().min(1) }))
+      .array(
+        z.object({
+          word: clampedString(40, 1),
+          count: z.coerce
+            .number()
+            .finite()
+            .transform((v) => Math.max(1, Math.trunc(v))),
+        }),
+      )
       .max(6)
-      .default([]),
-    eyeContactPercent: z.number().min(0).max(100).nullable().default(null),
-    framingNote: z.string().trim().max(240).nullable().default(null),
-    lightingNote: z.string().trim().max(240).nullable().default(null),
-    actionableDeliveryTips: z.array(z.string().trim().min(4).max(220)).min(1).max(5),
+      .catch([]),
+    eyeContactPercent: z.coerce.number().finite().min(0).max(100).nullable().catch(null),
+    framingNote: clampedStringOptional(240).nullable().catch(null),
+    lightingNote: clampedStringOptional(240).nullable().catch(null),
+    actionableDeliveryTips: clampedStringList(6, 260).transform((arr) =>
+      arr.length > 0 ? arr : ["Jaga jeda singkat ketimbang mengisi dengan filler words."],
+    ),
     pauseCount: z.number().int().min(0).optional(),
     longestPauseMs: z.number().int().min(0).optional(),
     clarityScore: z.number().min(0).max(100).nullable().optional(),
@@ -97,26 +148,31 @@ const debriefReportSchema = z.object({
   redFlags: z
     .array(
       z.object({
-        title: z.string().trim().min(3).max(140),
-        evidence: z.string().trim().min(4).max(300),
-        likelyRealFollowUp: z.string().trim().min(4).max(280),
+        title: clampedString(200, 2),
+        evidence: clampedString(400, 2),
+        likelyRealFollowUp: clampedString(360, 2),
       }),
     )
-    .max(5)
-    .default([]),
-  actionPlan: z.object({
-    days: z
-      .array(
-        z.object({
-          day: z.number().int().min(1).max(7),
-          task: z.string().trim().min(4).max(220),
-          focus: z.string().trim().min(2).max(80),
-        }),
-      )
-      .min(3)
-      .max(7),
-    smartClosingQuestions: z.array(z.string().trim().min(5).max(240)).min(1).max(4),
-  }),
+    .max(6)
+    .catch([]),
+  actionPlan: z
+    .object({
+      days: z
+        .array(
+          z.object({
+            day: z.coerce
+              .number()
+              .finite()
+              .transform((v) => Math.max(1, Math.min(7, Math.trunc(v)))),
+            task: clampedString(280, 2),
+            focus: clampedString(80, 1),
+          }),
+        )
+        .max(7)
+        .catch([]),
+      smartClosingQuestions: clampedStringList(6, 280).catch([]),
+    })
+    .catch({ days: [], smartClosingQuestions: [] }),
 });
 
 export interface InterviewDeliveryInsights {
@@ -140,6 +196,7 @@ export interface GenerateInterviewDebriefInput {
   deliveryInsights?: InterviewDeliveryInsights | null;
   client?: GeminiClientLike;
   model?: string | null;
+  onFallback?: (reason: string) => void;
 }
 
 function buildFallbackDebrief(input: GenerateInterviewDebriefInput): InterviewDebriefReport {
@@ -377,33 +434,51 @@ Aturan WAJIB:
     .filter(Boolean)
     .join("\n\n");
 
-  try {
-    const parsed = await generateStructuredJson({
-      client: input.client,
-      model,
-      systemInstruction,
-      contents,
-      schema: debriefReportSchema,
-      temperature: 0.35,
-      maxOutputTokens: 4500,
-      timeoutMs: 40_000,
-    });
+  let lastErr: unknown;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const parsed = await generateStructuredJson({
+        client: input.client,
+        model,
+        systemInstruction:
+          attempt === 0
+            ? systemInstruction
+            : `${systemInstruction}\nPENTING: Pastikan JSON valid lengkap sampai kurung tutup terakhir, ringkas tiap deskripsi agar tidak terpotong, dan wajib isi actionPlan.days (7 item) serta turnReviews untuk semua pertanyaan kandidat.`,
+        contents,
+        schema: debriefReportSchema,
+        temperature: attempt === 0 ? 0.35 : 0.2,
+        maxOutputTokens: 8192,
+        timeoutMs: 50_000,
+      });
 
-    // Anchor objective measured metrics from client/STT instead of letting LLM drift.
-    parsed.delivery.avgWpm = input.avgWpm;
-    parsed.delivery.totalFillers = totalFillers;
-    parsed.delivery.topFillers = topFillers;
-    parsed.delivery.eyeContactPercent = input.cameraMetrics?.eyeContactPercent ?? null;
-    if (input.deliveryInsights) {
-      parsed.delivery.pauseCount = input.deliveryInsights.pauseCount;
-      parsed.delivery.longestPauseMs = input.deliveryInsights.longestPauseMs;
-      parsed.delivery.clarityScore = input.deliveryInsights.clarityScore;
-      parsed.delivery.lowConfidenceWords = input.deliveryInsights.lowConfidenceWords;
-      parsed.delivery.responseLatencyMs = input.deliveryInsights.responseLatencyMs;
+      // Anchor objective measured metrics from client/STT instead of letting LLM drift.
+      parsed.delivery.avgWpm = input.avgWpm;
+      parsed.delivery.totalFillers = totalFillers;
+      parsed.delivery.topFillers = topFillers;
+      parsed.delivery.eyeContactPercent = input.cameraMetrics?.eyeContactPercent ?? null;
+      if (input.deliveryInsights) {
+        parsed.delivery.pauseCount = input.deliveryInsights.pauseCount;
+        parsed.delivery.longestPauseMs = input.deliveryInsights.longestPauseMs;
+        parsed.delivery.clarityScore = input.deliveryInsights.clarityScore;
+        parsed.delivery.lowConfidenceWords = input.deliveryInsights.lowConfidenceWords;
+        parsed.delivery.responseLatencyMs = input.deliveryInsights.responseLatencyMs;
+      }
+
+      if (parsed.actionPlan.days.length === 0) {
+        parsed.actionPlan.days = buildFallbackDebrief(input).actionPlan.days;
+      }
+      if (parsed.actionPlan.smartClosingQuestions.length === 0) {
+        parsed.actionPlan.smartClosingQuestions =
+          buildFallbackDebrief(input).actionPlan.smartClosingQuestions;
+      }
+
+      return parsed;
+    } catch (err) {
+      lastErr = err;
     }
-
-    return parsed;
-  } catch {
-    return buildFallbackDebrief(input);
   }
+
+  const reason = lastErr instanceof Error ? lastErr.message.slice(0, 320) : String(lastErr);
+  input.onFallback?.(reason);
+  return buildFallbackDebrief(input);
 }

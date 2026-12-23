@@ -154,6 +154,8 @@ export async function POST(req: Request, context: RouteContext) {
       : null;
 
     const finalCameraMetrics = parsedBody.data.cameraMetrics ?? session.cameraMetrics ?? null;
+    let usedFallback = false;
+    let fallbackReason: string | null = null;
 
     const report = await timing.measure("ai.interview.debrief", () =>
       generateInterviewDebrief({
@@ -172,6 +174,10 @@ export async function POST(req: Request, context: RouteContext) {
         cameraMetrics: finalCameraMetrics,
         deliveryInsights,
         model: runtimeConfig.geminiModel,
+        onFallback: (reason) => {
+          usedFallback = true;
+          fallbackReason = reason;
+        },
       }),
     );
 
@@ -186,13 +192,15 @@ export async function POST(req: Request, context: RouteContext) {
     await recordAiUsageLog({
       userId,
       actionType: "interview",
-      status: "success",
+      status: usedFallback ? "fallback" : "success",
       latencyMs: Date.now() - startedAt,
       metadataJson: {
         stage: "debrief",
         personaKey: session.personaKey,
         overallScore: report.executive.overallScore,
         verdict: report.executive.verdict,
+        turnReviewsCount: report.turnReviews.length,
+        ...(usedFallback ? { debriefFallback: true, debriefError: fallbackReason } : {}),
       },
     }).catch(() => undefined);
 
