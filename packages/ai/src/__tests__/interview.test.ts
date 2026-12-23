@@ -750,4 +750,90 @@ describe("turn & debrief engines", () => {
     expect(extractInterviewSttProvider({ sttProvider: "web_speech" })).toBe("web_speech");
     expect(extractInterviewSttProvider({ sttProvider: "unknown_mode" })).toBe("web_speech");
   });
+
+  it("clamps oversized debrief fields and keeps turnReviews instead of falling back to empty", async () => {
+    const oversizedClient: GeminiClientLike = {
+      models: {
+        embedContent: vi.fn(async () => ({ embeddings: [] })),
+        generateContent: vi.fn(async () => ({
+          text: JSON.stringify({
+            executive: {
+              overallScore: "76",
+              verdict: "consider",
+              verdictLabel: "Cukup Baik",
+              summary: "S".repeat(750),
+              topStrengths: ["A", "B", "C", "D", "E"],
+              topPriorities: ["X", "Y", "Z", "W", "Q"],
+              roastQuote: "Bagus, tapi angkanya masih tipis!",
+            },
+            dimensions: {
+              relevanceDepth: { score: 78, note: "N".repeat(380) },
+              starStructure: { score: 70, note: "Cukup jelas." },
+              clarityCommunication: { score: 75, note: "Lancar." },
+              cvConsistency: { score: 80, note: "Konsisten." },
+              confidenceBodyLanguage: { score: 72, note: "Stabil." },
+              attitudeSmallTalkClosing: { score: 82, note: "Sopan." },
+            },
+            turnReviews: [
+              {
+                turnIndex: 0,
+                question: "Ceritakan proyek terbesarmu?",
+                userAnswer: "U".repeat(1900),
+                score: 77,
+                interviewerGoal: "Mengukur dampak proyek.",
+                strongPhrases: ["p1", "p2", "p3", "p4", "p5"],
+                weakPhrases: ["kurang angka"],
+                starBreakdown: {
+                  situation: "strong",
+                  task: "weak",
+                  action: "strong",
+                  result: "unknown_val",
+                },
+                idealRewrite60s: "R".repeat(950),
+                tip: "Tambahkan metrik persen.",
+              },
+            ],
+            delivery: {
+              avgWpm: 130,
+              wpmVerdict: "ideal",
+              totalFillers: 2,
+              topFillers: [{ word: "eee", count: 2 }],
+              eyeContactPercent: null,
+              framingNote: null,
+              lightingNote: null,
+              actionableDeliveryTips: ["Kurangi filler."],
+            },
+            redFlags: [],
+            actionPlan: {},
+          }),
+        })),
+      },
+    };
+
+    let fellBack = false;
+    const report = await generateInterviewDebrief({
+      personaKey: "rina",
+      language: "id",
+      targetRole: "Fullstack Developer",
+      cvSnapshot: null,
+      turns: [
+        { phase: "core", speaker: "ai", transcriptText: "Ceritakan proyek terbesarmu?" },
+        { phase: "core", speaker: "user", transcriptText: "Saya membangun sistem jobs." },
+      ],
+      fillerTotals: { eee: 2 },
+      avgWpm: 130,
+      cameraMetrics: null,
+      client: oversizedClient,
+      onFallback: () => {
+        fellBack = true;
+      },
+    });
+
+    expect(fellBack).toBe(false);
+    expect(report.turnReviews).toHaveLength(1);
+    expect(report.turnReviews[0]?.starBreakdown.result).toBe("weak");
+    expect(report.executive.overallScore).toBe(76);
+    expect(report.actionPlan.days.length).toBe(7);
+    expect(report.actionPlan.smartClosingQuestions.length).toBeGreaterThanOrEqual(1);
+  });
 });
