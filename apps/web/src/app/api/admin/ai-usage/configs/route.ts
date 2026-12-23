@@ -1,5 +1,8 @@
+import { hasDeepgramApiKeys } from "@lamarin/ai";
 import {
   extractInterviewBridgingOverrides,
+  extractInterviewSttProvider,
+  INTERVIEW_STT_PROVIDER_MODES,
   MAX_BRIDGING_PHRASE_CHARS,
   MAX_BRIDGING_PHRASES_PER_SLOT,
 } from "@lamarin/ai/interview-client";
@@ -49,6 +52,7 @@ const bridgingByLangSchema = z
 
 const configJsonSchema = z
   .object({
+    sttProvider: z.enum(INTERVIEW_STT_PROVIDER_MODES).optional(),
     bridgingPhrases: z
       .object({
         rina: bridgingByLangSchema.optional(),
@@ -111,14 +115,17 @@ export async function GET() {
 
   try {
     const result = await timing.measure("db.admin.aiConfigs.list", () => listAiFeatureConfigs());
-    return apiSuccess(result, {
-      requestId,
-      timing,
-      headers: {
-        ...rl.headers,
-        "Cache-Control": "private, no-store",
+    return apiSuccess(
+      { ...result, deepgramConfigured: hasDeepgramApiKeys() },
+      {
+        requestId,
+        timing,
+        headers: {
+          ...rl.headers,
+          "Cache-Control": "private, no-store",
+        },
       },
-    });
+    );
   } catch {
     return apiError({
       code: "INTERNAL_ERROR",
@@ -184,10 +191,17 @@ export async function PATCH(req: Request) {
     if (parsed.data.featureKey !== "interview" || parsed.data.configJson === null) {
       normalizedConfigJson = null;
     } else {
+      const nextConfigObj: Record<string, unknown> = {};
+      if (parsed.data.configJson.sttProvider !== undefined) {
+        nextConfigObj.sttProvider = parsed.data.configJson.sttProvider;
+      }
       const sanitizedBridging = extractInterviewBridgingOverrides(
         parsed.data.configJson as Record<string, unknown>,
       );
-      normalizedConfigJson = sanitizedBridging ? { bridgingPhrases: sanitizedBridging } : null;
+      if (sanitizedBridging) {
+        nextConfigObj.bridgingPhrases = sanitizedBridging;
+      }
+      normalizedConfigJson = Object.keys(nextConfigObj).length > 0 ? nextConfigObj : null;
     }
   }
 
@@ -211,6 +225,10 @@ export async function PATCH(req: Request) {
     }
 
     const featureLabel = FEATURE_LABELS[res.config.featureKey];
+    const interviewStt =
+      res.config.featureKey === "interview"
+        ? extractInterviewSttProvider(res.config.configJson)
+        : null;
     await recordAdminAuditLog({
       adminUserId: auth.user.userId,
       adminEmail: auth.user.email,
@@ -218,7 +236,7 @@ export async function PATCH(req: Request) {
       targetType: "ai_config",
       targetId: res.config.featureKey,
       targetLabel: featureLabel,
-      summary: `${featureLabel}: status=${res.config.isEnabled ? "aktif" : "maintenance"}, tarif=${res.config.creditCost} cr, burst=${res.config.burstLimitPerMin}/mnt`,
+      summary: `${featureLabel}: status=${res.config.isEnabled ? "aktif" : "maintenance"}, tarif=${res.config.creditCost} cr, burst=${res.config.burstLimitPerMin}/mnt${interviewStt ? `, stt=${interviewStt}` : ""}`,
       metadataJson: {
         isEnabled: res.config.isEnabled,
         creditCost: res.config.creditCost,
@@ -227,6 +245,7 @@ export async function PATCH(req: Request) {
         maxOutputTokens: res.config.maxOutputTokens,
         burstLimitPerMin: res.config.burstLimitPerMin,
         dailyQuotaLimit: res.config.dailyQuotaLimit,
+        ...(interviewStt ? { sttProvider: interviewStt } : {}),
       },
     }).catch(() => undefined);
 

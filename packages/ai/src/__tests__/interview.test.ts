@@ -13,6 +13,7 @@ import {
   extractCompleteSentences,
   extractInterviewBridgingOverrides,
   extractInterviewKeyterms,
+  extractInterviewSttProvider,
   generateInterviewDebrief,
   generateNextInterviewTurn,
   generateOpeningInterviewTurn,
@@ -739,5 +740,14 @@ describe("turn & debrief engines", () => {
     });
     expect(capturedSystem).toContain("MODE INTERUPSI (KEPANJANGAN)");
     expect(res.action).toBe("challenge_claim");
+  });
+
+  it("extracts interview sttProvider mode safely with web_speech default", () => {
+    expect(extractInterviewSttProvider(null)).toBe("web_speech");
+    expect(extractInterviewSttProvider(undefined)).toBe("web_speech");
+    expect(extractInterviewSttProvider({})).toBe("web_speech");
+    expect(extractInterviewSttProvider({ sttProvider: "deepgram" })).toBe("deepgram");
+    expect(extractInterviewSttProvider({ sttProvider: "web_speech" })).toBe("web_speech");
+    expect(extractInterviewSttProvider({ sttProvider: "unknown_mode" })).toBe("web_speech");
   });
 });

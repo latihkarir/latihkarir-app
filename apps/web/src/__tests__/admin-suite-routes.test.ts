@@ -949,6 +949,61 @@ describe("Admin Suite API Routes & Extended CSV Export Guards", () => {
       }),
     );
 
+    // Persists interview sttProvider alongside bridgingPhrases cleanly
+    updateAiFeatureConfigMock.mockResolvedValueOnce({
+      ok: true,
+      config: {
+        featureKey: "interview",
+        isEnabled: true,
+        creditCost: 40,
+        geminiModel: null,
+        temperature: 0.65,
+        maxOutputTokens: 500,
+        burstLimitPerMin: 12,
+        dailyQuotaLimit: 10,
+        maintenanceMessage: null,
+        customGuidance: null,
+        configJson: {
+          sttProvider: "deepgram",
+          bridgingPhrases: { rina: { id: ["Oke, saya tangkap poinnya."] } },
+        },
+        updatedByUserId: ADMIN_ID,
+        updatedAt: new Date("2026-12-23T08:00:00.000Z"),
+      },
+    });
+    const sttPatch = await patchAdminAiConfig(
+      sameOriginReq("http://localhost:3000/api/admin/ai-usage/configs", {
+        method: "PATCH",
+        body: {
+          featureKey: "interview",
+          isEnabled: true,
+          creditCost: 40,
+          burstLimitPerMin: 12,
+          dailyQuotaLimit: 10,
+          configJson: {
+            sttProvider: "deepgram",
+            bridgingPhrases: { rina: { id: ["Oke, saya tangkap poinnya."] } },
+          },
+        },
+      }),
+    );
+    expect(sttPatch.status).toBe(200);
+    expect(updateAiFeatureConfigMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        featureKey: "interview",
+        configJson: {
+          sttProvider: "deepgram",
+          bridgingPhrases: { rina: { id: ["Oke, saya tangkap poinnya."] } },
+        },
+      }),
+    );
+    expect(recordAdminAuditLogMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        targetId: "interview",
+        metadataJson: expect.objectContaining({ sttProvider: "deepgram" }),
+      }),
+    );
+
     listAdminAiUsageLogsMock.mockResolvedValue({
       items: [
         {
